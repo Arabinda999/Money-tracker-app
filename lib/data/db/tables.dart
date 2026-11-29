@@ -1,0 +1,323 @@
+import 'package:drift/drift.dart';
+
+import '../../domain/models/enums.dart';
+
+/// Full offline-first schema, v1.
+///
+/// Conventions:
+/// * Money = int minor units (paise). Never double.
+/// * Dates = text key "yyyy-MM-dd" (device-local/IST) for grouping & ranges.
+/// * Timestamps = epoch millis (UTC instant).
+/// * Deletes are soft (`deletedAt`) for transactions so undo is instant.
+
+@TableIndex(name: 'idx_tx_date', columns: {#dateKey})
+@TableIndex(name: 'idx_tx_account', columns: {#accountId})
+@TableIndex(name: 'idx_tx_category', columns: {#categoryId})
+class Transactions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get kind => intEnum<TxKind>()();
+  IntColumn get amountMinor => integer()();
+  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get accountId => integer().references(Accounts, #id)();
+  IntColumn get toAccountId => integer().nullable().references(Accounts, #id)();
+  TextColumn get dateKey => text()();
+  IntColumn get occurredAt => integer()();
+  TextColumn get note => text().nullable()();
+  TextColumn get merchant => text().nullable()();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  RealColumn get fxRate => real().withDefault(const Constant(1.0))();
+  IntColumn get cardId => integer().nullable().references(CreditCards, #id)();
+  IntColumn get loanId => integer().nullable().references(Loans, #id)();
+  IntColumn get goalId => integer().nullable().references(Goals, #id)();
+  IntColumn get recurringRuleId =>
+      integer().nullable().references(RecurringRules, #id)();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get source => intEnum<DataSource>().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+}
+
+class Accounts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get type => intEnum<AccountType>()();
+  IntColumn get openingBalanceMinor => integer().withDefault(const Constant(0))();
+  TextColumn get emoji => text().withLength(min: 1, max: 8)();
+  IntColumn get colorValue => integer()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
+class Categories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get kind => intEnum<CategoryKind>()();
+  TextColumn get emoji => text().withLength(min: 1, max: 8)();
+  IntColumn get colorValue => integer()();
+  IntColumn get parentId => integer().nullable().references(Categories, #id)();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  TextColumn get keywords => text().withDefault(const Constant(''))();
+}
+
+class Tags extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().unique()();
+  IntColumn get colorValue => integer().withDefault(const Constant(0xFF90A4AE))();
+}
+
+@DataClassName('TransactionTagLink')
+class TransactionTags extends Table {
+  IntColumn get transactionId => integer().references(Transactions, #id)();
+  IntColumn get tagId => integer().references(Tags, #id)();
+  @override
+  Set<Column> get primaryKey => {transactionId, tagId};
+}
+
+class Attachments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get transactionId => integer().nullable().references(Transactions, #id)();
+  IntColumn get loanId => integer().nullable().references(Loans, #id)();
+  IntColumn get goalId => integer().nullable().references(Goals, #id)();
+  TextColumn get filePath => text()();
+  // 0 = receipt, 1 = bill, 2 = photo
+  IntColumn get kind => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+}
+
+class Budgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  /// Null = overall monthly budget, else per-category envelope.
+  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get amountMinor => integer()();
+  BoolColumn get rollover => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
+class RecurringRules extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get kind => intEnum<TxKind>()();
+  IntColumn get amountMinor => integer()();
+  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get accountId => integer().references(Accounts, #id)();
+  IntColumn get toAccountId => integer().nullable().references(Accounts, #id)();
+  TextColumn get note => text().nullable()();
+  TextColumn get merchant => text().nullable()();
+  IntColumn get freq => intEnum<Frequency>()();
+  IntColumn get intervalN => integer().withDefault(const Constant(1))();
+  IntColumn get weekday => integer().nullable()(); // 1=Mon..7=Sun
+  IntColumn get dayOfMonth => integer().nullable()();
+  TextColumn get startDate => text()();
+  TextColumn get endDate => text().nullable()();
+  TextColumn get nextRun => text().nullable()();
+  TextColumn get lastRun => text().nullable()();
+  BoolColumn get autoPost => boolean().withDefault(const Constant(true))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAt => integer()();
+}
+
+class Loans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()(); // lender name
+  IntColumn get type => intEnum<LoanType>()();
+  IntColumn get principalMinor => integer()();
+  RealColumn get annualRatePct => real().withDefault(const Constant(0))();
+  IntColumn get rateKind => intEnum<RateKind>().withDefault(const Constant(0))();
+  IntColumn get tenureMonths => integer()();
+  IntColumn get emiMinor => integer().withDefault(const Constant(0))();
+  TextColumn get startDate => text()();
+  IntColumn get dueDay => integer().withDefault(const Constant(1))();
+  IntColumn get accountId => integer().nullable().references(Accounts, #id)();
+  IntColumn get status => intEnum<LoanStatus>().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
+class LoanInstallments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get loanId => integer().references(Loans, #id)();
+  IntColumn get seq => integer()();
+  TextColumn get dueDate => text()();
+  IntColumn get emiMinor => integer()();
+  IntColumn get principalPartMinor => integer()();
+  IntColumn get interestPartMinor => integer()();
+  IntColumn get extraPaidMinor => integer().withDefault(const Constant(0))();
+  IntColumn get status =>
+      intEnum<InstallmentStatus>().withDefault(const Constant(0))();
+  TextColumn get paidOn => text().nullable()();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+}
+
+class CreditCards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get nickname => text()();
+  TextColumn get bank => text()();
+  /// Only ever the last 4 digits. Full numbers/CVV are never stored.
+  TextColumn get last4 => text().withLength(min: 4, max: 4)();
+  IntColumn get limitMinor => integer().withDefault(const Constant(0))();
+  IntColumn get statementDay => integer()();
+  IntColumn get dueDay => integer()();
+  RealColumn get annualRatePct => real().withDefault(const Constant(0))();
+  IntColumn get annualFeeMinor => integer().withDefault(const Constant(0))();
+  TextColumn get feeRenewalDate => text().nullable()();
+  IntColumn get accountId => integer().references(Accounts, #id)();
+  IntColumn get colorValue => integer().withDefault(const Constant(0xFF5B63F3))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
+/// One statement row per (card, cycle) — generated from the card account's
+/// transactions and settled by bill payments. The unique index makes the
+/// materializer idempotent even when two streams refresh concurrently.
+@TableIndex(
+    name: 'idx_cardstmt_cycle',
+    columns: {#cardId, #cycleStart},
+    unique: true)
+class CardStatements extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get cardId => integer().references(CreditCards, #id)();
+  TextColumn get cycleStart => text()();
+  TextColumn get cycleEnd => text()();
+  TextColumn get statementDate => text()();
+  TextColumn get dueDate => text()();
+  IntColumn get totalDueMinor => integer().withDefault(const Constant(0))();
+  IntColumn get minDueMinor => integer().withDefault(const Constant(0))();
+  BoolColumn get isPaid => boolean().withDefault(const Constant(false))();
+  IntColumn get paidAmountMinor => integer().withDefault(const Constant(0))();
+  TextColumn get paidOn => text().nullable()();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+}
+
+class Reminders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  IntColumn get kind => intEnum<ReminderKind>()();
+  TextColumn get linkType => text().nullable()(); // 'loan' | 'card' | ...
+  IntColumn get linkId => integer().nullable()();
+  IntColumn get amountMinor => integer().withDefault(const Constant(0))();
+  TextColumn get dueDate => text()();
+  /// Local "HH:mm" fire time.
+  TextColumn get dueTime => text().withDefault(const Constant('09:00'))();
+  /// CSV of lead days before due date, e.g. "7,3,1,0".
+  TextColumn get leads => text().withDefault(const Constant('1,0'))();
+  IntColumn get repeat => intEnum<RepeatKind>().withDefault(const Constant(2))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  IntColumn get lastFiredAt => integer().nullable()();
+  IntColumn get snoozeUntil => integer().nullable()();
+  IntColumn get createdAt => integer()();
+  /// Day-of-month the user picked (1–31). Kept separate from [dueDate] so a
+  /// February clamp (31 → 28) never permanently shifts a monthly bill.
+  IntColumn get anchorDay => integer().withDefault(const Constant(1))();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+}
+
+class Goals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get targetMinor => integer()();
+  TextColumn get deadline => text().nullable()();
+  TextColumn get emoji => text().withDefault(const Constant('🎯'))();
+  IntColumn get colorValue => integer().withDefault(const Constant(0xFF2E9E6B))();
+  IntColumn get status => intEnum<GoalStatus>().withDefault(const Constant(0))();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAt => integer()();
+}
+
+class GoalContributions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get goalId => integer().references(Goals, #id)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get dateKey => text()();
+  TextColumn get note => text().nullable()();
+  IntColumn get transactionId => integer().nullable().references(Transactions, #id)();
+  IntColumn get createdAt => integer()();
+}
+
+/// "Money I lent / borrowed" person ledger.
+class PersonLedger extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get personName => text()();
+  IntColumn get direction => intEnum<LedgerDirection>()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get dateKey => text()();
+  TextColumn get dueDate => text().nullable()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isSettled => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
+@DataClassName('PersonLedgerEntry')
+class PersonLedgerEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get ledgerId => integer().references(PersonLedger, #id)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get dateKey => text()();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAt => integer()();
+}
+
+class BillSplits extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get dateKey => text()();
+  IntColumn get totalMinor => integer()();
+  IntColumn get payerAccountId => integer().nullable().references(Accounts, #id)();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAt => integer()();
+}
+
+@DataClassName('BillSplitMember')
+class BillSplitMembers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get splitId => integer().references(BillSplits, #id)();
+  TextColumn get name => text()();
+  IntColumn get shareMinor => integer()();
+  BoolColumn get isPaid => boolean().withDefault(const Constant(false))();
+  TextColumn get paidOn => text().nullable()();
+}
+
+/// Monthly net-worth snapshots for the trend chart.
+class NetWorthSnapshots extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get dateKey => text().unique()();
+  IntColumn get assetsMinor => integer().withDefault(const Constant(0))();
+  IntColumn get liabilitiesMinor => integer().withDefault(const Constant(0))();
+}
+
+/// Generic key-value prefs (things that live with the data, not the device).
+class Prefs extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+/// Single-user profile row (id = 1).
+class Profiles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get photoPath => text().nullable()();
+  IntColumn get monthlyIncomeMinor => integer().withDefault(const Constant(0))();
+  /// Day the financial month starts (salary day), 1–31.
+  IntColumn get incomeDay => integer().withDefault(const Constant(1))();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  IntColumn get createdAt => integer()();
+}

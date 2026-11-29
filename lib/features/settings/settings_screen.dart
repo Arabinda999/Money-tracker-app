@@ -1,0 +1,571 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/formatting/money.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/snack.dart';
+import '../../data/db/db.dart';
+import '../../data/providers.dart';
+import '../backup/backup_sheet.dart';
+import '../dashboard/dashboard_providers.dart';
+import '../home/home_providers.dart';
+import '../home_widget/home_widget_providers.dart';
+import '../home_widget/home_widget_service.dart';
+import '../import/csv_import_sheet.dart';
+import '../import/pdf_import_sheet.dart';
+import '../bill_split/bill_split_screen.dart';
+import '../net_worth/net_worth_screen.dart';
+import '../recurring_detection/recurring_detection_screen.dart';
+import '../tax_saver/tax_saver_screen.dart';
+import '../onboarding/bootstrap_provider.dart';
+import '../reports/export_service.dart';
+import '../reports/export_sheet.dart';
+import '../security/security_settings.dart';
+import '../sms_capture/sms_capture_providers.dart';
+import '../sms_capture/sms_capture_screen.dart';
+import '../gst_scanner/gst_scan_screen.dart';
+import 'theme_controller.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(themeControllerProvider);
+    final profile = ref.watch(profileProvider).value;
+    final demoActive = ref.watch(demoActiveProvider).value ?? false;
+    final smsDraftCount = ref.watch(smsAutoScanProvider).asData?.value ?? 0;
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _ProfileCard(profileName: profile?.name, incomeMinor: profile?.monthlyIncomeMinor, incomeDay: profile?.incomeDay),
+          const SizedBox(height: 16),
+          _SectionTitle('Appearance'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                    ],
+                    selected: {t.mode},
+                    onSelectionChanged: (s) =>
+                        ref.read(themeControllerProvider.notifier).setMode(s.first),
+                  ),
+                  const SizedBox(height: 10),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('AMOLED black'),
+                    subtitle: const Text('True black in dark mode'),
+                    value: t.amoled,
+                    onChanged: (v) =>
+                        ref.read(themeControllerProvider.notifier).setAmoled(v),
+                  ),
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Accent', style: Theme.of(context).textTheme.titleSmall),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      spacing: 12,
+                      children: [
+                        for (final (i, a) in accentOptions.indexed)
+                          GestureDetector(
+                            onTap: () =>
+                                ref.read(themeControllerProvider.notifier).setAccent(i),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: a.color,
+                                shape: BoxShape.circle,
+                              ),
+                              child: t.accentIndex == i
+                                  ? const Icon(Icons.check, color: Colors.white, size: 20)
+                                  : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.widgets_outlined, color: scheme.primary),
+              title: const Text('Home-screen widget'),
+              subtitle: const Text(
+                  "See this month's spend, income and savings at a glance"),
+              trailing: const Icon(Icons.add_to_home_screen_outlined),
+              onTap: () => _pinWidget(context, ref),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _SectionTitle('Privacy & security'),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  title: const Text('Privacy mode'),
+                  subtitle: const Text('Hide all amounts behind ••••'),
+                  secondary: Icon(Icons.visibility_off_outlined, color: scheme.primary),
+                  value: t.privacyMode,
+                  onChanged: (v) =>
+                      ref.read(themeControllerProvider.notifier).setPrivacy(v),
+                ),
+                const AppLockListTile(),
+                const BlockScreenshotsTile(),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _SectionTitle('Wealth'),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.trending_up_rounded, color: scheme.primary),
+                  title: const Text('Net worth tracker'),
+                  subtitle: const Text('Monthly assets, liabilities and trend'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const NetWorthScreen()),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.group_outlined, color: scheme.primary),
+                  title: const Text('Split bills'),
+                  subtitle: const Text('Share expenses with friends and track settlements'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const BillSplitScreen()),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.savings_outlined, color: scheme.primary),
+                  title: const Text('Tax saver'),
+                  subtitle: const Text(
+                      '80C, 80D & 24(b) deductions from your transactions'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const TaxSaverScreen()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _SectionTitle('Automation'),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.sms_outlined, color: scheme.primary),
+                  title: const Text('SMS capture'),
+                  subtitle: const Text(
+                      'Turn bank & UPI texts into drafts — on-device'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (smsDraftCount > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Badge.count(count: smsDraftCount),
+                        ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SmsCaptureScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.receipt_long_outlined, color: scheme.primary),
+                  title: const Text('GST invoice scanner'),
+                  subtitle: const Text(
+                      'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showGstScanScreen(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.repeat_outlined, color: scheme.primary),
+                  title: const Text('Recurring bill detection'),
+                  subtitle: const Text(
+                      'Scan transactions for recurring patterns and create reminders'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RecurringDetectionScreen(),
+                    ),
+                  ),
+                ),
+                SwitchListTile(
+                  secondary: Icon(Icons.smartphone_outlined, color: scheme.primary),
+                  title: const Text('Auto-scan on app open'),
+                  subtitle: const Text(
+                      'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.'),
+                  value: t.smsAutoScan,
+                  onChanged: (v) =>
+                      ref.read(themeControllerProvider.notifier).setSmsAutoScan(v),
+                ),
+                SwitchListTile(
+                  secondary: Icon(Icons.auto_mode_outlined, color: scheme.primary),
+                  title: const Text('Background SMS capture'),
+                  subtitle: const Text(
+                      'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.'),
+                  value: t.smsBackgroundCapture,
+                  onChanged: (v) async {
+                    if (v) {
+                      // Request RECEIVE_SMS permission before enabling.
+                      final reader = ref.read(smsReaderProvider);
+                      final granted = await reader.requestReceivePermission();
+                      if (!granted) {
+                        // Never enable background capture without access.
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text(
+                                    'RECEIVE_SMS permission is required for background capture')),
+                          );
+                        }
+                        return;
+                      }
+                    }
+                    ref
+                        .read(themeControllerProvider.notifier)
+                        .setSmsBackgroundCapture(v);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _SectionTitle('Data'),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: Icon(Icons.science_outlined,
+                      color: demoActive ? scheme.primary : scheme.onSurfaceVariant),
+                  title: const Text('Demo data'),
+                  subtitle: const Text(
+                      'Adds ₹-realistic sample transactions to try charts & reports'),
+                  value: demoActive,
+                  onChanged: (v) => _toggleDemo(context, ref, v),
+                ),
+                ListTile(
+                  leading: Icon(Icons.ios_share, color: scheme.primary),
+                  title: const Text('Export CSV / PDF'),
+                  subtitle: const Text('Monthly, yearly or all-time statement'),
+                  onTap: () => showExportSheet(
+                    context,
+                    initialRange: ExportRangeKind.all,
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.cloud_upload_outlined,
+                      color: scheme.primary),
+                  title: const Text('Encrypted backup'),
+                  subtitle: const Text(
+                      'Save or restore a passphrase-locked .ambackup file'),
+                  onTap: () => showBackupSheet(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.file_download_outlined,
+                      color: scheme.primary),
+                  title: const Text('Import from CSV'),
+                  subtitle: const Text(
+                      'Add transactions from a spreadsheet export'),
+                  onTap: () => showCsvImportSheet(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.picture_as_pdf_outlined,
+                      color: scheme.primary),
+                  title: const Text('Import bank statement (PDF)'),
+                  subtitle: const Text(
+                      'Read statement text on this phone — no upload'),
+                  onTap: () => showPdfImportSheet(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.delete_forever, color: AppColors.danger),
+                  title: Text('Delete all my data',
+                      style: TextStyle(color: AppColors.danger)),
+                  subtitle: const Text('Erases everything on this device'),
+                  onTap: () => _confirmWipe(context, ref),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Arabinda Money 0.8.0 (Phase 8)',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Offline-first. Private by design: no ads, no tracking, no data ever leaves this phone. Stored locally in an encrypted-ready database.',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _toggleDemo(BuildContext context, WidgetRef ref, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final svc = ref.read(demoServiceProvider);
+    if (on) {
+      await svc.load();
+      showSnack(messenger, snack('Demo data loaded — check the Dashboard'));
+    } else {
+      await svc.remove();
+      showSnack(messenger, snack('Demo data removed'));
+    }
+    // Accounts appear/disappear with the demo set — refresh editor snapshots.
+    ref.invalidate(accountsOnceProvider);
+  }
+
+  Future<void> _confirmWipe(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete all my data?'),
+        content: const Text(
+          'Every transaction, account, loan, card and setting on this device will be erased permanently. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete everything'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      final db = ref.read(dbProvider);
+      await db.wipeAllData();
+      await ref.read(settingsStoreProvider).resetAll();
+      ref.invalidate(themeControllerProvider);
+      ref.invalidate(bootstrapProvider);
+      ref.invalidate(accountsOnceProvider);
+      if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    }
+  }
+
+  /// Seeds the widget with the latest month snapshot, then asks the launcher
+  /// to pin it. Launchers without pin support get a hint instead of a failure.
+  Future<void> _pinWidget(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final service = ref.read(homeWidgetServiceProvider);
+
+    final summary = ref.read(homeSummaryProvider).asData?.value;
+    if (summary != null) {
+      await service.publish(
+        MoneyWidgetData.fromSummary(
+          summary,
+          privacy: ref.read(themeControllerProvider).privacyMode,
+        ),
+      );
+    }
+
+    final pinned = await service.requestPin();
+    showSnack(
+      messenger,
+      snack(
+        pinned
+            ? 'Confirm on your home screen to add the widget'
+            : "Open your launcher's widget picker to add Arabinda Money",
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  const _SectionTitle(this.title);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(
+        title.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileCard extends ConsumerWidget {
+  final String? profileName;
+  final int? incomeMinor;
+  final int? incomeDay;
+  const _ProfileCard({
+    required this.profileName,
+    required this.incomeMinor,
+    required this.incomeDay,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final name = profileName ?? '—';
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _editProfile(context, ref),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  name.isEmpty ? 'A' : name[0].toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Income ${Money.inr(incomeMinor ?? 0)} • month starts ${incomeDay ?? 1}',
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.edit_outlined, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
+    final repo = ref.read(profileRepoProvider);
+    final p = await repo.current();
+    if (p == null || !context.mounted) return;
+    final nameCtrl = TextEditingController(text: p.name);
+    final incomeCtrl = TextEditingController(
+        text: p.monthlyIncomeMinor == 0 ? '' : Money.inr(p.monthlyIncomeMinor, withSymbol: false));
+    int day = p.incomeDay;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Edit profile'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Name'),
+                textCapitalization: TextCapitalization.words,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: incomeCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'Monthly income',
+                  prefixText: '₹ ',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Text('Month starts'),
+                  Expanded(
+                    child: Slider(
+                      value: day.toDouble(),
+                      min: 1,
+                      max: 31,
+                      divisions: 30,
+                      label: '$day',
+                      onChanged: (v) => setState(() => day = v.round()),
+                    ),
+                  ),
+                  SizedBox(width: 28, child: Center(child: Text('$day'))),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) {
+      await repo.update(
+        id: p.id,
+        name: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+        monthlyIncomeMinor:
+            incomeCtrl.text.trim().isEmpty ? 0 : Money.parse(incomeCtrl.text),
+        incomeDay: day,
+      );
+      ref.invalidate(homeSummaryProvider);
+    }
+  }
+}

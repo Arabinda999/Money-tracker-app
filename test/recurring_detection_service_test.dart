@@ -1,0 +1,268 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:arabinda_money/data/db/app_database.dart';
+import 'package:arabinda_money/data/repositories/recurring_detection_service.dart';
+import 'package:arabinda_money/data/repositories/transaction_repository.dart';
+import 'package:arabinda_money/domain/models/enums.dart';
+
+import 'db_helper.dart';
+
+void main() {
+  group('RecurringDetectionService', () {
+    late AppDatabase db;
+    late TransactionRepository txRepo;
+    late RecurringDetectionService service;
+
+    setUp(() {
+      db = createTestDb();
+      txRepo = TransactionRepository(db);
+      service = RecurringDetectionService(txRepo);
+    });
+
+    tearDown(() async {
+      await db.close();
+    });
+
+    Future<int> createAccount(String name) {
+      return db.into(db.accounts).insert(AccountsCompanion.insert(
+            name: name,
+            type: AccountType.bank,
+            emoji: '🏦',
+            colorValue: 0xFF5B63F3,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ));
+    }
+
+    Future<int> createCategory(String name) {
+      return db.into(db.categories).insert(CategoriesCompanion.insert(
+            name: name,
+            kind: CategoryKind.expense,
+            emoji: '🧾',
+            colorValue: 0xFF90A4AE,
+          ));
+    }
+
+    Future<void> addExpense({
+      required int accountId,
+      required int categoryId,
+      required int amountMinor,
+      required DateTime date,
+      required String merchant,
+    }) {
+      return txRepo.insert(TransactionsCompanion.insert(
+        kind: TxKind.expense,
+        amountMinor: amountMinor,
+        categoryId: Value(categoryId),
+        accountId: accountId,
+        dateKey: AppDateKeys.of(date),
+        occurredAt: date.millisecondsSinceEpoch,
+        merchant: Value(merchant),
+        currency: 'INR',
+        source: const Value(DataSource.manual),
+        createdAt: date.millisecondsSinceEpoch,
+        updatedAt: date.millisecondsSinceEpoch,
+      ));
+    }
+
+    test('detects monthly recurring expense with consistent amount', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Subscriptions');
+
+      for (var i = 0; i < 4; i++) {
+        final date = DateTime(now.year, now.month - i, 15);
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 99900, // ₹999
+          date: date,
+          merchant: 'Netflix',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 120,
+        minOccurrences: 3,
+      );
+
+      expect(patterns, isNotEmpty);
+      final pattern = patterns
+          .firstWhere((p) => p.merchant.toLowerCase().contains('netflix'));
+      expect(pattern.frequency, Frequency.monthly);
+      expect(pattern.interval, 1);
+      expect(pattern.occurrenceCount, 4);
+      expect(pattern.confidence, greaterThan(0.7));
+    });
+
+    test('detects weekly recurring expense', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Food');
+
+      for (var i = 0; i < 5; i++) {
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 50000, // ₹500
+          date: now.subtract(Duration(days: i * 7)),
+          merchant: 'Swiggy',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 60,
+        minOccurrences: 3,
+      );
+
+      expect(patterns, isNotEmpty);
+      final pattern = patterns
+          .firstWhere((p) => p.merchant.toLowerCase().contains('swiggy'));
+      expect(pattern.frequency, Frequency.weekly);
+      expect(pattern.interval, 1);
+      expect(pattern.occurrenceCount, 5);
+      expect(pattern.confidence, greaterThan(0.7));
+    });
+
+    test('handles small amount variations within tolerance', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Utilities');
+
+      final amounts = [100000, 100500, 100200, 100800];
+      for (var i = 0; i < 4; i++) {
+        final date = DateTime(now.year, now.month - i, 5);
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: amounts[i],
+          date: date,
+          merchant: 'Electric Bill',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 120,
+        minOccurrences: 3,
+        maxAmountVariance: 0.02,
+      );
+
+      expect(patterns, isNotEmpty);
+      final pattern = patterns
+          .firstWhere((p) => p.merchant.toLowerCase().contains('electric'));
+      expect(pattern.frequency, Frequency.monthly);
+      expect(pattern.amountMinor, closeTo(100375, 1000));
+    });
+
+    test('rejects patterns with too few occurrences', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Shopping');
+
+      for (var i = 0; i < 2; i++) {
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 200000,
+          date: DateTime(now.year, now.month - i, 10),
+          merchant: 'Amazon',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 60,
+        minOccurrences: 3,
+      );
+
+      expect(
+        patterns.where((p) => p.merchant.toLowerCase().contains('amazon')),
+        isEmpty,
+      );
+    });
+
+    test('rejects patterns with inconsistent intervals', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Misc');
+
+      final dates = [
+        now.subtract(const Duration(days: 100)),
+        now.subtract(const Duration(days: 80)),
+        now.subtract(const Duration(days: 45)),
+        now.subtract(const Duration(days: 30)),
+      ];
+      for (final date in dates) {
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 150000,
+          date: date,
+          merchant: 'Irregular Service',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 120,
+        minOccurrences: 3,
+      );
+
+      expect(
+        patterns
+            .where((p) => p.merchant.toLowerCase().contains('irregular')),
+        isEmpty,
+      );
+    });
+
+    test('predicts next occurrence dates correctly', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Rent');
+
+      for (var i = 0; i < 4; i++) {
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 2500000, // ₹25,000
+          date: DateTime(now.year, now.month - i, 1),
+          merchant: 'House Rent',
+        );
+      }
+
+      final patterns = await service.detectPatterns(
+        lookbackDays: 120,
+        minOccurrences: 3,
+      );
+
+      expect(patterns, isNotEmpty);
+      final pattern =
+          patterns.firstWhere((p) => p.merchant.toLowerCase().contains('rent'));
+      expect(pattern.predictedDates, isNotEmpty);
+      final nextPredicted = pattern.nextPredictedDate;
+      expect(nextPredicted, isNotNull);
+      expect(nextPredicted!.day, 1);
+    });
+
+    test('maps merchant to appropriate reminder kind', () async {
+      final now = DateTime.now();
+      final accountId = await createAccount('Test Account');
+      final categoryId = await createCategory('Bills');
+
+      for (var i = 0; i < 3; i++) {
+        await addExpense(
+          accountId: accountId,
+          categoryId: categoryId,
+          amountMinor: 100000,
+          date: DateTime(now.year, now.month - i, 1),
+          merchant: 'House Rent Payment',
+        );
+      }
+
+      final patterns =
+          await service.detectPatterns(lookbackDays: 90, minOccurrences: 3);
+      final pattern =
+          patterns.firstWhere((p) => p.merchant.toLowerCase().contains('rent'));
+      final params = service.patternToReminderParams(pattern);
+      expect(params['kind'], ReminderKind.rent);
+    });
+  });
+}

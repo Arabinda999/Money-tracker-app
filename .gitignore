@@ -1,0 +1,64 @@
+# Flutter/Dart/Pub generated files
+.dart_tool/
+.packages
+build/
+*.darttool
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Flutter local properties
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# Generated iOS files
+ios/Pods/
+ios/Podfile.lock
+ios/*.xcworkspace
+ios/*.xcodeproj/xcuserdata/
+
+# Generated Android files
+android/app/build/
+android/.gradle/
+android/gradle.properties
+android/gradlew
+android/gradlew.bat
+android/*.keystore
+android/*.jks
+android/key.properties
+
+# Coverage
+coverage/
+*.lcov
+
+# Pub cache
+.pub-cache/
+
+# Flutter driver test output
+flutter_drive.log
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Backup files
+*~
+*.bak
+*.orig
+
+# VS Code launch config (if you want to keep it private)
+.vscode/launch.json
+
+# Encrypted backup files (user data)
+*.ambackup
+
+# Any local override configs
+*.local.dart

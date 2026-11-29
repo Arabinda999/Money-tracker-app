@@ -1,0 +1,581 @@
+import 'dart:convert';
+import 'dart:io' show Directory, File, ZLibCodec;
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_pdf_text/flutter_pdf_text.dart';
+
+/// Thrown when a PDF has no usable text layer.
+class PdfTextException implements Exception {
+  final String message;
+  const PdfTextException(this.message);
+  @override
+  String toString() => message;
+}
+
+/// Thrown when a PDF is password-protected and needs a password to extract text.
+class PdfPasswordException extends PdfTextException {
+  const PdfPasswordException(super.message);
+}
+
+/// PDF text extractor with fallback chain:
+/// 1. Fast custom extractor (FlateDecode streams, no dependencies)
+/// 2. flutter_pdf_text for password-protected or complex PDFs
+class PdfTextExtractor {
+  const PdfTextExtractor();
+
+  /// Extracts text from a PDF.
+  ///
+  /// [password] is optional; if the PDF is encrypted and no password is
+  /// provided, [PdfPasswordException] is thrown.
+  Future<String> extract(Uint8List bytes, {String? password}) async {
+    if (bytes.isEmpty) {
+      throw const PdfTextException('That file is empty.');
+    }
+    if (!_latin(bytes).contains('%PDF')) {
+      throw const PdfTextException('That file is not a PDF.');
+    }
+
+    // Check if PDF is encrypted first - go straight to flutter_pdf_text for encrypted PDFs.
+    final encrypted = isEncrypted(bytes);
+
+    // 1. Try fast custom extractor first (works for most bank statements).
+    String? customText;
+    try {
+      customText = _extractCustom(bytes);
+    } on PdfTextException {
+      // Custom extractor failed to parse (e.g., exotic encoding) - fall through to flutter_pdf_text.
+      customText = null;
+    }
+
+    // If custom extractor succeeded and found text, use it.
+    if (customText != null && customText.trim().isNotEmpty && _looksLikeText(customText)) {
+      return _normalize(customText);
+    }
+
+    // Custom extractor found no text but PDF is valid - throw helpful error
+    // unless the PDF is encrypted (handled by flutter_pdf_text below).
+    if (!encrypted) {
+      throw const PdfTextException(
+        'No selectable text was found. If this is a scanned PDF, export a CSV '
+        'from your bank and import that instead.',
+      );
+    }
+
+    // 2. Fall back to flutter_pdf_text (handles encryption, exotic encodings).
+    return await _extractWithFlutterPdfText(bytes, password: password);
+  }
+
+  /// Checks if a PDF appears to be encrypted without fully parsing it.
+  bool isEncrypted(Uint8List bytes) {
+    final latin = _latin(bytes);
+    // Standard PDF encryption markers.
+    return latin.contains('/Encrypt') ||
+        latin.contains('/Filter') && latin.contains('Standard') ||
+        latin.contains('V ') && latin.contains('R ') && latin.contains('P ');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Custom extractor (FlateDecode streams)
+
+  String _extractCustom(Uint8List bytes) {
+    final latin = _latin(bytes);
+    final buffer = StringBuffer();
+    for (final stream in _streams(latin, bytes)) {
+      final content = _latin(stream);
+      if (!content.contains('BT')) continue;
+      final text = _extractText(content);
+      if (text.trim().isNotEmpty) {
+        buffer
+          ..write(text)
+          ..write('\n');
+      }
+    }
+    return buffer.toString();
+  }
+
+  Iterable<Uint8List> _streams(String latin, Uint8List bytes) sync* {
+    var i = 0;
+    while (i < latin.length) {
+      final at = latin.indexOf('stream', i);
+      if (at < 0) break;
+
+      // Skip the `stream` inside `endstream`.
+      if (at >= 3 && latin.substring(at - 3, at) == 'end') {
+        i = at + 6;
+        continue;
+      }
+
+      var start = at + 'stream'.length;
+      if (start < latin.length && latin[start] == '\r') start++;
+      if (start < latin.length && latin[start] == '\n') start++;
+
+      final end = latin.indexOf('endstream', start);
+      if (end < 0) break;
+
+      var dataEnd = end;
+      if (dataEnd > start && latin[dataEnd - 1] == '\n') dataEnd--;
+      if (dataEnd > start && latin[dataEnd - 1] == '\r') dataEnd--;
+      if (dataEnd < start) dataEnd = start;
+
+      // The filter lives in the dictionary just before `stream`.
+      final dictStart = at > 600 ? at - 600 : 0;
+      final dictionary = latin.substring(dictStart, at);
+      final compressed = dictionary.contains('/FlateDecode');
+
+      final raw = Uint8List.sublistView(bytes, start, dataEnd);
+      if (!compressed) {
+        yield raw;
+      } else {
+        final inflated = _inflate(raw);
+        if (inflated != null) yield inflated;
+      }
+
+      i = end + 'endstream'.length;
+    }
+  }
+
+  Uint8List? _inflate(Uint8List data) {
+    try {
+      return Uint8List.fromList(ZLibCodec().decode(data));
+    } catch (_) {
+      try {
+        return Uint8List.fromList(ZLibCodec(raw: true).decode(data));
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  String _extractText(String content) {
+    final sink = _TextSink();
+    final operands = <Object>[];
+
+    var i = 0;
+    var lineY = 0.0;
+
+    while (i < content.length) {
+      final c = content[i];
+
+      if (c == '%') {
+        while (i < content.length && content[i] != '\n' && content[i] != '\r') {
+          i++;
+        }
+        continue;
+      }
+
+      if (c == '(') {
+        final result = _readLiteral(content, i);
+        operands.add(result.$1);
+        i = result.$2;
+        continue;
+      }
+
+      if (c == '<' && i + 1 < content.length && content[i + 1] != '<') {
+        final result = _readHex(content, i);
+        operands.add(result.$1);
+        i = result.$2;
+        continue;
+      }
+
+      if (c == '[') {
+        operands.add(const _ArrayStart());
+        i++;
+        continue;
+      }
+
+      if (c == ']') {
+        operands.add(const _ArrayEnd());
+        i++;
+        continue;
+      }
+
+      if (c == '/') {
+        i++;
+        while (i < content.length && !_isDelimiter(content[i])) {
+          i++;
+        }
+        continue;
+      }
+
+      if (_isNumberStart(content, i)) {
+        final result = _readNumber(content, i);
+        operands.add(result.$1);
+        i = result.$2;
+        continue;
+      }
+
+      if (_isDelimiter(c)) {
+        i++;
+        continue;
+      }
+
+      final (word, next) = _readWord(content, i);
+      i = next;
+      if (word.isEmpty) continue;
+
+      switch (word) {
+        case 'Tj':
+          sink.show(_lastString(operands));
+        case 'TJ':
+          _showArray(operands, sink);
+        case "'":
+        case '"':
+          sink.lineBreak();
+          sink.show(_lastString(operands));
+        case 'Td':
+        case 'TD':
+          lineY += _numberAt(operands, 0);
+          sink.position(lineY);
+        case 'Tm':
+          lineY = _numberAt(operands, 0);
+          sink.position(lineY);
+        case 'T*':
+          sink.lineBreak();
+        case 'BT':
+          lineY = 0;
+        case 'ET':
+          break;
+        default:
+          break;
+      }
+      operands.clear();
+    }
+
+    return sink.toString();
+  }
+
+  void _showArray(List<Object> operands, _TextSink sink) {
+    final start = operands.lastIndexWhere((o) => o is _ArrayStart);
+    final items = start < 0 ? operands : operands.sublist(start + 1);
+    for (final item in items) {
+      if (item is String) {
+        sink.show(item);
+      } else if (item is double && item <= -100) {
+        sink.space();
+      }
+    }
+  }
+
+  String _lastString(List<Object> operands) {
+    for (var i = operands.length - 1; i >= 0; i--) {
+      final value = operands[i];
+      if (value is String) return value;
+    }
+    return '';
+  }
+
+  double _numberAt(List<Object> operands, int fromEnd) {
+    var seen = 0;
+    for (var i = operands.length - 1; i >= 0; i--) {
+      final value = operands[i];
+      if (value is double) {
+        if (seen == fromEnd) return value;
+        seen++;
+      }
+    }
+    return 0;
+  }
+
+  static bool _isNumberStart(String s, int i) {
+    final c = s[i];
+    if (c == '+' || c == '-') {
+      return i + 1 < s.length &&
+          (s[i + 1].codeUnitAt(0) >= 0x30 && s[i + 1].codeUnitAt(0) <= 0x39);
+    }
+    return c.codeUnitAt(0) >= 0x30 && c.codeUnitAt(0) <= 0x39;
+  }
+
+  static bool _isDelimiter(String c) =>
+      c == ' ' ||
+      c == '\n' ||
+      c == '\r' ||
+      c == '\t' ||
+      c == '\u0000' ||
+      c == '(' ||
+      c == ')' ||
+      c == '<' ||
+      c == '>' ||
+      c == '[' ||
+      c == ']' ||
+      c == '{' ||
+      c == '}' ||
+      c == '/';
+
+  static (String, int) _readWord(String s, int start) {
+    var i = start;
+    while (i < s.length && !_isDelimiter(s[i])) {
+      i++;
+    }
+    return (s.substring(start, i), i);
+  }
+
+  static (double, int) _readNumber(String s, int start) {
+    var i = start;
+    if (i < s.length && (s[i] == '+' || s[i] == '-')) i++;
+    while (i < s.length &&
+        ((s.codeUnitAt(i) >= 0x30 && s.codeUnitAt(i) <= 0x39) || s[i] == '.')) {
+      i++;
+    }
+    return (double.tryParse(s.substring(start, i)) ?? 0, i);
+  }
+
+  static (String, int) _readLiteral(String s, int start) {
+    final buffer = StringBuffer();
+    var depth = 1;
+    var i = start + 1;
+    while (i < s.length) {
+      final c = s[i];
+      if (c == '\\') {
+        i++;
+        if (i >= s.length) break;
+        final escaped = s[i];
+        switch (escaped) {
+          case 'n':
+            buffer.write('\n');
+            i++;
+          case 'r':
+            buffer.write('\r');
+            i++;
+          case 't':
+            buffer.write('\t');
+            i++;
+          case 'b':
+            buffer.write('\b');
+            i++;
+          case 'f':
+            buffer.write('\f');
+            i++;
+          case '(':
+          case ')':
+          case '\\':
+            buffer.write(escaped);
+            i++;
+          case '\r':
+            i++;
+            if (i < s.length && s[i] == '\n') i++;
+          case '\n':
+            i++;
+          default:
+            if (_isOctal(escaped)) {
+              var digits = '';
+              var count = 0;
+              while (i < s.length && count < 3 && _isOctal(s[i])) {
+                digits += s[i];
+                i++;
+                count++;
+              }
+              final code = int.tryParse(digits, radix: 8) ?? 0;
+              buffer.writeCharCode(code & 0xFF);
+            } else {
+              buffer.write(escaped);
+              i++;
+            }
+        }
+        continue;
+      }
+      if (c == '(') {
+        depth++;
+        buffer.write(c);
+        i++;
+        continue;
+      }
+      if (c == ')') {
+        depth--;
+        i++;
+        if (depth == 0) break;
+        buffer.write(c);
+        continue;
+      }
+      buffer.write(c);
+      i++;
+    }
+    return (buffer.toString(), i);
+  }
+
+  static (String, int) _readHex(String s, int start) {
+    final buffer = StringBuffer();
+    final digits = StringBuffer();
+    var i = start + 1;
+    while (i < s.length && s[i] != '>') {
+      final c = s[i];
+      if (_isHex(c)) digits.write(c);
+      i++;
+    }
+    if (i < s.length) i++;
+    var hex = digits.toString();
+    if (hex.length.isOdd) hex = '${hex}0';
+    for (var j = 0; j + 1 < hex.length; j += 2) {
+      final code = int.tryParse(hex.substring(j, j + 2), radix: 16) ?? 0;
+      buffer.writeCharCode(code);
+    }
+    return (buffer.toString(), i);
+  }
+
+  static bool _isOctal(String c) {
+    final code = c.codeUnitAt(0);
+    return code >= 0x30 && code <= 0x37;
+  }
+
+  static bool _isHex(String c) {
+    final code = c.codeUnitAt(0);
+    return (code >= 0x30 && code <= 0x39) ||
+        (code >= 0x41 && code <= 0x46) ||
+        (code >= 0x61 && code <= 0x66);
+  }
+
+  // ---------------------------------------------------------------------------
+  // flutter_pdf_text fallback
+
+  Future<String> _extractWithFlutterPdfText(Uint8List bytes, {String? password}) async {
+    // flutter_pdf_text requires a file path, so we write bytes to a temp file.
+    final tempDir = await Directory.systemTemp.createTemp('pdf_import_');
+    final tempFile = File('${tempDir.path}/statement.pdf');
+    await tempFile.writeAsBytes(bytes);
+
+    try {
+      final doc = await PDFDoc.fromFile(tempFile, password: password ?? '');
+      final text = await doc.text;
+      doc.deleteFile();
+
+      final out = _normalize(text);
+      if (out.trim().isEmpty) {
+        throw const PdfTextException(
+          'No selectable text was found. If this is a scanned PDF, export a CSV '
+          'from your bank and import that instead.',
+        );
+      }
+      if (!_looksLikeText(out)) {
+        throw const PdfTextException(
+          'This statement uses a font encoding the app cannot read yet. Export a '
+          'CSV from your bank and import that instead.',
+        );
+      }
+      return out;
+    } on PlatformException catch (e) {
+      await _cleanupTempDir(tempDir);
+      final msg = e.message?.toLowerCase() ?? '';
+      if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
+        throw const PdfPasswordException(
+          'This PDF is password-protected. Please provide the password to import it.',
+        );
+      }
+      throw PdfTextException('Could not read PDF: ${e.message}');
+    } catch (e) {
+      await _cleanupTempDir(tempDir);
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
+        throw const PdfPasswordException(
+          'This PDF is password-protected. Please provide the password to import it.',
+        );
+      }
+      throw PdfTextException('Could not read PDF: $e');
+    }
+  }
+
+  Future<void> _cleanupTempDir(Directory dir) async {
+    try {
+      await dir.delete(recursive: true);
+    } catch (_) {
+      // Ignore cleanup errors.
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Output shaping
+
+  static String _decodePdfString(String raw) {
+    if (raw.length >= 2 &&
+        raw.codeUnitAt(0) == 0xFE &&
+        raw.codeUnitAt(1) == 0xFF) {
+      final buffer = StringBuffer();
+      for (var i = 2; i + 1 < raw.length; i += 2) {
+        buffer.writeCharCode((raw.codeUnitAt(i) << 8) | raw.codeUnitAt(i + 1));
+      }
+      return buffer.toString();
+    }
+    return raw;
+  }
+
+  String _normalize(String raw) {
+    final lines = <String>[];
+    for (final line in raw.replaceAll('\r', '\n').split('\n')) {
+      final cleaned = line.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (cleaned.isEmpty) continue;
+      if (!cleaned.contains(RegExp(r'[A-Za-z0-9]'))) continue;
+      lines.add(cleaned);
+    }
+    return lines.join('\n');
+  }
+
+  bool _looksLikeText(String text) {
+    var alphanumeric = 0;
+    var visible = 0;
+    for (final code in text.codeUnits) {
+      if (code == 0x20 || code == 0x0A) continue;
+      visible++;
+      final isDigit = code >= 0x30 && code <= 0x39;
+      final isUpper = code >= 0x41 && code <= 0x5A;
+      final isLower = code >= 0x61 && code <= 0x7A;
+      if (isDigit || isUpper || isLower) alphanumeric++;
+    }
+    if (visible == 0) return false;
+    return alphanumeric / visible >= 0.5;
+  }
+}
+
+String _latin(Uint8List bytes) => latin1.decode(bytes, allowInvalid: true);
+
+class _ArrayStart {
+  const _ArrayStart();
+}
+
+class _ArrayEnd {
+  const _ArrayEnd();
+}
+
+/// Accumulates visible text and decides where spaces and line breaks belong.
+///
+/// Text objects are positioned absolutely (`Td`/`Tm` after `BT`), so the sink
+/// compares Y positions: a different Y starts a new printed line, while a new
+/// run on the same Y is joined with a space.
+class _TextSink {
+  final StringBuffer _out = StringBuffer();
+  double _currentY = 0;
+  bool _hasLine = false;
+  bool _lineHadText = false;
+
+  void position(double y) {
+    if (!_hasLine || (y - _currentY).abs() > 2) {
+      lineBreak();
+      _currentY = y;
+      _hasLine = true;
+      _lineHadText = false;
+    } else if (_lineHadText) {
+      space();
+    }
+  }
+
+  void lineBreak() {
+    if (_out.isEmpty) return;
+    if (!_out.toString().endsWith('\n')) _out.write('\n');
+    _lineHadText = false;
+  }
+
+  void space() {
+    if (_out.isEmpty) return;
+    final text = _out.toString();
+    final last = text[text.length - 1];
+    if (last != ' ' && last != '\n' && last != '\t') _out.write(' ');
+  }
+
+  void show(String raw) {
+    final text = PdfTextExtractor._decodePdfString(raw);
+    if (text.isEmpty) return;
+    _out.write(text);
+    _lineHadText = true;
+  }
+
+  @override
+  String toString() => _out.toString();
+}

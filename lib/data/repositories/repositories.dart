@@ -1,0 +1,1264 @@
+import 'dart:math' as math;
+
+import 'package:drift/drift.dart';
+
+import '../../core/formatting/app_date.dart';
+import '../db/app_database.dart';
+import '../../domain/models/card_math.dart';
+import '../../domain/models/enums.dart';
+import '../../domain/models/loan_math.dart';
+import '../../domain/models/reminder_math.dart';
+import 'transaction_repository.dart';
+
+class ProfileRepository {
+  final AppDatabase db;
+  ProfileRepository(this.db);
+
+  Future<Profile?> current() =>
+      (db.select(db.profiles)..limit(1)).getSingleOrNull();
+
+  Stream<Profile?> watch() =>
+      (db.select(db.profiles)..limit(1)).watchSingleOrNull();
+
+  Future<Profile> create({
+    required String name,
+    required int monthlyIncomeMinor,
+    required int incomeDay,
+    required String currency,
+  }) {
+    return db
+        .into(db.profiles)
+        .insertReturning(
+          ProfilesCompanion.insert(
+            name: name,
+            monthlyIncomeMinor: Value(monthlyIncomeMinor),
+            incomeDay: Value(incomeDay),
+            currency: currency,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+  }
+
+  Future<int> update({
+    required int id,
+    String? name,
+    int? monthlyIncomeMinor,
+    int? incomeDay,
+    String? currency,
+  }) {
+    return (db.update(db.profiles)..where((p) => p.id.equals(id))).write(
+      ProfilesCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        monthlyIncomeMinor: monthlyIncomeMinor == null
+            ? const Value.absent()
+            : Value(monthlyIncomeMinor),
+        incomeDay: incomeDay == null ? const Value.absent() : Value(incomeDay),
+        currency: currency == null ? const Value.absent() : Value(currency),
+      ),
+    );
+  }
+}
+
+class AccountRepository {
+  final AppDatabase db;
+  AccountRepository(this.db);
+
+  Stream<List<Account>> watchAll() =>
+      (db.select(db.accounts)..where((a) => a.isArchived.equals(false)))
+          .watch();
+
+  /// One-shot snapshot — used by editors (loan/expense sheets) that only
+  /// need what exists right now, without a live subscription.
+  Future<List<Account>> accountsOnce() =>
+      (db.select(db.accounts)
+            ..where((a) => a.isArchived.equals(false))
+            ..orderBy([(a) => OrderingTerm.asc(a.sortOrder)]))
+          .get();
+
+  Future<int> count() async {
+    final c = db.accounts.id.count();
+    final q = db.selectOnly(db.accounts)..addColumns([c]);
+    return (await q.getSingle()).read(c) ?? 0;
+  }
+
+  Future<int> create(AccountsCompanion entry) =>
+      db.into(db.accounts).insert(entry);
+}
+
+class CategoryRepository {
+  final AppDatabase db;
+  CategoryRepository(this.db);
+
+  Stream<List<Category>> watchAll({CategoryKind? kind}) {
+    final q = db.select(db.categories)
+      ..where((c) => c.isArchived.equals(false))
+      ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
+    if (kind != null) q.where((c) => c.kind.equalsValue(kind));
+    return q.watch();
+  }
+
+  /// One-shot variant of [watchAll] — used by the envelope picker, which
+  /// only needs a snapshot when the editor opens (and must not leave a live
+  /// stream subscription behind).
+  Future<List<Category>> expenseCategoriesOnce({CategoryKind? kind}) async {
+    final q = db.select(db.categories)
+      ..where((c) => c.isArchived.equals(false))
+      ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
+    if (kind != null) q.where((c) => c.kind.equalsValue(kind));
+    return q.get();
+  }
+
+  Future<int> count() async {
+    final c = db.categories.id.count();
+    final q = db.selectOnly(db.categories)..addColumns([c]);
+    return (await q.getSingle()).read(c) ?? 0;
+  }
+
+  Future<int> create(CategoriesCompanion entry) =>
+      db.into(db.categories).insert(entry);
+}
+
+class BudgetRepository {
+  final AppDatabase db;
+  BudgetRepository(this.db);
+
+  Future<Budget?> overallActive() {
+    final q = db.select(db.budgets)
+      ..where((b) => b.isActive.equals(true) & b.categoryId.isNull())
+      ..limit(1);
+    return q.getSingleOrNull();
+  }
+
+  Stream<List<Budget>> watchAll() =>
+      (db.select(db.budgets)..where((b) => b.isActive.equals(true))).watch();
+
+  /// Active budgets joined with their category (null for the overall row),
+  /// overall first, then envelopes in category sort order.
+  ///
+  /// A one-shot fetch: the budgets master stream re-runs this on every
+  /// `tableUpdates` tick, so a live `watch()` query here would just churn
+  /// extra stream subscriptions (and stalls under FakeAsync in widget tests).
+  Future<List<(Budget, Category?)>> activeWithCategoriesOnce() async {
+    final q = db.select(db.budgets).join([
+      leftOuterJoin(
+          db.categories, db.categories.id.equalsExp(db.budgets.categoryId)),
+    ]);
+    q.where(db.budgets.isActive.equals(true));
+    q.orderBy([
+      OrderingTerm.desc(db.budgets.categoryId.isNull()),
+      OrderingTerm.asc(db.categories.sortOrder),
+      OrderingTerm.asc(db.budgets.id),
+    ]);
+    final rows = await q.get();
+    return [
+      for (final r in rows)
+        (r.readTable(db.budgets), r.readTableOrNull(db.categories)),
+    ];
+  }
+
+  /// Sum of active per-category envelopes — the Home headline falls back to
+  /// this when no overall budget is set.
+  Future<int> sumActiveEnvelopes() async {
+    final sum = db.budgets.amountMinor.sum();
+    final q = db.selectOnly(db.budgets)..addColumns([sum]);
+    q.where(
+        db.budgets.isActive.equals(true) & db.budgets.categoryId.isNotNull());
+    return (await q.getSingle()).read(sum) ?? 0;
+  }
+
+  /// Creates the budget for [categoryId] (null = overall) or updates the
+  /// existing active one — one budget per target, never duplicates.
+  Future<void> upsert({
+    required int? categoryId,
+    required int amountMinor,
+    required bool rollover,
+  }) async {
+    final existing = await (db.select(db.budgets)
+          ..where((b) =>
+              b.isActive.equals(true) &
+              (categoryId == null
+                  ? b.categoryId.isNull()
+                  : b.categoryId.equals(categoryId))))
+        .get();
+    if (existing.isNotEmpty) {
+      await (db.update(db.budgets)..where((b) => b.id.equals(existing.first.id)))
+          .write(BudgetsCompanion(
+        amountMinor: Value(amountMinor),
+        rollover: Value(rollover),
+      ));
+      return;
+    }
+    await db.into(db.budgets).insert(BudgetsCompanion.insert(
+          categoryId: Value(categoryId),
+          amountMinor: amountMinor,
+          rollover: Value(rollover),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+        ));
+  }
+
+  /// Hard delete — budgets are tiny config rows and no transaction ever
+  /// references them, so undo simply re-inserts the same payload.
+  Future<void> deleteById(int id) =>
+      (db.delete(db.budgets)..where((b) => b.id.equals(id))).go();
+
+  /// Undo for [deleteById]: re-inserts a previously deleted row (new id).
+  Future<void> restoreRow(Budget b) =>
+      db.into(db.budgets).insert(b.toCompanion(true));
+}
+
+/// Loan view of one loan + its derived numbers (computed, not stored).
+class LoanSummary {
+  final Loan loan;
+
+  /// Principal still owed = original − settled principal parts (incl. extra).
+  final int outstandingMinor;
+
+  final int paidCount;
+  final int totalCount;
+  final int paidAmountMinor; // EMI parts + extras actually paid
+  final LoanInstallment? nextInstallment; // first unpaid, by seq
+
+  const LoanSummary({
+    required this.loan,
+    required this.outstandingMinor,
+    required this.paidCount,
+    required this.totalCount,
+    required this.paidAmountMinor,
+    required this.nextInstallment,
+  });
+
+  double get progressFraction =>
+      totalCount == 0 ? 0 : paidCount / totalCount;
+}
+
+class LoanRepository {
+  final AppDatabase db;
+  LoanRepository(this.db);
+
+  // ---------- reads ----------
+
+  /// All loans, newest first. A plain stream is fine: it backs the master
+  /// loans provider (never awaited inside a compute cycle).
+  Stream<List<Loan>> watchLoans() =>
+      (db.select(db.loans)..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
+          .watch();
+
+  /// One-shot fetch for compute cycles (mirrors the budget repository rule:
+  /// no live `watch()` queries opened per cycle — `tableUpdates` re-runs it).
+  Future<List<Loan>> loansOnce() =>
+      (db.select(db.loans)..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
+          .get();
+
+  Future<Loan?> loanById(int id) =>
+      (db.select(db.loans)..where((l) => l.id.equals(id))).getSingleOrNull();
+
+  /// One-shot: a loan's installments in schedule order.
+  Future<List<LoanInstallment>> installmentsOnce(int loanId) =>
+      (db.select(db.loanInstallments)
+            ..where((i) => i.loanId.equals(loanId))
+            ..orderBy([(i) => OrderingTerm.asc(i.seq)]))
+          .get();
+
+  /// Derived numbers for every loan in one pass (one query per table).
+  Future<List<LoanSummary>> summariesOnce(List<Loan> loans) async {
+    final out = <LoanSummary>[];
+    for (final loan in loans) {
+      out.add(await summaryOnce(loan));
+    }
+    return out;
+  }
+
+  Future<LoanSummary> summaryOnce(Loan loan) async {
+    final rows = await installmentsOnce(loan.id);
+    final paid = [for (final r in rows) if (r.status == InstallmentStatus.paid) r];
+    final unpaid = [for (final r in rows) if (r.status != InstallmentStatus.paid) r];
+    final settledPrincipal =
+        paid.fold<int>(0, (s, r) => s + r.principalPartMinor + r.extraPaidMinor);
+    final paidAmount =
+        paid.fold<int>(0, (s, r) => s + r.emiMinor + r.extraPaidMinor);
+    return LoanSummary(
+      loan: loan,
+      outstandingMinor: loan.principalMinor - settledPrincipal,
+      paidCount: paid.length,
+      totalCount: rows.length,
+      paidAmountMinor: paidAmount,
+      nextInstallment: unpaid.isEmpty ? null : unpaid.first,
+    );
+  }
+
+  // ---------- writes ----------
+
+  /// Creates a loan, auto-computes the EMI and writes the full schedule.
+  /// Returns the loan id.
+  Future<int> createLoan({
+    required String name,
+    required LoanType type,
+    required int principalMinor,
+    required double annualRatePct,
+    required RateKind rateKind,
+    required int tenureMonths,
+    required DateTime startDate,
+    required int dueDay,
+    int? accountId,
+    String? notes,
+    bool isDemo = false,
+  }) async {
+    final emi = LoanMath.emiMinor(
+      principalMinor: principalMinor,
+      annualRatePct: annualRatePct,
+      kind: rateKind,
+      tenureMonths: tenureMonths,
+    );
+    final id = await db.into(db.loans).insert(LoansCompanion.insert(
+          name: name,
+          type: type,
+          principalMinor: principalMinor,
+          annualRatePct: Value(annualRatePct),
+          rateKind: Value(rateKind),
+          tenureMonths: tenureMonths,
+          emiMinor: Value(emi),
+          startDate: AppDateKeys.of(startDate),
+          dueDay: Value(dueDay),
+          accountId: Value(accountId),
+          notes: Value(notes),
+          isDemo: Value(isDemo),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+        ));
+    final loan = await loanById(id);
+    await _writeSchedule(loan!, _firstDue(startDate, dueDay));
+    return id;
+  }
+
+  /// Edits a loan and regenerates every unpaid installment from the first
+  /// unpaid one (settled history is preserved as-is). The EMI is recomputed
+  /// from the **outstanding balance over the remaining months**, so the
+  /// schedule always lands within tenure. Returns the new EMI.
+  Future<int> updateLoan(
+    Loan loan, {
+    required String name,
+    required LoanType type,
+    required int principalMinor,
+    required double annualRatePct,
+    required RateKind rateKind,
+    required int tenureMonths,
+    required DateTime startDate,
+    required int dueDay,
+    int? accountId,
+    String? notes,
+  }) async {
+    final rows = await installmentsOnce(loan.id);
+    final unpaid = [
+      for (final r in rows) if (r.status != InstallmentStatus.paid) r,
+    ];
+    final paidCount = rows.length - unpaid.length;
+    final outstanding = principalMinor - _settledPrincipalMinor(rows);
+    final remaining = tenureMonths - paidCount;
+    final emi = unpaid.isEmpty
+        ? loan.emiMinor // everything settled — keep the historical EMI
+        : LoanMath.emiMinor(
+            principalMinor: outstanding,
+            annualRatePct: annualRatePct,
+            kind: rateKind,
+            tenureMonths: remaining > 0 ? remaining : 1,
+          );
+    await (db.update(db.loans)..where((l) => l.id.equals(loan.id))).write(
+      LoansCompanion(
+        name: Value(name),
+        type: Value(type),
+        principalMinor: Value(principalMinor),
+        annualRatePct: Value(annualRatePct),
+        rateKind: Value(rateKind),
+        tenureMonths: Value(tenureMonths),
+        emiMinor: Value(emi),
+        startDate: Value(AppDateKeys.of(startDate)),
+        dueDay: Value(dueDay),
+        accountId: Value(accountId),
+        notes: Value(notes),
+      ),
+    );
+    if (unpaid.isEmpty) return emi; // nothing to regenerate
+
+    final updated = (await loanById(loan.id))!;
+    final first = unpaid.first;
+    // Drop the whole unpaid tail (including any planned prepayment on the
+    // first unpaid row) and rebuild it from the new terms.
+    await (db.delete(db.loanInstallments)
+          ..where((i) =>
+              i.loanId.equals(loan.id) & i.seq.isBiggerOrEqualValue(first.seq)))
+        .go();
+    if (outstanding <= 0) {
+      await _closeIfSettled(updated);
+      return emi;
+    }
+    final firstDue = first.seq == 1
+        ? _firstDue(startDate, dueDay)
+        : _nextDue(DateTime.parse(first.dueDate), dueDay);
+    await _writeSchedule(updated, firstDue,
+        startSeq: first.seq,
+        balanceMinor: outstanding,
+        flatPrincipalMinor: outstanding,
+        flatTenureMonths: remaining > 0 ? remaining : 1);
+    return emi;
+  }
+
+  /// Marks an installment paid (today), optionally with an extra prepayment
+  /// on top of the EMI, and records an expense transaction when the loan has
+  /// an account. The unpaid tail is regenerated so the schedule stays exact.
+  Future<void> markPaid(
+    int loanId,
+    int seq, {
+    int extraMinor = 0,
+    bool isDemo = false,
+  }) async {
+    final loan = await loanById(loanId);
+    if (loan == null) return;
+    final rows = await installmentsOnce(loanId);
+    final row = rows.where((r) => r.seq == seq).firstOrNull;
+    if (row == null || row.status == InstallmentStatus.paid) return;
+    final now = DateTime.now();
+
+    await (db.update(db.loanInstallments)
+          ..where((i) => i.id.equals(row.id)))
+        .write(LoanInstallmentsCompanion(
+      status: Value(InstallmentStatus.paid),
+      paidOn: Value(AppDateKeys.of(now)),
+      extraPaidMinor: Value(row.extraPaidMinor + extraMinor),
+    ));
+
+    // The expense side of the EMI (EMI + any extra) — only when the loan is
+    // tied to an account (a friend loan tracked informally has none).
+    if (loan.accountId != null) {
+      final amount = row.emiMinor + row.extraPaidMinor + extraMinor;
+      final categoryId = await _emiCategoryId();
+      final txRepo = TransactionRepository(db);
+      await txRepo.insert(TransactionsCompanion.insert(
+        kind: TxKind.expense,
+        amountMinor: amount,
+        categoryId: Value(categoryId),
+        accountId: loan.accountId!,
+        dateKey: AppDateKeys.of(now),
+        occurredAt: now.millisecondsSinceEpoch,
+        note: Value('${loan.name} EMI #$seq'),
+        currency: 'INR',
+        loanId: Value(loan.id),
+        isDemo: Value(isDemo),
+        createdAt: now.millisecondsSinceEpoch,
+        updatedAt: now.millisecondsSinceEpoch,
+      ));
+    }
+
+    // Rebuild the tail beyond this row so the balance still lands on zero.
+    final settled = _settledPrincipalMinor(rows) +
+        row.principalPartMinor +
+        row.extraPaidMinor +
+        extraMinor;
+    final outstanding = loan.principalMinor - settled;
+    await (db.delete(db.loanInstallments)
+          ..where((i) =>
+              i.loanId.equals(loanId) & i.seq.isBiggerThanValue(seq)))
+        .go();
+    if (outstanding > 0) {
+      await _writeSchedule(
+        loan,
+        _nextDue(DateTime.parse(row.dueDate), loan.dueDay),
+        startSeq: seq + 1,
+        balanceMinor: outstanding,
+      );
+    } else {
+      await (db.update(db.loans)..where((l) => l.id.equals(loanId)))
+          .write(LoansCompanion(status: Value(LoanStatus.closed)));
+    }
+  }
+
+  /// Commits a prepayment against the **next unpaid** installment without
+  /// settling it: the row keeps its EMI (plus the recorded extra) and the
+  /// unpaid tail is regenerated shorter. Returns nothing; callers preview
+  /// with [LoanMath.prepay] first.
+  Future<void> applyPrepay(int loanId, int extraMinor) async {
+    if (extraMinor <= 0) return;
+    final loan = await loanById(loanId);
+    if (loan == null) return;
+    final rows = await installmentsOnce(loanId);
+    final unpaid = [
+      for (final r in rows) if (r.status != InstallmentStatus.paid) r,
+    ];
+    if (unpaid.isEmpty) return;
+    final next = unpaid.first;
+
+    // Balance as if this row (with the extra) were settled: the tail is
+    // rebuilt on that basis, so the schedule stays exact.
+    final settled = _settledPrincipalMinor(rows) +
+        next.principalPartMinor +
+        next.extraPaidMinor +
+        extraMinor;
+    final outstanding = loan.principalMinor - settled;
+
+    await (db.update(db.loanInstallments)..where((i) => i.id.equals(next.id)))
+        .write(
+            LoanInstallmentsCompanion(extraPaidMinor: Value(next.extraPaidMinor + extraMinor)));
+    await (db.delete(db.loanInstallments)
+          ..where((i) =>
+              i.loanId.equals(loanId) &
+              i.seq.isBiggerThanValue(next.seq)))
+        .go();
+    if (outstanding > 0) {
+      await _writeSchedule(
+        loan,
+        _nextDue(DateTime.parse(next.dueDate), loan.dueDay),
+        startSeq: next.seq + 1,
+        balanceMinor: outstanding,
+      );
+    }
+  }
+
+  /// Hard delete with cascade — undo restores loan + installments + marks
+  /// nothing (recorded EMI expense transactions are kept: they are history;
+  /// their loanId stamp is cleared so the foreign key lets the loan go).
+  Future<void> deleteLoan(int id) async {
+    await (db.update(db.transactions)..where((t) => t.loanId.equals(id)))
+        .write(const TransactionsCompanion(loanId: Value(null)));
+    await (db.delete(db.loanInstallments)
+          ..where((i) => i.loanId.equals(id)))
+        .go();
+    await (db.delete(db.loans)..where((l) => l.id.equals(id))).go();
+  }
+
+  /// Undo payload for [deleteLoan]: re-inserts the loan (fresh id) and its
+  /// installments pointing at the new id — no stale-id collisions when other
+  /// rows were created in between.
+  Future<void> restoreLoan(Loan loan, List<LoanInstallment> rows) async {
+    final newId = await db.into(db.loans).insert(LoansCompanion.insert(
+          name: loan.name,
+          type: loan.type,
+          principalMinor: loan.principalMinor,
+          annualRatePct: Value(loan.annualRatePct),
+          rateKind: Value(loan.rateKind),
+          tenureMonths: loan.tenureMonths,
+          emiMinor: Value(loan.emiMinor),
+          startDate: loan.startDate,
+          dueDay: Value(loan.dueDay),
+          accountId: Value(loan.accountId),
+          status: Value(loan.status),
+          notes: Value(loan.notes),
+          isDemo: Value(loan.isDemo),
+          createdAt: loan.createdAt,
+        ));
+    for (final r in rows) {
+      await db.into(db.loanInstallments).insert(
+            LoanInstallmentsCompanion.insert(
+              loanId: newId,
+              seq: r.seq,
+              dueDate: r.dueDate,
+              emiMinor: r.emiMinor,
+              principalPartMinor: r.principalPartMinor,
+              interestPartMinor: r.interestPartMinor,
+              extraPaidMinor: Value(r.extraPaidMinor),
+              status: Value(r.status),
+              paidOn: Value(r.paidOn),
+              isDemo: Value(r.isDemo),
+            ),
+          );
+    }
+  }
+
+  // ---------- internals ----------
+
+  int _settledPrincipalMinor(List<LoanInstallment> rows) =>
+      rows
+          .where((r) => r.status == InstallmentStatus.paid)
+          .fold<int>(0, (s, r) => s + r.principalPartMinor + r.extraPaidMinor);
+
+  /// The due date of the first EMI: the [dueDay] of the month **after** the
+  /// loan start month (a loan taken mid-month bills next month).
+  DateTime _firstDue(DateTime startDate, int dueDay) {
+    final next = AppDate.addMonths(
+        DateTime(startDate.year, startDate.month, 1), 1);
+    return DateTime(
+        next.year, next.month, dueDay.clamp(1, AppDate.daysInMonth(next.year, next.month)));
+  }
+
+  /// The next due date keeping the loan's [dueDay], clamped to short months.
+  DateTime _nextDue(DateTime current, int dueDay) {
+    final next = AppDate.addMonths(DateTime(current.year, current.month, 1), 1);
+    return DateTime(
+        next.year, next.month, dueDay.clamp(1, AppDate.daysInMonth(next.year, next.month)));
+  }
+
+  /// Writes the amortization rows starting at [startSeq] for [balanceMinor].
+  /// For flat loans the monthly interest comes from [flatPrincipalMinor] over
+  /// [flatTenureMonths] (defaults to the loan's own terms — a prepayment
+  /// shortens the tail without re-charging interest; a term edit re-computes).
+  Future<void> _writeSchedule(
+    Loan loan,
+    DateTime firstDue, {
+    int startSeq = 1,
+    int? balanceMinor,
+    int? flatPrincipalMinor,
+    int? flatTenureMonths,
+  }) async {
+    final rows = LoanMath.schedule(
+      balanceMinor: balanceMinor ?? loan.principalMinor,
+      annualRatePct: loan.annualRatePct,
+      kind: loan.rateKind,
+      emiMinor: loan.emiMinor,
+      firstDue: firstDue,
+      flatPrincipalMinor: flatPrincipalMinor ?? loan.principalMinor,
+      tenureMonths: flatTenureMonths ?? loan.tenureMonths,
+    );
+    var seq = startSeq;
+    for (final r in rows) {
+      await db.into(db.loanInstallments).insert(
+            LoanInstallmentsCompanion.insert(
+              loanId: loan.id,
+              seq: seq,
+              dueDate: AppDateKeys.of(r.due),
+              emiMinor: r.emiMinor,
+              principalPartMinor: r.principalPartMinor,
+              interestPartMinor: r.interestPartMinor,
+              isDemo: Value(loan.isDemo),
+            ),
+          );
+      seq++;
+    }
+  }
+
+  Future<void> _closeIfSettled(Loan loan) async {
+    final rows = await installmentsOnce(loan.id);
+    if (rows.isNotEmpty &&
+        rows.every((r) => r.status == InstallmentStatus.paid)) {
+      await (db.update(db.loans)..where((l) => l.id.equals(loan.id)))
+          .write(LoansCompanion(status: Value(LoanStatus.closed)));
+    }
+  }
+
+  /// The expense category for EMI payments ("EMI & Loans"), or null when the
+  /// user deleted it (transaction lands uncategorised instead).
+  Future<int?> _emiCategoryId() async {
+    final q = db.select(db.categories)
+      ..where((c) =>
+          c.name.equals('EMI & Loans') &
+          c.kind.equalsValue(CategoryKind.expense) &
+          c.isArchived.equals(false))
+      ..limit(1);
+    return (await q.getSingleOrNull())?.id;
+  }
+}
+
+/// Derived, never-stored numbers for one credit card.
+class CardSummary {
+  final CreditCard card;
+
+  /// Amount owed = card-account expenses − (income + bill payments in).
+  final int owedMinor;
+
+  final int limitMinor;
+
+  /// Spends in the open cycle (since the last statement date).
+  final int currentCycleSpendMinor;
+
+  /// Open cycle: the day after the last statement, through the next one.
+  final String cycleStartKey;
+  final String nextStatementKey;
+
+  /// Oldest unsettled statement (the bill to pay), or null when up to date.
+  final CardStatement? openBill;
+
+  /// Most recent materialized statement, or null on a brand-new card.
+  final CardStatement? lastStatement;
+
+  const CardSummary({
+    required this.card,
+    required this.owedMinor,
+    required this.limitMinor,
+    required this.currentCycleSpendMinor,
+    required this.cycleStartKey,
+    required this.nextStatementKey,
+    required this.openBill,
+    required this.lastStatement,
+  });
+
+  double get utilization =>
+      limitMinor <= 0 ? 0 : (owedMinor / limitMinor).clamp(0.0, 1.0);
+}
+
+class CardRepository {
+  final AppDatabase db;
+  CardRepository(this.db);
+
+  // ---------- reads ----------
+
+  Future<List<CreditCard>> cardsOnce() =>
+      (db.select(db.creditCards)
+            ..where((c) => c.isArchived.equals(false))
+            ..orderBy([(c) => OrderingTerm.desc(c.createdAt)]))
+          .get();
+
+  Future<CreditCard?> cardById(int id) =>
+      (db.select(db.creditCards)..where((c) => c.id.equals(id)))
+          .getSingleOrNull();
+
+  /// A card's statements oldest-first (one-shot, mirrors the loan rule).
+  Future<List<CardStatement>> statementsOnce(int cardId) =>
+      (db.select(db.cardStatements)
+            ..where((s) => s.cardId.equals(cardId))
+            ..orderBy([(s) => OrderingTerm.asc(s.cycleStart)]))
+          .get();
+
+  /// Amount owed on a card account: expenses increase it, income (refunds)
+  /// and transfers *into* the card (bill payments) reduce it. Transfers
+  /// out of the card (rare) increase it.
+  Future<int> owedOnce(int accountId) async {
+    final rows = await (db.select(db.transactions)
+          ..where((t) =>
+              t.deletedAt.isNull() &
+              (t.accountId.equals(accountId) |
+                  t.toAccountId.equals(accountId))))
+        .get();
+    var owed = 0;
+    for (final t in rows) {
+      switch (t.kind) {
+        case TxKind.expense:
+          if (t.accountId == accountId) owed += t.amountMinor;
+        case TxKind.income:
+          if (t.accountId == accountId) owed -= t.amountMinor;
+        case TxKind.transfer:
+          if (t.toAccountId == accountId) {
+            owed -= t.amountMinor; // bill payment in
+          } else if (t.accountId == accountId) {
+            owed += t.amountMinor; // money out of the card
+          }
+      }
+    }
+    return owed;
+  }
+
+  /// Σ expenses on an account in [startKey, endKey).
+  Future<int> spentInWindowOnce(
+      int accountId, String startKey, String endKey) async {
+    final sum = db.transactions.amountMinor.sum();
+    final q = db.selectOnly(db.transactions)..addColumns([sum]);
+    q.where(db.transactions.deletedAt.isNull() &
+        db.transactions.kind.equalsValue(TxKind.expense) &
+        db.transactions.accountId.equals(accountId) &
+        db.transactions.dateKey.isBiggerOrEqualValue(startKey) &
+        db.transactions.dateKey.isSmallerThanValue(endKey));
+    return (await q.getSingle()).read(sum) ?? 0;
+  }
+
+  /// Σ income (refunds/cashback) on an account in [startKey, endKey).
+  Future<int> incomeInWindowOnce(
+      int accountId, String startKey, String endKey) async {
+    final sum = db.transactions.amountMinor.sum();
+    final q = db.selectOnly(db.transactions)..addColumns([sum]);
+    q.where(db.transactions.deletedAt.isNull() &
+        db.transactions.kind.equalsValue(TxKind.income) &
+        db.transactions.accountId.equals(accountId) &
+        db.transactions.dateKey.isBiggerOrEqualValue(startKey) &
+        db.transactions.dateKey.isSmallerThanValue(endKey));
+    return (await q.getSingle()).read(sum) ?? 0;
+  }
+
+  /// Σ bill payments (transfers into the card) from [startKey] onwards —
+  /// the window stays open so late payments still settle the bill.
+  Future<List<Transaction>> paymentsSinceOnce(
+      int accountId, String startKey) async {
+    return (db.select(db.transactions)
+          ..where((t) =>
+              t.deletedAt.isNull() &
+              t.kind.equalsValue(TxKind.transfer) &
+              t.toAccountId.equals(accountId) &
+              t.dateKey.isBiggerOrEqualValue(startKey))
+          ..orderBy([(t) => OrderingTerm.asc(t.dateKey)]))
+        .get();
+  }
+
+  /// Transactions on the card account within [startKey, endKey), newest
+  /// first, with their category — the detail screen's cycle list.
+  Future<List<(Transaction, Category?)>> txnsInWindowOnce(
+      int accountId, String startKey, String endKey) async {
+    final q = db.select(db.transactions).join([
+      leftOuterJoin(
+          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+    ]);
+    q.where(db.transactions.deletedAt.isNull() &
+        db.transactions.dateKey.isBiggerOrEqualValue(startKey) &
+        db.transactions.dateKey.isSmallerThanValue(endKey) &
+        (db.transactions.accountId.equals(accountId) |
+            db.transactions.toAccountId.equals(accountId)));
+    q.orderBy([OrderingTerm.desc(db.transactions.occurredAt)]);
+    final rows = await q.get();
+    return [
+      for (final r in rows)
+        (r.readTable(db.transactions), r.readTableOrNull(db.categories)),
+    ];
+  }
+
+  /// Derived numbers for one card (statements must be refreshed first).
+  Future<CardSummary> summaryOnce(CreditCard card) async {
+    final now = AppDate.civil(DateTime.now());
+    final lastStmt =
+        CardMath.lastStatementDate(now, card.statementDay);
+    final cycleStart = lastStmt.add(const Duration(days: 1));
+    final nextStmt = CardMath.nextStatementDate(now, card.statementDay);
+    final owed = await owedOnce(card.accountId);
+    final spend = await spentInWindowOnce(
+        card.accountId, AppDateKeys.of(cycleStart), AppDateKeys.of(nextStmt));
+    final rows = await statementsOnce(card.id);
+    final unpaid = [for (final r in rows) if (!r.isPaid) r];
+    return CardSummary(
+      card: card,
+      owedMinor: owed,
+      limitMinor: card.limitMinor,
+      currentCycleSpendMinor: spend,
+      cycleStartKey: AppDateKeys.of(cycleStart),
+      nextStatementKey: AppDateKeys.of(nextStmt),
+      openBill: unpaid.isEmpty ? null : unpaid.first,
+      lastStatement: rows.isEmpty ? null : rows.last,
+    );
+  }
+
+  // ---------- writes ----------
+
+  /// Creates a card. [createdAt] lets the demo dataset backdate the row so
+  /// statement history exists on first open.
+  Future<int> createCard({
+    required String nickname,
+    required String bank,
+    required String last4,
+    required int limitMinor,
+    required int statementDay,
+    required int dueDay,
+    required int accountId,
+    bool isDemo = false,
+    DateTime? createdAt,
+  }) {
+    return db.into(db.creditCards).insert(CreditCardsCompanion.insert(
+          nickname: nickname,
+          bank: bank,
+          last4: last4,
+          limitMinor: Value(limitMinor),
+          statementDay: statementDay.clamp(1, 28),
+          dueDay: dueDay.clamp(1, 28),
+          accountId: accountId,
+          isDemo: Value(isDemo),
+          createdAt: (createdAt ?? DateTime.now()).millisecondsSinceEpoch,
+        ));
+  }
+
+  Future<void> updateCard(
+    CreditCard card, {
+    required String nickname,
+    required String bank,
+    required String last4,
+    required int limitMinor,
+    required int statementDay,
+    required int dueDay,
+    required int accountId,
+  }) async {
+    await (db.update(db.creditCards)..where((c) => c.id.equals(card.id)))
+        .write(CreditCardsCompanion(
+      nickname: Value(nickname),
+      bank: Value(bank),
+      last4: Value(last4),
+      limitMinor: Value(limitMinor),
+      statementDay: Value(statementDay.clamp(1, 28)),
+      dueDay: Value(dueDay.clamp(1, 28)),
+      accountId: Value(accountId),
+    ));
+    // A cycle-scheme change invalidates existing statements (their windows
+    // and due dates were derived from the old days) — drop them and let
+    // [refreshStatements] re-derive history from the ledger. Payments are
+    // re-applied oldest-bill-first, so settled bills come back consistent.
+    if (statementDay.clamp(1, 28) != card.statementDay ||
+        dueDay.clamp(1, 28) != card.dueDay) {
+      await (db.delete(db.cardStatements)..where((s) => s.cardId.equals(card.id)))
+          .go();
+    }
+    // Day changes can create or drop statements — regenerate.
+    final updated = await cardById(card.id);
+    if (updated != null) await refreshStatements(updated);
+  }
+
+  /// Hard delete with cascade; undo re-inserts card + statements (fresh
+  /// ids). Transactions stay (they are ledger history) — only their cardId
+  /// stamp is cleared so the foreign key lets the card go.
+  Future<void> deleteCard(int id) async {
+    await (db.update(db.transactions)..where((t) => t.cardId.equals(id)))
+        .write(const TransactionsCompanion(cardId: Value(null)));
+    await (db.delete(db.cardStatements)..where((s) => s.cardId.equals(id)))
+        .go();
+    await (db.delete(db.creditCards)..where((c) => c.id.equals(id))).go();
+  }
+
+  Future<void> restoreCard(
+      CreditCard card, List<CardStatement> statements) async {
+    final newId = await db.into(db.creditCards).insert(
+          CreditCardsCompanion.insert(
+            nickname: card.nickname,
+            bank: card.bank,
+            last4: card.last4,
+            limitMinor: Value(card.limitMinor),
+            statementDay: card.statementDay,
+            dueDay: card.dueDay,
+            accountId: card.accountId,
+            colorValue: Value(card.colorValue),
+            notes: Value(card.notes),
+            isDemo: Value(card.isDemo),
+            createdAt: card.createdAt,
+          ),
+        );
+    for (final s in statements) {
+      await db.into(db.cardStatements).insert(
+            CardStatementsCompanion.insert(
+              cardId: newId,
+              cycleStart: s.cycleStart,
+              cycleEnd: s.cycleEnd,
+              statementDate: s.statementDate,
+              dueDate: s.dueDate,
+              totalDueMinor: Value(s.totalDueMinor),
+              minDueMinor: Value(s.minDueMinor),
+              isPaid: Value(s.isPaid),
+              paidAmountMinor: Value(s.paidAmountMinor),
+              paidOn: Value(s.paidOn),
+              isDemo: Value(s.isDemo),
+            ),
+          );
+    }
+  }
+
+  /// Records a bill payment as a transfer into the card account and lets
+  /// [_settlePayments] apply it to the oldest unsettled statement.
+  Future<void> payBill(
+    CreditCard card,
+    int amountMinor,
+    int fromAccountId, {
+    bool isDemo = false,
+  }) async {
+    if (amountMinor <= 0) return;
+    final now = DateTime.now();
+    final txRepo = TransactionRepository(db);
+    await txRepo.insert(TransactionsCompanion.insert(
+      kind: TxKind.transfer,
+      amountMinor: amountMinor,
+      accountId: fromAccountId,
+      toAccountId: Value(card.accountId),
+      dateKey: AppDateKeys.of(now),
+      occurredAt: now.millisecondsSinceEpoch,
+      note: Value('${card.bank} bill payment'),
+      currency: 'INR',
+      cardId: Value(card.id),
+      isDemo: Value(isDemo),
+      createdAt: now.millisecondsSinceEpoch,
+      updatedAt: now.millisecondsSinceEpoch,
+    ));
+    await _settlePayments(card);
+  }
+
+  // ---------- statement generation ----------
+
+  /// Materializes missing statements back to the card's creation and
+  /// re-settles open bills against payments. Idempotent: it only writes
+  /// when something is actually missing or changed, so the master stream
+  /// can call it every cycle without a feedback loop.
+  Future<void> refreshStatements(CreditCard card) async {
+    final now = AppDate.civil(DateTime.now());
+    final todayKey = AppDateKeys.of(now);
+    final created =
+        AppDate.civil(DateTime.fromMillisecondsSinceEpoch(card.createdAt));
+    var stmt = CardMath.lastStatementDate(now, card.statementDay);
+    final firstStmt = CardMath.lastStatementDate(created, card.statementDay);
+    final existing = {
+      for (final s in await statementsOnce(card.id)) s.cycleStart: s,
+    };
+
+    // 1) Open bills (unpaid, due not passed) re-total — backdated entries
+    //    can still land in their cycle; once paid a statement is frozen.
+    for (final s in existing.values) {
+      if (s.isPaid || s.dueDate.compareTo(todayKey) < 0) continue;
+      final total = await _cycleTotal(card, s.cycleStart, s.cycleEnd);
+      final minDue = CardMath.minDueMinor(total);
+      if (total != s.totalDueMinor || minDue != s.minDueMinor) {
+        await (db.update(db.cardStatements)..where((x) => x.id.equals(s.id)))
+            .write(CardStatementsCompanion(
+          totalDueMinor: Value(total),
+          minDueMinor: Value(minDue),
+        ));
+      }
+    }
+
+    // 2) Materialize every missing statement since the card was created —
+    //    cycles with no activity are skipped entirely.
+    while (!stmt.isBefore(firstStmt)) {
+      final cycle =
+          CardMath.cycleForStatement(stmt, card.statementDay, card.dueDay);
+      final startKey = AppDateKeys.of(cycle.cycleStart);
+      final endKey = AppDateKeys.of(cycle.statementDate);
+      final row = existing[startKey];
+      if (row == null) {
+        final total = await _cycleTotal(card, startKey, endKey);
+        if (total > 0) {
+          final minDue = CardMath.minDueMinor(total);
+          await db.into(db.cardStatements).insert(
+                CardStatementsCompanion.insert(
+                  cardId: card.id,
+                  cycleStart: startKey,
+                  cycleEnd: endKey,
+                  statementDate: endKey,
+                  dueDate: AppDateKeys.of(cycle.dueDate),
+                  totalDueMinor: Value(total),
+                  minDueMinor: Value(minDue),
+                  isDemo: Value(card.isDemo),
+                ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+      }
+      stmt = CardMath.previousStatementDate(stmt, card.statementDay);
+    }
+
+    // 3) Apply every payment since the oldest statement, oldest bill
+    //    first — the same path [payBill] takes.
+    await _settlePayments(card);
+  }
+
+  /// totalDue = cycle spends − refunds, floored at zero. Bill payments do
+  /// NOT reduce a cycle's total (they settle bills instead).
+  Future<int> _cycleTotal(
+      CreditCard card, String startKey, String endKey) async {
+    // endKey is inclusive → window end is the next day.
+    final endExclusive = AppDateKeys.of(
+        AppDate.parseKey(endKey).add(const Duration(days: 1)));
+    final spend = await spentInWindowOnce(card.accountId, startKey, endExclusive);
+    final refunds =
+        await incomeInWindowOnce(card.accountId, startKey, endExclusive);
+    final total = spend - refunds;
+    return total > 0 ? total : 0;
+  }
+
+  /// Re-derives every statement's payment allocation **from zero**: all
+  /// payments (transfers into the card) since the oldest statement's date
+  /// are consumed oldest-bill-first, and one payment may spill across
+  /// several bills. Recomputing from scratch makes the result deterministic
+  /// and idempotent — repeated refreshes never double-count, and deleting
+  /// a payment self-heals the bills it used to settle.
+  Future<void> _settlePayments(CreditCard card) async {
+    final rows = await statementsOnce(card.id);
+    if (rows.isEmpty) return;
+    final payments =
+        await paymentsSinceOnce(card.accountId, rows.first.statementDate);
+    var pi = 0; // pool cursor
+    var carry = 0; // p.amountMinor − amount of payments[pi] already used
+    for (final s in rows) {
+      if (s.totalDueMinor <= 0) {
+        // Nothing was due (e.g. every spend refunded) — nothing to settle.
+        if (!s.isPaid || s.paidAmountMinor != 0) {
+          await (db.update(db.cardStatements)..where((x) => x.id.equals(s.id)))
+              .write(const CardStatementsCompanion(
+            paidAmountMinor: Value(0),
+            isPaid: Value(true),
+            paidOn: Value(null),
+          ));
+        }
+        continue;
+      }
+      if (pi >= payments.length) break;
+      var paid = 0;
+      String? paidOn;
+      var need = s.totalDueMinor;
+      while (need > 0 && pi < payments.length) {
+        final p = payments[pi];
+        final remaining = p.amountMinor - carry;
+        if (remaining <= 0) {
+          pi++; // defensive: skip exhausted entries
+          carry = 0;
+          continue;
+        }
+        final take = math.min(need, remaining);
+        paid += take;
+        need -= take;
+        paidOn = p.dateKey; // the completing payment marks the day
+        if (take == remaining) {
+          pi++; // payment fully consumed — the next bill starts on the next one
+          carry = 0;
+        } else {
+          carry += take; // bill satisfied mid-payment; the rest carries over
+        }
+      }
+      final isPaid = need <= 0;
+      if (isPaid != s.isPaid || paid != s.paidAmountMinor) {
+        await (db.update(db.cardStatements)..where((x) => x.id.equals(s.id)))
+            .write(CardStatementsCompanion(
+          paidAmountMinor: Value(paid),
+          isPaid: Value(isPaid),
+          paidOn: isPaid ? Value(paidOn ?? s.paidOn) : const Value(null),
+        ));
+      }
+      if (need > 0) break; // pool exhausted — later bills stay open
+    }
+  }
+}
+
+/// Reminders: CRUD plus the two state transitions the UI needs — mark
+/// handled (advance a repeating cycle or finish a one-off) and snooze.
+class ReminderRepository {
+  final AppDatabase db;
+  ReminderRepository(this.db);
+
+  // ---------- reads ----------
+
+  Stream<List<Reminder>> watchAll() => (db.select(db.reminders)
+        ..orderBy([
+          (r) => OrderingTerm.asc(r.dueDate),
+          (r) => OrderingTerm.asc(r.id),
+        ]))
+      .watch();
+
+  Future<List<Reminder>> allOnce() => (db.select(db.reminders)
+        ..orderBy([
+          (r) => OrderingTerm.asc(r.dueDate),
+          (r) => OrderingTerm.asc(r.id),
+        ]))
+      .get();
+
+  Future<Reminder?> byId(int id) =>
+      (db.select(db.reminders)..where((r) => r.id.equals(id)))
+          .getSingleOrNull();
+
+  // ---------- writes ----------
+
+  Future<int> create({
+    required String title,
+    required ReminderKind kind,
+    required DateTime dueDate,
+    int amountMinor = 0,
+    String dueTime = '09:00',
+    List<int> leads = const [1, 0],
+    RepeatKind repeat = RepeatKind.once,
+    String? linkType,
+    int? linkId,
+    bool isDemo = false,
+  }) async {
+    final row = await db.into(db.reminders).insertReturning(
+          RemindersCompanion.insert(
+            title: title.trim(),
+            kind: kind,
+            dueDate: AppDate.dateKey(dueDate),
+            amountMinor: Value(amountMinor),
+            dueTime: Value(dueTime),
+            leads: Value(ReminderMath.encodeLeads(leads)),
+            repeat: Value(repeat),
+            anchorDay: Value(dueDate.day),
+            linkType: Value(linkType),
+            linkId: Value(linkId),
+            isDemo: Value(isDemo),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    return row.id;
+  }
+
+  /// Overwrites every editable field (the editor sheet saves the whole form).
+  Future<void> updateFields({
+    required int id,
+    required String title,
+    required ReminderKind kind,
+    required DateTime dueDate,
+    required int amountMinor,
+    required String dueTime,
+    required List<int> leads,
+    required RepeatKind repeat,
+    required bool isActive,
+    String? linkType,
+    int? linkId,
+  }) {
+    return (db.update(db.reminders)..where((r) => r.id.equals(id)))
+        .write(RemindersCompanion(
+      title: Value(title.trim()),
+      kind: Value(kind),
+      dueDate: Value(AppDate.dateKey(dueDate)),
+      amountMinor: Value(amountMinor),
+      dueTime: Value(dueTime),
+      leads: Value(ReminderMath.encodeLeads(leads)),
+      repeat: Value(repeat),
+      anchorDay: Value(dueDate.day),
+      isActive: Value(isActive),
+      linkType: Value(linkType),
+      linkId: Value(linkId),
+    ));
+  }
+
+  /// Marks the current occurrence handled.
+  ///
+  /// * `once` → done forever (visible in the Done section, reopenable).
+  /// * `monthly` / `untilPaid` → advance `dueDate` to the next future cycle,
+  ///   keeping the user's anchor day (31 Jan → 28 Feb → 31 Mar).
+  Future<void> markHandled(int id, {DateTime? at}) async {
+    final r = await byId(id);
+    if (r == null) return;
+    final now = at ?? DateTime.now();
+
+    if (r.repeat == RepeatKind.once) {
+      await (db.update(db.reminders)..where((x) => x.id.equals(id)))
+          .write(RemindersCompanion(
+        isDone: const Value(true),
+        snoozeUntil: const Value(null),
+        lastFiredAt: Value(now.millisecondsSinceEpoch),
+      ));
+      return;
+    }
+
+    final anchor = r.anchorDay > 0
+        ? r.anchorDay
+        : ReminderMath.anchorDayOf(r.dueDate);
+    final next = ReminderMath.nextMonthlyAfter(
+      due: ReminderMath.parseDateKey(r.dueDate),
+      anchorDay: anchor,
+      today: now,
+    );
+    await (db.update(db.reminders)..where((x) => x.id.equals(id)))
+        .write(RemindersCompanion(
+      dueDate: Value(AppDate.dateKey(next)),
+      anchorDay: Value(anchor),
+      isDone: const Value(false),
+      snoozeUntil: const Value(null),
+      lastFiredAt: Value(now.millisecondsSinceEpoch),
+    ));
+  }
+
+  /// Restores a row exactly as it was (Undo after mark-handled/delete/edit).
+  Future<void> restore(Reminder r) {
+    return db.into(db.reminders).insert(
+          r,
+          mode: InsertMode.insertOrReplace,
+        );
+  }
+
+  Future<void> reopen(int id) {
+    return (db.update(db.reminders)..where((r) => r.id.equals(id)))
+        .write(const RemindersCompanion(
+      isDone: Value(false),
+      snoozeUntil: Value(null),
+    ));
+  }
+
+  Future<DateTime?> snooze(int id, Duration duration) async {
+    final until = DateTime.now().add(duration);
+    final changed = await (db.update(db.reminders)
+          ..where((r) => r.id.equals(id)))
+        .write(RemindersCompanion(
+      snoozeUntil: Value(until.millisecondsSinceEpoch),
+    ));
+    return changed == 0 ? null : until;
+  }
+
+  Future<void> clearSnooze(int id) {
+    return (db.update(db.reminders)..where((r) => r.id.equals(id)))
+        .write(const RemindersCompanion(snoozeUntil: Value(null)));
+  }
+
+  Future<void> delete(int id) =>
+      (db.delete(db.reminders)..where((r) => r.id.equals(id))).go();
+
+  Future<void> deleteDemoRows() =>
+      (db.delete(db.reminders)..where((r) => r.isDemo.equals(true))).go();
+}
