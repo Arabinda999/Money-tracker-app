@@ -14,7 +14,10 @@ class CsvMappingPreset {
   final int dateColumn;
 
   /// Column index for Type/Kind (Expense/Income/Transfer).
-  final int typeColumn;
+  final int? typeColumn;
+
+  /// Column index for DR/CR indicator (Debit/Credit, DR/CR).
+  final int? drCrColumn;
 
   /// Column index for Amount.
   final int amountColumn;
@@ -50,7 +53,8 @@ class CsvMappingPreset {
     required this.name,
     required this.key,
     required this.dateColumn,
-    required this.typeColumn,
+    this.typeColumn,
+    this.drCrColumn,
     required this.amountColumn,
     required this.accountColumn,
     this.categoryColumn,
@@ -68,6 +72,7 @@ class CsvMappingPreset {
         'key': key,
         'dateColumn': dateColumn,
         'typeColumn': typeColumn,
+        'drCrColumn': drCrColumn,
         'amountColumn': amountColumn,
         'accountColumn': accountColumn,
         'categoryColumn': categoryColumn,
@@ -84,7 +89,8 @@ class CsvMappingPreset {
         name: json['name'] as String,
         key: json['key'] as String,
         dateColumn: json['dateColumn'] as int,
-        typeColumn: json['typeColumn'] as int,
+        typeColumn: json['typeColumn'] as int?,
+        drCrColumn: json['drCrColumn'] as int?,
         amountColumn: json['amountColumn'] as int,
         accountColumn: json['accountColumn'] as int,
         categoryColumn: json['categoryColumn'] as int?,

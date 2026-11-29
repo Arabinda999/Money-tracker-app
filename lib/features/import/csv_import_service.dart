@@ -27,6 +27,7 @@ class CsvImportRow {
   final String dateKey;
   final String? note;
   final String? merchant;
+  final bool kindInferred; // true if kind was inferred from amount sign
 
   const CsvImportRow({
     required this.kind,
@@ -38,6 +39,7 @@ class CsvImportRow {
     this.categoryName,
     this.note,
     this.merchant,
+    this.kindInferred = false,
   });
 }
 
@@ -108,6 +110,7 @@ class CsvImportService {
     // Use preset column indices if provided, otherwise auto-detect from header
     int? dateCol;
     int? typeCol;
+    int? drCrCol; // DR/CR indicator column
     int? accountCol;
     int? amountCol;
     int? categoryCol;
@@ -118,6 +121,7 @@ class CsvImportService {
     if (preset != null) {
       dateCol = preset.dateColumn;
       typeCol = preset.typeColumn;
+      drCrCol = preset.drCrColumn;
       amountCol = preset.amountColumn;
       accountCol = preset.accountColumn;
       categoryCol = preset.categoryColumn;
@@ -136,15 +140,16 @@ class CsvImportService {
 
       dateCol = column(['date']);
       typeCol = column(['type', 'kind']);
+      drCrCol = column(['dr/cr', 'dr cr', 'drcr', 'dr', 'cr', 'debit/credit', 'debit credit', 'txn type', 'transaction type']);
       accountCol = column(['account', 'from account']);
       amountCol = column(['amount inr', 'amount']);
-      if (dateCol == null ||
-          typeCol == null ||
-          accountCol == null ||
-          amountCol == null) {
+      
+      // Type/Kind column is no longer required if we can infer from amount sign or DR/CR
+      final hasTypeInfo = typeCol != null || drCrCol != null;
+      if (dateCol == null || accountCol == null || amountCol == null || !hasTypeInfo) {
         throw const CsvImportException(
-          'This CSV needs Date, Type, Account and Amount (INR) columns. '
-          'Use the app\'s own CSV export so the columns match.',
+          'This CSV needs Date, Type, Account and Amount (INR) columns, '
+          'plus either Type/Kind or DR/CR column. Use the app\'s own CSV export so the columns match.',
         );
       }
       categoryCol = column(['category']);
@@ -228,8 +233,22 @@ class CsvImportService {
         addError(line, 'invalid date (use $dateFormat)');
         continue;
       }
-      final kind = _parseKind(_cell(raw, typeCol));
-      if (kind == null) {
+      final typeRaw = _cell(raw, typeCol);
+      var kind = _parseKind(typeRaw);
+      // If there's no Type column (typeCol is null) OR Type column exists but cell is empty,
+      // infer from amount sign / DR-CR indicator instead of requiring an explicit type.
+      if (kind == null && (typeCol == null || typeRaw.isEmpty)) {
+        final amountRaw = _cell(raw, amountCol);
+        final drCrRaw = _cell(raw, drCrCol);
+        final inferred = _inferKindFromAmount(amountRaw, drCrRaw);
+        if (inferred != null) {
+          kind = inferred;
+        } else {
+          addError(line, 'unknown type (use Expense, Income or Transfer)');
+          continue;
+        }
+      } else if (kind == null) {
+        // Type column has a value but it's unrecognized
         addError(line, 'unknown type (use Expense, Income or Transfer)');
         continue;
       }
@@ -531,6 +550,8 @@ class CsvImportService {
     return date;
   }
 
+  /// Parses an explicit kind from a Type/Kind column.
+  /// Returns null if the value is not recognized.
   static TxKind? _parseKind(String raw) {
     return switch (raw.trim().toLowerCase()) {
       'expense' => TxKind.expense,
@@ -538,6 +559,31 @@ class CsvImportService {
       'transfer' => TxKind.transfer,
       _ => null,
     };
+  }
+
+  /// Infers transaction kind from amount value and optional DR/CR indicator.
+  /// - If amount is negative -> Expense
+  /// - If amount is positive -> Income
+  /// - If drCrIndicator is "DR" or "Debit" -> Expense
+  /// - If drCrIndicator is "CR" or "Credit" -> Income
+  /// Returns null if kind cannot be determined.
+  static TxKind? _inferKindFromAmount(String amountRaw, String? drCrRaw) {
+    // First check DR/CR indicator if present
+    if (drCrRaw != null) {
+      final drCr = drCrRaw.trim().toLowerCase();
+      if (drCr == 'dr' || drCr == 'debit') return TxKind.expense;
+      if (drCr == 'cr' || drCr == 'credit') return TxKind.income;
+    }
+
+    // Check amount sign
+    final cleaned = amountRaw.replaceAll(RegExp(r'[^0-9.\-]'), '');
+    if (cleaned.startsWith('-')) return TxKind.expense;
+    
+    // Positive amount (no minus sign) -> Income
+    final value = double.tryParse(cleaned);
+    if (value != null && value > 0) return TxKind.income;
+
+    return null;
   }
 
   static int? _parseAmount(String raw) {
