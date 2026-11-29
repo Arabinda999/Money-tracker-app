@@ -810,6 +810,67 @@ CSV's columns once, then reuse that mapping forever.
 
 ---
 
+## Shipped: Voice entry v2 ✅
+
+**Audit rank:** #10 (P2) — **Schema:** none (reuses `Transactions`,
+`Categories`, `Accounts` and `QuickEntrySheet`)
+
+Speak a transaction and the app transcribes it **on the device**, parses the
+amount, kind, category and account, then shows a preview you can save in one tap
+or send to Quick Entry for edits.
+
+### What it does
+
+1. **Hands-free capture** — long-press the floating **+** button on any tab to
+   open Voice Entry. A pulsing mic shows the live state.
+2. **On-device recognition** — uses the platform speech recogniser
+   (`speech_to_text`). Recognition runs offline when an offline language pack is
+   installed (Android) or on-device recognition is available (iOS); the
+   transaction parsing is always local. Locale defaults to Indian English
+   (`en_IN`) and falls back to any available English locale.
+3. **Smart parsing** — understands common phrasings:
+   - `spent 250 on groceries via UPI` → expense ₹250, category **Groceries**,
+     account **UPI**
+   - `received 5000 salary` → income ₹5,000, category **Salary**
+   - `paid 1200 rent via HDFC` → expense ₹1,200, category **Rent**, account
+     **HDFC**
+   - `transfer 2000 to savings` → transfer ₹2,000, to account **Savings**
+   - Handles `₹`, `Rs`, `rupees`, Indian grouping (`1,250.50`) and bare amounts
+     (defaults to expense).
+4. **Review before save** — the preview shows the parsed kind, amount, category,
+   account and note. **Save** writes the transaction with `DataSource.voice`;
+   **Edit** opens the normal Quick Entry sheet prefilled with the same values.
+5. **Graceful degradation** — if no recogniser or language pack is available the
+   sheet explains how to enable it instead of failing silently.
+
+### Files
+
+| File | Purpose |
+|------|---------|
+| `lib/features/voice_entry/voice_entry_service.dart` | `SpeechToText` wrapper + pure-Dart `parseTransaction()` |
+| `lib/features/voice_entry/voice_entry_providers.dart` | Service/controller providers (Riverpod `Notifier`) |
+| `lib/features/voice_entry/voice_entry_sheet.dart` | Bottom sheet UI, live transcript, parsed preview, save/edit |
+| `lib/features/shell/app_shell.dart` | Long-press FAB → Voice Entry |
+| `lib/domain/models/enums.dart` | Appended `DataSource.voice` (index-stable) |
+| `android/app/src/main/AndroidManifest.xml` | `RECORD_AUDIO` + speech-service query |
+| `test/voice_entry_parser_test.dart` | 10 parser tests (expense, income, transfer, decimals, invalid input) |
+
+### Verification
+
+- `dart analyze` — 0 errors / 0 warnings (4 pre-existing infos elsewhere).
+- `flutter test` — all 482 tests pass (10 new).
+- `flutter build apk --debug` — builds successfully with the plugin.
+
+### Limitations
+
+- Recognition quality depends on the device recogniser and microphone; the
+  preview/Quick Entry step is always available for corrections.
+- Category/account matching is by name; unmatched names fall back to the first
+  matching category kind and the first account.
+- Amounts are parsed from spoken digits, not spelled-out words ("two fifty").
+
+---
+
 ## Phase 4 backlog (ranked)
 
 | Rank | Feature | Why it matters | Effort | Notes |
@@ -821,11 +882,11 @@ CSV's columns once, then reuse that mapping forever.
 | 5 | **Tax-saver dashboard (80C/80D/24b)** | Yearly planning | Medium | **Shipped ✅** — keyword rollups against statutory limits |
 | 6 | **Home-screen widgets** | Glanceable without unlock | Medium | **Shipped ✅** — native `AppWidgetProvider`, Dart-pushed JSON, privacy mask, pin shortcut |
 | 7 | **GST invoice scanner** | Business ITC claims | Very high | **Shipped ✅** — on-device ML Kit OCR + GSTIN/HSN/tax parser → Quick Entry. **Line-item hardening ✅** — tables, per-item HSN, taxable/exempt distinction, per-line tax rates. |
-| 8 | **Voice entry / Gold tracker / SIP tracker / family sync** | Nice-to-haves | High | P2 per the audit |
+| 8 | **Voice entry / Gold tracker / SIP tracker / family sync** | Nice-to-haves | High | **Voice entry ✅ shipped** — on-device speech recognition + smart parsing → Quick Entry. Gold/SIP/family sync remain P2 per the audit. |
 
 ### Recommended next slices
 
-1. **Voice entry / Gold tracker / SIP tracker / family sync** — audit P2 items.
+1. **Gold tracker / SIP tracker / family sync** — remaining audit P2 items.
 2. **Bank CSV kind inference** — derive Expense/Income from separate
    withdrawal/deposit columns so real bank exports need less manual mapping.
 

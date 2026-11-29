@@ -172,7 +172,7 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
 
 const _english = <String, String>{
   'appName': 'Arabinda Money',
-  'quickAddTooltip': 'Quick add (3 taps)',
+  'quickAddTooltip': 'Quick add (3 taps, long-press for voice)',
   'navHome': 'Home',
   'navTransactions': 'Txns',
   'navBudgets': 'Budgets',
@@ -288,7 +288,7 @@ const _english = <String, String>{
 };
 
 const _hindi = <String, String>{
-  'quickAddTooltip': 'तुरंत जोड़ें (3 टैप)',
+  'quickAddTooltip': 'तुरंत जोड़ें (3 टैप, देर तक दबाएँ आवाज़ के लिए)',
   'navHome': 'होम',
   'navTransactions': 'लेन-देन',
   'navBudgets': 'बजट',
@@ -404,7 +404,7 @@ const _hindi = <String, String>{
 };
 
 const _odia = <String, String>{
-  'quickAddTooltip': 'ଶୀଘ୍ର ଯୋଡ଼ନ୍ତୁ (୩ ଟ୍ୟାପ୍)',
+  'quickAddTooltip': 'ଶୀଘ୍ର ଯୋଡ଼ନ୍ତୁ (୩ ଟ୍ୟାପ୍, ସ୍ୱର ପାଇଁ ଦୀର୍ଘ ଦବାନ୍ତୁ)',
   'navHome': 'ହୋମ',
   'navTransactions': 'ଲେନଦେନ',
   'navBudgets': 'ବଜେଟ',

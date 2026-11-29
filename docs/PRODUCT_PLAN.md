@@ -244,7 +244,7 @@ private by design, speed-of-entry as the core principle.
 1. **Cloud backup & multi-device** (end-to-end encrypted; Google Drive + WebDAV).
 2. **UPI SMS auto-entry** with per-sender rules and a review queue (never auto-post silently).
 3. **Widgets & shortcuts**: home-screen Quick-Add widget, notification shortcut, Wear OS glance.
-4. **Voice entry v2**: offline STT with smart parsing ("spent 250 on groceries via UPI").
+4. **Voice entry v2**: offline STT with smart parsing ("spent 250 on groceries via UPI") — **shipped** via on-device `speech_to_text` + local parser → Quick Entry.
 5. **Net-worth & goals v2**: asset classes, SIP projections, FIRE-style calculators.
 6. **Shared/family mode**: two-way sync of budgets + bill splits via encrypted peer link.
 7. **Plaid-free India bank import**: statement PDF/CSV importers (HDFC/SBI/ICICI/Axis formats) — **shipped** as Phase 4 import + presets.

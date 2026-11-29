@@ -8,7 +8,7 @@ enum AccountType { cash, bank, upi, wallet, card, other }
 
 enum CategoryKind { expense, income }
 
-enum DataSource { manual, recurring, sms, import, split }
+enum DataSource { manual, recurring, sms, import, split, voice }
 
 enum Frequency { daily, weekly, monthly, yearly }
 

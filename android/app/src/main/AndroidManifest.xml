@@ -18,6 +18,13 @@
          user still reviews every draft before anything is saved.
          This is a restricted permission on Play Store (Google approval needed). -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Voice entry v2: speech recognition requires microphone and internet
+         (Android may use cloud fallback). Offline works when language pack is installed. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
         android:label="Arabinda Money"
@@ -108,6 +115,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Speech recognition service for voice entry v2 -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>

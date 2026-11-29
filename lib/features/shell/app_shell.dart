@@ -25,6 +25,7 @@ import '../reports/reports_screen.dart';
 import '../settings/theme_controller.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../transactions/transactions_screen.dart';
+import '../voice_entry/voice_entry_sheet.dart';
 import 'shell_providers.dart';
 
 /// Bottom navigation: Home, Transactions, Budgets, Loans & Cards, Reports.
@@ -61,6 +62,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     setState(() => _fabPressed = true);
     try {
       await QuickEntrySheet.show(context);
+    } finally {
+      if (mounted) setState(() => _fabPressed = false);
+    }
+  }
+
+  Future<void> _openVoiceEntry() async {
+    if (_fabPressed) return;
+    setState(() => _fabPressed = true);
+    try {
+      await showVoiceEntrySheet(context);
     } finally {
       if (mounted) setState(() => _fabPressed = false);
     }
@@ -246,13 +257,19 @@ class _AppShellState extends ConsumerState<AppShell> {
         duration:
             MediaQuery.of(context).disableAnimations ? Duration.zero : AppMotion.standard,
         curve: AppMotion.springCurve,
-        child: FloatingActionButton(
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            _openQuickEntry();
+        child: GestureDetector(
+          onLongPress: () {
+            HapticFeedback.heavyImpact();
+            _openVoiceEntry();
           },
-          tooltip: s.quickAddTooltip,
-          child: const Icon(Icons.add, size: 30),
+          child: FloatingActionButton(
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              _openQuickEntry();
+            },
+            tooltip: s.quickAddTooltip,
+            child: const Icon(Icons.add, size: 30),
+          ),
         ),
       ),
       bottomNavigationBar: NavigationBar(
