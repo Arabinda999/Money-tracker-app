@@ -17,6 +17,7 @@ class SettingsStore {
   static const _kLanguage = 'language_code'; // en|hi|or
   static const _kSmsAutoScan = 'sms_auto_scan';
   static const _kSmsBackgroundCapture = 'sms_background_capture';
+  static const _kDismissedRecurringPatterns = 'dismissed_recurring_patterns_v1';
 
   bool get onboarded => sp.getBool(_kOnboarded) ?? false;
   Future<void> setOnboarded(bool v) => sp.setBool(_kOnboarded, v);
@@ -51,6 +52,29 @@ class SettingsStore {
 
   String get languageCode => sp.getString(_kLanguage) ?? 'en';
   Future<void> setLanguageCode(String v) => sp.setString(_kLanguage, v);
+
+  /// Dismissed recurring patterns - stored as JSON list of pattern keys.
+  /// Pattern key format: "merchant|categoryId|amountMinor|frequency|interval"
+  List<String> get dismissedRecurringPatterns {
+    final json = sp.getString(_kDismissedRecurringPatterns);
+    if (json == null || json.isEmpty) return [];
+    try {
+      final list = json.split('|');
+      return list.where((s) => s.isNotEmpty).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> addDismissedRecurringPattern(String patternKey) async {
+    final current = dismissedRecurringPatterns.toSet();
+    current.add(patternKey);
+    await sp.setString(_kDismissedRecurringPatterns, current.join('|'));
+  }
+
+  Future<void> clearDismissedRecurringPatterns() async {
+    await sp.remove(_kDismissedRecurringPatterns);
+  }
 
   Future<void> resetAll() async {
     await sp.clear();
