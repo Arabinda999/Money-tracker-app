@@ -10,7 +10,12 @@ final voiceEntryServiceProvider = Provider<VoiceEntryService>((ref) {
 /// Provider for speech recognition availability.
 final speechAvailableProvider = FutureProvider<bool>((ref) async {
   final service = ref.read(voiceEntryServiceProvider);
-  return await service.initialize();
+  try {
+    return await service.initialize();
+  } catch (_) {
+    // No recogniser / missing plugin on this platform.
+    return false;
+  }
 });
 
 /// State for an active voice entry session.
