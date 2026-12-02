@@ -1,18 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// Localization policy (Sprint 2).
+///
+/// The Hindi and Odia tables below are complete for the translated shell
+/// (navigation, quick entry, app lock, recurring detection), but the rest of
+/// the app — reports, editors, Settings — is still hardcoded English. Exposing
+/// a language selector today would mix languages mid-app, which the audit
+/// judged worse than an honest English-only release.
+///
+/// Keep this `false` until translated surfaces cover >90% of user-visible
+/// strings; then flip it to `true` to re-enable the selector and locales.
+const bool kEnablePartialLocalization = false;
+
+/// Languages the app actually offers in its UI.
+const List<String> kOfferedLanguageCodes = kEnablePartialLocalization
+    ? ['en', 'hi', 'or']
+    : ['en'];
+
 /// Hand-written localization for the surfaces that matter most in daily use:
 /// navigation, quick entry, the app lock and Settings itself.
-///
-/// The rest of the app (reports, detailed editors) is still English in this
-/// release; the language sheet states that plainly instead of pretending the
-/// whole interface is translated.
 class AppStrings {
-  static const supportedLanguageCodes = ['en', 'hi', 'or'];
+  static const supportedLanguageCodes = kOfferedLanguageCodes;
 
   static const supportedLocales = [
     Locale('en'),
-    Locale('hi'),
-    Locale('or'),
+    if (kEnablePartialLocalization) ...[Locale('hi'), Locale('or')],
   ];
 
   static const delegate = _AppStringsDelegate();
@@ -25,10 +37,10 @@ class AppStrings {
       AppStrings(Localizations.localeOf(context).languageCode);
 
   Map<String, String> get _table => switch (languageCode) {
-        'hi' => _hindi,
-        'or' => _odia,
-        _ => _english,
-      };
+    'hi' => _hindi,
+    'or' => _odia,
+    _ => _english,
+  };
 
   String _t(String key) => _table[key] ?? _english[key] ?? key;
 
@@ -57,7 +69,8 @@ class AppStrings {
   String get save => _t('save');
   String get undo => _t('undo');
 
-  String saveIncome(String amount) => _t('saveIncome').replaceFirst('{amount}', amount);
+  String saveIncome(String amount) =>
+      _t('saveIncome').replaceFirst('{amount}', amount);
   String saveTransfer(String amount) =>
       _t('saveTransfer').replaceFirst('{amount}', amount);
   String saveExpense(String amount) =>
@@ -123,10 +136,9 @@ class AppStrings {
   String get name => _t('name');
   String get monthlyIncome => _t('monthlyIncome');
   String get monthStarts => _t('monthStarts');
-  String profileIncome(String amount, int day) =>
-      _t('profileIncome')
-          .replaceFirst('{amount}', amount)
-          .replaceFirst('{day}', '$day');
+  String profileIncome(String amount, int day) => _t(
+    'profileIncome',
+  ).replaceFirst('{amount}', amount).replaceFirst('{day}', '$day');
   String get settingsTooltip => _t('settingsTooltip');
   String get remindersTooltip => _t('remindersTooltip');
   String get privacyTooltip => _t('privacyTooltip');
@@ -139,11 +151,14 @@ class AppStrings {
   // Recurring detection
   String get recurringDetectionTitle => _t('recurringDetectionTitle');
   String get recurringDetectionEmptyTitle => _t('recurringDetectionEmptyTitle');
-  String get recurringDetectionEmptySubtitle => _t('recurringDetectionEmptySubtitle');
+  String get recurringDetectionEmptySubtitle =>
+      _t('recurringDetectionEmptySubtitle');
   String get recurringDetectionScanNow => _t('recurringDetectionScanNow');
   String get recurringDetectionError => _t('recurringDetectionError');
-  String get recurringDetectionCreateReminder => _t('recurringDetectionCreateReminder');
-  String get recurringDetectionNextOccurrences => _t('recurringDetectionNextOccurrences');
+  String get recurringDetectionCreateReminder =>
+      _t('recurringDetectionCreateReminder');
+  String get recurringDetectionNextOccurrences =>
+      _t('recurringDetectionNextOccurrences');
   String get dismiss => _t('dismiss');
   String get retry => _t('retry');
   String get refresh => _t('refresh');
@@ -215,10 +230,10 @@ const _english = <String, String>{
   'forgotPinTitle': 'Forgot your PIN?',
   'forgotPinBody':
       'The PIN protects an encryption key held by Android and cannot be '
-          'recovered. The only way back in is to erase every transaction, '
-          'account and setting on this phone, then start fresh.\n\n'
-          'If you made an encrypted backup, you can restore it after setting '
-          'up the app again — you will need its passphrase.',
+      'recovered. The only way back in is to erase every transaction, '
+      'account and setting on this phone, then start fresh.\n\n'
+      'If you made an encrypted backup, you can restore it after setting '
+      'up the app again — you will need its passphrase.',
   'eraseEverything': 'Erase everything and reset',
   'backToPin': 'Back to PIN',
   'resetFailed': 'Could not reset: {error}',
@@ -239,8 +254,8 @@ const _english = <String, String>{
   'languageSheetTitle': 'App language',
   'languageBetaNote':
       'Hindi and Odia currently cover the main navigation, quick entry, the '
-          'lock screen and this Settings page. Other screens remain in '
-          'English for now.',
+      'lock screen and this Settings page. Other screens remain in '
+      'English for now.',
   'demoData': 'Demo data',
   'demoDataSubtitle':
       'Adds ₹-realistic sample transactions to try charts & reports',
@@ -255,7 +270,7 @@ const _english = <String, String>{
   'deleteEverythingTitle': 'Delete all my data?',
   'deleteEverythingBody':
       'Every transaction, account, loan, card and setting on this device will '
-          'be erased permanently. This cannot be undone.',
+      'be erased permanently. This cannot be undone.',
   'cancel': 'Cancel',
   'deleteEverything': 'Delete everything',
   'editProfile': 'Edit profile',
@@ -332,10 +347,10 @@ const _hindi = <String, String>{
   'forgotPinTitle': 'अपना PIN भूल गए?',
   'forgotPinBody':
       'PIN एक एन्क्रिप्शन कुंजी की सुरक्षा करता है जो Android के पास रहती है '
-          'और बहाल नहीं की जा सकती। वापस आने का एकमात्र तरीका इस फ़ोन का हर '
-          'लेन-देन, खाता और सेटिंग हमेशा के लिए मिटाकर नई शुरुआत करना है।\n\n'
-          'यदि आपने एन्क्रिप्टेड बैकअप बनाया है, तो ऐप फिर से सेट करने के बाद '
-          'उसे बहाल कर सकते हैं — उसका पासफ़्रेज़ चाहिए होगा।',
+      'और बहाल नहीं की जा सकती। वापस आने का एकमात्र तरीका इस फ़ोन का हर '
+      'लेन-देन, खाता और सेटिंग हमेशा के लिए मिटाकर नई शुरुआत करना है।\n\n'
+      'यदि आपने एन्क्रिप्टेड बैकअप बनाया है, तो ऐप फिर से सेट करने के बाद '
+      'उसे बहाल कर सकते हैं — उसका पासफ़्रेज़ चाहिए होगा।',
   'eraseEverything': 'सब कुछ मिटाकर रीसेट करें',
   'backToPin': 'PIN पर वापस',
   'resetFailed': 'रीसेट नहीं हो सका: {error}',
@@ -356,10 +371,9 @@ const _hindi = <String, String>{
   'languageSheetTitle': 'ऐप की भाषा',
   'languageBetaNote':
       'हिन्दी और उड़िया अभी मुख्य नेविगेशन, तुरंत प्रविष्टि, लॉक स्क्रीन और '
-          'इस सेटिंग्स पृष्ठ को कवर करते हैं। बाकी स्क्रीन अभी अंग्रेज़ी में हैं।',
+      'इस सेटिंग्स पृष्ठ को कवर करते हैं। बाकी स्क्रीन अभी अंग्रेज़ी में हैं।',
   'demoData': 'डेमो डेटा',
-  'demoDataSubtitle':
-      'चार्ट और रिपोर्ट आज़माने के लिए नमूना लेन-देन जोड़ता है',
+  'demoDataSubtitle': 'चार्ट और रिपोर्ट आज़माने के लिए नमूना लेन-देन जोड़ता है',
   'exportCsvPdf': 'CSV / PDF निर्यात करें',
   'exportSubtitle': 'मासिक, वार्षिक या सर्वकालिक विवरण',
   'encryptedBackup': 'एन्क्रिप्टेड बैकअप',
@@ -372,7 +386,7 @@ const _hindi = <String, String>{
   'deleteEverythingTitle': 'मेरा सारा डेटा हटाएँ?',
   'deleteEverythingBody':
       'इस डिवाइस का हर लेन-देन, खाता, लोन, कार्ड और सेटिंग हमेशा के लिए मिट '
-          'जाएगा। इसे वापस नहीं लाया जा सकता।',
+      'जाएगा। इसे वापस नहीं लाया जा सकता।',
   'cancel': 'रद्द करें',
   'deleteEverything': 'सब कुछ हटाएँ',
   'editProfile': 'प्रोफ़ाइल संपादित करें',
@@ -449,10 +463,10 @@ const _odia = <String, String>{
   'forgotPinTitle': 'ଆପଣଙ୍କ PIN ଭୁଲିଗଲା?',
   'forgotPinBody':
       'PIN ଏକ ଏନକ୍ରିପ୍ଶନ ଚାବିକୁ ସୁରକ୍ଷା ଦିଏ ଯାହା Android ପାଖରେ ରହେ ଏବଂ '
-          'ପୁନଃପ୍ରାପ୍ତ ହୋଇପାରିବ ନାହିଁ। ଫେରିବାର ଏକମାତ୍ର ଉପାୟ ହେଲା ଏହି ଫୋନର '
-          'ସମସ୍ତ ଲେନଦେନ, ଖାତା ଓ ସେଟିଂ ଚିରକାଳ ପାଇଁ ଲିଭାଇ ନୂଆ ଆରମ୍ଭ କରିବା।\n\n'
-          'ଯଦି ଆପଣ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ତିଆରି କରିଛନ୍ତି, ତେବେ ଆପ୍ ପୁଣି ସେଟ୍ '
-          'କରିବା ପରେ ତାହା ପୁନଃସ୍ଥାପିତ କରିପାରିବେ — ଏହାର ପାସଫ୍ରେଜ୍ ଆବଶ୍ୟକ ହେବ।',
+      'ପୁନଃପ୍ରାପ୍ତ ହୋଇପାରିବ ନାହିଁ। ଫେରିବାର ଏକମାତ୍ର ଉପାୟ ହେଲା ଏହି ଫୋନର '
+      'ସମସ୍ତ ଲେନଦେନ, ଖାତା ଓ ସେଟିଂ ଚିରକାଳ ପାଇଁ ଲିଭାଇ ନୂଆ ଆରମ୍ଭ କରିବା।\n\n'
+      'ଯଦି ଆପଣ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ତିଆରି କରିଛନ୍ତି, ତେବେ ଆପ୍ ପୁଣି ସେଟ୍ '
+      'କରିବା ପରେ ତାହା ପୁନଃସ୍ଥାପିତ କରିପାରିବେ — ଏହାର ପାସଫ୍ରେଜ୍ ଆବଶ୍ୟକ ହେବ।',
   'eraseEverything': 'ସବୁ ଲିଭାଇ ରିସେଟ୍ କରନ୍ତୁ',
   'backToPin': 'PIN କୁ ଫେରନ୍ତୁ',
   'resetFailed': 'ରିସେଟ୍ ହୋଇପାରିଲା ନାହିଁ: {error}',
@@ -473,10 +487,9 @@ const _odia = <String, String>{
   'languageSheetTitle': 'ଆପ୍ ଭାଷା',
   'languageBetaNote':
       'ହିନ୍ଦୀ ଓ ଓଡ଼ିଆ ଏବେ ମୁଖ୍ୟ ନାଭିଗେସନ୍, ଶୀଘ୍ର ଏଣ୍ଟ୍ରି, ଲକ୍ ସ୍କ୍ରିନ୍ ଓ ଏହି '
-          'ସେଟିଂସ୍ ପୃଷ୍ଠାକୁ କଭର କରେ। ଅନ୍ୟ ସ୍କ୍ରିନ୍ ଏବେ ଇଂରାଜୀରେ ରହିଛି।',
+      'ସେଟିଂସ୍ ପୃଷ୍ଠାକୁ କଭର କରେ। ଅନ୍ୟ ସ୍କ୍ରିନ୍ ଏବେ ଇଂରାଜୀରେ ରହିଛି।',
   'demoData': 'ଡେମୋ ଡାଟା',
-  'demoDataSubtitle':
-      'ଚାର୍ଟ ଓ ରିପୋର୍ଟ ଚେଷ୍ଟା କରିବାକୁ ନମୁନା ଲେନଦେନ ଯୋଡ଼େ',
+  'demoDataSubtitle': 'ଚାର୍ଟ ଓ ରିପୋର୍ଟ ଚେଷ୍ଟା କରିବାକୁ ନମୁନା ଲେନଦେନ ଯୋଡ଼େ',
   'exportCsvPdf': 'CSV / PDF ଏକ୍ସପୋର୍ଟ',
   'exportSubtitle': 'ମାସିକ, ବାର୍ଷିକ କିମ୍ବା ସର୍ବକାଳୀନ ବିବରଣୀ',
   'encryptedBackup': 'ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍',
@@ -489,7 +502,7 @@ const _odia = <String, String>{
   'deleteEverythingTitle': 'ମୋର ସବୁ ଡାଟା ଡିଲିଟ୍ କରିବେ?',
   'deleteEverythingBody':
       'ଏହି ଡିଭାଇସର ପ୍ରତ୍ୟେକ ଲେନଦେନ, ଖାତା, ଲୋନ, କାର୍ଡ ଓ ସେଟିଂ ଚିରକାଳ ପାଇଁ '
-          'ଲିଭିଯିବ। ଏହା ଫେରାଇ ଅଣାଯାଇପାରିବ ନାହିଁ।',
+      'ଲିଭିଯିବ। ଏହା ଫେରାଇ ଅଣାଯାଇପାରିବ ନାହିଁ।',
   'cancel': 'ବାତିଲ୍',
   'deleteEverything': 'ସବୁ ଡିଲିଟ୍ କରନ୍ତୁ',
   'editProfile': 'ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ',
