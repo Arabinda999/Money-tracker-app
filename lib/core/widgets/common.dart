@@ -2,23 +2,27 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Big emoji-in-circle empty state used across screens.
+/// Big empty state used across screens. Pass [icon] for a themeable Material
+/// symbol, or [emoji] for content where an emoji is intentional.
 class EmptyState extends StatelessWidget {
-  final String emoji;
+  final String? emoji;
+  final IconData? icon;
   final String title;
   final String message;
   final Widget? action;
   const EmptyState({
     super.key,
-    required this.emoji,
+    this.emoji,
+    this.icon,
     required this.title,
     required this.message,
     this.action,
-  });
+  }) : assert(emoji != null || icon != null, 'Provide emoji or icon');
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -33,24 +37,22 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 44)),
+              child: icon != null
+                  ? Icon(icon, size: 44, color: palette.gold)
+                  : Text(emoji!, style: const TextStyle(fontSize: 44)),
             ),
             const SizedBox(height: 20),
             Text(
               title,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                height: 1.4,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant, height: 1.4),
               textAlign: TextAlign.center,
             ),
             if (action != null) ...[const SizedBox(height: 20), action!],
@@ -76,9 +78,9 @@ class SectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           ?trailing,
@@ -101,24 +103,26 @@ class ProgressRing extends StatelessWidget {
     this.stroke = 9,
   });
 
-  Color _color(ColorScheme scheme) {
-    if (fraction >= 1) return AppColors.danger;
-    if (fraction >= 0.8) return AppColors.warning;
+  Color _color(ColorScheme scheme, AppPalette palette) {
+    if (fraction >= 1) return palette.danger;
+    if (fraction >= 0.8) return palette.warning;
     if (fraction >= 0.5) return scheme.primary;
-    return AppColors.success;
+    return palette.success;
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final clamped = fraction.clamp(0.0, 1.0);
-    final pct = (fraction * 100).round();    return SizedBox(
+    final pct = (fraction * 100).round();
+    return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
         painter: _RingPainter(
           fraction: clamped,
-          color: _color(scheme),
+          color: _color(scheme, palette),
           track: scheme.surfaceContainerHighest,
           stroke: stroke,
         ),
@@ -128,7 +132,9 @@ class ProgressRing extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: size * 0.19,
-              color: fraction > 0 ? _color(scheme) : scheme.onSurfaceVariant,
+              color: fraction > 0
+                  ? _color(scheme, palette)
+                  : scheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -165,7 +171,13 @@ class _RingPainter extends CustomPainter {
       ..color = color;
     const startAngle = -3.141592653589793 / 2; // top
     canvas.drawArc(arcRect, 0, 6.283185307179586, false, trackPaint);
-    canvas.drawArc(arcRect, startAngle, 6.283185307179586 * fraction, false, paint);
+    canvas.drawArc(
+      arcRect,
+      startAngle,
+      6.283185307179586 * fraction,
+      false,
+      paint,
+    );
   }
 
   @override

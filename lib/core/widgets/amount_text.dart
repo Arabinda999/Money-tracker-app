@@ -27,17 +27,25 @@ class AmountText extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final privacy = ref.watch(themeControllerProvider).privacyMode;
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     Color? color;
     if (colored) {
-      color = minor >= 0 ? AppColors.success : scheme.onSurface;
+      color = minor >= 0 ? palette.success : scheme.onSurface;
     }
     final text = privacy
         ? '${withSymbol ? "₹" : ""}••••'
-        : Money.inr(minor,
-            decimals: decimals, withSymbol: withSymbol, withSign: withSign);
+        : Money.inr(
+            minor,
+            decimals: decimals,
+            withSymbol: withSymbol,
+            withSign: withSign,
+          );
     return Text(
       text,
-      style: (style ?? const TextStyle()).copyWith(color: color),
+      style: (style ?? const TextStyle()).copyWith(
+        color: color,
+        fontFeatures: AppType.moneyFeatures,
+      ),
     );
   }
 }

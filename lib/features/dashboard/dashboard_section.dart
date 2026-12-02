@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,8 +57,10 @@ class _DemoChip extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return ActionChip(
       avatar: Icon(Icons.science_outlined, size: 17, color: scheme.primary),
-      label: const Text('Demo data',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+      label: const Text(
+        'Demo data',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      ),
       visualDensity: VisualDensity.compact,
       onPressed: () async {
         final messenger = ScaffoldMessenger.of(context);
@@ -167,14 +170,20 @@ class _DashCard extends ConsumerWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Text('Income ',
-                      style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12.5)),
+                  Text(
+                    'Income ',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12.5,
+                    ),
+                  ),
                   AmountText(
                     d.incomeMinor,
                     colored: true,
                     style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w700),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -207,6 +216,7 @@ class _TrendPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final prevWord = switch (d.period) {
       DashPeriod.today => 'yesterday',
       DashPeriod.week => 'last week',
@@ -228,7 +238,7 @@ class _TrendPill extends StatelessWidget {
         final pct = (diff / d.prevSpentMinor * 100).round().abs();
         final up = diff > 0;
         // Spending more is bad (red); spending less is good (green).
-        color = up ? AppColors.danger : AppColors.success;
+        color = up ? palette.danger : palette.success;
         icon = up ? Icons.trending_up : Icons.trending_down;
         text = '$pct% vs $prevWord';
       }
@@ -291,16 +301,19 @@ class _NoSpend extends ConsumerWidget {
                 final messenger = ScaffoldMessenger.of(context);
                 await ref.read(demoServiceProvider).load();
                 showSnack(
-                    messenger, snack('Demo data loaded — explore the charts!'));
+                  messenger,
+                  snack('Demo data loaded — explore the charts!'),
+                );
               },
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 visualDensity: VisualDensity.compact,
               ),
               icon: const Icon(Icons.science_outlined, size: 16),
-              label: const Text('Try demo',
-                  style:
-                      TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              label: const Text(
+                'Try demo',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ],
@@ -324,15 +337,21 @@ class _DonutChart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
 
     final top = d.byCategory.take(5).toList();
-    final otherValue =
-        d.byCategory.skip(5).fold<int>(0, (sum, c) => sum + c.totalMinor);
+    final otherValue = d.byCategory
+        .skip(5)
+        .fold<int>(0, (sum, c) => sum + c.totalMinor);
 
+    var fallbackIndex = 0;
     final slices = <_Slice>[
       for (final c in top)
         _Slice(
-          Color(c.category?.colorValue ?? 0xFF9E9E9E),
+          Color(
+            c.category?.colorValue ??
+                palette.chart[fallbackIndex++ % palette.chart.length].value,
+          ),
           c.totalMinor,
           c.category?.name ?? 'Uncategorised',
         ),
@@ -359,11 +378,13 @@ class _DonutChart extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 1),
-                  Text('spent',
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 10.5,
-                      )),
+                  Text(
+                    'spent',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 10.5,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -381,8 +402,10 @@ class _DonutChart extends ConsumerWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration:
-                            BoxDecoration(color: s.color, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: s.color,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                       const SizedBox(width: 7),
                       Expanded(
@@ -391,7 +414,9 @@ class _DonutChart extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 11.5, fontWeight: FontWeight.w600),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       Text(
@@ -422,27 +447,43 @@ class _DonutPainter extends CustomPainter {
     final total = slices.fold<int>(0, (s, x) => s + x.value);
     if (total <= 0) return;
 
-    const stroke = 20.0;
-    final rect = Offset(stroke / 2, stroke / 2) &
+    const stroke = AppChart.donutStroke;
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
 
-    const gap = 0.045; // ~2.6° between slices (0 when there's only one)
+    final gap = AppChart.sliceGap; // ~2.6° between slices (0 for one slice)
     final useGap = slices.length > 1 ? gap : 0.0;
     var start = -math.pi / 2;
     for (final s in slices) {
       final sweep = s.value / total * 2 * math.pi;
       paint.color = s.color;
-      canvas.drawArc(rect, start + useGap / 2, math.max(0.0, sweep - useGap),
-          false, paint);
+      canvas.drawArc(
+        rect,
+        start + useGap / 2,
+        math.max(0.0, sweep - useGap),
+        false,
+        paint,
+      );
       start += sweep;
     }
   }
 
   @override
-  bool shouldRepaint(_DonutPainter old) => true;
+  bool shouldRepaint(_DonutPainter old) {
+    if (old.slices.length != slices.length) return true;
+    for (var i = 0; i < slices.length; i++) {
+      final a = old.slices[i];
+      final b = slices[i];
+      if (a.color != b.color || a.value != b.value || a.label != b.label) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 class _BarsColors {
@@ -453,11 +494,11 @@ class _BarsColors {
   const _BarsColors(this.bar, this.highlight, this.baseline, this.label);
 
   factory _BarsColors.from(ColorScheme scheme) => _BarsColors(
-        scheme.surfaceContainerHighest,
-        scheme.primary,
-        scheme.outlineVariant,
-        scheme.onSurfaceVariant,
-      );
+    scheme.surfaceContainerHighest,
+    scheme.primary,
+    scheme.outlineVariant,
+    scheme.onSurfaceVariant,
+  );
 }
 
 /// Zero-filled daily bars; today's bar highlighted in the scheme primary.
@@ -496,7 +537,7 @@ class _BarsPainter extends CustomPainter {
       Offset(size.width, baseY - 0.5),
       Paint()
         ..color = colors.baseline
-        ..strokeWidth = 1,
+        ..strokeWidth = AppChart.baselineWidth,
     );
 
     for (var i = 0; i < n; i++) {
@@ -507,39 +548,66 @@ class _BarsPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           Rect.fromLTWH(cx - barW / 2, baseY - h, barW, h),
-          topLeft: const Radius.circular(4),
-          topRight: const Radius.circular(4),
+          topLeft: const Radius.circular(AppChart.barRadius),
+          topRight: const Radius.circular(AppChart.barRadius),
         ),
         Paint()..color = i == highlight ? colors.highlight : colors.bar,
       );
       // Amount above the bar — only when bars are wide enough to matter.
       if (!maskAmounts && n <= 8) {
-        _text(canvas, Money.compact(v, withSymbol: false), colors.label, 9.5,
-            Offset(cx, baseY - h - 4), true);
+        _text(
+          canvas,
+          Money.compact(v, withSymbol: false),
+          colors.label,
+          AppChart.labelSize - 1.5,
+          Offset(cx, baseY - h - 4),
+          true,
+        );
       }
     }
 
     // Scale hint for long windows.
     if (n > 8 && maxV > 0 && !maskAmounts) {
-      _text(canvas, 'peak ${Money.compact(maxV)}', colors.label, 9.5,
-          Offset(size.width, _topPad - 12), false);
+      _text(
+        canvas,
+        'peak ${Money.compact(maxV)}',
+        colors.label,
+        AppChart.labelSize - 1.5,
+        Offset(size.width, _topPad - 12),
+        false,
+      );
     }
 
     // X labels.
     for (var i = 0; i < n; i++) {
       if (labelEvery == 0 || i % labelEvery != 0) continue;
-      _text(canvas, labels[i], colors.label, 9.5,
-          Offset(slot * i + slot / 2, size.height), true);
+      _text(
+        canvas,
+        labels[i],
+        colors.label,
+        AppChart.labelSize - 1.5,
+        Offset(slot * i + slot / 2, size.height),
+        true,
+      );
     }
   }
 
-  void _text(Canvas canvas, String s, Color color, double fontSize, Offset at,
-      bool centerAlign) {
+  void _text(
+    Canvas canvas,
+    String s,
+    Color color,
+    double fontSize,
+    Offset at,
+    bool centerAlign,
+  ) {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
         style: TextStyle(
-            color: color, fontSize: fontSize, fontWeight: FontWeight.w600),
+          color: color,
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -548,7 +616,16 @@ class _BarsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BarsPainter old) => true;
+  bool shouldRepaint(_BarsPainter old) =>
+      !listEquals(old.values, values) ||
+      !listEquals(old.labels, labels) ||
+      old.labelEvery != labelEvery ||
+      old.highlight != highlight ||
+      old.maskAmounts != maskAmounts ||
+      old.colors.bar != colors.bar ||
+      old.colors.highlight != colors.highlight ||
+      old.colors.baseline != colors.baseline ||
+      old.colors.label != colors.label;
 }
 
 class _DailyBars extends ConsumerWidget {
@@ -575,12 +652,14 @@ class _DailyBars extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Daily spend',
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            )),
+        Text(
+          'Daily spend',
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         SizedBox(
           height: 118,
@@ -609,18 +688,21 @@ class _TopCategories extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final top = d.byCategory.take(5).toList();
     final maxTotal = top.isEmpty ? 1 : top.first.totalMinor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Top categories',
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            )),
+        Text(
+          'Top categories',
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 4),
         for (final c in top)
           Padding(
@@ -637,8 +719,10 @@ class _TopCategories extends ConsumerWidget {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: Text(c.category?.emoji ?? '❔',
-                          style: const TextStyle(fontSize: 15)),
+                      child: Text(
+                        c.category?.emoji ?? '❔',
+                        style: const TextStyle(fontSize: 15),
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -647,14 +731,18 @@ class _TopCategories extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 13.5, fontWeight: FontWeight.w600),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     AmountText(
                       c.totalMinor,
                       style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w700),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -668,9 +756,18 @@ class _TopCategories extends ConsumerWidget {
                       children: [
                         Container(color: scheme.surfaceContainerHighest),
                         FractionallySizedBox(
-                          widthFactor: (c.totalMinor / maxTotal).clamp(0.02, 1.0),
+                          widthFactor: (c.totalMinor / maxTotal).clamp(
+                            0.02,
+                            1.0,
+                          ),
                           child: Container(
-                            color: Color(c.category?.colorValue ?? 0xFF9E9E9E),
+                            color: Color(
+                              c.category?.colorValue ??
+                                  palette
+                                      .chart[top.indexOf(c) %
+                                          palette.chart.length]
+                                      .value,
+                            ),
                           ),
                         ),
                       ],
@@ -699,27 +796,34 @@ class _Insights extends ConsumerWidget {
         ? Text('—', style: TextStyle(color: scheme.onSurfaceVariant))
         : Row(
             children: [
-              Text(biggest.category?.emoji ?? '❔',
-                  style: const TextStyle(fontSize: 17)),
+              Text(
+                biggest.category?.emoji ?? '❔',
+                style: const TextStyle(fontSize: 17),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      biggest.tx.note ?? biggest.category?.name ?? 'Uncategorised',
+                      biggest.tx.note ??
+                          biggest.category?.name ??
+                          'Uncategorised',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     AmountText(
                       biggest.tx.amountMinor,
                       style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ],
                 ),
@@ -738,28 +842,38 @@ class _Insights extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-              child: _MiniCard(label: 'Biggest expense', child: biggestBody)),
+            child: _MiniCard(label: 'Biggest expense', child: biggestBody),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: _MiniCard(
               label: 'Busiest day',
               child: busiestLabel == null
-                  ? Text('—',
+                  ? Text(
+                      '—',
                       style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12.5))
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12.5,
+                      ),
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(busiestLabel,
-                            style: const TextStyle(
-                                fontSize: 12.5, fontWeight: FontWeight.w700)),
+                        Text(
+                          busiestLabel,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         AmountText(
                           d.busiestMinor,
                           style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                          ),
                         ),
                       ],
                     ),

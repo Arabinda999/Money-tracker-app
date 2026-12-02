@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:arabinda_money/core/theme/app_theme.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/features/gold/gold_providers.dart';
 import 'package:arabinda_money/features/gold/gold_screen.dart';
@@ -25,7 +26,10 @@ void main() {
           dbProvider.overrideWithValue(db),
           prefsProvider.overrideWithValue(prefs),
         ],
-        child: const MaterialApp(home: GoldScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(const Color(0xFF5B63F3)),
+          home: const GoldScreen(),
+        ),
       ),
     );
     // Avoid pumpAndSettle here: the initial loading spinner animates forever
@@ -74,7 +78,10 @@ void main() {
           dbProvider.overrideWithValue(db),
           prefsProvider.overrideWithValue(prefs),
         ],
-        child: const MaterialApp(home: GoldScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(const Color(0xFF5B63F3)),
+          home: const GoldScreen(),
+        ),
       ),
     );
     await tester.pump();

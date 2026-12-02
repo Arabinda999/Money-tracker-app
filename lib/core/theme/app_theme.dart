@@ -55,23 +55,137 @@ const accentOptions = <AccentOption>[
   AccentOption('Violet', Color(0xFF8B5CF6)),
 ];
 
-/// Shared semantic colors (state colours that should not shift with theme).
+/// Shared semantic colors. These light-theme values are kept for older call
+/// sites; new code should prefer [AppPalette.of] so dark mode stays AA.
 class AppColors {
   AppColors._();
-  static const success = Color(0xFF2E9E6B);
-  static const warning = Color(0xFFF5A524);
-  static const danger = Color(0xFFE5484D);
+  static const success = Color(0xFF177A4F);
+  static const warning = Color(0xFF8A5A00);
+  static const danger = Color(0xFFC62B32);
+  static const gold = Color(0xFF8A6508);
+}
+
+/// Theme-aware semantic + chart colours.
+///
+/// Registered as a [ThemeExtension] in [AppTheme._base], so every screen can
+/// read the correct light/dark value with `AppPalette.of(context)` instead of
+/// hard-coding `Colors.red/green/amber`.
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  final Color success;
+  final Color danger;
+  final Color warning;
+  final Color gold;
+
+  /// Categorical chart colours. Always pair a colour with a label or pattern.
+  final List<Color> chart;
+
+  const AppPalette({
+    required this.success,
+    required this.danger,
+    required this.warning,
+    required this.gold,
+    required this.chart,
+  });
+
+  static const light = AppPalette(
+    success: Color(0xFF177A4F),
+    danger: Color(0xFFC62B32),
+    warning: Color(0xFF8A5A00),
+    gold: Color(0xFF8A6508),
+    chart: [
+      Color(0xFF5B63F3),
+      Color(0xFFE05780),
+      Color(0xFF0E9BD8),
+      Color(0xFFF0742A),
+      Color(0xFF8B5CF6),
+      Color(0xFF177A4F),
+    ],
+  );
+
+  static const dark = AppPalette(
+    success: Color(0xFF3DDC97),
+    danger: Color(0xFFFF6B70),
+    warning: Color(0xFFF5C451),
+    gold: Color(0xFFE8C15A),
+    chart: [
+      Color(0xFF9AA0FF),
+      Color(0xFFFF8FAB),
+      Color(0xFF62C9F2),
+      Color(0xFFFFA45E),
+      Color(0xFFC4A6FF),
+      Color(0xFF6FE3AE),
+    ],
+  );
+
+  /// Falls back to the light palette when a widget is built outside a theme
+  /// (for example a golden test with a bare `Directionality`).
+  static AppPalette of(BuildContext context) =>
+      Theme.of(context).extension<AppPalette>() ?? light;
+
+  @override
+  AppPalette copyWith({
+    Color? success,
+    Color? danger,
+    Color? warning,
+    Color? gold,
+    List<Color>? chart,
+  }) {
+    return AppPalette(
+      success: success ?? this.success,
+      danger: danger ?? this.danger,
+      warning: warning ?? this.warning,
+      gold: gold ?? this.gold,
+      chart: chart ?? this.chart,
+    );
+  }
+
+  @override
+  AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
+    if (other is! AppPalette) return this;
+    return AppPalette(
+      success: Color.lerp(success, other.success, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      gold: Color.lerp(gold, other.gold, t)!,
+      chart: [
+        for (var i = 0; i < chart.length; i++)
+          Color.lerp(chart[i], other.chart[i % other.chart.length], t)!,
+      ],
+    );
+  }
+}
+
+/// Shared chart geometry so every custom painter looks like one system.
+class AppChart {
+  AppChart._();
+  static const lineWidth = 2.0;
+  static const areaFill = 0.12;
+  static const barRadius = 4.0;
+  static const labelSize = 11.0;
+  static const baselineWidth = 1.0;
+  static const donutStroke = 20.0;
+  static const sliceGap = 0.045;
+}
+
+/// Type tokens. Money uses tabular figures so columns line up.
+class AppType {
+  AppType._();
+  static const moneyFeatures = <FontFeature>[FontFeature.tabularFigures()];
 }
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData light(Color seed) => _base(
-        ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
-      );
+    ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
+  );
 
   static ThemeData dark(Color seed, {required bool amoled}) {
-    final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Brightness.dark,
+    );
     if (!amoled) return _base(scheme);
     // AMOLED: true-black surfaces with a whisper of elevation tint.
     final black = scheme.copyWith(
@@ -92,6 +206,11 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
+      extensions: [
+        scheme.brightness == Brightness.dark
+            ? AppPalette.dark
+            : AppPalette.light,
+      ],
       splashFactory: InkRipple.splashFactory,
       pageTransitionsTheme: AppMotion.pageTransitions,
       appBarTheme: AppBarTheme(
@@ -140,12 +259,17 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
@@ -160,17 +284,23 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      listTileTheme: ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: radius)),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: radius),
+      ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: radius)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: radius),
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: BorderSide(color: scheme.outlineVariant),
       ),
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant.withValues(alpha: 0.5),
+      ),
     );
   }
 }

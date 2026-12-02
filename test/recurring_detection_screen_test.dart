@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:arabinda_money/core/theme/app_theme.dart';
 import 'package:arabinda_money/data/db/app_database.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/data/repositories/transaction_repository.dart';
@@ -39,32 +40,42 @@ void main() {
     for (var i = 0; i < 4; i++) {
       int m = anchorMonth - i;
       int y = anchorYear;
-      while (m < 1) { m += 12; y -= 1; }
+      while (m < 1) {
+        m += 12;
+        y -= 1;
+      }
       final date = DateTime(y, m, 1);
-      await txRepo.insert(TransactionsCompanion.insert(
-        kind: TxKind.expense,
-        amountMinor: 99900, // ₹999
-        categoryId: Value(categoryId),
-        accountId: accountId,
-        dateKey: AppDateKeys.of(date),
-        occurredAt: date.millisecondsSinceEpoch,
-        merchant: const Value('Netflix'),
-        currency: 'INR',
-        createdAt: date.millisecondsSinceEpoch,
-        updatedAt: date.millisecondsSinceEpoch,
-      ));
+      await txRepo.insert(
+        TransactionsCompanion.insert(
+          kind: TxKind.expense,
+          amountMinor: 99900, // ₹999
+          categoryId: Value(categoryId),
+          accountId: accountId,
+          dateKey: AppDateKeys.of(date),
+          occurredAt: date.millisecondsSinceEpoch,
+          merchant: const Value('Netflix'),
+          currency: 'INR',
+          createdAt: date.millisecondsSinceEpoch,
+          updatedAt: date.millisecondsSinceEpoch,
+        ),
+      );
     }
   }
 
   Future<void> pumpScreen(WidgetTester tester) async {
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        dbProvider.overrideWithValue(db),
-        prefsProvider.overrideWithValue(prefs),
-      ],
-      child: const MaterialApp(home: RecurringDetectionScreen()),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          prefsProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(const Color(0xFF5B63F3)),
+          home: const RecurringDetectionScreen(),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pumpAndSettle(const Duration(milliseconds: 500));
   }
@@ -83,8 +94,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('displays a detected monthly pattern with details',
-      (tester) async {
+  testWidgets('displays a detected monthly pattern with details', (
+    tester,
+  ) async {
     await addMonthlyNetflix();
 
     await pumpScreen(tester);

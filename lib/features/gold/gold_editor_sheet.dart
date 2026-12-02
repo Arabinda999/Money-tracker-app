@@ -53,7 +53,8 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
     if (widget.holding != null) {
       final h = widget.holding!;
       _gramsController.text = h.grams.toString();
-      _priceController.text = (h.purchasePricePerGramMinor / 100).toStringAsFixed(0);
+      _priceController.text = (h.purchasePricePerGramMinor / 100)
+          .toStringAsFixed(0);
       _makingController.text = (h.makingChargesMinor / 100).toStringAsFixed(0);
       _vendorController.text = h.vendor ?? '';
       _notesController.text = h.notes ?? '';
@@ -76,6 +77,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final isEdit = widget.holding != null;
 
     return DraggableScrollableSheet(
@@ -109,7 +111,9 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                   Text(
                     isEdit ? 'Edit Gold Holding' : 'Add Gold Holding',
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const Spacer(),
                   IconButton(
@@ -153,12 +157,14 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                         prefixIcon: Icon(Icons.monitor_weight_outlined),
                         helperText: 'e.g., 10.5',
                       ),
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
                         final grams = double.tryParse(v);
-                        if (grams == null || grams <= 0) return 'Enter valid weight';
+                        if (grams == null || grams <= 0)
+                          return 'Enter valid weight';
                         return null;
                       },
                     ),
@@ -177,7 +183,8 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
                         final price = double.tryParse(v);
-                        if (price == null || price <= 0) return 'Enter valid price';
+                        if (price == null || price <= 0)
+                          return 'Enter valid price';
                         return null;
                       },
                     ),
@@ -239,7 +246,8 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                       purity: _purity,
                       grams: double.tryParse(_gramsController.text) ?? 0,
                       pricePerGram: double.tryParse(_priceController.text) ?? 0,
-                      makingCharges: double.tryParse(_makingController.text) ?? 0,
+                      makingCharges:
+                          double.tryParse(_makingController.text) ?? 0,
                     ),
                     const SizedBox(height: 24),
 
@@ -253,9 +261,11 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                               icon: const Icon(Icons.delete_outline),
                               label: const Text('Delete'),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.danger,
-                                side: BorderSide(color: AppColors.danger),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                foregroundColor: palette.danger,
+                                side: BorderSide(color: palette.danger),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                             ),
                           ),
@@ -268,11 +278,14 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                                 ? const SizedBox(
                                     width: 18,
                                     height: 18,
-                                    child:
-                                        CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
                                   )
                                 : const Icon(Icons.save_outlined),
-                            label: Text(isEdit ? 'Save changes' : 'Add holding'),
+                            label: Text(
+                              isEdit ? 'Save changes' : 'Add holding',
+                            ),
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
@@ -297,8 +310,10 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
     setState(() => _isLoading = true);
 
     final grams = double.parse(_gramsController.text);
-    final pricePerGramMinor = (double.parse(_priceController.text) * 100).round();
-    final makingChargesMinor = (double.parse(_makingController.text) * 100).round();
+    final pricePerGramMinor = (double.parse(_priceController.text) * 100)
+        .round();
+    final makingChargesMinor = (double.parse(_makingController.text) * 100)
+        .round();
 
     final holding = GoldHolding(
       id: widget.holding?.id ?? 0,
@@ -314,7 +329,8 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
       soldDateKey: widget.holding?.soldDateKey,
       soldPricePerGramMinor: widget.holding?.soldPricePerGramMinor,
       isDemo: false,
-      createdAt: widget.holding?.createdAt ?? DateTime.now().millisecondsSinceEpoch,
+      createdAt:
+          widget.holding?.createdAt ?? DateTime.now().millisecondsSinceEpoch,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
     );
 
@@ -333,10 +349,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
       }
     } catch (e) {
       if (mounted) {
-        showSnack(
-          ScaffoldMessenger.of(context),
-          snack('Error: $e'),
-        );
+        showSnack(ScaffoldMessenger.of(context), snack('Error: $e'));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -344,6 +357,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
   }
 
   Future<void> _delete() async {
+    final palette = AppPalette.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -356,7 +370,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            style: FilledButton.styleFrom(backgroundColor: palette.danger),
             child: const Text('Delete'),
           ),
         ],
@@ -367,10 +381,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
       await ref.read(goldControllerProvider).deleteHolding(widget.holding!.id);
       if (mounted) {
         Navigator.pop(context);
-        showSnack(
-          ScaffoldMessenger.of(context),
-          snack('Holding deleted'),
-        );
+        showSnack(ScaffoldMessenger.of(context), snack('Holding deleted'));
       }
     }
   }
@@ -421,19 +432,21 @@ class _PuritySelector extends StatelessWidget {
   final GoldPurity value;
   final ValueChanged<GoldPurity> onChanged;
 
-  const _PuritySelector({
-    required this.value,
-    required this.onChanged,
-  });
+  const _PuritySelector({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    Color colorOf(GoldPurity p) => _purityColor(p, scheme, palette);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Purity', style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+        Text(
+          'Purity',
+          style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -444,14 +457,14 @@ class _PuritySelector extends StatelessWidget {
               label: Text(_purityLabel(p)),
               selected: isSelected,
               onSelected: (_) => onChanged(p),
-              selectedColor: _purityColor(p).withAlpha(40),
-              checkmarkColor: _purityColor(p),
+              selectedColor: colorOf(p).withAlpha(40),
+              checkmarkColor: colorOf(p),
               labelStyle: TextStyle(
-                color: isSelected ? _purityColor(p) : scheme.onSurface,
+                color: isSelected ? colorOf(p) : scheme.onSurface,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
               side: BorderSide(
-                color: isSelected ? _purityColor(p) : scheme.outlineVariant,
+                color: isSelected ? colorOf(p) : scheme.outlineVariant,
                 width: isSelected ? 2 : 1,
               ),
             );
@@ -472,14 +485,14 @@ class _PuritySelector extends StatelessWidget {
     }
   }
 
-  Color _purityColor(GoldPurity p) {
+  Color _purityColor(GoldPurity p, ColorScheme scheme, AppPalette palette) {
     switch (p) {
       case GoldPurity.k18:
-        return Colors.orange;
+        return Color.lerp(palette.gold, scheme.onSurface, 0.45)!;
       case GoldPurity.k22:
-        return Colors.amber;
+        return Color.lerp(palette.gold, scheme.onSurface, 0.2)!;
       case GoldPurity.k24:
-        return Colors.yellow[700]!;
+        return palette.gold;
     }
   }
 }
@@ -568,14 +581,18 @@ class _PreviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Preview',
-              style: TextStyle(
-                  color: scheme.onPrimaryContainer,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Preview',
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 8),
           _PreviewRow(
-            label: 'Gold value (${grams}g × ₹${pricePerGram.toStringAsFixed(0)})',
+            label:
+                'Gold value (${grams}g × ₹${pricePerGram.toStringAsFixed(0)})',
             value: pricePerGram * grams,
             scheme: scheme,
           ),
@@ -636,12 +653,14 @@ class _PreviewRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: TextStyle(
-                color: scheme.onPrimaryContainer.withAlpha(isTotal ? 255 : 180),
-                fontSize: isTotal ? 14 : 12.5,
-                fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
-              )),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer.withAlpha(isTotal ? 255 : 180),
+              fontSize: isTotal ? 14 : 12.5,
+              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
           AmountText(
             (value * 100).round(),
             style: TextStyle(

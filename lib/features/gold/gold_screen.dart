@@ -80,7 +80,7 @@ class GoldScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 24),
                   child: EmptyState(
-                    emoji: '🪙',
+                    icon: Icons.diamond_outlined,
                     title: 'No gold holdings yet',
                     message:
                         'Track your gold jewellery, coins, and bars. Value is computed from the 24K rate you set — the app works fully offline.',
@@ -355,6 +355,7 @@ class _StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -377,7 +378,7 @@ class _StatChip extends StatelessWidget {
             AmountText(
               value,
               style: TextStyle(
-                color: isPositive ? AppColors.success : AppColors.danger,
+                color: isPositive ? palette.success : palette.danger,
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
@@ -386,7 +387,7 @@ class _StatChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isPositive ? AppColors.success : AppColors.danger,
+                color: isPositive ? palette.success : palette.danger,
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
@@ -406,6 +407,7 @@ class _HoldingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final rate = ref.watch(goldRateProvider);
     final valuation = GoldValuation(
       holding: holding,
@@ -435,13 +437,18 @@ class _HoldingCard extends ConsumerWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: _purityColor(holding.purity).withAlpha(40),
+                      color: _purityColor(
+                        holding.purity,
+                        scheme,
+                        palette,
+                      ).withAlpha(40),
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      _purityEmoji(holding.purity),
-                      style: const TextStyle(fontSize: 17),
+                    child: Icon(
+                      _purityIcon(holding.purity),
+                      size: 19,
+                      color: _purityColor(holding.purity, scheme, palette),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -467,13 +474,19 @@ class _HoldingCard extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 color: _purityColor(
                                   holding.purity,
+                                  scheme,
+                                  palette,
                                 ).withAlpha(40),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 '${holding.grams}g',
                                 style: TextStyle(
-                                  color: _purityColor(holding.purity),
+                                  color: _purityColor(
+                                    holding.purity,
+                                    scheme,
+                                    palette,
+                                  ),
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -526,17 +539,20 @@ class _HoldingCard extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [
                             Icon(
                               Icons.delete_outline,
                               size: 18,
-                              color: Colors.red,
+                              color: palette.danger,
                             ),
-                            SizedBox(width: 8),
-                            Text('Delete', style: TextStyle(color: Colors.red)),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Delete',
+                              style: TextStyle(color: palette.danger),
+                            ),
                           ],
                         ),
                       ),
@@ -590,7 +606,7 @@ class _HoldingCard extends ConsumerWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: isPositive ? AppColors.success : AppColors.danger,
+                      color: isPositive ? palette.success : palette.danger,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -598,7 +614,7 @@ class _HoldingCard extends ConsumerWidget {
                   Text(
                     'P&L ${isPositive ? '+' : ''}${(valuation.pnlPct).toStringAsFixed(1)}%',
                     style: TextStyle(
-                      color: isPositive ? AppColors.success : AppColors.danger,
+                      color: isPositive ? palette.success : palette.danger,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -607,7 +623,7 @@ class _HoldingCard extends ConsumerWidget {
                   AmountText(
                     valuation.pnlMinor,
                     style: TextStyle(
-                      color: isPositive ? AppColors.success : AppColors.danger,
+                      color: isPositive ? palette.success : palette.danger,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -635,29 +651,35 @@ class _HoldingCard extends ConsumerWidget {
     );
   }
 
-  Color _purityColor(GoldPurity purity) {
+  Color _purityColor(
+    GoldPurity purity,
+    ColorScheme scheme,
+    AppPalette palette,
+  ) {
+    // Monochrome gold shades: deeper for lower purity, brightest for 24K.
     switch (purity) {
       case GoldPurity.k18:
-        return Colors.orange;
+        return Color.lerp(palette.gold, scheme.onSurface, 0.45)!;
       case GoldPurity.k22:
-        return Colors.amber;
+        return Color.lerp(palette.gold, scheme.onSurface, 0.2)!;
       case GoldPurity.k24:
-        return Colors.yellow[700]!;
+        return palette.gold;
     }
   }
 
-  String _purityEmoji(GoldPurity purity) {
+  IconData _purityIcon(GoldPurity purity) {
     switch (purity) {
       case GoldPurity.k18:
-        return '🥈';
+        return Icons.savings_outlined;
       case GoldPurity.k22:
-        return '🥇';
+        return Icons.workspace_premium_outlined;
       case GoldPurity.k24:
-        return '🪙';
+        return Icons.diamond_outlined;
     }
   }
 
   void _showActions(BuildContext context, WidgetRef ref, GoldHolding holding) {
+    final palette = AppPalette.of(context);
     showModalBottomSheet(
       context: context,
       builder: (context) => SafeArea(
@@ -681,8 +703,8 @@ class _HoldingCard extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: const Text('Delete', style: TextStyle(color: Colors.red)),
+              leading: Icon(Icons.delete_outline, color: palette.danger),
+              title: Text('Delete', style: TextStyle(color: palette.danger)),
               onTap: () {
                 Navigator.pop(context);
                 _confirmDelete(context, ref, holding);
@@ -778,6 +800,7 @@ class _HoldingCard extends ConsumerWidget {
     WidgetRef ref,
     GoldHolding holding,
   ) async {
+    final palette = AppPalette.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -790,7 +813,7 @@ class _HoldingCard extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: palette.danger),
             child: const Text('Delete'),
           ),
         ],
@@ -848,6 +871,7 @@ class _SoldHoldingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final soldPrice = holding.soldPricePerGramMinor ?? 0;
     final soldValue = (soldPrice * holding.grams).round();
     final realizedPnl = soldValue - holding.investedMinor;
@@ -872,9 +896,10 @@ class _SoldHoldingCard extends ConsumerWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Text(
-                _purityEmoji(holding.purity),
-                style: const TextStyle(fontSize: 15),
+              child: Icon(
+                _purityIcon(holding.purity),
+                size: 17,
+                color: _purityColor(holding.purity, scheme, palette),
               ),
             ),
             const SizedBox(width: 10),
@@ -921,7 +946,7 @@ class _SoldHoldingCard extends ConsumerWidget {
                 Text(
                   '${isPositive ? '+' : ''}${(realizedPnl / holding.investedMinor * 100).toStringAsFixed(1)}%',
                   style: TextStyle(
-                    color: isPositive ? AppColors.success : AppColors.danger,
+                    color: isPositive ? palette.success : palette.danger,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -929,7 +954,7 @@ class _SoldHoldingCard extends ConsumerWidget {
                 AmountText(
                   realizedPnl,
                   style: TextStyle(
-                    color: isPositive ? AppColors.success : AppColors.danger,
+                    color: isPositive ? palette.success : palette.danger,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -942,14 +967,29 @@ class _SoldHoldingCard extends ConsumerWidget {
     );
   }
 
-  String _purityEmoji(GoldPurity purity) {
+  IconData _purityIcon(GoldPurity purity) {
     switch (purity) {
       case GoldPurity.k18:
-        return '🥈';
+        return Icons.savings_outlined;
       case GoldPurity.k22:
-        return '🥇';
+        return Icons.workspace_premium_outlined;
       case GoldPurity.k24:
-        return '🪙';
+        return Icons.diamond_outlined;
+    }
+  }
+
+  Color _purityColor(
+    GoldPurity purity,
+    ColorScheme scheme,
+    AppPalette palette,
+  ) {
+    switch (purity) {
+      case GoldPurity.k18:
+        return Color.lerp(palette.gold, scheme.onSurface, 0.45)!;
+      case GoldPurity.k22:
+        return Color.lerp(palette.gold, scheme.onSurface, 0.2)!;
+      case GoldPurity.k24:
+        return palette.gold;
     }
   }
 }

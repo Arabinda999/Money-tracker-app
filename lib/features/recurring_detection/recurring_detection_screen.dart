@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/repositories/recurring_detection_service.dart';
 import '../../domain/models/enums.dart';
@@ -16,6 +17,7 @@ class RecurringDetectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(context);
+    final palette = AppPalette.of(context);
     final patternsAsync = ref.watch(recurringPatternsProvider);
     final controller = ref.watch(recurringDetectionControllerProvider);
 
@@ -33,9 +35,7 @@ class RecurringDetectionScreen extends ConsumerWidget {
       body: patternsAsync.when(
         data: (patterns) {
           if (patterns.isEmpty) {
-            return _EmptyState(
-              onScan: () => controller.refresh(),
-            );
+            return _EmptyState(onScan: () => controller.refresh());
           }
           return RefreshIndicator(
             onRefresh: () => controller.refresh(),
@@ -47,7 +47,8 @@ class RecurringDetectionScreen extends ConsumerWidget {
                 final pattern = patterns[index];
                 return _PatternCard(
                   pattern: pattern,
-                  onCreateReminder: () => _createReminder(context, ref, controller, pattern),
+                  onCreateReminder: () =>
+                      _createReminder(context, ref, controller, pattern),
                   onDismiss: () => controller.dismissPattern(pattern),
                 );
               },
@@ -61,7 +62,7 @@ class RecurringDetectionScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                Icon(Icons.error_outline, size: 48, color: palette.danger),
                 const SizedBox(height: 12),
                 Text(
                   t.recurringDetectionError,
@@ -126,16 +127,19 @@ class _PatternCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final privacy = ref.read(themeControllerProvider.select((v) => v.privacyMode));
+    final palette = AppPalette.of(context);
+    final privacy = ref.read(
+      themeControllerProvider.select((v) => v.privacyMode),
+    );
 
     // Confidence color
     Color confidenceColor;
     if (pattern.confidence >= 0.8) {
-      confidenceColor = Colors.green;
+      confidenceColor = palette.success;
     } else if (pattern.confidence >= 0.6) {
-      confidenceColor = Colors.orange;
+      confidenceColor = palette.warning;
     } else {
-      confidenceColor = Colors.red;
+      confidenceColor = palette.danger;
     }
 
     return Card(
@@ -194,11 +198,16 @@ class _PatternCard extends ConsumerWidget {
                 ),
                 // Confidence badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: confidenceColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: confidenceColor.withValues(alpha: 0.5)),
+                    border: Border.all(
+                      color: confidenceColor.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Text(
                     '${(pattern.confidence * 100).round()}%',
@@ -229,7 +238,8 @@ class _PatternCard extends ConsumerWidget {
                 ),
                 _DetailChip(
                   icon: Icons.calendar_today,
-                  label: '${pattern.occurrenceCount}x since ${_formatDate(pattern.firstDate)}',
+                  label:
+                      '${pattern.occurrenceCount}x since ${_formatDate(pattern.firstDate)}',
                 ),
               ],
             ),
@@ -255,7 +265,10 @@ class _PatternCard extends ConsumerWidget {
                 children: pattern.predictedDates.take(4).map((date) {
                   final isPast = date.isBefore(DateTime.now());
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: isPast
                           ? scheme.surfaceContainerHighest
@@ -349,10 +362,7 @@ class _DetailChip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: scheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
         ),
       ],
     );
@@ -391,9 +401,9 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               t.recurringDetectionEmptySubtitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
