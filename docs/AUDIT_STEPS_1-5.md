@@ -424,7 +424,7 @@ Rules: nothing exceeds **300 ms**; all durations go through `AppMotion.maybe(con
 4. SMS policy: Play declaration or optional path. ✅ done (`docs/PLAY_STORE_SMS_POLICY.md`)
 5. Gold: real rate source or "manual rate" labeling; indexes; tests; localization. ✅ done (manual rate + v9 index + tests)
 6. Migration tests v1→v8; backup downgrade guard + strength meter. ◐ partial (v8→v9 migration test, newer-schema guard test, passphrase strength meter; full v1 chain still needs drift schema snapshots)
-7. Exact-alarm permission UX.
+7. Exact-alarm permission UX. ✅ done (banner + Android 14 Settings fallback)
 
 **Exit:** DB unreadable without Keystore; security review sign-off; localization honest.
 

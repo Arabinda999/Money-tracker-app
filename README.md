@@ -24,7 +24,7 @@ items), on-device PDF statement import with password support, and reusable **imp
 presets**: built-in bank layouts (HDFC/ICICI/SBI/Axis/Kotak/RBL/Federal) plus a CSV
 column-mapping editor that saves custom presets.
 
-Analyzer clean, **524 tests green**.
+Analyzer clean, **527 tests green**.
 
 Roadmap, schema, build guide and the reminder test checklist live in [`docs/`](docs/).
 

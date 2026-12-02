@@ -143,8 +143,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   ),
                 ),
                 _dayList(
-                  list.where((r) => r.dueDate ==
-                      ReminderMath.dateKey(_selectedDay)),
+                  list.where(
+                    (r) => r.dueDate == ReminderMath.dateKey(_selectedDay),
+                  ),
                   now,
                   emptyMessage: 'Nothing due on this day.',
                 ),
@@ -157,8 +158,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     message: 'Add one to get a nudge before it is due.',
                   ),
                 if (sections.overdue.isNotEmpty)
-                  _section('Overdue', sections.overdue, now,
-                      accent: AppColors.danger),
+                  _section(
+                    'Overdue',
+                    sections.overdue,
+                    now,
+                    accent: AppColors.danger,
+                  ),
                 if (sections.today.isNotEmpty)
                   _section('Today', sections.today, now),
                 if (sections.next7.isNotEmpty)
@@ -182,8 +187,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     DateTime now, {
     required String emptyMessage,
   }) {
-    final list = rows.toList()
-      ..sort((a, b) => a.dueTime.compareTo(b.dueTime));
+    final list = rows.toList()..sort((a, b) => a.dueTime.compareTo(b.dueTime));
     if (list.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -343,11 +347,7 @@ class _ReminderTile extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             'Snoozed until '
-                            '${TimeOfDay.fromDateTime(
-                              DateTime.fromMillisecondsSinceEpoch(
-                                reminder.snoozeUntil!,
-                              ),
-                            ).format(context)}',
+                            '${TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(reminder.snoozeUntil!)).format(context)}',
                             style: TextStyle(
                               color: scheme.tertiary,
                               fontSize: 11,
@@ -368,7 +368,9 @@ class _ReminderTile extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
-                            color: overdue ? AppColors.danger : scheme.onSurface,
+                            color: overdue
+                                ? AppColors.danger
+                                : scheme.onSurface,
                           ),
                         ),
                       if (reminder.repeat != RepeatKind.once)
@@ -419,9 +421,9 @@ class _MonthCalendar extends StatelessWidget {
   });
 
   List<Reminder> _onDay(DateTime day) => [
-        for (final r in rows)
-          if (r.dueDate == ReminderMath.dateKey(day)) r,
-      ];
+    for (final r in rows)
+      if (r.dueDate == ReminderMath.dateKey(day)) r,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -497,15 +499,19 @@ class _MonthCalendar extends StatelessWidget {
               if (dayNum < 1 || dayNum > days) return const SizedBox();
               final day = DateTime(month.year, month.month, dayNum);
               final dayRows = _onDay(day);
-              final hasOverdue = dayRows.any((r) =>
-                  !r.isDone &&
-                  ReminderMath.daysUntil(
-                          ReminderMath.parseDateKey(r.dueDate), today) <
-                      0);
-              final isSelected = ReminderMath.dateKey(day) ==
-                  ReminderMath.dateKey(selected);
-              final isToday = ReminderMath.dateKey(day) ==
-                  ReminderMath.dateKey(today);
+              final hasOverdue = dayRows.any(
+                (r) =>
+                    !r.isDone &&
+                    ReminderMath.daysUntil(
+                          ReminderMath.parseDateKey(r.dueDate),
+                          today,
+                        ) <
+                        0,
+              );
+              final isSelected =
+                  ReminderMath.dateKey(day) == ReminderMath.dateKey(selected);
+              final isToday =
+                  ReminderMath.dateKey(day) == ReminderMath.dateKey(today);
 
               return InkWell(
                 onTap: () => onSelect(day),
@@ -521,21 +527,22 @@ class _MonthCalendar extends StatelessWidget {
                         color: isSelected
                             ? scheme.primary
                             : isToday
-                                ? scheme.primaryContainer
-                                : null,
+                            ? scheme.primaryContainer
+                            : null,
                         shape: BoxShape.circle,
                       ),
                       child: Text(
                         '$dayNum',
                         style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight:
-                              isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
+                          fontWeight: isSelected || isToday
+                              ? FontWeight.w800
+                              : FontWeight.w500,
                           color: isSelected
                               ? scheme.onPrimary
                               : isToday
-                                  ? scheme.onPrimaryContainer
-                                  : scheme.onSurface,
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -548,8 +555,8 @@ class _MonthCalendar extends StatelessWidget {
                           color: hasOverdue
                               ? AppColors.danger
                               : dayRows.every((r) => r.isDone)
-                                  ? scheme.outline
-                                  : scheme.primary,
+                              ? scheme.outline
+                              : scheme.primary,
                           shape: BoxShape.circle,
                         ),
                       )
@@ -583,6 +590,11 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
   bool? _exact;
   bool _busy = false;
 
+  /// True once the user has tapped the fix action. If the OS still says no,
+  /// the banner adds the exact Settings path instead of repeating itself.
+  bool _triedNotifications = false;
+  bool _triedExact = false;
+
   @override
   void initState() {
     super.initState();
@@ -614,8 +626,17 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
   }
 
   Future<void> _enableNotifications() async {
-    setState(() => _busy = true);
-    await ref.read(reminderSchedulerProvider).requestNotifications();
+    setState(() {
+      _busy = true;
+      _triedNotifications = true;
+    });
+    try {
+      await ref.read(reminderSchedulerProvider).requestNotifications();
+    } catch (e) {
+      // Some OEMs throw instead of showing the prompt; fall through to the
+      // manual Settings instructions.
+      debugPrint('notification permission request failed: $e');
+    }
     await _load();
     if (mounted) {
       setState(() => _busy = false);
@@ -625,8 +646,17 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
   }
 
   Future<void> _enableExact() async {
-    setState(() => _busy = true);
-    await ref.read(reminderSchedulerProvider).requestExactAlarms();
+    setState(() {
+      _busy = true;
+      _triedExact = true;
+    });
+    try {
+      await ref.read(reminderSchedulerProvider).requestExactAlarms();
+    } catch (e) {
+      // Android 14+ can refuse to show the dialog; the banner then points to
+      // the Alarms & reminders settings screen.
+      debugPrint('exact-alarm permission request failed: $e');
+    }
     await _load();
     if (mounted) {
       setState(() => _busy = false);
@@ -640,35 +670,42 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
     final banners = <Widget>[];
 
     if (_notifications == false) {
-      banners.add(_Banner(
-        icon: Icons.notifications_off_outlined,
-        color: AppColors.warning,
-        title: 'Notifications are off',
-        message:
-            'Reminders will not alert you. Allow notifications for Arabinda Money.',
-        actionLabel: _busy ? null : 'Enable',
-        onAction: _busy ? null : _enableNotifications,
-      ));
+      banners.add(
+        _Banner(
+          icon: Icons.notifications_off_outlined,
+          color: AppColors.warning,
+          title: 'Notifications are off',
+          message:
+              'Reminders will not alert you. Allow notifications for '
+              'Arabinda Money.'
+              '${_triedNotifications ? ' If no prompt appeared, open Settings → '
+                        'Apps → Arabinda Money → Notifications and allow them.' : ''}',
+          actionLabel: _busy ? null : 'Enable',
+          onAction: _busy ? null : _enableNotifications,
+        ),
+      );
     } else if (_exact == false) {
-      banners.add(_Banner(
-        icon: Icons.alarm_outlined,
-        color: scheme.primary,
-        title: 'Allow exact alarms',
-        message:
-            'Android may delay reminders by minutes. Allow "Alarms & reminders" '
-            'for this app.',
-        actionLabel: _busy ? null : 'Allow',
-        onAction: _busy ? null : _enableExact,
-      ));
+      banners.add(
+        _Banner(
+          icon: Icons.alarm_outlined,
+          color: scheme.primary,
+          title: 'Allow exact alarms',
+          message:
+              'Android may delay reminders by minutes. Allow "Alarms & '
+              'reminders" for this app.'
+              '${_triedExact ? ' Android 14+ may not show a dialog: open '
+                        'Settings → Apps → Arabinda Money → Alarms & reminders, then '
+                        'return here.' : ''}',
+          actionLabel: _busy ? null : 'Allow',
+          onAction: _busy ? null : _enableExact,
+        ),
+      );
     }
 
     if (banners.isEmpty) return const SizedBox.shrink();
     return Column(
       children: [
-        for (final banner in banners) ...[
-          banner,
-          const SizedBox(height: 10),
-        ],
+        for (final banner in banners) ...[banner, const SizedBox(height: 10)],
       ],
     );
   }
@@ -727,10 +764,7 @@ class _Banner extends StatelessWidget {
             ),
           ),
           if (actionLabel != null)
-            TextButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ),
     );
@@ -751,10 +785,9 @@ void _showReliabilityGuide(BuildContext context) {
           children: [
             Text(
               'Keep reminders reliable',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
@@ -836,11 +869,7 @@ class _TipLine extends StatelessWidget {
   final IconData icon;
   final String title;
   final String body;
-  const _TipLine({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
+  const _TipLine({required this.icon, required this.title, required this.body});
 
   @override
   Widget build(BuildContext context) {

@@ -40,33 +40,40 @@ void main() {
     String leads = '1,0',
     ReminderKind kind = ReminderKind.custom,
     String time = '09:00',
-  }) =>
-      repo.create(
-        title: title,
-        kind: kind,
-        dueDate: due,
-        amountMinor: amount,
-        dueTime: time,
-        leads: leads.split(',').map(int.parse).toList(),
-        repeat: repeat,
-      );
+  }) => repo.create(
+    title: title,
+    kind: kind,
+    dueDate: due,
+    amountMinor: amount,
+    dueTime: time,
+    leads: leads.split(',').map(int.parse).toList(),
+    repeat: repeat,
+  );
 
-  Future<void> pumpScreen(WidgetTester tester, {bool privacy = false}) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    bool privacy = false,
+    ReminderScheduler? scheduler,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        dbProvider.overrideWithValue(db),
-        prefsProvider.overrideWithValue(prefs),
-        reminderSchedulerProvider.overrideWithValue(NoopReminderScheduler()),
-      ],
-      child: MaterialApp(
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          prefsProvider.overrideWithValue(prefs),
+          reminderSchedulerProvider.overrideWithValue(
+            scheduler ?? NoopReminderScheduler(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: ThemeData(
+            useMaterial3: true,
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+          ),
+          home: const RemindersScreen(),
         ),
-        home: const RemindersScreen(),
       ),
-    ));
+    );
     if (privacy) {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(RemindersScreen)),
@@ -88,8 +95,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
-  testWidgets('lists reminders by urgency and masks amounts in privacy mode',
-      (tester) async {
+  testWidgets('lists reminders by urgency and masks amounts in privacy mode', (
+    tester,
+  ) async {
     await add(
       title: 'LIC premium',
       due: today.subtract(const Duration(days: 3)),
@@ -147,8 +155,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('mark done moves a one-off to Done and Undo restores it',
-      (tester) async {
+  testWidgets('mark done moves a one-off to Done and Undo restores it', (
+    tester,
+  ) async {
     await add(title: 'Water bill', due: today, amount: 45000);
     await pumpScreen(tester);
 
@@ -169,8 +178,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('calendar filters to a selected day and shows empty days',
-      (tester) async {
+  testWidgets('calendar filters to a selected day and shows empty days', (
+    tester,
+  ) async {
     await add(title: 'Water bill', due: today, amount: 45000);
     await pumpScreen(tester);
 
@@ -198,8 +208,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('editor validates and adds a reminder to the database',
-      (tester) async {
+  testWidgets('editor validates and adds a reminder to the database', (
+    tester,
+  ) async {
     await pumpScreen(tester);
     expect(find.text('No reminders yet'), findsOneWidget);
 
@@ -213,9 +224,13 @@ void main() {
     expect(find.text('Give the reminder a name'), findsOneWidget);
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'What is it?'), 'Term insurance');
+      find.widgetWithText(TextField, 'What is it?'),
+      'Term insurance',
+    );
     await tester.enterText(
-        find.widgetWithText(TextField, 'Amount (optional)'), '2500');
+      find.widgetWithText(TextField, 'Amount (optional)'),
+      '2500',
+    );
     await tester.ensureVisible(find.text('Add reminder'));
     await tester.tap(find.text('Add reminder'));
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
@@ -254,4 +269,71 @@ void main() {
     await clearSnackbars(tester);
     await unmount(tester);
   });
+
+  testWidgets('shows the exact-alarm banner when reminders are downgraded', (
+    tester,
+  ) async {
+    await add(title: 'Electricity bill', due: today, amount: 186000);
+    final scheduler = _ExactOffScheduler();
+    await pumpScreen(tester, scheduler: scheduler);
+
+    expect(find.text('Allow exact alarms'), findsOneWidget);
+    expect(
+      find.textContaining('Android may delay reminders by minutes'),
+      findsOneWidget,
+    );
+
+    await unmount(tester);
+  });
+
+  testWidgets(
+    'points to Settings when Android refuses the exact-alarm prompt',
+    (tester) async {
+      await add(title: 'Electricity bill', due: today, amount: 186000);
+      final scheduler = _ExactOffScheduler();
+      await pumpScreen(tester, scheduler: scheduler);
+
+      await tester.tap(find.text('Allow'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+      expect(scheduler.exactRequests, 1);
+      expect(
+        find.textContaining('Settings → Apps → Arabinda Money'),
+        findsOneWidget,
+      );
+
+      await unmount(tester);
+    },
+  );
+
+  testWidgets('clears the banner once exact alarms are granted', (
+    tester,
+  ) async {
+    await add(title: 'Electricity bill', due: today, amount: 186000);
+    final scheduler = _ExactOffScheduler();
+    await pumpScreen(tester, scheduler: scheduler);
+    expect(find.text('Allow exact alarms'), findsOneWidget);
+
+    scheduler.grant = true;
+    await tester.tap(find.text('Allow'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.text('Allow exact alarms'), findsNothing);
+    await unmount(tester);
+  });
+}
+
+/// Android that denies exact alarms, like Android 14 with the permission off.
+class _ExactOffScheduler extends NoopReminderScheduler {
+  bool grant = false;
+  int exactRequests = 0;
+
+  @override
+  Future<bool> canScheduleExact() async => grant;
+
+  @override
+  Future<bool> requestExactAlarms() async {
+    exactRequests++;
+    return grant;
+  }
 }
