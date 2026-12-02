@@ -82,8 +82,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       _requesting = true;
       _error = null;
     });
-    final granted =
-        await ref.read(smsReaderProvider).requestPermission();
+    final granted = await ref.read(smsReaderProvider).requestPermission();
     if (!mounted) return;
     setState(() {
       _requesting = false;
@@ -155,9 +154,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
         source: DataSource.sms,
       ),
       onSaved: () async {
-        await ref
-            .read(smsScanServiceProvider)
-            .markHandled(candidate.messageId);
+        await ref.read(smsScanServiceProvider).markHandled(candidate.messageId);
         if (!mounted) return;
         setState(() {
           _candidates = [
@@ -180,10 +177,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       ];
     });
     ref.invalidate(smsAutoScanProvider);
-    showSnack(
-      ScaffoldMessenger.of(context),
-      snack('Message dismissed'),
-    );
+    showSnack(ScaffoldMessenger.of(context), snack('Message dismissed'));
   }
 
   @override
@@ -275,8 +269,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       return EmptyState(
         emoji: '✅',
         title: 'All caught up',
-        message:
-            'No new bank or UPI payment messages in the last $_days days.',
+        message: 'No new bank or UPI payment messages in the last $_days days.',
         action: OutlinedButton.icon(
           onPressed: _scan,
           icon: const Icon(Icons.refresh_rounded),
@@ -363,8 +356,11 @@ class _PrivacyBanner extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.shield_outlined,
-                  size: 20, color: scheme.onPrimaryContainer),
+              child: Icon(
+                Icons.shield_outlined,
+                size: 20,
+                color: scheme.onPrimaryContainer,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -374,7 +370,9 @@ class _PrivacyBanner extends StatelessWidget {
                   Text(
                     '$count payment message${count == 1 ? '' : 's'} found',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -426,10 +424,9 @@ class _PermissionView extends StatelessWidget {
         Text(
           'Turn payment texts into drafts',
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
@@ -456,6 +453,12 @@ class _PermissionView extends StatelessWidget {
         const _Bullet(
           icon: Icons.check_circle_outline_rounded,
           text: 'Nothing enters your ledger until you tap Add.',
+        ),
+        const SizedBox(height: 10),
+        const _Bullet(
+          icon: Icons.alt_route_rounded,
+          text:
+              'Optional — manual entry, voice and CSV import work without it.',
         ),
         if (error != null) ...[
           const SizedBox(height: 16),
@@ -539,7 +542,9 @@ class _CandidateCard extends ConsumerWidget {
     final privacy = ref.watch(themeControllerProvider).privacyMode;
     final isExpense = candidate.isExpense;
     final accent = isExpense ? scheme.primary : AppColors.success;
-    final preview = privacy ? _maskAmounts(candidate.rawBody) : candidate.rawBody;
+    final preview = privacy
+        ? _maskAmounts(candidate.rawBody)
+        : candidate.rawBody;
     final allowList = ref.watch(smsSenderAllowListProvider);
     final userAction = allowList.actionFor(
       SmsSenderClassifier.normalize(candidate.sender),
@@ -680,13 +685,18 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack('Sender trusted. Future messages will be verified.'),
+                          snack(
+                            'Sender trusted. Future messages will be verified.',
+                          ),
                         );
                         // Refresh the badge/candidate list
                         ref.invalidate(smsAutoScanProvider);
                         ref.invalidate(smsBackgroundCaptureProvider);
                       },
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                      icon: const Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 16,
+                      ),
                       label: const Text('Trust sender'),
                     ),
                   if (isAllowed) ...[
@@ -717,7 +727,9 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack('Sender blocked. Future messages will be ignored.'),
+                          snack(
+                            'Sender blocked. Future messages will be ignored.',
+                          ),
                         );
                         // Remove this candidate from the queue
                         onDismiss();
@@ -745,7 +757,10 @@ class _CandidateCard extends ConsumerWidget {
                         ref.invalidate(smsAutoScanProvider);
                         ref.invalidate(smsBackgroundCaptureProvider);
                       },
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                      icon: const Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 16,
+                      ),
                       label: const Text('Unblock sender'),
                     ),
                   ],
@@ -776,10 +791,10 @@ class _CandidateCard extends ConsumerWidget {
 
   /// Privacy mode must not leak amounts through the raw SMS preview.
   static String _maskAmounts(String body) => body.replaceAll(
-        RegExp(
-          r'(?:₹|rs\.?|inr)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?',
-          caseSensitive: false,
-        ),
-        '₹••••',
-      );
+    RegExp(
+      r'(?:₹|rs\.?|inr)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?',
+      caseSensitive: false,
+    ),
+    '₹••••',
+  );
 }
