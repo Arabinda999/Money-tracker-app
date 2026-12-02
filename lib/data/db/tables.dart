@@ -17,7 +17,8 @@ class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get kind => intEnum<TxKind>()();
   IntColumn get amountMinor => integer()();
-  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get categoryId =>
+      integer().nullable().references(Categories, #id)();
   IntColumn get accountId => integer().references(Accounts, #id)();
   IntColumn get toAccountId => integer().nullable().references(Accounts, #id)();
   TextColumn get dateKey => text()();
@@ -31,9 +32,11 @@ class Transactions extends Table {
   IntColumn get goalId => integer().nullable().references(Goals, #id)();
   IntColumn get recurringRuleId =>
       integer().nullable().references(RecurringRules, #id)();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
-  IntColumn get source => intEnum<DataSource>().withDefault(const Constant(0))();
+  IntColumn get source =>
+      intEnum<DataSource>().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
@@ -43,11 +46,13 @@ class Accounts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   IntColumn get type => intEnum<AccountType>()();
-  IntColumn get openingBalanceMinor => integer().withDefault(const Constant(0))();
+  IntColumn get openingBalanceMinor =>
+      integer().withDefault(const Constant(0))();
   TextColumn get emoji => text().withLength(min: 1, max: 8)();
   IntColumn get colorValue => integer()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -69,7 +74,8 @@ class Categories extends Table {
 class Tags extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().unique()();
-  IntColumn get colorValue => integer().withDefault(const Constant(0xFF90A4AE))();
+  IntColumn get colorValue =>
+      integer().withDefault(const Constant(0xFF90A4AE))();
 }
 
 @DataClassName('TransactionTagLink')
@@ -82,7 +88,8 @@ class TransactionTags extends Table {
 
 class Attachments extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get transactionId => integer().nullable().references(Transactions, #id)();
+  IntColumn get transactionId =>
+      integer().nullable().references(Transactions, #id)();
   IntColumn get loanId => integer().nullable().references(Loans, #id)();
   IntColumn get goalId => integer().nullable().references(Goals, #id)();
   TextColumn get filePath => text()();
@@ -93,11 +100,14 @@ class Attachments extends Table {
 
 class Budgets extends Table {
   IntColumn get id => integer().autoIncrement()();
+
   /// Null = overall monthly budget, else per-category envelope.
-  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get categoryId =>
+      integer().nullable().references(Categories, #id)();
   IntColumn get amountMinor => integer()();
   BoolColumn get rollover => boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -107,7 +117,8 @@ class RecurringRules extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get kind => intEnum<TxKind>()();
   IntColumn get amountMinor => integer()();
-  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get categoryId =>
+      integer().nullable().references(Categories, #id)();
   IntColumn get accountId => integer().references(Accounts, #id)();
   IntColumn get toAccountId => integer().nullable().references(Accounts, #id)();
   TextColumn get note => text().nullable()();
@@ -131,14 +142,17 @@ class Loans extends Table {
   IntColumn get type => intEnum<LoanType>()();
   IntColumn get principalMinor => integer()();
   RealColumn get annualRatePct => real().withDefault(const Constant(0))();
-  IntColumn get rateKind => intEnum<RateKind>().withDefault(const Constant(0))();
+  IntColumn get rateKind =>
+      intEnum<RateKind>().withDefault(const Constant(0))();
   IntColumn get tenureMonths => integer()();
   IntColumn get emiMinor => integer().withDefault(const Constant(0))();
   TextColumn get startDate => text()();
   IntColumn get dueDay => integer().withDefault(const Constant(1))();
   IntColumn get accountId => integer().nullable().references(Accounts, #id)();
-  IntColumn get status => intEnum<LoanStatus>().withDefault(const Constant(0))();
+  IntColumn get status =>
+      intEnum<LoanStatus>().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -156,6 +170,7 @@ class LoanInstallments extends Table {
   IntColumn get status =>
       intEnum<InstallmentStatus>().withDefault(const Constant(0))();
   TextColumn get paidOn => text().nullable()();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
 }
@@ -164,6 +179,7 @@ class CreditCards extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get nickname => text()();
   TextColumn get bank => text()();
+
   /// Only ever the last 4 digits. Full numbers/CVV are never stored.
   TextColumn get last4 => text().withLength(min: 4, max: 4)();
   IntColumn get limitMinor => integer().withDefault(const Constant(0))();
@@ -173,9 +189,11 @@ class CreditCards extends Table {
   IntColumn get annualFeeMinor => integer().withDefault(const Constant(0))();
   TextColumn get feeRenewalDate => text().nullable()();
   IntColumn get accountId => integer().references(Accounts, #id)();
-  IntColumn get colorValue => integer().withDefault(const Constant(0xFF5B63F3))();
+  IntColumn get colorValue =>
+      integer().withDefault(const Constant(0xFF5B63F3))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   TextColumn get notes => text().nullable()();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -185,9 +203,10 @@ class CreditCards extends Table {
 /// transactions and settled by bill payments. The unique index makes the
 /// materializer idempotent even when two streams refresh concurrently.
 @TableIndex(
-    name: 'idx_cardstmt_cycle',
-    columns: {#cardId, #cycleStart},
-    unique: true)
+  name: 'idx_cardstmt_cycle',
+  columns: {#cardId, #cycleStart},
+  unique: true,
+)
 class CardStatements extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get cardId => integer().references(CreditCards, #id)();
@@ -200,6 +219,7 @@ class CardStatements extends Table {
   BoolColumn get isPaid => boolean().withDefault(const Constant(false))();
   IntColumn get paidAmountMinor => integer().withDefault(const Constant(0))();
   TextColumn get paidOn => text().nullable()();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
 }
@@ -212,19 +232,24 @@ class Reminders extends Table {
   IntColumn get linkId => integer().nullable()();
   IntColumn get amountMinor => integer().withDefault(const Constant(0))();
   TextColumn get dueDate => text()();
+
   /// Local "HH:mm" fire time.
   TextColumn get dueTime => text().withDefault(const Constant('09:00'))();
+
   /// CSV of lead days before due date, e.g. "7,3,1,0".
   TextColumn get leads => text().withDefault(const Constant('1,0'))();
-  IntColumn get repeat => intEnum<RepeatKind>().withDefault(const Constant(2))();
+  IntColumn get repeat =>
+      intEnum<RepeatKind>().withDefault(const Constant(2))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get isDone => boolean().withDefault(const Constant(false))();
   IntColumn get lastFiredAt => integer().nullable()();
   IntColumn get snoozeUntil => integer().nullable()();
   IntColumn get createdAt => integer()();
+
   /// Day-of-month the user picked (1–31). Kept separate from [dueDate] so a
   /// February clamp (31 → 28) never permanently shifts a monthly bill.
   IntColumn get anchorDay => integer().withDefault(const Constant(1))();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
 }
@@ -235,8 +260,10 @@ class Goals extends Table {
   IntColumn get targetMinor => integer()();
   TextColumn get deadline => text().nullable()();
   TextColumn get emoji => text().withDefault(const Constant('🎯'))();
-  IntColumn get colorValue => integer().withDefault(const Constant(0xFF2E9E6B))();
-  IntColumn get status => intEnum<GoalStatus>().withDefault(const Constant(0))();
+  IntColumn get colorValue =>
+      integer().withDefault(const Constant(0xFF2E9E6B))();
+  IntColumn get status =>
+      intEnum<GoalStatus>().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
 }
@@ -247,7 +274,8 @@ class GoalContributions extends Table {
   IntColumn get amountMinor => integer()();
   TextColumn get dateKey => text()();
   TextColumn get note => text().nullable()();
-  IntColumn get transactionId => integer().nullable().references(Transactions, #id)();
+  IntColumn get transactionId =>
+      integer().nullable().references(Transactions, #id)();
   IntColumn get createdAt => integer()();
 }
 
@@ -279,7 +307,8 @@ class BillSplits extends Table {
   TextColumn get title => text()();
   TextColumn get dateKey => text()();
   IntColumn get totalMinor => integer()();
-  IntColumn get payerAccountId => integer().nullable().references(Accounts, #id)();
+  IntColumn get payerAccountId =>
+      integer().nullable().references(Accounts, #id)();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
 }
@@ -304,19 +333,26 @@ class NetWorthSnapshots extends Table {
 
 /// Gold holdings — physical gold (jewellery, coins, bars).
 /// Valuation = grams * current_rate(purity) - making_charges (if sold).
+///
+/// `watchActive()` filters on `is_sold` and orders by `created_at`; the
+/// composite index keeps that query cheap as the portfolio grows.
+@TableIndex(name: 'idx_gold_sold_created', columns: {#isSold, #createdAt})
 class GoldHoldings extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get dateKey => text()(); // purchase date
   IntColumn get purity => intEnum<GoldPurity>()();
   RealColumn get grams => real()(); // can be fractional
   IntColumn get purchasePricePerGramMinor => integer()(); // price paid per gram
-  IntColumn get makingChargesMinor => integer().withDefault(const Constant(0))(); // making/wastage charges
-  IntColumn get accountId => integer().references(Accounts, #id)(); // source account
+  IntColumn get makingChargesMinor =>
+      integer().withDefault(const Constant(0))(); // making/wastage charges
+  IntColumn get accountId =>
+      integer().references(Accounts, #id)(); // source account
   TextColumn get vendor => text().nullable()();
   TextColumn get notes => text().nullable()();
   BoolColumn get isSold => boolean().withDefault(const Constant(false))();
   TextColumn get soldDateKey => text().nullable()();
   IntColumn get soldPricePerGramMinor => integer().nullable()();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -336,7 +372,9 @@ class Profiles extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get photoPath => text().nullable()();
-  IntColumn get monthlyIncomeMinor => integer().withDefault(const Constant(0))();
+  IntColumn get monthlyIncomeMinor =>
+      integer().withDefault(const Constant(0))();
+
   /// Day the financial month starts (salary day), 1–31.
   IntColumn get incomeDay => integer().withDefault(const Constant(1))();
   TextColumn get currency => text().withLength(min: 3, max: 3)();

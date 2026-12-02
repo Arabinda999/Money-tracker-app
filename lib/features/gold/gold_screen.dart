@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:arabinda_money/core/formatting/app_date.dart';
+import 'package:arabinda_money/core/formatting/money.dart';
 import 'package:arabinda_money/core/theme/app_theme.dart';
 import 'package:arabinda_money/core/widgets/amount_text.dart';
 import 'package:arabinda_money/core/widgets/common.dart';
@@ -29,9 +30,9 @@ class GoldScreen extends ConsumerWidget {
         title: const Text('Gold Tracker'),
         actions: [
           IconButton(
-            tooltip: 'Refresh gold rate',
-            icon: const Icon(Icons.refresh),
-            onPressed: () => ref.read(goldRateServiceProvider).refresh(),
+            tooltip: 'Set gold rate',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _editGoldRate(context, ref),
           ),
           IconButton(
             tooltip: 'Add gold holding',
@@ -45,12 +46,14 @@ class GoldScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Could not load holdings: $e',
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(
+              'Could not load holdings: $e',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
         ),
         data: (holdings) => RefreshIndicator(
-          onRefresh: () => ref.read(goldRateServiceProvider).refresh(),
+          onRefresh: () async => ref.read(goldRateServiceProvider).reload(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
@@ -59,14 +62,20 @@ class GoldScreen extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // Holdings list
-              SectionHeader('Holdings',
-                  trailing: TextButton.icon(
-                    onPressed: () => GoldEditorSheet.show(context),
-                    icon: const Icon(Icons.add, size: 17),
-                    label: const Text('Add',
-                        style: TextStyle(
-                            fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  )),
+              SectionHeader(
+                'Holdings',
+                trailing: TextButton.icon(
+                  onPressed: () => GoldEditorSheet.show(context),
+                  icon: const Icon(Icons.add, size: 17),
+                  label: const Text(
+                    'Add',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
               if (holdings.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 24),
@@ -74,7 +83,7 @@ class GoldScreen extends ConsumerWidget {
                     emoji: '🪙',
                     title: 'No gold holdings yet',
                     message:
-                        'Track your gold jewellery, coins, and bars. See real-time portfolio value based on live gold rates.',
+                        'Track your gold jewellery, coins, and bars. Value is computed from the 24K rate you set — the app works fully offline.',
                     action: FilledButton.icon(
                       onPressed: () => GoldEditorSheet.show(context),
                       icon: const Icon(Icons.add, size: 18),
@@ -95,15 +104,93 @@ class GoldScreen extends ConsumerWidget {
   }
 }
 
+/// Asks for the current 24K rate and stores it locally.
+///
+/// Gold valuation needs *a* rate, but this app is offline and cannot fetch a
+/// live quote. Being explicit that the number is user-supplied is more honest
+/// than showing a fake "live" rate.
+Future<void> _editGoldRate(BuildContext context, WidgetRef ref) async {
+  final service = ref.read(goldRateServiceProvider);
+  final int currentMinor = service.savedRate ?? ref.read(goldRateProvider);
+  var input = (currentMinor / 100).toStringAsFixed(0);
+
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Set 24K gold rate'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Enter the current 24K price per gram. The app is offline, so it '
+              'cannot fetch live bullion rates — this value drives all gold '
+              'valuations until you change it.',
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: input,
+              autofocus: true,
+              onChanged: (v) => input = v,
+              decoration: const InputDecoration(
+                labelText: 'Price per gram (24K)',
+                prefixText: '₹ ',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            if (service.isStale) ...[
+              const SizedBox(height: 10),
+              Text(
+                service.savedAt == null
+                    ? 'Using the fallback ₹6,500/g until you set a rate.'
+                    : 'Your saved rate is over ${kGoldRateStaleAfterHours}h old.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Save'),
+        ),
+      ],
+    ),
+  );
+
+  if (saved != true) return;
+  final rupees = double.tryParse(input.trim());
+  if (rupees == null || rupees <= 0) {
+    if (context.mounted) {
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack('Enter a rate greater than zero'),
+      );
+    }
+    return;
+  }
+  await service.setManualRate((rupees * 100).round());
+  if (context.mounted) {
+    showSnack(ScaffoldMessenger.of(context), snack('Gold rate updated'));
+  }
+}
+
 /// Portfolio summary card with current value, P&L, etc.
 class _PortfolioSummaryCard extends ConsumerWidget {
   final GoldPortfolioSummary summary;
   final int rate;
 
-  const _PortfolioSummaryCard({
-    required this.summary,
-    required this.rate,
-  });
+  const _PortfolioSummaryCard({required this.summary, required this.rate});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,10 +203,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            scheme.primaryContainer,
-            scheme.secondaryContainer,
-          ],
+          colors: [scheme.primaryContainer, scheme.secondaryContainer],
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -130,8 +214,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
           Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: scheme.surface.withAlpha(120),
                   borderRadius: BorderRadius.circular(999),
@@ -139,11 +222,14 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.bolt_outlined,
-                        size: 13, color: scheme.onPrimaryContainer),
+                    Icon(
+                      Icons.bolt_outlined,
+                      size: 13,
+                      color: scheme.onPrimaryContainer,
+                    ),
                     const SizedBox(width: 4),
                     Text(
-                      '₹${(rate / 100000).toStringAsFixed(2)}L/gram (24K)',
+                      '${Money.inr(rate)}/g (24K) · manual',
                       style: TextStyle(
                         color: scheme.onPrimaryContainer,
                         fontSize: 11.5,
@@ -166,11 +252,14 @@ class _PortfolioSummaryCard extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Total current value
-          Text('Portfolio Value',
-              style: TextStyle(
-                  color: scheme.onPrimaryContainer,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Portfolio Value',
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 4),
           AmountText(
             summary.totalCurrentValueMinor,
@@ -223,8 +312,10 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               runSpacing: 4,
               children: summary.gramsByPurity.entries.map((e) {
                 return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: scheme.surface.withAlpha(120),
                     borderRadius: BorderRadius.circular(999),
@@ -273,11 +364,14 @@ class _StatChip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: scheme.onPrimaryContainer.withAlpha(180),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer.withAlpha(180),
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 2),
           if (showAmount)
             AmountText(
@@ -345,8 +439,10 @@ class _HoldingCard extends ConsumerWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Text(_purityEmoji(holding.purity),
-                        style: const TextStyle(fontSize: 17)),
+                    child: Text(
+                      _purityEmoji(holding.purity),
+                      style: const TextStyle(fontSize: 17),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -355,17 +451,23 @@ class _HoldingCard extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Text(holding.purityLabel,
-                                style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              holding.purityLabel,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color:
-                                    _purityColor(holding.purity).withAlpha(40),
+                                color: _purityColor(
+                                  holding.purity,
+                                ).withAlpha(40),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -383,18 +485,26 @@ class _HoldingCard extends ConsumerWidget {
                         Text(
                           holding.vendor != null
                               ? '${holding.vendor} · ${AppDate.fmtDateShort(AppDate.parseKey(holding.dateKey))}'
-                              : AppDate.fmtDateShort(AppDate.parseKey(holding.dateKey)),
+                              : AppDate.fmtDateShort(
+                                  AppDate.parseKey(holding.dateKey),
+                                ),
                           style: TextStyle(
-                              color: scheme.onSurfaceVariant, fontSize: 11.5),
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
                   PopupMenuButton<String>(
-                    icon: Icon(Icons.more_vert,
-                        size: 20, color: scheme.onSurfaceVariant),
-                    onSelected: (value) => _handleAction(context, ref, holding, value),
+                    icon: Icon(
+                      Icons.more_vert,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    onSelected: (value) =>
+                        _handleAction(context, ref, holding, value),
                     itemBuilder: (context) => [
                       const PopupMenuItem(
                         value: 'edit',
@@ -420,8 +530,11 @@ class _HoldingCard extends ConsumerWidget {
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete_outline,
-                                size: 18, color: Colors.red),
+                            Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: Colors.red,
+                            ),
                             SizedBox(width: 8),
                             Text('Delete', style: TextStyle(color: Colors.red)),
                           ],
@@ -436,24 +549,35 @@ class _HoldingCard extends ConsumerWidget {
               // Value row
               Row(
                 children: [
-                  Text('Current value ',
-                      style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                  Text(
+                    'Current value ',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
+                  ),
                   AmountText(
                     valuation.currentValueMinor,
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w800),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  Text('Invested ',
-                      style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                  Text(
+                    'Invested ',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
+                  ),
                   AmountText(
                     holding.investedMinor,
                     style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -497,7 +621,9 @@ class _HoldingCard extends ConsumerWidget {
                 Text(
                   holding.notes!,
                   style: TextStyle(
-                      color: scheme.onSurfaceVariant, fontSize: 11.5),
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11.5,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -531,8 +657,7 @@ class _HoldingCard extends ConsumerWidget {
     }
   }
 
-  void _showActions(
-      BuildContext context, WidgetRef ref, GoldHolding holding) {
+  void _showActions(BuildContext context, WidgetRef ref, GoldHolding holding) {
     showModalBottomSheet(
       context: context,
       builder: (context) => SafeArea(
@@ -557,8 +682,7 @@ class _HoldingCard extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title:
-                  const Text('Delete', style: TextStyle(color: Colors.red)),
+              title: const Text('Delete', style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(context);
                 _confirmDelete(context, ref, holding);
@@ -571,7 +695,11 @@ class _HoldingCard extends ConsumerWidget {
   }
 
   void _handleAction(
-      BuildContext context, WidgetRef ref, GoldHolding holding, String action) {
+    BuildContext context,
+    WidgetRef ref,
+    GoldHolding holding,
+    String action,
+  ) {
     switch (action) {
       case 'edit':
         GoldEditorSheet.show(context, holding: holding);
@@ -586,7 +714,10 @@ class _HoldingCard extends ConsumerWidget {
   }
 
   Future<void> _showSellDialog(
-      BuildContext context, WidgetRef ref, GoldHolding holding) async {
+    BuildContext context,
+    WidgetRef ref,
+    GoldHolding holding,
+  ) async {
     final controller = TextEditingController();
     final rate = ref.read(goldRateProvider);
     controller.text = (rate / 100).toStringAsFixed(0);
@@ -643,7 +774,10 @@ class _HoldingCard extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, GoldHolding holding) async {
+    BuildContext context,
+    WidgetRef ref,
+    GoldHolding holding,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -686,13 +820,16 @@ class _SoldHoldingsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            SectionHeader('Sold Holdings',
-                trailing: Text(
-                  '${sold.length} item${sold.length == 1 ? '' : 's'}',
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12.5)),
+            SectionHeader(
+              'Sold Holdings',
+              trailing: Text(
+                '${sold.length} item${sold.length == 1 ? '' : 's'}',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12.5,
                 ),
+              ),
+            ),
             for (final holding in sold) _SoldHoldingCard(holding: holding),
           ],
         );
@@ -735,22 +872,30 @@ class _SoldHoldingCard extends ConsumerWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Text(_purityEmoji(holding.purity),
-                  style: const TextStyle(fontSize: 15)),
+              child: Text(
+                _purityEmoji(holding.purity),
+                style: const TextStyle(fontSize: 15),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${holding.purityLabel} ${holding.grams}g',
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(
+                    '${holding.purityLabel} ${holding.grams}g',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 1),
                   Text(
                     'Sold ${holding.soldDateKey != null ? AppDate.fmtDateShort(AppDate.parseKey(holding.soldDateKey!)) : ''}',
                     style: TextStyle(
-                        color: scheme.onSurfaceVariant, fontSize: 11),
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -758,13 +903,19 @@ class _SoldHoldingCard extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('Sold for',
-                    style: TextStyle(
-                        color: scheme.onSurfaceVariant, fontSize: 11)),
+                Text(
+                  'Sold for',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
                 AmountText(
                   soldValue,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w800),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(

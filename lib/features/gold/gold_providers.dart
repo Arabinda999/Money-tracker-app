@@ -5,6 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/data/repositories/gold_repository.dart';
 import 'package:arabinda_money/domain/models/gold_holding.dart';
+import 'package:arabinda_money/features/settings/theme_controller.dart';
+
+/// Shared Prefs keys for the user-set 24K gold rate.
+const kGoldRateCacheKey = 'gold_rate_cached';
+const kGoldRateCacheTimeKey = 'gold_rate_cached_time';
+
+/// Fallback rate: ₹6,500 per gram of 24K gold, in paise.
+const kDefaultGoldRatePerGramMinor = 650000;
+
+/// A user-entered rate is shown as "manual" after this many hours so the
+/// valuation is never mistaken for a live quote.
+const kGoldRateStaleAfterHours = 24;
 
 /// Gold repository provider
 final goldRepositoryProvider = Provider<GoldRepository>((ref) {
@@ -19,7 +31,9 @@ final goldHoldingsStreamProvider = StreamProvider<List<GoldHolding>>((ref) {
 });
 
 /// Stream of active (unsold) gold holdings
-final activeGoldHoldingsStreamProvider = StreamProvider<List<GoldHolding>>((ref) {
+final activeGoldHoldingsStreamProvider = StreamProvider<List<GoldHolding>>((
+  ref,
+) {
   final repo = ref.watch(goldRepositoryProvider);
   return repo.watchActive();
 });
@@ -30,17 +44,24 @@ final soldGoldHoldingsStreamProvider = StreamProvider<List<GoldHolding>>((ref) {
   return repo.watchSold();
 });
 
-/// Current gold rate per gram (24K equivalent) in minor units (paise)
-/// In production, this would be fetched from an API. For now, configurable via prefs.
+/// Current gold rate per gram (24K equivalent) in minor units (paise).
+///
+/// The app is offline and has no bullion feed, so this is always a rate the
+/// user entered (or the documented ₹6,500/g fallback). It is loaded from
+/// SharedPreferences so a restart does not silently reset the valuation.
 class GoldRateController extends Notifier<int> {
   @override
-  int build() => 650000; // Default: ₹6,500 per gram (24K) = 650000 paise
+  int build() {
+    final prefs = ref.watch(prefsProvider);
+    return prefs.getInt(kGoldRateCacheKey) ?? kDefaultGoldRatePerGramMinor;
+  }
 
   void setRate(int rate) => state = rate;
 }
 
-final goldRateProvider =
-    NotifierProvider<GoldRateController, int>(GoldRateController.new);
+final goldRateProvider = NotifierProvider<GoldRateController, int>(
+  GoldRateController.new,
+);
 
 /// Gold portfolio summary computed from holdings + current rate
 final goldPortfolioSummaryProvider = Provider<GoldPortfolioSummary>((ref) {
@@ -78,8 +99,4 @@ class GoldController {
     soldDateKey: soldDateKey,
     soldPricePerGramMinor: soldPricePerGramMinor,
   );
-
-  Future<void> insertDemoData() => _repo.insertDemoData();
-
-  Future<int> clearDemoData() => _repo.clearDemoData();
 }

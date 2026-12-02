@@ -96,8 +96,9 @@ class DemoDataService {
   static List<_TimedSpend> _routine(DateTime now) {
     final out = <_TimedSpend>[];
     for (var d = 2; d <= 34; d++) {
-      final weekday =
-          AppDate.civil(now).subtract(Duration(days: d)).weekday; // Mon=1..Sun=7
+      final weekday = AppDate.civil(
+        now,
+      ).subtract(Duration(days: d)).weekday; // Mon=1..Sun=7
       if (weekday >= 1 && weekday <= 5) {
         out.add((d, 0, 'Food & Dining', 20, 'Morning chai', 'Cash'));
         out.add((d, 53, 'Transport', 45, 'Auto ride', 'Cash'));
@@ -143,8 +144,10 @@ class DemoDataService {
     int acc(String name) => accIds[name] ?? accIds.values.first;
     int? cat(String name) => catIds[name];
 
-    final window =
-        MonthWindow.fromCustomStart(await _incomeDay(), AppDate.civil(now));
+    final window = MonthWindow.fromCustomStart(
+      await _incomeDay(),
+      AppDate.civil(now),
+    );
 
     final planned = <_Planned>[];
     var idx = 0;
@@ -154,8 +157,18 @@ class DemoDataService {
 
     void spend(_TimedSpend t) {
       final (d, slot, catName, rupees, note, accName) = t;
-      planned.add(_Planned(day(d), slot, TxKind.expense, cat(catName),
-          acc(accName), null, rupees * 100, note));
+      planned.add(
+        _Planned(
+          day(d),
+          slot,
+          TxKind.expense,
+          cat(catName),
+          acc(accName),
+          null,
+          rupees * 100,
+          note,
+        ),
+      );
     }
 
     // Pinned today/yesterday + the weekday routine.
@@ -167,16 +180,47 @@ class DemoDataService {
     }
     // One-off spends.
     for (final (d, catName, rupees, note, accName) in _oneOffs) {
-      planned.add(_Planned(day(d), nextSlot(), TxKind.expense, cat(catName),
-          acc(accName), null, rupees * 100, note));
+      planned.add(
+        _Planned(
+          day(d),
+          nextSlot(),
+          TxKind.expense,
+          cat(catName),
+          acc(accName),
+          null,
+          rupees * 100,
+          note,
+        ),
+      );
     }
     // A little income besides salary.
-    planned.add(_Planned(day(9), 420, TxKind.income, cat('Refunds & Cashback'),
-        acc('UPI / Bank'), null, 12500, 'Amazon cashback'));
+    planned.add(
+      _Planned(
+        day(9),
+        420,
+        TxKind.income,
+        cat('Refunds & Cashback'),
+        acc('UPI / Bank'),
+        null,
+        12500,
+        'Amazon cashback',
+      ),
+    );
     // Window-anchored big lines: salary at window start, rent and SIP after.
-    planned.add(_Planned(window.start, 60, TxKind.income, cat('Salary'),
-        acc('UPI / Bank'), null, 6200000, 'Monthly salary'));
-    planned.add(_Planned(
+    planned.add(
+      _Planned(
+        window.start,
+        60,
+        TxKind.income,
+        cat('Salary'),
+        acc('UPI / Bank'),
+        null,
+        6200000,
+        'Monthly salary',
+      ),
+    );
+    planned.add(
+      _Planned(
         window.start.add(const Duration(days: 2)),
         30,
         TxKind.expense,
@@ -184,8 +228,11 @@ class DemoDataService {
         acc('UPI / Bank'),
         null,
         1200000,
-        'House rent'));
-    planned.add(_Planned(
+        'House rent',
+      ),
+    );
+    planned.add(
+      _Planned(
         window.start.add(const Duration(days: 3)),
         15,
         TxKind.expense,
@@ -193,11 +240,23 @@ class DemoDataService {
         acc('UPI / Bank'),
         null,
         500000,
-        'Monthly SIP'));
+        'Monthly SIP',
+      ),
+    );
     // Transfers between accounts.
     for (final (d, fromName, toName, rupees, note) in _transfers) {
-      planned.add(_Planned(day(d), nextSlot(), TxKind.transfer, null,
-          acc(fromName), acc(toName), rupees * 100, note));
+      planned.add(
+        _Planned(
+          day(d),
+          nextSlot(),
+          TxKind.transfer,
+          null,
+          acc(fromName),
+          acc(toName),
+          rupees * 100,
+          note,
+        ),
+      );
     }
 
     await db.batch((b) {
@@ -229,8 +288,73 @@ class DemoDataService {
     await _seedDemoLoans(accIds, nowMs);
     await _seedDemoCards(catIds, accIds, nowMs);
     await _seedDemoReminders(nowMs);
+    await _seedDemoGold(accIds, nowMs);
 
     await _setActive(true);
+  }
+
+  /// Three demo holdings — a 22K necklace, a 24K coin and a sold 18K
+  /// bracelet — so the Gold tab has a portfolio on first open.
+  ///
+  /// Accounts are resolved by name (never hardcoded ids) so the rows satisfy
+  /// the foreign key on a freshly seeded database.
+  Future<void> _seedDemoGold(Map<String, int> accIds, int nowMs) async {
+    final cash = accIds['Cash'] ?? accIds.values.first;
+    final bank = accIds['UPI / Bank'] ?? accIds.values.first;
+
+    await db.batch((b) {
+      b.insert(
+        db.goldHoldings,
+        GoldHoldingsCompanion.insert(
+          dateKey: '2024-01-15',
+          purity: GoldPurity.k22,
+          grams: 10.5,
+          purchasePricePerGramMinor: 520000,
+          makingChargesMinor: const Value(150000),
+          accountId: bank,
+          vendor: const Value('Tanishq'),
+          notes: const Value('Wedding necklace'),
+          isDemo: const Value(true),
+          createdAt: nowMs,
+          updatedAt: nowMs,
+        ),
+      );
+      b.insert(
+        db.goldHoldings,
+        GoldHoldingsCompanion.insert(
+          dateKey: '2024-06-20',
+          purity: GoldPurity.k24,
+          grams: 5.0,
+          purchasePricePerGramMinor: 580000,
+          makingChargesMinor: const Value(50000),
+          accountId: bank,
+          vendor: const Value('MMTC-PAMP'),
+          notes: const Value('Gold coin 5g'),
+          isDemo: const Value(true),
+          createdAt: nowMs,
+          updatedAt: nowMs,
+        ),
+      );
+      b.insert(
+        db.goldHoldings,
+        GoldHoldingsCompanion.insert(
+          dateKey: '2023-11-02',
+          purity: GoldPurity.k18,
+          grams: 20.0,
+          purchasePricePerGramMinor: 380000,
+          makingChargesMinor: const Value(200000),
+          accountId: cash,
+          vendor: const Value('Local jeweller'),
+          notes: const Value('Bracelet'),
+          isSold: const Value(true),
+          soldDateKey: const Value('2025-01-10'),
+          soldPricePerGramMinor: const Value(450000),
+          isDemo: const Value(true),
+          createdAt: nowMs,
+          updatedAt: nowMs,
+        ),
+      );
+    });
   }
 
   /// A realistic reminder mix: overdue, due in a couple of days, and monthly.
@@ -316,10 +440,7 @@ class DemoDataService {
   }
 
   /// Overall + per-category demo envelopes (removed together with the rows).
-  Future<void> _seedDemoBudgets(
-    Map<String, int> catIds,
-    int nowMs,
-  ) async {
+  Future<void> _seedDemoBudgets(Map<String, int> catIds, int nowMs) async {
     await db.batch((b) {
       b.insert(
         db.budgets,
@@ -364,7 +485,10 @@ class DemoDataService {
       required int monthsIn,
       required int dueDay,
     }) async {
-      final start = AppDate.addMonths(DateTime(now.year, now.month, 1), -monthsIn);
+      final start = AppDate.addMonths(
+        DateTime(now.year, now.month, 1),
+        -monthsIn,
+      );
       final id = await repo.createLoan(
         name: name,
         type: type,
@@ -387,11 +511,14 @@ class DemoDataService {
             r,
       ].take(rows.length - 4).toList();
       for (final r in paid) {
-        await (db.update(db.loanInstallments)..where((i) => i.id.equals(r.id)))
-            .write(LoanInstallmentsCompanion(
-          status: const Value(InstallmentStatus.paid),
-          paidOn: Value(r.dueDate),
-        ));
+        await (db.update(
+          db.loanInstallments,
+        )..where((i) => i.id.equals(r.id))).write(
+          LoanInstallmentsCompanion(
+            status: const Value(InstallmentStatus.paid),
+            paidOn: Value(r.dueDate),
+          ),
+        );
       }
     }
 
@@ -442,14 +569,18 @@ class DemoDataService {
     // the HDFC card rides the seeded default 'Credit Card' account whose
     // one-off spends already form part of its statement history.
     var axisAcc = accIds['Axis Card'];
-    axisAcc ??= await db.into(db.accounts).insert(AccountsCompanion.insert(
-          name: 'Axis Card',
-          type: AccountType.card,
-          emoji: '💳',
-          colorValue: 0xFF6A4DE8,
-          isDemo: const Value(true),
-          createdAt: nowMs,
-        ));
+    axisAcc ??= await db
+        .into(db.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            name: 'Axis Card',
+            type: AccountType.card,
+            emoji: '💳',
+            colorValue: 0xFF6A4DE8,
+            isDemo: const Value(true),
+            createdAt: nowMs,
+          ),
+        );
     final hdfcAcc = accIds['Credit Card'] ?? accIds.values.first;
     final upi = accIds['UPI / Bank'] ?? accIds.values.first;
 
@@ -463,26 +594,35 @@ class DemoDataService {
       String? catName,
     }) async {
       final day = now.subtract(Duration(days: daysAgo));
-      var at = DateTime(day.year, day.month, day.day, 9, (daysAgo * 7 + 31) % 600);
+      var at = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        9,
+        (daysAgo * 7 + 31) % 600,
+      );
       if (at.isAfter(DateTime.now())) {
         at = DateTime.now().subtract(const Duration(minutes: 1));
       }
-      await db.into(db.transactions).insert(TransactionsCompanion.insert(
-            kind:
-                toAccountId == null ? TxKind.expense : TxKind.transfer,
-            amountMinor: rupees * 100,
-            categoryId: Value(catName == null ? null : catIds[catName]),
-            accountId: accountId,
-            toAccountId: Value(toAccountId),
-            dateKey: AppDate.dateKey(at),
-            occurredAt: at.millisecondsSinceEpoch,
-            note: Value(note),
-            currency: 'INR',
-            cardId: Value(cardId),
-            isDemo: const Value(true),
-            createdAt: nowMs,
-            updatedAt: nowMs,
-          ));
+      await db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              kind: toAccountId == null ? TxKind.expense : TxKind.transfer,
+              amountMinor: rupees * 100,
+              categoryId: Value(catName == null ? null : catIds[catName]),
+              accountId: accountId,
+              toAccountId: Value(toAccountId),
+              dateKey: AppDate.dateKey(at),
+              occurredAt: at.millisecondsSinceEpoch,
+              note: Value(note),
+              currency: 'INR',
+              cardId: Value(cardId),
+              isDemo: const Value(true),
+              createdAt: nowMs,
+              updatedAt: nowMs,
+            ),
+          );
     }
 
     final hdfcId = await repo.createCard(
@@ -584,11 +724,19 @@ class DemoDataService {
     // demo toggle never leaves stale alarms behind.
     await (db.delete(db.reminders)..where((r) => r.isDemo.equals(true))).go();
 
+    // Gold rows reference accounts, so they must go before demo accounts.
+    await (db.delete(
+      db.goldHoldings,
+    )..where((g) => g.isDemo.equals(true))).go();
+
     // Transactions go first — they foreign-key into cards, loans and the
     // demo accounts, so every referenced row must outlive them until now.
-    await (db.delete(db.transactions)..where((t) => t.isDemo.equals(true))).go();
-    await (db.delete(db.cardStatements)..where((s) => s.isDemo.equals(true)))
-        .go();
+    await (db.delete(
+      db.transactions,
+    )..where((t) => t.isDemo.equals(true))).go();
+    await (db.delete(
+      db.cardStatements,
+    )..where((s) => s.isDemo.equals(true))).go();
 
     // A demo card can still be referenced by *real* history — e.g. a bill
     // payment the user recorded while trying the sample cards. The ledger
@@ -596,31 +744,30 @@ class DemoDataService {
     // statements delete also catches rows created before the demo flag
     // existed, which would otherwise block the card delete.
     final demoCardIds = [
-      for (final c in await (db.select(db.creditCards)
-            ..where((c) => c.isDemo.equals(true)))
-          .get())
+      for (final c in await (db.select(
+        db.creditCards,
+      )..where((c) => c.isDemo.equals(true))).get())
         c.id,
     ];
     if (demoCardIds.isNotEmpty) {
-      await (db.delete(db.cardStatements)
-            ..where((s) => s.cardId.isIn(demoCardIds)))
-          .go();
+      await (db.delete(
+        db.cardStatements,
+      )..where((s) => s.cardId.isIn(demoCardIds))).go();
       await (db.update(db.transactions)
             ..where((t) => t.cardId.isIn(demoCardIds)))
           .write(const TransactionsCompanion(cardId: Value(null)));
     }
-    await (db.delete(db.creditCards)..where((c) => c.isDemo.equals(true)))
-        .go();
+    await (db.delete(db.creditCards)..where((c) => c.isDemo.equals(true))).go();
     await (db.delete(db.budgets)..where((b) => b.isDemo.equals(true))).go();
-    await (db.delete(db.loanInstallments)
-          ..where((i) => i.isDemo.equals(true)))
-        .go();
+    await (db.delete(
+      db.loanInstallments,
+    )..where((i) => i.isDemo.equals(true))).go();
 
     // Same rule for a demo loan that a real transaction points at.
     final demoLoanIds = [
-      for (final l in await (db.select(db.loans)
-            ..where((l) => l.isDemo.equals(true)))
-          .get())
+      for (final l in await (db.select(
+        db.loans,
+      )..where((l) => l.isDemo.equals(true))).get())
         l.id,
     ];
     if (demoLoanIds.isNotEmpty) {
@@ -630,9 +777,9 @@ class DemoDataService {
     }
     await (db.delete(db.loans)..where((l) => l.isDemo.equals(true))).go();
 
-    final demoAccounts = await (db.select(db.accounts)
-          ..where((a) => a.isDemo.equals(true)))
-        .get();
+    final demoAccounts = await (db.select(
+      db.accounts,
+    )..where((a) => a.isDemo.equals(true))).get();
     for (final a in demoAccounts) {
       if (await _accountInUseByRealData(a.id)) continue;
       await (db.delete(db.accounts)..where((x) => x.id.equals(a.id))).go();
@@ -644,16 +791,20 @@ class DemoDataService {
   Future<bool> _accountInUseByRealData(int accountId) async {
     final txnCount = db.transactions.id.count();
     final txQ = db.selectOnly(db.transactions)..addColumns([txnCount]);
-    txQ.where(db.transactions.deletedAt.isNull() &
-        db.transactions.isDemo.equals(false) &
-        (db.transactions.accountId.equals(accountId) |
-            db.transactions.toAccountId.equals(accountId)));
+    txQ.where(
+      db.transactions.deletedAt.isNull() &
+          db.transactions.isDemo.equals(false) &
+          (db.transactions.accountId.equals(accountId) |
+              db.transactions.toAccountId.equals(accountId)),
+    );
     if (((await txQ.getSingle()).read(txnCount) ?? 0) > 0) return true;
 
     final cardCount = db.creditCards.id.count();
     final cardQ = db.selectOnly(db.creditCards)..addColumns([cardCount]);
-    cardQ.where(db.creditCards.isDemo.equals(false) &
-        db.creditCards.accountId.equals(accountId));
+    cardQ.where(
+      db.creditCards.isDemo.equals(false) &
+          db.creditCards.accountId.equals(accountId),
+    );
     if (((await cardQ.getSingle()).read(cardCount) ?? 0) > 0) return true;
 
     final loanCount = db.loans.id.count();
@@ -676,13 +827,15 @@ class DemoDataService {
   }
 
   Future<bool> isActive() async {
-    final row = await (db.select(db.prefs)
-          ..where((p) => p.key.equals(prefKey)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.prefs,
+    )..where((p) => p.key.equals(prefKey))).getSingleOrNull();
     return row?.value == '1';
   }
 
-  Future<void> _setActive(bool v) => db.into(db.prefs).insertOnConflictUpdate(
+  Future<void> _setActive(bool v) => db
+      .into(db.prefs)
+      .insertOnConflictUpdate(
         PrefsCompanion.insert(key: prefKey, value: v ? '1' : '0'),
       );
 

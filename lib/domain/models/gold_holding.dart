@@ -39,23 +39,31 @@ class GoldHolding {
   final int createdAt;
   final int updatedAt;
 
-  /// Total invested amount (purchase + making charges)
-  int get investedMinor => (purchasePricePerGramMinor * grams).round() + makingChargesMinor;
+  /// Total invested amount (purchase + making charges).
+  ///
+  /// Uses integer math on [gramsMilli] so repeated per-item rounding cannot
+  /// drift portfolio totals by a few paise.
+  int get investedMinor =>
+      (purchasePricePerGramMinor * gramsMilli + 500) ~/ 1000 +
+      makingChargesMinor;
 
-  /// Grams * 1000 for integer math where needed
+  /// Grams * 1000 for deterministic integer math.
   int get gramsMilli => (grams * 1000).round();
 
-  /// Purity as decimal (0.75, 0.916, 0.999)
-  double get purityDecimal {
+  /// Purity in parts-per-thousand (750, 916, 999) for integer math.
+  int get purityMilli {
     switch (purity) {
       case GoldPurity.k18:
-        return 0.75;
+        return 750;
       case GoldPurity.k22:
-        return 916 / 1000;
+        return 916;
       case GoldPurity.k24:
-        return 0.999;
+        return 999;
     }
   }
+
+  /// Purity as decimal (0.75, 0.916, 0.999) — for display/tests only.
+  double get purityDecimal => purityMilli / 1000;
 
   /// Purity display string
   String get purityLabel {
@@ -92,14 +100,16 @@ class GoldHolding {
       dateKey: dateKey ?? this.dateKey,
       purity: purity ?? this.purity,
       grams: grams ?? this.grams,
-      purchasePricePerGramMinor: purchasePricePerGramMinor ?? this.purchasePricePerGramMinor,
+      purchasePricePerGramMinor:
+          purchasePricePerGramMinor ?? this.purchasePricePerGramMinor,
       makingChargesMinor: makingChargesMinor ?? this.makingChargesMinor,
       accountId: accountId ?? this.accountId,
       vendor: vendor ?? this.vendor,
       notes: notes ?? this.notes,
       isSold: isSold ?? this.isSold,
       soldDateKey: soldDateKey ?? this.soldDateKey,
-      soldPricePerGramMinor: soldPricePerGramMinor ?? this.soldPricePerGramMinor,
+      soldPricePerGramMinor:
+          soldPricePerGramMinor ?? this.soldPricePerGramMinor,
       isDemo: isDemo ?? this.isDemo,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -124,11 +134,14 @@ class GoldValuation {
   final int currentRatePerGramMinor; // 24K rate in paise/gram
   final DateTime asOf;
 
-  /// Current value based on purity-adjusted rate
-  int get currentValueMinor {
-    final purityRate = (currentRatePerGramMinor * holding.purityDecimal).round();
-    return (purityRate * holding.grams).round();
-  }
+  /// Current value based on the purity-adjusted rate.
+  ///
+  /// Integer math on [GoldHolding.gramsMilli] and
+  /// [GoldHolding.purityMilli]: rate × purity × grams, rounded once.
+  int get currentValueMinor =>
+      (currentRatePerGramMinor * holding.purityMilli * holding.gramsMilli +
+          500000) ~/
+      1000000;
 
   /// Absolute P&L
   int get pnlMinor => currentValueMinor - holding.investedMinor;
@@ -142,7 +155,8 @@ class GoldValuation {
   /// Realized P&L if sold
   int get realizedPnlMinor {
     if (!holding.isSold || holding.soldPricePerGramMinor == null) return 0;
-    final soldValue = (holding.soldPricePerGramMinor! * holding.grams).round();
+    final soldValue =
+        (holding.soldPricePerGramMinor! * holding.gramsMilli + 500) ~/ 1000;
     return soldValue - holding.investedMinor;
   }
 }
@@ -161,19 +175,24 @@ class GoldPortfolioSummary {
 
   List<GoldValuation> get valuations => holdings
       .where((h) => !h.isSold)
-      .map((h) => GoldValuation(
-            holding: h,
-            currentRatePerGramMinor: currentRatePerGramMinor,
-            asOf: asOf,
-          ))
+      .map(
+        (h) => GoldValuation(
+          holding: h,
+          currentRatePerGramMinor: currentRatePerGramMinor,
+          asOf: asOf,
+        ),
+      )
       .toList();
 
-  double get totalGrams => holdings.where((h) => !h.isSold).fold(0, (sum, h) => sum + h.grams);
+  double get totalGrams =>
+      holdings.where((h) => !h.isSold).fold(0, (sum, h) => sum + h.grams);
 
-  int get totalInvestedMinor =>
-      holdings.where((h) => !h.isSold).fold(0, (sum, h) => sum + h.investedMinor);
+  int get totalInvestedMinor => holdings
+      .where((h) => !h.isSold)
+      .fold(0, (sum, h) => sum + h.investedMinor);
 
-  int get totalCurrentValueMinor => valuations.fold(0, (sum, v) => sum + v.currentValueMinor);
+  int get totalCurrentValueMinor =>
+      valuations.fold(0, (sum, v) => sum + v.currentValueMinor);
 
   int get totalPnlMinor => totalCurrentValueMinor - totalInvestedMinor;
 
@@ -184,7 +203,16 @@ class GoldPortfolioSummary {
 
   int get realizedPnlMinor => holdings
       .where((h) => h.isSold)
-      .fold(0, (sum, h) => sum + (GoldValuation(holding: h, currentRatePerGramMinor: 0, asOf: asOf).realizedPnlMinor));
+      .fold(
+        0,
+        (sum, h) =>
+            sum +
+            (GoldValuation(
+              holding: h,
+              currentRatePerGramMinor: 0,
+              asOf: asOf,
+            ).realizedPnlMinor),
+      );
 
   Map<GoldPurity, double> get gramsByPurity {
     final map = <GoldPurity, double>{};

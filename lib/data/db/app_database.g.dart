@@ -13713,6 +13713,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_cardstmt_cycle',
     'CREATE UNIQUE INDEX idx_cardstmt_cycle ON card_statements (card_id, cycle_start)',
   );
+  late final Index idxGoldSoldCreated = Index(
+    'idx_gold_sold_created',
+    'CREATE INDEX idx_gold_sold_created ON gold_holdings (is_sold, created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13745,6 +13749,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxTxAccount,
     idxTxCategory,
     idxCardstmtCycle,
+    idxGoldSoldCreated,
   ];
 }
 

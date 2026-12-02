@@ -4,7 +4,6 @@ library;
 import 'package:drift/drift.dart';
 import 'package:arabinda_money/data/db/app_database.dart' as db;
 import 'package:arabinda_money/domain/models/gold_holding.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
 
 class GoldRepository {
   GoldRepository(this._db);
@@ -39,8 +38,7 @@ class GoldRepository {
 
   /// Get a single holding by ID.
   Future<GoldHolding?> getById(int id) {
-    return (_db.select(_db.goldHoldings)
-          ..where((t) => t.id.equals(id)))
+    return (_db.select(_db.goldHoldings)..where((t) => t.id.equals(id)))
         .getSingleOrNull()
         .then((row) => row != null ? _mapRow(row) : null);
   }
@@ -66,31 +64,42 @@ class GoldRepository {
     required String soldDateKey,
     required int soldPricePerGramMinor,
   }) {
-    return (_db.update(_db.goldHoldings)
-          ..where((t) => t.id.equals(id)))
-        .write(db.GoldHoldingsCompanion(
-      isSold: const Value(true),
-      soldDateKey: Value(soldDateKey),
-      soldPricePerGramMinor: Value(soldPricePerGramMinor),
-      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
-    ));
+    return (_db.update(_db.goldHoldings)..where((t) => t.id.equals(id))).write(
+      db.GoldHoldingsCompanion(
+        isSold: const Value(true),
+        soldDateKey: Value(soldDateKey),
+        soldPricePerGramMinor: Value(soldPricePerGramMinor),
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
   }
 
   /// Get summary stats for portfolio.
-  Future<({int totalGramsMilli, int totalInvestedMinor, int activeCount, int soldCount})> getSummary() async {
-    final active = await (_db.select(_db.goldHoldings)
-          ..where((t) => t.isSold.equals(false)))
-        .get();
+  Future<
+    ({
+      int totalGramsMilli,
+      int totalInvestedMinor,
+      int activeCount,
+      int soldCount,
+    })
+  >
+  getSummary() async {
+    final active = await (_db.select(
+      _db.goldHoldings,
+    )..where((t) => t.isSold.equals(false))).get();
 
-    final sold = await (_db.select(_db.goldHoldings)
-          ..where((t) => t.isSold.equals(true)))
-        .get();
+    final sold = await (_db.select(
+      _db.goldHoldings,
+    )..where((t) => t.isSold.equals(true))).get();
 
     int totalGramsMilli = 0;
     int totalInvestedMinor = 0;
     for (final row in active) {
-      totalGramsMilli += (row.grams * 1000).round();
-      totalInvestedMinor += (row.purchasePricePerGramMinor * row.grams).round() + row.makingChargesMinor;
+      final gramsMilli = (row.grams * 1000).round();
+      totalGramsMilli += gramsMilli;
+      totalInvestedMinor +=
+          (row.purchasePricePerGramMinor * gramsMilli + 500) ~/ 1000 +
+          row.makingChargesMinor;
     }
 
     return (
@@ -101,65 +110,8 @@ class GoldRepository {
     );
   }
 
-  /// Demo data insertion
-  Future<void> insertDemoData() async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final demoHoldings = [
-      db.GoldHoldingsCompanion.insert(
-        dateKey: '2024-01-15',
-        purity: GoldPurity.k22,
-        grams: 10.5,
-        purchasePricePerGramMinor: 520000,
-        makingChargesMinor: const Value(150000),
-        accountId: 1,
-        vendor: Value('Tanishq'),
-        notes: Value('Wedding necklace'),
-        isDemo: Value(true),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      db.GoldHoldingsCompanion.insert(
-        dateKey: '2024-06-20',
-        purity: GoldPurity.k24,
-        grams: 5.0,
-        purchasePricePerGramMinor: 580000,
-        makingChargesMinor: const Value(50000),
-        accountId: 2,
-        vendor: Value('MMTC-PAMP'),
-        notes: Value('Gold coin 5g'),
-        isDemo: Value(true),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      db.GoldHoldingsCompanion.insert(
-        dateKey: '2023-11-02',
-        purity: GoldPurity.k18,
-        grams: 20.0,
-        purchasePricePerGramMinor: 380000,
-        makingChargesMinor: const Value(200000),
-        accountId: 1,
-        vendor: Value('Local jeweller'),
-        notes: Value('Bracelet'),
-        isSold: Value(true),
-        soldDateKey: Value('2025-01-10'),
-        soldPricePerGramMinor: Value(450000),
-        isDemo: Value(true),
-        createdAt: now,
-        updatedAt: now,
-      ),
-    ];
-
-    await _db.batch((batch) {
-      for (final h in demoHoldings) {
-        batch.insert(_db.goldHoldings, h);
-      }
-    });
-  }
-
-  /// Clear demo data
-  Future<int> clearDemoData() {
-    return (_db.delete(_db.goldHoldings)..where((t) => t.isDemo.equals(true))).go();
-  }
+  /// Demo data is owned by [DemoDataService] so the app-wide demo toggle
+  /// inserts and removes gold rows together with everything else.
 
   GoldHolding _mapRow(db.GoldHolding row) {
     return GoldHolding(
