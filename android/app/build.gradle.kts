@@ -4,6 +4,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing is mandatory for distribution. Keep the values at script
+// scope so the fail-closed task guard after `android {}` can see them.
+val releaseStoreFile = System.getenv("RELEASE_STORE_FILE") ?: System.getProperty("RELEASE_STORE_FILE")
+val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: System.getProperty("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: System.getProperty("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: System.getProperty("RELEASE_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "in.arabinda.arabinda_money"
     compileSdk = flutter.compileSdkVersion
@@ -29,24 +42,18 @@ android {
 
     signingConfigs {
         create("release") {
-            // Release keystore config — set via environment variables in CI
-            // For local development, create a keystore and set these in ~/.gradle/gradle.properties:
-            //   RELEASE_STORE_FILE=../keystore/release.jks
-            //   RELEASE_STORE_PASSWORD=your_store_password
-            //   RELEASE_KEY_ALIAS=your_key_alias
-            //   RELEASE_KEY_PASSWORD=your_key_password
-            val envStoreFile = System.getenv("RELEASE_STORE_FILE") ?: System.getProperty("RELEASE_STORE_FILE")
-            val envStorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: System.getProperty("RELEASE_STORE_PASSWORD")
-            val envKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: System.getProperty("RELEASE_KEY_ALIAS")
-            val envKeyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: System.getProperty("RELEASE_KEY_PASSWORD")
-
-            if (envStoreFile != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
-                storeFile = file(envStoreFile)
-                storePassword = envStorePassword
-                keyAlias = envKeyAlias
-                keyPassword = envKeyPassword
+            if (hasReleaseSigning) {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             } else {
-                println("WARNING: Release signing config not found — using debug keys. Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD in gradle.properties or environment.")
+                // Keep a valid config so IDE sync and debug builds do not crash.
+                // The task guard below refuses every release artifact in this state.
+                println(
+                    "WARNING: Release signing config not found — using debug keys for " +
+                        "non-release tasks. Release builds will FAIL until RELEASE_* is set."
+                )
                 storeFile = signingConfigs.getByName("debug").storeFile
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
@@ -68,6 +75,24 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// Fail closed: never produce a release artifact signed with the public debug
+// key. This runs before any task executes, so CI fails fast instead of shipping.
+gradle.taskGraph.whenReady {
+    val releaseTask = allTasks.firstOrNull {
+        it.name == "assembleRelease" ||
+            it.name == "bundleRelease" ||
+            it.name == "packageRelease" ||
+            it.name == "packageReleaseBundle"
+    }
+    if (releaseTask != null && !hasReleaseSigning) {
+        throw GradleException(
+            "Release signing is not configured. Refusing to run ${releaseTask.name} " +
+                "with debug keys. Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, " +
+                "RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD."
+        )
     }
 }
 

@@ -33,8 +33,14 @@ void main() {
 
   Future<void> addMonthlyNetflix() async {
     final now = DateTime.now();
+    // Use the 1st of the month so all dates are safely in the past.
+    final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+    final anchorYear = now.month == 1 ? now.year - 1 : now.year;
     for (var i = 0; i < 4; i++) {
-      final date = DateTime(now.year, now.month - i, 15);
+      int m = anchorMonth - i;
+      int y = anchorYear;
+      while (m < 1) { m += 12; y -= 1; }
+      final date = DateTime(y, m, 1);
       await txRepo.insert(TransactionsCompanion.insert(
         kind: TxKind.expense,
         amountMinor: 99900, // ₹999

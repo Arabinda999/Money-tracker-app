@@ -295,6 +295,71 @@ class TransactionRepository {
     }
     return seen.values.toList();
   }
+
+  /// Count of transactions matching the same filters as [watchFiltered].
+  /// No limit — returns the full count for honest pagination UI.
+  Future<int> countFiltered({
+    TxKind? kind,
+    String? startKey,
+    String? endKey,
+    Set<int> accountIds = const {},
+  }) async {
+    final q = db.selectOnly(db.transactions);
+    final countCol = db.transactions.id.count();
+    q.addColumns([countCol]);
+    Expression<bool> where = db.transactions.deletedAt.isNull();
+    if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
+    if (startKey != null) {
+      where = where & db.transactions.dateKey.isBiggerOrEqualValue(startKey);
+    }
+    if (endKey != null) {
+      where = where & db.transactions.dateKey.isSmallerThanValue(endKey);
+    }
+    if (accountIds.isNotEmpty) {
+      where = where & db.transactions.accountId.isIn(accountIds.toList());
+    }
+    q.where(where);
+    final row = await q.getSingle();
+    return row.read(countCol) ?? 0;
+  }
+
+  /// Paginated variant of [watchFiltered] with offset support.
+  /// Call [countFiltered] first to know total, then page with [limit] and [offset].
+  Stream<List<TxWithRefs>> watchFilteredPaged({
+    TxKind? kind,
+    String? startKey,
+    String? endKey,
+    Set<int> accountIds = const {},
+    int limit = 50,
+    int offset = 0,
+  }) {
+    final q = db.select(db.transactions).join([
+      leftOuterJoin(db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+      leftOuterJoin(db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+    ]);
+    Expression<bool> where = db.transactions.deletedAt.isNull();
+    if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
+    if (startKey != null) {
+      where = where & db.transactions.dateKey.isBiggerOrEqualValue(startKey);
+    }
+    if (endKey != null) {
+      where = where & db.transactions.dateKey.isSmallerThanValue(endKey);
+    }
+    if (accountIds.isNotEmpty) {
+      where = where & db.transactions.accountId.isIn(accountIds.toList());
+    }
+    q.where(where);
+    q.orderBy([OrderingTerm.desc(db.transactions.occurredAt),
+        OrderingTerm.desc(db.transactions.id)]);
+    q.limit(limit, offset: offset);
+    return q
+        .map((row) => TxWithRefs(
+              row.readTable(db.transactions),
+              row.readTableOrNull(db.categories),
+              row.readTableOrNull(db.accounts),
+            ))
+        .watch();
+  }
 }
 
 /// dateKey helper shared by writers.

@@ -171,7 +171,7 @@ class VoiceEntryService {
           pauseFor: const Duration(seconds: 5),
           localeId: _localeId,
           partialResults: true,
-          onDevice: false,
+          onDevice: true,
         ),
       );
     } catch (e) {

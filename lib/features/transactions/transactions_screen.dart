@@ -16,6 +16,84 @@ import '../quick_entry/quick_entry_providers.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import 'tx_providers.dart';
 
+/// Small badge showing total matching entries (honest — no silent cap).
+class _TotalCountBadge extends ConsumerWidget {
+  const _TotalCountBadge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final total = ref.watch(txTotalCountProvider);
+    final filters = ref.watch(txFiltersProvider);
+    final query = ref.watch(txQueryProvider);
+    final hasFilters = filters.kind != null ||
+        filters.period != TxPeriod.thisMonth ||
+        filters.accountIds.isNotEmpty ||
+        query.isNotEmpty;
+
+    if (!hasFilters) return const SizedBox.shrink();
+
+    return total.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (count) {
+        if (count <= 50) return const SizedBox.shrink(); // all shown on first page
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          child: Row(
+            children: [
+              Icon(Icons.filter_list_rounded, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Text(
+                'Showing 50 of $count entries',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Load more button for paginated list.
+class _LoadMoreButton extends ConsumerWidget {
+  const _LoadMoreButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final totalAsync = ref.watch(txTotalCountProvider);
+    final offset = ref.watch(txListPaginationProvider);
+    final hasMore = totalAsync.when(
+      loading: () => true,
+      error: (_, _) => false,
+      data: (total) => offset + 50 < total,
+    );
+
+    if (!hasMore) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: () {
+            ref.read(txListPaginationProvider.notifier).loadMore();
+          },
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+          label: const Text('Load more'),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// All entries, one list: day-grouped, searchable, filterable, with
 /// swipe actions (right = duplicate, left = delete) and undo.
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -37,7 +115,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final list = ref.watch(txListProvider);
     final query = ref.watch(txQueryProvider);
 
     return Scaffold(
@@ -70,34 +147,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       body: Column(
         children: [
           const _FilterBar(),
-          list.when(
-            loading: () => const Expanded(
-              child: Center(child: CircularProgressIndicator()),
+          // Total count (honest — no silent cap)
+          _TotalCountBadge(),
+          Expanded(
+            child: ref.watch(txListProvider).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (rows) {
+                final filtered = [
+                  for (final r in rows)
+                    if (txMatches(r, query)) r,
+                ];
+                if (filtered.isEmpty) {
+                  return const EmptyState(
+                    emoji: '🧾',
+                    title: 'Nothing here yet',
+                    message:
+                        'Every entry you make shows up in this list — newest first.',
+                  );
+                }
+                return Column(
+                  children: [
+                    Expanded(child: _TxList(rows: filtered)),
+                    _LoadMoreButton(),
+                  ],
+                );
+              },
             ),
-            error: (e, _) => Expanded(child: Center(child: Text('Error: $e'))),
-            data: (rows) {
-              final filtered = [
-                for (final r in rows)
-                  if (txMatches(r, query)) r,
-              ];
-              return Expanded(
-                child: filtered.isEmpty
-                    ? (rows.isEmpty
-                        ? const EmptyState(
-                            emoji: '🧾',
-                            title: 'Nothing here yet',
-                            message:
-                                'Every entry you make shows up in this list — newest first.',
-                          )
-                        : const EmptyState(
-                            emoji: '🔍',
-                            title: 'No matches',
-                            message:
-                                'Try a different search or loosen the filters.',
-                          ))
-                    : _TxList(rows: filtered),
-              );
-            },
           ),
         ],
       ),
@@ -317,7 +393,7 @@ class _TxListState extends ConsumerState<_TxList> {
         ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
             itemCount: items.length,
             itemBuilder: (context, i) {
               final item = items[i];

@@ -67,11 +67,17 @@ void main() {
 
     test('detects monthly recurring expense with consistent amount', () async {
       final now = DateTime.now();
+      // Use the 1st of the month so all dates are safely in the past.
+      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Subscriptions');
 
       for (var i = 0; i < 4; i++) {
-        final date = DateTime(now.year, now.month - i, 15);
+        int m = anchorMonth - i;
+        int y = anchorYear;
+        while (m < 1) { m += 12; y -= 1; }
+        final date = DateTime(y, m, 1);
         await addExpense(
           accountId: accountId,
           categoryId: categoryId,
@@ -82,7 +88,7 @@ void main() {
       }
 
       final patterns = await service.detectPatterns(
-        lookbackDays: 120,
+        lookbackDays: 365,
         minOccurrences: 3,
       );
 
@@ -100,7 +106,7 @@ void main() {
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Food');
 
-      for (var i = 0; i < 5; i++) {
+      for (var i = 1; i <= 5; i++) {
         await addExpense(
           accountId: accountId,
           categoryId: categoryId,
@@ -126,12 +132,18 @@ void main() {
 
     test('handles small amount variations within tolerance', () async {
       final now = DateTime.now();
+      // Use the 1st of the month so all dates are safely in the past.
+      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Utilities');
 
       final amounts = [100000, 100500, 100200, 100800];
       for (var i = 0; i < 4; i++) {
-        final date = DateTime(now.year, now.month - i, 5);
+        int m = anchorMonth - i;
+        int y = anchorYear;
+        while (m < 1) { m += 12; y -= 1; }
+        final date = DateTime(y, m, 1);
         await addExpense(
           accountId: accountId,
           categoryId: categoryId,
@@ -142,7 +154,7 @@ void main() {
       }
 
       final patterns = await service.detectPatterns(
-        lookbackDays: 120,
+        lookbackDays: 365,
         minOccurrences: 3,
         maxAmountVariance: 0.02,
       );
@@ -182,14 +194,17 @@ void main() {
 
     test('rejects patterns with inconsistent intervals', () async {
       final now = DateTime.now();
+      // Use anchor day 1 and go back
+      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Misc');
 
       final dates = [
-        now.subtract(const Duration(days: 100)),
-        now.subtract(const Duration(days: 80)),
-        now.subtract(const Duration(days: 45)),
-        now.subtract(const Duration(days: 30)),
+        DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 100)),
+        DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 80)),
+        DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 45)),
+        DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
       ];
       for (final date in dates) {
         await addExpense(
@@ -202,7 +217,7 @@ void main() {
       }
 
       final patterns = await service.detectPatterns(
-        lookbackDays: 120,
+        lookbackDays: 365,
         minOccurrences: 3,
       );
 
@@ -215,15 +230,22 @@ void main() {
 
     test('predicts next occurrence dates correctly', () async {
       final now = DateTime.now();
+      // Use the 1st of the month so all dates are safely in the past.
+      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Rent');
 
       for (var i = 0; i < 4; i++) {
+        int m = anchorMonth - i;
+        int y = anchorYear;
+        while (m < 1) { m += 12; y -= 1; }
+        final date = DateTime(y, m, 1);
         await addExpense(
           accountId: accountId,
           categoryId: categoryId,
           amountMinor: 2500000, // ₹25,000
-          date: DateTime(now.year, now.month - i, 1),
+          date: date,
           merchant: 'House Rent',
         );
       }
@@ -244,21 +266,28 @@ void main() {
 
     test('maps merchant to appropriate reminder kind', () async {
       final now = DateTime.now();
+      // Use the 1st of the month so all dates are safely in the past.
+      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
+      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
       final accountId = await createAccount('Test Account');
       final categoryId = await createCategory('Bills');
 
       for (var i = 0; i < 3; i++) {
+        int m = anchorMonth - i;
+        int y = anchorYear;
+        while (m < 1) { m += 12; y -= 1; }
+        final date = DateTime(y, m, 1);
         await addExpense(
           accountId: accountId,
           categoryId: categoryId,
           amountMinor: 100000,
-          date: DateTime(now.year, now.month - i, 1),
+          date: date,
           merchant: 'House Rent Payment',
         );
       }
 
       final patterns =
-          await service.detectPatterns(lookbackDays: 90, minOccurrences: 3);
+          await service.detectPatterns(lookbackDays: 365, minOccurrences: 3);
       final pattern =
           patterns.firstWhere((p) => p.merchant.toLowerCase().contains('rent'));
       final params = service.patternToReminderParams(pattern);

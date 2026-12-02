@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Device-local settings ( SharedPreferences). Data-attached settings live in
@@ -53,12 +55,17 @@ class SettingsStore {
   String get languageCode => sp.getString(_kLanguage) ?? 'en';
   Future<void> setLanguageCode(String v) => sp.setString(_kLanguage, v);
 
-  /// Dismissed recurring patterns - stored as JSON list of pattern keys.
+  /// Dismissed recurring patterns - stored as JSON array of pattern keys.
   /// Pattern key format: "merchant|categoryId|amountMinor|frequency|interval"
   List<String> get dismissedRecurringPatterns {
     final json = sp.getString(_kDismissedRecurringPatterns);
     if (json == null || json.isEmpty) return [];
     try {
+      final decoded = jsonDecode(json);
+      if (decoded is List) {
+        return decoded.cast<String>().toList();
+      }
+      // Migration: legacy pipe-delimited string
       final list = json.split('|');
       return list.where((s) => s.isNotEmpty).toList();
     } catch (_) {
@@ -69,7 +76,7 @@ class SettingsStore {
   Future<void> addDismissedRecurringPattern(String patternKey) async {
     final current = dismissedRecurringPatterns.toSet();
     current.add(patternKey);
-    await sp.setString(_kDismissedRecurringPatterns, current.join('|'));
+    await sp.setString(_kDismissedRecurringPatterns, jsonEncode(current.toList()));
   }
 
   Future<void> clearDismissedRecurringPatterns() async {

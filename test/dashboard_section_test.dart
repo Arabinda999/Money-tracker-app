@@ -49,6 +49,10 @@ void main() {
   testWidgets('renders headline, donut, top categories and insights',
       (tester) async {
     final today = DateTime.now();
+    // Keep both rows inside the current month even when this runs on the 1st.
+    final earlierThisMonth = today.day > 1
+        ? today.subtract(const Duration(days: 1))
+        : today;
     await addTx(db,
         kind: TxKind.expense, amountMinor: 12500, accountId: 1, categoryId: 1);
     await addTx(db,
@@ -56,7 +60,7 @@ void main() {
         amountMinor: 3400,
         accountId: 1,
         categoryId: 1,
-        at: today.subtract(const Duration(days: 1)));
+        at: earlierThisMonth);
 
     await pumpSection(tester);
 

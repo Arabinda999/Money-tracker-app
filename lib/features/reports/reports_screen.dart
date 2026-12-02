@@ -30,7 +30,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     super.initState();
     final now = DateTime.now();
     _firstMonth = DateTime(now.year - 11, 1, 1);
-    _lastPage = monthsBetween(_firstMonth, DateTime(now.year, 12, 1));
+    // December must still be able to page into January of the next year.
+    final lastMonth = now.month == 12
+        ? DateTime(now.year + 1, 1, 1)
+        : DateTime(now.year, 12, 1);
+    _lastPage = monthsBetween(_firstMonth, lastMonth);
     _page = _pageFor(ref.read(reportsMonthProvider));
     _pager = PageController(initialPage: _page);
   }

@@ -11,7 +11,6 @@ import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import 'voice_entry_providers.dart';
 import 'voice_entry_service.dart';
-import '../quick_entry/quick_entry_providers.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 
 /// Shows the voice entry bottom sheet.
@@ -125,8 +124,14 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
                   ref.read(voiceEntryControllerProvider.notifier).start();
                 }
               },
-              onSave: () => _saveTransaction(context, state.parsed!),
-              onEdit: () => _openQuickEntry(context, state.parsed!),
+              onSave: () {
+                final parsed = state.parsed;
+                if (parsed != null) _saveTransaction(context, parsed);
+              },
+              onEdit: () {
+                final parsed = state.parsed;
+                if (parsed != null) _openQuickEntry(context, parsed);
+              },
             ),
           ],
         ),
@@ -144,11 +149,18 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
 
+    // Fetch categories and accounts using one-shot providers (async-safe).
+    final categories = await ref.read(categoriesOnceProvider.future);
+    final accounts = await ref.read(accountsOnceProvider.future);
+    if (accounts.isEmpty) {
+      showSnack(messenger, snack('Add an account first'));
+      return;
+    }
+
     // Try to find category by name
     int? categoryId;
     if (parsed.category != null) {
-      final cats = ref.read(allCategoriesProvider).value ?? const <Category>[];
-      final match = cats.where((c) =>
+      final match = categories.where((c) =>
           c.name.toLowerCase() == parsed.category!.toLowerCase() &&
           ((parsed.kind == TxKind.income) ? c.kind == CategoryKind.income : c.kind == CategoryKind.expense)
       ).firstOrNull;
@@ -158,36 +170,31 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     // Try to find account by name
     int? accountId;
     if (parsed.account != null) {
-      final accounts = ref.read(accountsProvider).value ?? const <Account>[];
       final match = accounts.where((a) =>
           a.name.toLowerCase() == parsed.account!.toLowerCase()
       ).firstOrNull;
       accountId = match?.id;
     }
 
-    // Fallback to defaults
-    final allAccounts = ref.read(accountsProvider).value ?? const <Account>[];
-    if (allAccounts.isEmpty) {
-      showSnack(messenger, snack('Add an account first'));
-      return;
-    }
-    accountId ??= allAccounts.first.id;
+    // Fallback to defaults for account
+    accountId ??= accounts.first.id;
 
     if (parsed.kind == TxKind.transfer) {
-      // For transfer, we need two distinct accounts.
-      if (allAccounts.length < 2) {
+      // For transfer: parsed.account is the DESTINATION ("to Savings").
+      // We need: accountId = FROM (source), toAccountId = TO (destination).
+      if (accounts.length < 2) {
         showSnack(messenger, snack('Add a second account for transfers'));
         return;
       }
-      final toId = accountId;
-      final fromId = allAccounts.where((a) => a.id != toId).first.id;
+      final toId = accountId; // destination account
+      final fromId = accounts.where((a) => a.id != toId).first.id; // source
       await repo.insert(
         TransactionsCompanion.insert(
           kind: TxKind.transfer,
           amountMinor: parsed.amountMinor,
           categoryId: const Value.absent(),
-          accountId: fromId,
-          toAccountId: Value(toId),
+          accountId: fromId,        // money leaves FROM here
+          toAccountId: Value(toId), // money arrives TO here
           dateKey: AppDate.dateKey(d),
           occurredAt: d.millisecondsSinceEpoch,
           note: Value(parsed.note),
@@ -200,8 +207,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     } else {
       if (categoryId == null) {
         // Need a category for expense/income — use the first matching kind.
-        final cats = ref.read(allCategoriesProvider).value ?? const <Category>[];
-        final fallback = cats.where((c) =>
+        final fallback = categories.where((c) =>
             (parsed.kind == TxKind.income) ? c.kind == CategoryKind.income : c.kind == CategoryKind.expense
         ).firstOrNull;
         if (fallback != null) categoryId = fallback.id;

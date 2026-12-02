@@ -63,8 +63,38 @@ class TxQueryController extends Notifier<String> {
 final txQueryProvider =
     NotifierProvider<TxQueryController, String>(TxQueryController.new);
 
-/// Reactive, filtered transaction list.
+/// Reactive, filtered transaction list (paginated).
+/// Default page size is 50; load more via [txListPaginationProvider].
 final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
+  final f = ref.watch(txFiltersProvider);
+  final offset = ref.watch(txListPaginationProvider);
+  final now = DateTime.now();
+  MonthWindow? window;
+  switch (f.period) {
+    case TxPeriod.thisMonth:
+    case TxPeriod.lastMonth:
+      final startDay = ref.watch(profileProvider).value?.incomeDay ?? 1;
+      final current = MonthWindow.fromCustomStart(startDay, now);
+      window = f.period == TxPeriod.thisMonth
+          ? current
+          : MonthWindow(AppDate.addMonths(current.start, -1), current.start);
+    case TxPeriod.week:
+      window = MonthWindow.week(now);
+    case TxPeriod.all:
+      window = null;
+  }
+  return ref.watch(transactionRepoProvider).watchFilteredPaged(
+        kind: f.kind,
+        startKey: window?.startKey,
+        endKey: window?.endKey,
+        accountIds: f.accountIds,
+        limit: 50,
+        offset: offset,
+      );
+});
+
+/// Total count of transactions matching the current filters (no pagination).
+final txTotalCountProvider = FutureProvider<int>((ref) async {
   final f = ref.watch(txFiltersProvider);
   final now = DateTime.now();
   MonthWindow? window;
@@ -81,13 +111,29 @@ final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
     case TxPeriod.all:
       window = null;
   }
-  return ref.watch(transactionRepoProvider).watchFiltered(
+  return ref.watch(transactionRepoProvider).countFiltered(
         kind: f.kind,
         startKey: window?.startKey,
         endKey: window?.endKey,
         accountIds: f.accountIds,
       );
 });
+
+/// Pagination state: offset into the full result set.
+final txListPaginationProvider =
+    NotifierProvider<TxListPaginationController, int>(TxListPaginationController.new);
+
+/// Controller for paginating the transaction list.
+class TxListPaginationController extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void setOffset(int offset) => state = offset;
+
+  void loadMore() => state = state + 50;
+
+  void reset() => state = 0;
+}
 
 /// Client-side matcher over the joined rows (note, merchant, category,
 /// account names).

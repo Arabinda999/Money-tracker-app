@@ -115,6 +115,8 @@ class RecurringDetectionService {
     for (final txRef in txs) {
       final tx = txRef.tx;
       if (tx.deletedAt != null) continue;
+      // Future-dated rows are plans, not evidence of a recurring bill.
+      if (tx.occurredAt > DateTime.now().millisecondsSinceEpoch) continue;
 
       // Create a grouping key: merchant|categoryId|kind|amountBucket
       final merchant = tx.merchant?.trim().toLowerCase() ?? '';
