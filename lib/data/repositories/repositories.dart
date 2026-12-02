@@ -97,15 +97,21 @@ class CategoryRepository {
     return q.watch();
   }
 
-  /// One-shot variant of [watchAll] — used by the envelope picker, which
-  /// only needs a snapshot when the editor opens (and must not leave a live
-  /// stream subscription behind).
-  Future<List<Category>> expenseCategoriesOnce({CategoryKind? kind}) async {
+  /// One-shot snapshot — used by voice/quick entry fallback when a
+  /// live stream would churn.
+  Future<List<Category>> categoriesOnce({CategoryKind? kind}) async {
     final q = db.select(db.categories)
       ..where((c) => c.isArchived.equals(false))
       ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
     if (kind != null) q.where((c) => c.kind.equalsValue(kind));
     return q.get();
+  }
+
+  /// One-shot variant of [watchAll] — used by the envelope picker, which
+  /// only needs a snapshot when the editor opens (and must not leave a live
+  /// stream subscription behind).
+  Future<List<Category>> expenseCategoriesOnce({CategoryKind? kind}) async {
+    return categoriesOnce(kind: kind);
   }
 
   Future<int> count() async {

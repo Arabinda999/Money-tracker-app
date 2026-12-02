@@ -10,6 +10,7 @@ import 'repositories/recurring_detection_service.dart';
 import 'repositories/tax_saver_service.dart';
 import 'repositories/transaction_repository.dart';
 import 'repositories/seed_service.dart';
+import 'repositories/gold_repository.dart';
 import '../features/import/bank_layout_presets.dart';
 import '../features/import/csv_mapping_presets.dart';
 import '../features/settings/theme_controller.dart';
@@ -34,6 +35,8 @@ final netWorthRepoProvider =
     Provider((ref) => NetWorthRepository(ref.watch(dbProvider)));
 final billSplitRepoProvider =
     Provider((ref) => BillSplitRepository(ref.watch(dbProvider)));
+final goldRepoProvider =
+    Provider((ref) => GoldRepository(ref.watch(dbProvider)));
 final recurringDetectionProvider = Provider((ref) =>
     RecurringDetectionService(ref.watch(transactionRepoProvider)));
 final taxSaverProvider =
@@ -59,4 +62,9 @@ final profileProvider = StreamProvider<Profile?>(
 /// Active accounts snapshot — editor dropdowns only need what exists now.
 final accountsOnceProvider = FutureProvider<List<Account>>(
   (ref) => ref.watch(accountRepoProvider).accountsOnce(),
+);
+
+/// All categories snapshot — for offline/voice entry fallback.
+final categoriesOnceProvider = FutureProvider<List<Category>>(
+  (ref) => ref.watch(categoryRepoProvider).categoriesOnce(),
 );

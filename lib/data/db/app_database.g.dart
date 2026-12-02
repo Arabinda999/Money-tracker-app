@@ -12577,6 +12577,886 @@ class NetWorthSnapshotsCompanion extends UpdateCompanion<NetWorthSnapshot> {
   }
 }
 
+class $GoldHoldingsTable extends GoldHoldings
+    with TableInfo<$GoldHoldingsTable, GoldHolding> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoldHoldingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
+    'dateKey',
+  );
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+    'date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GoldPurity, int> purity =
+      GeneratedColumn<int>(
+        'purity',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<GoldPurity>($GoldHoldingsTable.$converterpurity);
+  static const VerificationMeta _gramsMeta = const VerificationMeta('grams');
+  @override
+  late final GeneratedColumn<double> grams = GeneratedColumn<double>(
+    'grams',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _purchasePricePerGramMinorMeta =
+      const VerificationMeta('purchasePricePerGramMinor');
+  @override
+  late final GeneratedColumn<int> purchasePricePerGramMinor =
+      GeneratedColumn<int>(
+        'purchase_price_per_gram_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _makingChargesMinorMeta =
+      const VerificationMeta('makingChargesMinor');
+  @override
+  late final GeneratedColumn<int> makingChargesMinor = GeneratedColumn<int>(
+    'making_charges_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<int> accountId = GeneratedColumn<int>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES accounts (id)',
+    ),
+  );
+  static const VerificationMeta _vendorMeta = const VerificationMeta('vendor');
+  @override
+  late final GeneratedColumn<String> vendor = GeneratedColumn<String>(
+    'vendor',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isSoldMeta = const VerificationMeta('isSold');
+  @override
+  late final GeneratedColumn<bool> isSold = GeneratedColumn<bool>(
+    'is_sold',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_sold" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _soldDateKeyMeta = const VerificationMeta(
+    'soldDateKey',
+  );
+  @override
+  late final GeneratedColumn<String> soldDateKey = GeneratedColumn<String>(
+    'sold_date_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _soldPricePerGramMinorMeta =
+      const VerificationMeta('soldPricePerGramMinor');
+  @override
+  late final GeneratedColumn<int> soldPricePerGramMinor = GeneratedColumn<int>(
+    'sold_price_per_gram_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
+  @override
+  late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
+    'is_demo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_demo" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    dateKey,
+    purity,
+    grams,
+    purchasePricePerGramMinor,
+    makingChargesMinor,
+    accountId,
+    vendor,
+    notes,
+    isSold,
+    soldDateKey,
+    soldPricePerGramMinor,
+    isDemo,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gold_holdings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoldHolding> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date_key')) {
+      context.handle(
+        _dateKeyMeta,
+        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('grams')) {
+      context.handle(
+        _gramsMeta,
+        grams.isAcceptableOrUnknown(data['grams']!, _gramsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gramsMeta);
+    }
+    if (data.containsKey('purchase_price_per_gram_minor')) {
+      context.handle(
+        _purchasePricePerGramMinorMeta,
+        purchasePricePerGramMinor.isAcceptableOrUnknown(
+          data['purchase_price_per_gram_minor']!,
+          _purchasePricePerGramMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_purchasePricePerGramMinorMeta);
+    }
+    if (data.containsKey('making_charges_minor')) {
+      context.handle(
+        _makingChargesMinorMeta,
+        makingChargesMinor.isAcceptableOrUnknown(
+          data['making_charges_minor']!,
+          _makingChargesMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('vendor')) {
+      context.handle(
+        _vendorMeta,
+        vendor.isAcceptableOrUnknown(data['vendor']!, _vendorMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('is_sold')) {
+      context.handle(
+        _isSoldMeta,
+        isSold.isAcceptableOrUnknown(data['is_sold']!, _isSoldMeta),
+      );
+    }
+    if (data.containsKey('sold_date_key')) {
+      context.handle(
+        _soldDateKeyMeta,
+        soldDateKey.isAcceptableOrUnknown(
+          data['sold_date_key']!,
+          _soldDateKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sold_price_per_gram_minor')) {
+      context.handle(
+        _soldPricePerGramMinorMeta,
+        soldPricePerGramMinor.isAcceptableOrUnknown(
+          data['sold_price_per_gram_minor']!,
+          _soldPricePerGramMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_demo')) {
+      context.handle(
+        _isDemoMeta,
+        isDemo.isAcceptableOrUnknown(data['is_demo']!, _isDemoMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoldHolding map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoldHolding(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      dateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_key'],
+      )!,
+      purity: $GoldHoldingsTable.$converterpurity.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}purity'],
+        )!,
+      ),
+      grams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grams'],
+      )!,
+      purchasePricePerGramMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_price_per_gram_minor'],
+      )!,
+      makingChargesMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}making_charges_minor'],
+      )!,
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}account_id'],
+      )!,
+      vendor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      isSold: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_sold'],
+      )!,
+      soldDateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sold_date_key'],
+      ),
+      soldPricePerGramMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sold_price_per_gram_minor'],
+      ),
+      isDemo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_demo'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GoldHoldingsTable createAlias(String alias) {
+    return $GoldHoldingsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<GoldPurity, int, int> $converterpurity =
+      const EnumIndexConverter<GoldPurity>(GoldPurity.values);
+}
+
+class GoldHolding extends DataClass implements Insertable<GoldHolding> {
+  final int id;
+  final String dateKey;
+  final GoldPurity purity;
+  final double grams;
+  final int purchasePricePerGramMinor;
+  final int makingChargesMinor;
+  final int accountId;
+  final String? vendor;
+  final String? notes;
+  final bool isSold;
+  final String? soldDateKey;
+  final int? soldPricePerGramMinor;
+
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  final bool isDemo;
+  final int createdAt;
+  final int updatedAt;
+  const GoldHolding({
+    required this.id,
+    required this.dateKey,
+    required this.purity,
+    required this.grams,
+    required this.purchasePricePerGramMinor,
+    required this.makingChargesMinor,
+    required this.accountId,
+    this.vendor,
+    this.notes,
+    required this.isSold,
+    this.soldDateKey,
+    this.soldPricePerGramMinor,
+    required this.isDemo,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date_key'] = Variable<String>(dateKey);
+    {
+      map['purity'] = Variable<int>(
+        $GoldHoldingsTable.$converterpurity.toSql(purity),
+      );
+    }
+    map['grams'] = Variable<double>(grams);
+    map['purchase_price_per_gram_minor'] = Variable<int>(
+      purchasePricePerGramMinor,
+    );
+    map['making_charges_minor'] = Variable<int>(makingChargesMinor);
+    map['account_id'] = Variable<int>(accountId);
+    if (!nullToAbsent || vendor != null) {
+      map['vendor'] = Variable<String>(vendor);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['is_sold'] = Variable<bool>(isSold);
+    if (!nullToAbsent || soldDateKey != null) {
+      map['sold_date_key'] = Variable<String>(soldDateKey);
+    }
+    if (!nullToAbsent || soldPricePerGramMinor != null) {
+      map['sold_price_per_gram_minor'] = Variable<int>(soldPricePerGramMinor);
+    }
+    map['is_demo'] = Variable<bool>(isDemo);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  GoldHoldingsCompanion toCompanion(bool nullToAbsent) {
+    return GoldHoldingsCompanion(
+      id: Value(id),
+      dateKey: Value(dateKey),
+      purity: Value(purity),
+      grams: Value(grams),
+      purchasePricePerGramMinor: Value(purchasePricePerGramMinor),
+      makingChargesMinor: Value(makingChargesMinor),
+      accountId: Value(accountId),
+      vendor: vendor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vendor),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      isSold: Value(isSold),
+      soldDateKey: soldDateKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(soldDateKey),
+      soldPricePerGramMinor: soldPricePerGramMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(soldPricePerGramMinor),
+      isDemo: Value(isDemo),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory GoldHolding.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoldHolding(
+      id: serializer.fromJson<int>(json['id']),
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      purity: $GoldHoldingsTable.$converterpurity.fromJson(
+        serializer.fromJson<int>(json['purity']),
+      ),
+      grams: serializer.fromJson<double>(json['grams']),
+      purchasePricePerGramMinor: serializer.fromJson<int>(
+        json['purchasePricePerGramMinor'],
+      ),
+      makingChargesMinor: serializer.fromJson<int>(json['makingChargesMinor']),
+      accountId: serializer.fromJson<int>(json['accountId']),
+      vendor: serializer.fromJson<String?>(json['vendor']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      isSold: serializer.fromJson<bool>(json['isSold']),
+      soldDateKey: serializer.fromJson<String?>(json['soldDateKey']),
+      soldPricePerGramMinor: serializer.fromJson<int?>(
+        json['soldPricePerGramMinor'],
+      ),
+      isDemo: serializer.fromJson<bool>(json['isDemo']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'dateKey': serializer.toJson<String>(dateKey),
+      'purity': serializer.toJson<int>(
+        $GoldHoldingsTable.$converterpurity.toJson(purity),
+      ),
+      'grams': serializer.toJson<double>(grams),
+      'purchasePricePerGramMinor': serializer.toJson<int>(
+        purchasePricePerGramMinor,
+      ),
+      'makingChargesMinor': serializer.toJson<int>(makingChargesMinor),
+      'accountId': serializer.toJson<int>(accountId),
+      'vendor': serializer.toJson<String?>(vendor),
+      'notes': serializer.toJson<String?>(notes),
+      'isSold': serializer.toJson<bool>(isSold),
+      'soldDateKey': serializer.toJson<String?>(soldDateKey),
+      'soldPricePerGramMinor': serializer.toJson<int?>(soldPricePerGramMinor),
+      'isDemo': serializer.toJson<bool>(isDemo),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  GoldHolding copyWith({
+    int? id,
+    String? dateKey,
+    GoldPurity? purity,
+    double? grams,
+    int? purchasePricePerGramMinor,
+    int? makingChargesMinor,
+    int? accountId,
+    Value<String?> vendor = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    bool? isSold,
+    Value<String?> soldDateKey = const Value.absent(),
+    Value<int?> soldPricePerGramMinor = const Value.absent(),
+    bool? isDemo,
+    int? createdAt,
+    int? updatedAt,
+  }) => GoldHolding(
+    id: id ?? this.id,
+    dateKey: dateKey ?? this.dateKey,
+    purity: purity ?? this.purity,
+    grams: grams ?? this.grams,
+    purchasePricePerGramMinor:
+        purchasePricePerGramMinor ?? this.purchasePricePerGramMinor,
+    makingChargesMinor: makingChargesMinor ?? this.makingChargesMinor,
+    accountId: accountId ?? this.accountId,
+    vendor: vendor.present ? vendor.value : this.vendor,
+    notes: notes.present ? notes.value : this.notes,
+    isSold: isSold ?? this.isSold,
+    soldDateKey: soldDateKey.present ? soldDateKey.value : this.soldDateKey,
+    soldPricePerGramMinor: soldPricePerGramMinor.present
+        ? soldPricePerGramMinor.value
+        : this.soldPricePerGramMinor,
+    isDemo: isDemo ?? this.isDemo,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  GoldHolding copyWithCompanion(GoldHoldingsCompanion data) {
+    return GoldHolding(
+      id: data.id.present ? data.id.value : this.id,
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      purity: data.purity.present ? data.purity.value : this.purity,
+      grams: data.grams.present ? data.grams.value : this.grams,
+      purchasePricePerGramMinor: data.purchasePricePerGramMinor.present
+          ? data.purchasePricePerGramMinor.value
+          : this.purchasePricePerGramMinor,
+      makingChargesMinor: data.makingChargesMinor.present
+          ? data.makingChargesMinor.value
+          : this.makingChargesMinor,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      vendor: data.vendor.present ? data.vendor.value : this.vendor,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      isSold: data.isSold.present ? data.isSold.value : this.isSold,
+      soldDateKey: data.soldDateKey.present
+          ? data.soldDateKey.value
+          : this.soldDateKey,
+      soldPricePerGramMinor: data.soldPricePerGramMinor.present
+          ? data.soldPricePerGramMinor.value
+          : this.soldPricePerGramMinor,
+      isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoldHolding(')
+          ..write('id: $id, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('purity: $purity, ')
+          ..write('grams: $grams, ')
+          ..write('purchasePricePerGramMinor: $purchasePricePerGramMinor, ')
+          ..write('makingChargesMinor: $makingChargesMinor, ')
+          ..write('accountId: $accountId, ')
+          ..write('vendor: $vendor, ')
+          ..write('notes: $notes, ')
+          ..write('isSold: $isSold, ')
+          ..write('soldDateKey: $soldDateKey, ')
+          ..write('soldPricePerGramMinor: $soldPricePerGramMinor, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    dateKey,
+    purity,
+    grams,
+    purchasePricePerGramMinor,
+    makingChargesMinor,
+    accountId,
+    vendor,
+    notes,
+    isSold,
+    soldDateKey,
+    soldPricePerGramMinor,
+    isDemo,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoldHolding &&
+          other.id == this.id &&
+          other.dateKey == this.dateKey &&
+          other.purity == this.purity &&
+          other.grams == this.grams &&
+          other.purchasePricePerGramMinor == this.purchasePricePerGramMinor &&
+          other.makingChargesMinor == this.makingChargesMinor &&
+          other.accountId == this.accountId &&
+          other.vendor == this.vendor &&
+          other.notes == this.notes &&
+          other.isSold == this.isSold &&
+          other.soldDateKey == this.soldDateKey &&
+          other.soldPricePerGramMinor == this.soldPricePerGramMinor &&
+          other.isDemo == this.isDemo &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class GoldHoldingsCompanion extends UpdateCompanion<GoldHolding> {
+  final Value<int> id;
+  final Value<String> dateKey;
+  final Value<GoldPurity> purity;
+  final Value<double> grams;
+  final Value<int> purchasePricePerGramMinor;
+  final Value<int> makingChargesMinor;
+  final Value<int> accountId;
+  final Value<String?> vendor;
+  final Value<String?> notes;
+  final Value<bool> isSold;
+  final Value<String?> soldDateKey;
+  final Value<int?> soldPricePerGramMinor;
+  final Value<bool> isDemo;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const GoldHoldingsCompanion({
+    this.id = const Value.absent(),
+    this.dateKey = const Value.absent(),
+    this.purity = const Value.absent(),
+    this.grams = const Value.absent(),
+    this.purchasePricePerGramMinor = const Value.absent(),
+    this.makingChargesMinor = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.vendor = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isSold = const Value.absent(),
+    this.soldDateKey = const Value.absent(),
+    this.soldPricePerGramMinor = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  GoldHoldingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String dateKey,
+    required GoldPurity purity,
+    required double grams,
+    required int purchasePricePerGramMinor,
+    this.makingChargesMinor = const Value.absent(),
+    required int accountId,
+    this.vendor = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isSold = const Value.absent(),
+    this.soldDateKey = const Value.absent(),
+    this.soldPricePerGramMinor = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : dateKey = Value(dateKey),
+       purity = Value(purity),
+       grams = Value(grams),
+       purchasePricePerGramMinor = Value(purchasePricePerGramMinor),
+       accountId = Value(accountId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<GoldHolding> custom({
+    Expression<int>? id,
+    Expression<String>? dateKey,
+    Expression<int>? purity,
+    Expression<double>? grams,
+    Expression<int>? purchasePricePerGramMinor,
+    Expression<int>? makingChargesMinor,
+    Expression<int>? accountId,
+    Expression<String>? vendor,
+    Expression<String>? notes,
+    Expression<bool>? isSold,
+    Expression<String>? soldDateKey,
+    Expression<int>? soldPricePerGramMinor,
+    Expression<bool>? isDemo,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dateKey != null) 'date_key': dateKey,
+      if (purity != null) 'purity': purity,
+      if (grams != null) 'grams': grams,
+      if (purchasePricePerGramMinor != null)
+        'purchase_price_per_gram_minor': purchasePricePerGramMinor,
+      if (makingChargesMinor != null)
+        'making_charges_minor': makingChargesMinor,
+      if (accountId != null) 'account_id': accountId,
+      if (vendor != null) 'vendor': vendor,
+      if (notes != null) 'notes': notes,
+      if (isSold != null) 'is_sold': isSold,
+      if (soldDateKey != null) 'sold_date_key': soldDateKey,
+      if (soldPricePerGramMinor != null)
+        'sold_price_per_gram_minor': soldPricePerGramMinor,
+      if (isDemo != null) 'is_demo': isDemo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  GoldHoldingsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? dateKey,
+    Value<GoldPurity>? purity,
+    Value<double>? grams,
+    Value<int>? purchasePricePerGramMinor,
+    Value<int>? makingChargesMinor,
+    Value<int>? accountId,
+    Value<String?>? vendor,
+    Value<String?>? notes,
+    Value<bool>? isSold,
+    Value<String?>? soldDateKey,
+    Value<int?>? soldPricePerGramMinor,
+    Value<bool>? isDemo,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return GoldHoldingsCompanion(
+      id: id ?? this.id,
+      dateKey: dateKey ?? this.dateKey,
+      purity: purity ?? this.purity,
+      grams: grams ?? this.grams,
+      purchasePricePerGramMinor:
+          purchasePricePerGramMinor ?? this.purchasePricePerGramMinor,
+      makingChargesMinor: makingChargesMinor ?? this.makingChargesMinor,
+      accountId: accountId ?? this.accountId,
+      vendor: vendor ?? this.vendor,
+      notes: notes ?? this.notes,
+      isSold: isSold ?? this.isSold,
+      soldDateKey: soldDateKey ?? this.soldDateKey,
+      soldPricePerGramMinor:
+          soldPricePerGramMinor ?? this.soldPricePerGramMinor,
+      isDemo: isDemo ?? this.isDemo,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (purity.present) {
+      map['purity'] = Variable<int>(
+        $GoldHoldingsTable.$converterpurity.toSql(purity.value),
+      );
+    }
+    if (grams.present) {
+      map['grams'] = Variable<double>(grams.value);
+    }
+    if (purchasePricePerGramMinor.present) {
+      map['purchase_price_per_gram_minor'] = Variable<int>(
+        purchasePricePerGramMinor.value,
+      );
+    }
+    if (makingChargesMinor.present) {
+      map['making_charges_minor'] = Variable<int>(makingChargesMinor.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<int>(accountId.value);
+    }
+    if (vendor.present) {
+      map['vendor'] = Variable<String>(vendor.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (isSold.present) {
+      map['is_sold'] = Variable<bool>(isSold.value);
+    }
+    if (soldDateKey.present) {
+      map['sold_date_key'] = Variable<String>(soldDateKey.value);
+    }
+    if (soldPricePerGramMinor.present) {
+      map['sold_price_per_gram_minor'] = Variable<int>(
+        soldPricePerGramMinor.value,
+      );
+    }
+    if (isDemo.present) {
+      map['is_demo'] = Variable<bool>(isDemo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoldHoldingsCompanion(')
+          ..write('id: $id, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('purity: $purity, ')
+          ..write('grams: $grams, ')
+          ..write('purchasePricePerGramMinor: $purchasePricePerGramMinor, ')
+          ..write('makingChargesMinor: $makingChargesMinor, ')
+          ..write('accountId: $accountId, ')
+          ..write('vendor: $vendor, ')
+          ..write('notes: $notes, ')
+          ..write('isSold: $isSold, ')
+          ..write('soldDateKey: $soldDateKey, ')
+          ..write('soldPricePerGramMinor: $soldPricePerGramMinor, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PrefsTable extends Prefs with TableInfo<$PrefsTable, Pref> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -12815,6 +13695,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $NetWorthSnapshotsTable netWorthSnapshots =
       $NetWorthSnapshotsTable(this);
+  late final $GoldHoldingsTable goldHoldings = $GoldHoldingsTable(this);
   late final $PrefsTable prefs = $PrefsTable(this);
   late final Index idxTxDate = Index(
     'idx_tx_date',
@@ -12858,6 +13739,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billSplits,
     billSplitMembers,
     netWorthSnapshots,
+    goldHoldings,
     prefs,
     idxTxDate,
     idxTxAccount,
@@ -13188,6 +14070,24 @@ final class $$AccountsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$GoldHoldingsTable, List<GoldHolding>>
+  _goldHoldingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.goldHoldings,
+    aliasName: 'accounts__id__gold_holdings__account_id',
+  );
+
+  $$GoldHoldingsTableProcessedTableManager get goldHoldingsRefs {
+    final manager = $$GoldHoldingsTableTableManager(
+      $_db,
+      $_db.goldHoldings,
+    ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_goldHoldingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AccountsTableFilterComposer
@@ -13316,6 +14216,31 @@ class $$AccountsTableFilterComposer
           }) => $$BillSplitsTableFilterComposer(
             $db: $db,
             $table: $db.billSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> goldHoldingsRefs(
+    Expression<bool> Function($$GoldHoldingsTableFilterComposer f) f,
+  ) {
+    final $$GoldHoldingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goldHoldings,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoldHoldingsTableFilterComposer(
+            $db: $db,
+            $table: $db.goldHoldings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13505,6 +14430,31 @@ class $$AccountsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> goldHoldingsRefs<T extends Object>(
+    Expression<T> Function($$GoldHoldingsTableAnnotationComposer a) f,
+  ) {
+    final $$GoldHoldingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goldHoldings,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoldHoldingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goldHoldings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AccountsTableTableManager
@@ -13524,6 +14474,7 @@ class $$AccountsTableTableManager
             bool creditCardsRefs,
             bool loansRefs,
             bool billSplitsRefs,
+            bool goldHoldingsRefs,
           })
         > {
   $$AccountsTableTableManager(_$AppDatabase db, $AccountsTable table)
@@ -13598,6 +14549,7 @@ class $$AccountsTableTableManager
                 creditCardsRefs = false,
                 loansRefs = false,
                 billSplitsRefs = false,
+                goldHoldingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -13605,6 +14557,7 @@ class $$AccountsTableTableManager
                     if (creditCardsRefs) db.creditCards,
                     if (loansRefs) db.loans,
                     if (billSplitsRefs) db.billSplits,
+                    if (goldHoldingsRefs) db.goldHoldings,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -13669,6 +14622,26 @@ class $$AccountsTableTableManager
                           referencedColumn: 'payer_account_id',
                           typedResults: items,
                         ),
+                      if (goldHoldingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Account,
+                          $AccountsTable,
+                          GoldHolding,
+                          $GoldHoldingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AccountsTableReferences
+                              ._goldHoldingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AccountsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).goldHoldingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'account_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -13693,6 +14666,7 @@ typedef $$AccountsTableProcessedTableManager =
         bool creditCardsRefs,
         bool loansRefs,
         bool billSplitsRefs,
+        bool goldHoldingsRefs,
       })
     >;
 typedef $$CategoriesTableCreateCompanionBuilder =
@@ -23844,6 +24818,516 @@ typedef $$NetWorthSnapshotsTableProcessedTableManager =
       NetWorthSnapshot,
       PrefetchHooks Function()
     >;
+typedef $$GoldHoldingsTableCreateCompanionBuilder =
+    GoldHoldingsCompanion Function({
+      Value<int> id,
+      required String dateKey,
+      required GoldPurity purity,
+      required double grams,
+      required int purchasePricePerGramMinor,
+      Value<int> makingChargesMinor,
+      required int accountId,
+      Value<String?> vendor,
+      Value<String?> notes,
+      Value<bool> isSold,
+      Value<String?> soldDateKey,
+      Value<int?> soldPricePerGramMinor,
+      Value<bool> isDemo,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$GoldHoldingsTableUpdateCompanionBuilder =
+    GoldHoldingsCompanion Function({
+      Value<int> id,
+      Value<String> dateKey,
+      Value<GoldPurity> purity,
+      Value<double> grams,
+      Value<int> purchasePricePerGramMinor,
+      Value<int> makingChargesMinor,
+      Value<int> accountId,
+      Value<String?> vendor,
+      Value<String?> notes,
+      Value<bool> isSold,
+      Value<String?> soldDateKey,
+      Value<int?> soldPricePerGramMinor,
+      Value<bool> isDemo,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+final class $$GoldHoldingsTableReferences
+    extends BaseReferences<_$AppDatabase, $GoldHoldingsTable, GoldHolding> {
+  $$GoldHoldingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AccountsTable _accountIdTable(_$AppDatabase db) =>
+      db.accounts.createAlias('gold_holdings__account_id__accounts__id');
+
+  $$AccountsTableProcessedTableManager get accountId {
+    final $_column = $_itemColumn<int>('account_id')!;
+
+    final manager = $$AccountsTableTableManager(
+      $_db,
+      $_db.accounts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_accountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GoldHoldingsTableFilterComposer
+    extends Composer<_$AppDatabase, $GoldHoldingsTable> {
+  $$GoldHoldingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GoldPurity, GoldPurity, int> get purity =>
+      $composableBuilder(
+        column: $table.purity,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<double> get grams => $composableBuilder(
+    column: $table.grams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchasePricePerGramMinor => $composableBuilder(
+    column: $table.purchasePricePerGramMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get makingChargesMinor => $composableBuilder(
+    column: $table.makingChargesMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vendor => $composableBuilder(
+    column: $table.vendor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSold => $composableBuilder(
+    column: $table.isSold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get soldDateKey => $composableBuilder(
+    column: $table.soldDateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get soldPricePerGramMinor => $composableBuilder(
+    column: $table.soldPricePerGramMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AccountsTableFilterComposer get accountId {
+    final $$AccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoldHoldingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GoldHoldingsTable> {
+  $$GoldHoldingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purity => $composableBuilder(
+    column: $table.purity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get grams => $composableBuilder(
+    column: $table.grams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchasePricePerGramMinor => $composableBuilder(
+    column: $table.purchasePricePerGramMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get makingChargesMinor => $composableBuilder(
+    column: $table.makingChargesMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vendor => $composableBuilder(
+    column: $table.vendor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSold => $composableBuilder(
+    column: $table.isSold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get soldDateKey => $composableBuilder(
+    column: $table.soldDateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get soldPricePerGramMinor => $composableBuilder(
+    column: $table.soldPricePerGramMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AccountsTableOrderingComposer get accountId {
+    final $$AccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoldHoldingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GoldHoldingsTable> {
+  $$GoldHoldingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GoldPurity, int> get purity =>
+      $composableBuilder(column: $table.purity, builder: (column) => column);
+
+  GeneratedColumn<double> get grams =>
+      $composableBuilder(column: $table.grams, builder: (column) => column);
+
+  GeneratedColumn<int> get purchasePricePerGramMinor => $composableBuilder(
+    column: $table.purchasePricePerGramMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get makingChargesMinor => $composableBuilder(
+    column: $table.makingChargesMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get vendor =>
+      $composableBuilder(column: $table.vendor, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSold =>
+      $composableBuilder(column: $table.isSold, builder: (column) => column);
+
+  GeneratedColumn<String> get soldDateKey => $composableBuilder(
+    column: $table.soldDateKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get soldPricePerGramMinor => $composableBuilder(
+    column: $table.soldPricePerGramMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDemo =>
+      $composableBuilder(column: $table.isDemo, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$AccountsTableAnnotationComposer get accountId {
+    final $$AccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoldHoldingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoldHoldingsTable,
+          GoldHolding,
+          $$GoldHoldingsTableFilterComposer,
+          $$GoldHoldingsTableOrderingComposer,
+          $$GoldHoldingsTableAnnotationComposer,
+          $$GoldHoldingsTableCreateCompanionBuilder,
+          $$GoldHoldingsTableUpdateCompanionBuilder,
+          (GoldHolding, $$GoldHoldingsTableReferences),
+          GoldHolding,
+          PrefetchHooks Function({bool accountId})
+        > {
+  $$GoldHoldingsTableTableManager(_$AppDatabase db, $GoldHoldingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoldHoldingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoldHoldingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoldHoldingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> dateKey = const Value.absent(),
+                Value<GoldPurity> purity = const Value.absent(),
+                Value<double> grams = const Value.absent(),
+                Value<int> purchasePricePerGramMinor = const Value.absent(),
+                Value<int> makingChargesMinor = const Value.absent(),
+                Value<int> accountId = const Value.absent(),
+                Value<String?> vendor = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isSold = const Value.absent(),
+                Value<String?> soldDateKey = const Value.absent(),
+                Value<int?> soldPricePerGramMinor = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => GoldHoldingsCompanion(
+                id: id,
+                dateKey: dateKey,
+                purity: purity,
+                grams: grams,
+                purchasePricePerGramMinor: purchasePricePerGramMinor,
+                makingChargesMinor: makingChargesMinor,
+                accountId: accountId,
+                vendor: vendor,
+                notes: notes,
+                isSold: isSold,
+                soldDateKey: soldDateKey,
+                soldPricePerGramMinor: soldPricePerGramMinor,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String dateKey,
+                required GoldPurity purity,
+                required double grams,
+                required int purchasePricePerGramMinor,
+                Value<int> makingChargesMinor = const Value.absent(),
+                required int accountId,
+                Value<String?> vendor = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isSold = const Value.absent(),
+                Value<String?> soldDateKey = const Value.absent(),
+                Value<int?> soldPricePerGramMinor = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => GoldHoldingsCompanion.insert(
+                id: id,
+                dateKey: dateKey,
+                purity: purity,
+                grams: grams,
+                purchasePricePerGramMinor: purchasePricePerGramMinor,
+                makingChargesMinor: makingChargesMinor,
+                accountId: accountId,
+                vendor: vendor,
+                notes: notes,
+                isSold: isSold,
+                soldDateKey: soldDateKey,
+                soldPricePerGramMinor: soldPricePerGramMinor,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoldHoldingsTable, GoldHolding>(table),
+                  $$GoldHoldingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({accountId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (accountId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable: $$GoldHoldingsTableReferences
+                                    ._accountIdTable(db),
+                                referencedColumn: $$GoldHoldingsTableReferences
+                                    ._accountIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GoldHoldingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoldHoldingsTable,
+      GoldHolding,
+      $$GoldHoldingsTableFilterComposer,
+      $$GoldHoldingsTableOrderingComposer,
+      $$GoldHoldingsTableAnnotationComposer,
+      $$GoldHoldingsTableCreateCompanionBuilder,
+      $$GoldHoldingsTableUpdateCompanionBuilder,
+      (GoldHolding, $$GoldHoldingsTableReferences),
+      GoldHolding,
+      PrefetchHooks Function({bool accountId})
+    >;
 typedef $$PrefsTableCreateCompanionBuilder =
     PrefsCompanion Function({
       required String key,
@@ -24026,6 +25510,8 @@ class $AppDatabaseManager {
       $$BillSplitMembersTableTableManager(_db, _db.billSplitMembers);
   $$NetWorthSnapshotsTableTableManager get netWorthSnapshots =>
       $$NetWorthSnapshotsTableTableManager(_db, _db.netWorthSnapshots);
+  $$GoldHoldingsTableTableManager get goldHoldings =>
+      $$GoldHoldingsTableTableManager(_db, _db.goldHoldings);
   $$PrefsTableTableManager get prefs =>
       $$PrefsTableTableManager(_db, _db.prefs);
 }

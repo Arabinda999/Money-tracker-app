@@ -38,6 +38,7 @@ class AppStrings {
   String get navTransactions => _t('navTransactions');
   String get navBudgets => _t('navBudgets');
   String get navLoans => _t('navLoans');
+  String get navGold => _t('navGold');
   String get navReports => _t('navReports');
 
   String get quickAdd => _t('quickAdd');
@@ -177,6 +178,7 @@ const _english = <String, String>{
   'navTransactions': 'Txns',
   'navBudgets': 'Budgets',
   'navLoans': 'Loans',
+  'navGold': 'Gold',
   'navReports': 'Reports',
   'quickAdd': 'Quick add',
   'editEntry': 'Edit entry',
@@ -293,6 +295,7 @@ const _hindi = <String, String>{
   'navTransactions': 'लेन-देन',
   'navBudgets': 'बजट',
   'navLoans': 'लोन',
+  'navGold': 'सोना',
   'navReports': 'रिपोर्ट्स',
   'quickAdd': 'तुरंत जोड़ें',
   'editEntry': 'प्रविष्टि संपादित करें',
@@ -409,6 +412,7 @@ const _odia = <String, String>{
   'navTransactions': 'ଲେନଦେନ',
   'navBudgets': 'ବଜେଟ',
   'navLoans': 'ଲୋନ',
+  'navGold': 'ସୋନା',
   'navReports': 'ରିପୋର୍ଟ',
   'quickAdd': 'ଶୀଘ୍ର ଯୋଡ଼ନ୍ତୁ',
   'editEntry': 'ଏଣ୍ଟ୍ରି ସମ୍ପାଦନ କରନ୍ତୁ',

@@ -302,6 +302,27 @@ class NetWorthSnapshots extends Table {
   IntColumn get liabilitiesMinor => integer().withDefault(const Constant(0))();
 }
 
+/// Gold holdings — physical gold (jewellery, coins, bars).
+/// Valuation = grams * current_rate(purity) - making_charges (if sold).
+class GoldHoldings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get dateKey => text()(); // purchase date
+  IntColumn get purity => intEnum<GoldPurity>()();
+  RealColumn get grams => real()(); // can be fractional
+  IntColumn get purchasePricePerGramMinor => integer()(); // price paid per gram
+  IntColumn get makingChargesMinor => integer().withDefault(const Constant(0))(); // making/wastage charges
+  IntColumn get accountId => integer().references(Accounts, #id)(); // source account
+  TextColumn get vendor => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isSold => boolean().withDefault(const Constant(false))();
+  TextColumn get soldDateKey => text().nullable()();
+  IntColumn get soldPricePerGramMinor => integer().nullable()();
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
 /// Generic key-value prefs (things that live with the data, not the device).
 class Prefs extends Table {
   TextColumn get key => text()();

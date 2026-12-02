@@ -1,0 +1,804 @@
+/// Gold Tracker screen - holdings list + portfolio summary.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:arabinda_money/core/formatting/app_date.dart';
+import 'package:arabinda_money/core/theme/app_theme.dart';
+import 'package:arabinda_money/core/widgets/amount_text.dart';
+import 'package:arabinda_money/core/widgets/common.dart';
+import 'package:arabinda_money/core/widgets/snack.dart';
+import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:arabinda_money/domain/models/gold_holding.dart';
+import 'package:arabinda_money/features/gold/gold_editor_sheet.dart';
+import 'package:arabinda_money/features/gold/gold_providers.dart';
+import 'package:arabinda_money/features/gold/gold_rate_service.dart';
+
+/// Main Gold Tracker screen
+class GoldScreen extends ConsumerWidget {
+  const GoldScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final holdingsAsync = ref.watch(activeGoldHoldingsStreamProvider);
+    final summary = ref.watch(goldPortfolioSummaryProvider);
+    final rate = ref.watch(goldRateProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Gold Tracker'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh gold rate',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => ref.read(goldRateServiceProvider).refresh(),
+          ),
+          IconButton(
+            tooltip: 'Add gold holding',
+            icon: const Icon(Icons.add),
+            onPressed: () => GoldEditorSheet.show(context),
+          ),
+        ],
+      ),
+      body: holdingsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('Could not load holdings: $e',
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        ),
+        data: (holdings) => RefreshIndicator(
+          onRefresh: () => ref.read(goldRateServiceProvider).refresh(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              // Portfolio summary header
+              _PortfolioSummaryCard(summary: summary, rate: rate),
+              const SizedBox(height: 16),
+
+              // Holdings list
+              SectionHeader('Holdings',
+                  trailing: TextButton.icon(
+                    onPressed: () => GoldEditorSheet.show(context),
+                    icon: const Icon(Icons.add, size: 17),
+                    label: const Text('Add',
+                        style: TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  )),
+              if (holdings.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 24),
+                  child: EmptyState(
+                    emoji: '🪙',
+                    title: 'No gold holdings yet',
+                    message:
+                        'Track your gold jewellery, coins, and bars. See real-time portfolio value based on live gold rates.',
+                    action: FilledButton.icon(
+                      onPressed: () => GoldEditorSheet.show(context),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('Add holding'),
+                    ),
+                  ),
+                )
+              else
+                for (final holding in holdings) _HoldingCard(holding: holding),
+
+              // Sold holdings section (collapsible)
+              _SoldHoldingsSection(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Portfolio summary card with current value, P&L, etc.
+class _PortfolioSummaryCard extends ConsumerWidget {
+  final GoldPortfolioSummary summary;
+  final int rate;
+
+  const _PortfolioSummaryCard({
+    required this.summary,
+    required this.rate,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final isPositive = summary.totalPnlMinor >= 0;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primaryContainer,
+            scheme.secondaryContainer,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Rate indicator
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: scheme.surface.withAlpha(120),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.bolt_outlined,
+                        size: 13, color: scheme.onPrimaryContainer),
+                    const SizedBox(width: 4),
+                    Text(
+                      '₹${(rate / 100000).toStringAsFixed(2)}L/gram (24K)',
+                      style: TextStyle(
+                        color: scheme.onPrimaryContainer,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'as of ${AppDate.fmtDateShort(summary.asOf)}',
+                style: TextStyle(
+                  color: scheme.onPrimaryContainer.withAlpha(180),
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Total current value
+          Text('Portfolio Value',
+              style: TextStyle(
+                  color: scheme.onPrimaryContainer,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          AmountText(
+            summary.totalCurrentValueMinor,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.6,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Stats row
+          Row(
+            children: [
+              Expanded(
+                child: _StatChip(
+                  label: 'Invested',
+                  value: summary.totalInvestedMinor,
+                  scheme: scheme,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatChip(
+                  label: 'P&L',
+                  value: summary.totalPnlMinor,
+                  scheme: scheme,
+                  isPositive: isPositive,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatChip(
+                  label: '${summary.totalPnlPct.toStringAsFixed(1)}%',
+                  value: 0,
+                  scheme: scheme,
+                  isPositive: isPositive,
+                  showAmount: false,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Purity breakdown
+          if (summary.gramsByPurity.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: summary.gramsByPurity.entries.map((e) {
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withAlpha(120),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${e.key.name.toUpperCase()}: ${e.value.toStringAsFixed(1)}g',
+                    style: TextStyle(
+                      color: scheme.onPrimaryContainer,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatChip extends StatelessWidget {
+  final String label;
+  final int value;
+  final ColorScheme scheme;
+  final bool isPositive;
+  final bool showAmount;
+
+  const _StatChip({
+    required this.label,
+    required this.value,
+    required this.scheme,
+    this.isPositive = true,
+    this.showAmount = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: scheme.surface.withAlpha(120),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: TextStyle(
+                  color: scheme.onPrimaryContainer.withAlpha(180),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          if (showAmount)
+            AmountText(
+              value,
+              style: TextStyle(
+                color: isPositive ? AppColors.success : AppColors.danger,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            )
+          else
+            Text(
+              label,
+              style: TextStyle(
+                color: isPositive ? AppColors.success : AppColors.danger,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Individual holding card
+class _HoldingCard extends ConsumerWidget {
+  final GoldHolding holding;
+
+  const _HoldingCard({required this.holding});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final rate = ref.watch(goldRateProvider);
+    final valuation = GoldValuation(
+      holding: holding,
+      currentRatePerGramMinor: rate,
+      asOf: DateTime.now(),
+    );
+    final isPositive = valuation.pnlMinor >= 0;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => GoldEditorSheet.show(context, holding: holding),
+        onLongPress: () => _showActions(context, ref, holding),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: _purityColor(holding.purity).withAlpha(40),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(_purityEmoji(holding.purity),
+                        style: const TextStyle(fontSize: 17)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(holding.purityLabel,
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700)),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color:
+                                    _purityColor(holding.purity).withAlpha(40),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                '${holding.grams}g',
+                                style: TextStyle(
+                                  color: _purityColor(holding.purity),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          holding.vendor != null
+                              ? '${holding.vendor} · ${AppDate.fmtDateShort(AppDate.parseKey(holding.dateKey))}'
+                              : AppDate.fmtDateShort(AppDate.parseKey(holding.dateKey)),
+                          style: TextStyle(
+                              color: scheme.onSurfaceVariant, fontSize: 11.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  PopupMenuButton<String>(
+                    icon: Icon(Icons.more_vert,
+                        size: 20, color: scheme.onSurfaceVariant),
+                    onSelected: (value) => _handleAction(context, ref, holding, value),
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_outlined, size: 18),
+                            SizedBox(width: 8),
+                            Text('Edit'),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'sell',
+                        child: Row(
+                          children: [
+                            Icon(Icons.sell_outlined, size: 18),
+                            SizedBox(width: 8),
+                            Text('Mark as sold'),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline,
+                                size: 18, color: Colors.red),
+                            SizedBox(width: 8),
+                            Text('Delete', style: TextStyle(color: Colors.red)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // Value row
+              Row(
+                children: [
+                  Text('Current value ',
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                  AmountText(
+                    valuation.currentValueMinor,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('Invested ',
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                  AmountText(
+                    holding.investedMinor,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // P&L bar
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: isPositive ? AppColors.success : AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'P&L ${isPositive ? '+' : ''}${(valuation.pnlPct).toStringAsFixed(1)}%',
+                    style: TextStyle(
+                      color: isPositive ? AppColors.success : AppColors.danger,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  AmountText(
+                    valuation.pnlMinor,
+                    style: TextStyle(
+                      color: isPositive ? AppColors.success : AppColors.danger,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+
+              // Notes
+              if (holding.notes != null && holding.notes!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  holding.notes!,
+                  style: TextStyle(
+                      color: scheme.onSurfaceVariant, fontSize: 11.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _purityColor(GoldPurity purity) {
+    switch (purity) {
+      case GoldPurity.k18:
+        return Colors.orange;
+      case GoldPurity.k22:
+        return Colors.amber;
+      case GoldPurity.k24:
+        return Colors.yellow[700]!;
+    }
+  }
+
+  String _purityEmoji(GoldPurity purity) {
+    switch (purity) {
+      case GoldPurity.k18:
+        return '🥈';
+      case GoldPurity.k22:
+        return '🥇';
+      case GoldPurity.k24:
+        return '🪙';
+    }
+  }
+
+  void _showActions(
+      BuildContext context, WidgetRef ref, GoldHolding holding) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('Edit holding'),
+              onTap: () {
+                Navigator.pop(context);
+                GoldEditorSheet.show(context, holding: holding);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.sell_outlined),
+              title: const Text('Mark as sold'),
+              onTap: () {
+                Navigator.pop(context);
+                _showSellDialog(context, ref, holding);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title:
+                  const Text('Delete', style: TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(context);
+                _confirmDelete(context, ref, holding);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleAction(
+      BuildContext context, WidgetRef ref, GoldHolding holding, String action) {
+    switch (action) {
+      case 'edit':
+        GoldEditorSheet.show(context, holding: holding);
+        break;
+      case 'sell':
+        _showSellDialog(context, ref, holding);
+        break;
+      case 'delete':
+        _confirmDelete(context, ref, holding);
+        break;
+    }
+  }
+
+  Future<void> _showSellDialog(
+      BuildContext context, WidgetRef ref, GoldHolding holding) async {
+    final controller = TextEditingController();
+    final rate = ref.read(goldRateProvider);
+    controller.text = (rate / 100).toStringAsFixed(0);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Mark as sold'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${holding.purityLabel} ${holding.grams}g'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: 'Sale price per gram (₹)',
+                prefixText: '₹ ',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      final price = double.tryParse(controller.text) ?? 0;
+      final priceMinor = (price * 100).round();
+      final dateKey = AppDate.dateKey(DateTime.now());
+
+      await ref
+          .read(goldControllerProvider)
+          .markSold(
+            id: holding.id,
+            soldDateKey: dateKey,
+            soldPricePerGramMinor: priceMinor,
+          );
+      if (context.mounted) {
+        showSnack(ScaffoldMessenger.of(context), snack('Marked as sold'));
+      }
+    }
+  }
+
+  Future<void> _confirmDelete(
+      BuildContext context, WidgetRef ref, GoldHolding holding) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete holding?'),
+        content: Text('Delete ${holding.purityLabel} ${holding.grams}g?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await ref.read(goldControllerProvider).deleteHolding(holding.id);
+      if (context.mounted) {
+        showSnack(ScaffoldMessenger.of(context), snack('Holding deleted'));
+      }
+    }
+  }
+}
+
+/// Sold holdings collapsible section
+class _SoldHoldingsSection extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final soldAsync = ref.watch(soldGoldHoldingsStreamProvider);
+
+    return soldAsync.when(
+      data: (sold) {
+        if (sold.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+            SectionHeader('Sold Holdings',
+                trailing: Text(
+                  '${sold.length} item${sold.length == 1 ? '' : 's'}',
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12.5)),
+                ),
+            for (final holding in sold) _SoldHoldingCard(holding: holding),
+          ],
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _SoldHoldingCard extends ConsumerWidget {
+  final GoldHolding holding;
+
+  const _SoldHoldingCard({required this.holding});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final soldPrice = holding.soldPricePerGramMinor ?? 0;
+    final soldValue = (soldPrice * holding.grams).round();
+    final realizedPnl = soldValue - holding.investedMinor;
+    final isPositive = realizedPnl >= 0;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow.withAlpha(80),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant.withAlpha(80)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(_purityEmoji(holding.purity),
+                  style: const TextStyle(fontSize: 15)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${holding.purityLabel} ${holding.grams}g',
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 1),
+                  Text(
+                    'Sold ${holding.soldDateKey != null ? AppDate.fmtDateShort(AppDate.parseKey(holding.soldDateKey!)) : ''}',
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('Sold for',
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant, fontSize: 11)),
+                AmountText(
+                  soldValue,
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${isPositive ? '+' : ''}${(realizedPnl / holding.investedMinor * 100).toStringAsFixed(1)}%',
+                  style: TextStyle(
+                    color: isPositive ? AppColors.success : AppColors.danger,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                AmountText(
+                  realizedPnl,
+                  style: TextStyle(
+                    color: isPositive ? AppColors.success : AppColors.danger,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _purityEmoji(GoldPurity purity) {
+    switch (purity) {
+      case GoldPurity.k18:
+        return '🥈';
+      case GoldPurity.k22:
+        return '🥇';
+      case GoldPurity.k24:
+        return '🪙';
+    }
+  }
+}

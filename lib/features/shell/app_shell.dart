@@ -16,6 +16,7 @@ import '../home/home_providers.dart';
 import '../home/home_screen.dart';
 import '../home_widget/home_widget_providers.dart';
 import '../home_widget/home_widget_service.dart';
+import '../gold/gold_screen.dart';
 import '../loans/loans_cards_screen.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import '../reminders/reminder_notifications.dart';
@@ -28,7 +29,7 @@ import '../transactions/transactions_screen.dart';
 import '../voice_entry/voice_entry_sheet.dart';
 import 'shell_providers.dart';
 
-/// Bottom navigation: Home, Transactions, Budgets, Loans & Cards, Reports.
+/// Bottom navigation: Home, Transactions, Budgets, Loans & Cards, Gold, Reports.
 /// Settings lives behind the profile avatar on Home.
 ///
 /// Also the app-wide reminder bridge: it keeps Android alarms in sync with the
@@ -47,6 +48,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     TransactionsScreen(),
     BudgetsScreen(),
     LoansCardsScreen(),
+    GoldScreen(),
     ReportsScreen(),
   ];
 
@@ -298,6 +300,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             icon: const Icon(Icons.account_balance_outlined),
             selectedIcon: const Icon(Icons.account_balance_rounded),
             label: s.navLoans,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.diamond_outlined),
+            selectedIcon: const Icon(Icons.diamond_rounded),
+            label: s.navGold,
           ),
           NavigationDestination(
             icon: const Icon(Icons.insights_outlined),

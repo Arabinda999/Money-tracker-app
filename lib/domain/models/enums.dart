@@ -28,6 +28,8 @@ enum GoalStatus { active, achieved, archived }
 
 enum LedgerDirection { lent, borrowed }
 
+enum GoldPurity { k18, k22, k24 }
+
 extension TxKindX on TxKind {
   bool get isExpense => this == TxKind.expense;
   bool get isIncome => this == TxKind.income;
