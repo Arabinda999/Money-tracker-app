@@ -70,8 +70,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final security = ref.read(securityControllerProvider);
     if (!security.biometricEnabled) return;
     _promptedBiometric = true;
-    final available =
-        await ref.read(biometricServiceProvider).isAvailable();
+    final available = await ref.read(biometricServiceProvider).isAvailable();
     if (!available || !mounted) return;
     await _biometric();
   }
@@ -171,6 +170,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final lockout = security.lockoutRemaining.inSeconds;
     final canBiometric = security.biometricEnabled;
 
+    // A persisted lockout may be loaded asynchronously after the first frame
+    // (init() reads secure storage). Start the countdown when it appears.
+    ref.listen<SecurityState>(securityControllerProvider, (previous, next) {
+      if (next.lockoutUntil != null && !(_ticker?.isActive ?? false)) {
+        _startTicker();
+      }
+    });
+
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -222,10 +229,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                   tween: Tween(begin: -9, end: 0),
                                   duration: const Duration(milliseconds: 280),
                                   curve: Curves.elasticOut,
-                                  builder: (_, dx, child) => Transform.translate(
-                                    offset: Offset(dx, 0),
-                                    child: child,
-                                  ),
+                                  builder: (_, dx, child) =>
+                                      Transform.translate(
+                                        offset: Offset(dx, 0),
+                                        child: child,
+                                      ),
                                   child: PinDots(
                                     filled: _pin.length,
                                     length: kPinLength,
@@ -273,9 +281,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                   onPressed: _busy
                                       ? null
                                       : () => setState(() {
-                                            _confirmingReset = true;
-                                            _error = null;
-                                          }),
+                                          _confirmingReset = true;
+                                          _error = null;
+                                        }),
                                   child: const Text('Forgot PIN?'),
                                 ),
                                 const SizedBox(height: 8),

@@ -48,8 +48,13 @@ class _Harness {
   final _FakeBiometrics biometrics;
   final SettingsStore settings;
 
-  _Harness(this.container, this.controller, this.secrets, this.biometrics,
-      this.settings);
+  _Harness(
+    this.container,
+    this.controller,
+    this.secrets,
+    this.biometrics,
+    this.settings,
+  );
 }
 
 Future<_Harness> _harness({
@@ -81,12 +86,9 @@ Future<_Harness> _harness({
 /// A controller that starts locked without paying the PBKDF2 cost — the UI
 /// never reads the stored hash until a PIN is submitted.
 Future<_Harness> _lockedHarness() => _harness(
-      prefs: {'app_lock_enabled': true},
-      secrets: {
-        'app_lock_pin_hash': 'aGFzaA==',
-        'app_lock_pin_salt': 'c2FsdA==',
-      },
-    );
+  prefs: {'app_lock_enabled': true},
+  secrets: {'app_lock_pin_hash': 'aGFzaA==', 'app_lock_pin_salt': 'c2FsdA=='},
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -213,24 +215,26 @@ void main() {
       expect(await h.controller.checkPin('5678'), isTrue);
     });
 
-    test('disable and reset remove the secrets and switch the lock off',
-        () async {
-      final h = await _harness();
-      await h.controller.enable(pin: '1234', biometric: true);
-      h.controller.lockNow();
+    test(
+      'disable and reset remove the secrets and switch the lock off',
+      () async {
+        final h = await _harness();
+        await h.controller.enable(pin: '1234', biometric: true);
+        h.controller.lockNow();
 
-      await h.controller.disable();
-      expect(h.secrets.values, isEmpty);
-      expect(h.settings.lockEnabled, isFalse);
-      expect(h.settings.biometricEnabled, isFalse);
-      expect(h.controller.state.enabled, isFalse);
-      expect(h.controller.state.locked, isFalse);
-      expect(await h.controller.verifyPin('1234'), isTrue);
+        await h.controller.disable();
+        expect(h.secrets.values, isEmpty);
+        expect(h.settings.lockEnabled, isFalse);
+        expect(h.settings.biometricEnabled, isFalse);
+        expect(h.controller.state.enabled, isFalse);
+        expect(h.controller.state.locked, isFalse);
+        expect(await h.controller.verifyPin('1234'), isTrue);
 
-      // Locking is a no-op without a PIN, so onboarding stays unlocked.
-      h.controller.lockNow();
-      expect(h.controller.state.locked, isFalse);
-    });
+        // Locking is a no-op without a PIN, so onboarding stays unlocked.
+        h.controller.lockNow();
+        expect(h.controller.state.locked, isFalse);
+      },
+    );
 
     test('rejects malformed PINs on enable', () async {
       final h = await _harness();
@@ -240,17 +244,19 @@ void main() {
       expect(h.controller.state.enabled, isFalse);
     });
 
-    test('init repairs a lock flag whose secure-storage entry is gone',
-        () async {
-      final h = await _harness(prefs: {'app_lock_enabled': true});
-      expect(h.controller.state.enabled, isTrue);
-      expect(h.controller.state.locked, isTrue);
+    test(
+      'init repairs a lock flag whose secure-storage entry is gone',
+      () async {
+        final h = await _harness(prefs: {'app_lock_enabled': true});
+        expect(h.controller.state.enabled, isTrue);
+        expect(h.controller.state.locked, isTrue);
 
-      await h.controller.init();
-      expect(h.controller.state.enabled, isFalse);
-      expect(h.controller.state.locked, isFalse);
-      expect(h.settings.lockEnabled, isFalse);
-    });
+        await h.controller.init();
+        expect(h.controller.state.enabled, isFalse);
+        expect(h.controller.state.locked, isFalse);
+        expect(h.settings.lockEnabled, isFalse);
+      },
+    );
 
     test('a stored PIN lets init keep the app locked', () async {
       SharedPreferences.setMockInitialValues({'app_lock_enabled': true});
@@ -273,6 +279,70 @@ void main() {
       await controller.init();
       expect(controller.state.enabled, isTrue);
       expect(controller.state.locked, isTrue);
+    });
+
+    test('failed attempts survive a restart', () async {
+      final h1 = await _harness();
+      await h1.controller.enable(pin: '1234', biometric: false);
+      h1.controller.lockNow();
+
+      for (var i = 0; i < 3; i++) {
+        expect(await h1.controller.verifyPin('9999'), isFalse);
+      }
+      expect(h1.controller.state.failedAttempts, 3);
+
+      // Simulate a cold start with the same secure storage.
+      final persisted = Map<String, String>.from(h1.secrets.values);
+      final h2 = await _harness(
+        prefs: {'app_lock_enabled': true},
+        secrets: persisted,
+      );
+      await h2.controller.init();
+      expect(h2.controller.state.failedAttempts, 3);
+
+      // Only two more wrong attempts are needed to hit the limit.
+      expect(await h2.controller.verifyPin('9999'), isFalse);
+      expect(h2.controller.state.lockedOut, isFalse);
+      expect(await h2.controller.verifyPin('9999'), isFalse);
+      expect(h2.controller.state.lockedOut, isTrue);
+    });
+
+    test('an active lockout survives a restart', () async {
+      final h1 = await _harness();
+      await h1.controller.enable(pin: '1234', biometric: false);
+      h1.controller.lockNow();
+      for (var i = 0; i < kMaxPinAttempts; i++) {
+        await h1.controller.verifyPin('9999');
+      }
+      expect(h1.controller.state.lockedOut, isTrue);
+      final until = h1.controller.state.lockoutUntil;
+
+      final persisted = Map<String, String>.from(h1.secrets.values);
+      final h2 = await _harness(
+        prefs: {'app_lock_enabled': true},
+        secrets: persisted,
+      );
+      await h2.controller.init();
+      expect(h2.controller.state.lockedOut, isTrue);
+      // Persisted as epoch millis, so compare at millisecond precision.
+      expect(
+        h2.controller.state.lockoutUntil?.millisecondsSinceEpoch,
+        until?.millisecondsSinceEpoch,
+      );
+
+      // The correct PIN is still refused while the persisted lockout stands.
+      expect(await h2.controller.verifyPin('1234'), isFalse);
+    });
+
+    test('lockout ladder escalates and caps', () {
+      expect(pinLockoutDuration(1), const Duration(seconds: 30));
+      expect(pinLockoutDuration(2), const Duration(minutes: 1));
+      expect(pinLockoutDuration(3), const Duration(minutes: 5));
+      expect(pinLockoutDuration(4), const Duration(minutes: 15));
+      expect(pinLockoutDuration(5), const Duration(minutes: 30));
+      // Out-of-range levels clamp to the cap instead of throwing.
+      expect(pinLockoutDuration(0), kPinLockoutLadder.first);
+      expect(pinLockoutDuration(99), kPinLockoutLadder.last);
     });
   });
 
@@ -328,10 +398,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Forgot your PIN?'), findsOneWidget);
-      expect(
-        find.text('Erase everything and reset'),
-        findsOneWidget,
-      );
+      expect(find.text('Erase everything and reset'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Back to PIN'));
       await tester.pumpAndSettle();
