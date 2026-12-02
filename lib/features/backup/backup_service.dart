@@ -12,11 +12,12 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/formatting/app_date.dart';
 import '../../data/db/app_database.dart';
 import '../../data/db/db.dart';
+import 'passphrase_strength.dart';
 
 /// Bump when the file layout changes. Restores reject unknown versions.
 const int kBackupFormatVersion = 1;
 const int kBackupIterations = 120000;
-const int kBackupMinPassphrase = 8;
+const int kBackupMinPassphrase = kPassphraseMinLength;
 
 class BackupException implements Exception {
   final String message;
@@ -79,8 +80,7 @@ class BackupHeader {
         'This backup was made by a newer version of Arabinda Money.',
       );
     }
-    if (map['kdf'] != 'PBKDF2-HMAC-SHA256' ||
-        map['cipher'] != 'AES-256-GCM') {
+    if (map['kdf'] != 'PBKDF2-HMAC-SHA256' || map['cipher'] != 'AES-256-GCM') {
       throw const BackupException('Unsupported backup encryption.');
     }
 
@@ -125,9 +125,7 @@ class BackupHeader {
       iterations: iterations,
       salt: salt,
       nonce: nonce,
-      transactions: map['transactions'] is int
-          ? map['transactions'] as int
-          : 0,
+      transactions: map['transactions'] is int ? map['transactions'] as int : 0,
       accounts: map['accounts'] is int ? map['accounts'] as int : 0,
       headerBytes: headerBytes,
       headerLength: headerLength,
@@ -419,8 +417,9 @@ class BackupService {
             'SELECT $columns FROM imported."$name"',
           );
         }
-        final violations =
-            await db.customSelect('PRAGMA foreign_key_check').get();
+        final violations = await db
+            .customSelect('PRAGMA foreign_key_check')
+            .get();
         if (violations.isNotEmpty) {
           throw const BackupException(
             'This backup is inconsistent and was not restored.',

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
@@ -52,5 +54,37 @@ void main() {
         .get();
 
     expect(rows, hasLength(1));
+  });
+
+  test('upgrading a v8 database adds the gold index (8 -> 9)', () async {
+    final dir = await Directory.systemTemp.createTemp('amb_migration_');
+    final file = File('${dir.path}/v8.sqlite');
+
+    // Build the current schema, then make it look like v8: no gold index and
+    // an old user_version. Reopening must run only the 8 -> 9 step.
+    final seed = AppDatabase(NativeDatabase(file));
+    await seed.customSelect('SELECT 1').get();
+    await seed.customStatement('DROP INDEX IF EXISTS idx_gold_sold_created');
+    await seed.customStatement('PRAGMA user_version = 8');
+    await seed.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await upgraded.close();
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+
+    final rows = await upgraded
+        .customSelect(
+          "SELECT name FROM sqlite_master "
+          "WHERE type = 'index' AND name = 'idx_gold_sold_created'",
+        )
+        .get();
+    expect(rows, hasLength(1));
+
+    final version = await upgraded
+        .customSelect('PRAGMA user_version')
+        .getSingle();
+    expect(version.data['user_version'], 9);
   });
 }

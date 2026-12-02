@@ -12,6 +12,7 @@ import '../budgets/budgets_providers.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../onboarding/bootstrap_provider.dart';
 import 'backup_service.dart';
+import 'passphrase_strength.dart';
 
 enum _BackupAction { create, restore }
 
@@ -97,11 +98,8 @@ Future<void> _pickAndRestore(BuildContext context) async {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => _RestoreBackupSheet(
-      fileName: file.name,
-      bytes: bytes,
-      header: header,
-    ),
+    builder: (_) =>
+        _RestoreBackupSheet(fileName: file.name, bytes: bytes, header: header),
   );
 
   if (result != null && context.mounted) {
@@ -244,8 +242,10 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
   Future<void> _create() async {
     final pass = _pass.text;
     if (pass.length < kBackupMinPassphrase) {
-      setState(() => _error =
-          'Use at least $kBackupMinPassphrase characters. A short phrase is easier to guess.');
+      setState(
+        () => _error =
+            'Use at least $kBackupMinPassphrase characters. A short phrase is easier to guess.',
+      );
       return;
     }
     if (pass != _confirm.text) {
@@ -312,10 +312,7 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
                   const Text(
                     'Create encrypted backup',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -336,6 +333,7 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
                     obscureText: _obscure,
                     autocorrect: false,
                     enableSuggestions: false,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: 'Passphrase',
                       hintText: 'At least $kBackupMinPassphrase characters',
@@ -346,11 +344,14 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
                         ),
-                        onPressed: () =>
-                            setState(() => _obscure = !_obscure),
+                        onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
                   ),
+                  if (_pass.text.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _PassphraseMeter(check: evaluatePassphrase(_pass.text)),
+                  ],
                   const SizedBox(height: 12),
                   TextField(
                     key: const ValueKey('backup_passphrase_confirm'),
@@ -421,6 +422,68 @@ class _CreateBackupSheetState extends ConsumerState<_CreateBackupSheet> {
   }
 }
 
+/// Colour-coded meter shown while the user types a backup passphrase.
+class _PassphraseMeter extends StatelessWidget {
+  final PassphraseCheck check;
+
+  const _PassphraseMeter({required this.check});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = switch (check.strength) {
+      PassphraseStrength.tooShort ||
+      PassphraseStrength.weak => AppColors.danger,
+      PassphraseStrength.fair => scheme.tertiary,
+      PassphraseStrength.strong ||
+      PassphraseStrength.veryStrong => AppColors.success,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Strength: ${check.label}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const Spacer(),
+            if (check.bits > 0)
+              Text(
+                '~${check.bits} bits',
+                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: check.progress,
+            minHeight: 6,
+            backgroundColor: scheme.surfaceContainerHighest,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          check.hint,
+          style: TextStyle(
+            fontSize: 11.5,
+            color: scheme.onSurfaceVariant,
+            height: 1.35,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _RestoreBackupSheet extends ConsumerStatefulWidget {
   final String fileName;
   final Uint8List bytes;
@@ -459,10 +522,9 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
       _error = null;
     });
     try {
-      final result = await ref.read(backupServiceProvider).restoreBackup(
-            widget.bytes,
-            _pass.text,
-          );
+      final result = await ref
+          .read(backupServiceProvider)
+          .restoreBackup(widget.bytes, _pass.text);
       if (!mounted) return;
 
       // One-shot providers need a nudge; stream providers refresh themselves
@@ -512,10 +574,7 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
                   const Text(
                     'Restore backup',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -577,8 +636,7 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
                         ),
-                        onPressed: () =>
-                            setState(() => _obscure = !_obscure),
+                        onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
                     onSubmitted: (_) => _busy ? null : _restore(),
