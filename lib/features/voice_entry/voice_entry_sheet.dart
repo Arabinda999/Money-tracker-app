@@ -34,6 +34,8 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
+  bool _reduceMotion = false;
+  bool _pulseListening = false;
 
   @override
   void initState() {
@@ -41,7 +43,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
-    )..repeat(reverse: true);
+    );
 
     _pulseAnimation = Tween<double>(begin: 0.85, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -56,6 +58,33 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The listening pulse is the only looping animation in the app. Only run
+    // it while the mic is actually listening, and freeze it when the OS asks
+    // for reduced motion.
+    final reduce = MediaQuery.of(context).disableAnimations;
+    if (reduce != _reduceMotion) {
+      _reduceMotion = reduce;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _syncPulse(_pulseListening);
+      });
+    }
+  }
+
+  void _syncPulse(bool listening) {
+    _pulseListening = listening;
+    if (listening && !_reduceMotion) {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+      return;
+    }
+    if (_pulseController.isAnimating) _pulseController.stop();
+    _pulseController.value = 0.5;
+  }
+
+  @override
   void dispose() {
     _pulseController.dispose();
     ref.read(voiceEntryControllerProvider.notifier).cancel();
@@ -66,6 +95,11 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
   Widget build(BuildContext context) {
     final state = ref.watch(voiceEntryControllerProvider);
     final available = ref.watch(speechAvailableProvider).value ?? false;
+
+    // Sync the pulse animation with the listening state.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncPulse(state.isListening);
+    });
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -726,7 +760,7 @@ class _BottomActions extends StatelessWidget {
           GestureDetector(
             onTap: onTapMic,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.maybe(context, AppMotion.standard),
               width: 68,
               height: 68,
               decoration: BoxDecoration(

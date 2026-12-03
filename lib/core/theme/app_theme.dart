@@ -11,8 +11,9 @@ class AppMotion {
   /// Standard transitions (page, sheet, list reorder)
   static const standard = Duration(milliseconds: 240);
 
-  /// Slow, deliberate (error shake, onboarding)
-  static const slow = Duration(milliseconds: 400);
+  /// Deliberate but still within the 300 ms motion budget (about sheets,
+  /// success states). Never use a longer transition.
+  static const slow = Duration(milliseconds: 300);
 
   /// Returns [duration] or zero if reduce-motion is enabled.
   static Duration maybe(BuildContext context, Duration duration) {

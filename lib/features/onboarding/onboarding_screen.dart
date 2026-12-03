@@ -38,7 +38,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_step < 2) {
       setState(() => _step++);
       await _page.nextPage(
-        duration: const Duration(milliseconds: 300),
+        duration: AppMotion.maybe(context, AppMotion.standard),
         curve: Curves.easeOutCubic,
       );
     } else {
@@ -49,7 +49,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _back() async {
     setState(() => _step--);
     await _page.previousPage(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.maybe(context, AppMotion.standard),
       curve: Curves.easeOutCubic,
     );
   }
@@ -118,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     children: List.generate(3, (i) {
                       final active = i == _step;
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: AppMotion.maybe(context, AppMotion.fast),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
                         width: active ? 26 : 8,
                         height: 8,

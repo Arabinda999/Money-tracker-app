@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/theme/app_theme.dart';
 import '../../domain/models/report_math.dart';
 import 'export_sheet.dart';
 import 'export_service.dart';
@@ -65,7 +66,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     if (current.round() == target) return;
     _pager.animateToPage(
       target,
-      duration: const Duration(milliseconds: 260),
+      duration: AppMotion.maybe(context, AppMotion.standard),
       curve: Curves.easeOutCubic,
     );
   }
@@ -298,7 +299,7 @@ class _PeriodHeader extends StatelessWidget {
                 child: Column(
                   children: [
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
+                      duration: AppMotion.maybe(context, AppMotion.standard),
                       transitionBuilder: (child, animation) => FadeTransition(
                         opacity: animation,
                         child: SizeTransition(

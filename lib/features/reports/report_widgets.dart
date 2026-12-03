@@ -128,7 +128,7 @@ class _MonthBody extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 160),
+                duration: AppMotion.maybe(context, AppMotion.standard),
                 child: selectedDate == null
                     ? Text(
                         'Tap a day to see the spend and entry count.',

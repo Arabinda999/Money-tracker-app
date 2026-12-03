@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
+
 /// Four PIN dots that fill as digits are entered.
 class PinDots extends StatelessWidget {
   final int filled;
@@ -20,7 +22,7 @@ class PinDots extends StatelessWidget {
       children: [
         for (var i = 0; i < length; i++)
           AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
+            duration: AppMotion.maybe(context, AppMotion.fast),
             curve: Curves.easeOut,
             width: 14,
             height: 14,

@@ -434,7 +434,7 @@ Rules: nothing exceeds **300 ms**; all durations go through `AppMotion.maybe(con
 3. Transactions sticky search, menus/semantics, pagination UI. ✅ done (SQL search, cumulative paging + honest count, row menu, 6 tests)
 4. Budgets ring/rollover redesign. ✅ done (segmented ring, effective-limit headline, unbudgeted note, paise-safe editor, carryover explainer, 4 tests)
 5. Reports pager rewrite + heat-map legend. ✅ done (single-provider pager with no double-animate, December→January page, legend peak + day detail with entry counts, tests)
-6. Motion audit (all ≤300 ms, reduce-motion).
+6. Motion audit (all ≤300 ms, reduce-motion). ✅ done
 7. A11y: Semantics, 48 dp, 200% text tests, contrast test.
 
 **Exit:** TalkBack script passes; 200% text scale has no overflow; 120 fps scroll.

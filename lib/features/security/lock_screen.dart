@@ -227,7 +227,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 TweenAnimationBuilder<double>(
                                   key: ValueKey(_shake),
                                   tween: Tween(begin: -9, end: 0),
-                                  duration: const Duration(milliseconds: 280),
+                                  duration:
+                                      AppMotion.maybe(context, AppMotion.standard),
                                   curve: Curves.elasticOut,
                                   builder: (_, dx, child) =>
                                       Transform.translate(
@@ -242,7 +243,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 160),
+                                  duration:
+                                      AppMotion.maybe(context, AppMotion.standard),
                                   child: SizedBox(
                                     key: ValueKey('$_error-$lockout'),
                                     height: 34,
