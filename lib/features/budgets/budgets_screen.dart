@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,6 +167,148 @@ class _EmptyBudgets extends ConsumerWidget {
 
 // ---------- status header ----------
 
+/// Big usage ring for the headline budget, split into a spent segment and a
+/// remaining segment with a small gap so both are readable. Over-budget draws
+/// one full danger-coloured arc.
+class _SegmentedRing extends StatelessWidget {
+  static const _size = 82.0;
+  static const _stroke = 9.0;
+
+  final double fraction;
+  final Color color;
+  final Color track;
+
+  const _SegmentedRing({
+    required this.fraction,
+    required this.color,
+    required this.track,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = (fraction * 100).round();
+    return Semantics(
+      label: '$pct percent of budget used',
+      child: SizedBox(
+        width: _size,
+        height: _size,
+        child: CustomPaint(
+          painter: _SegmentedRingPainter(
+            fraction: fraction.clamp(0.0, 1.0),
+            color: color,
+            track: track,
+            stroke: _stroke,
+          ),
+          child: Center(
+            child: Text(
+              '$pct%',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: _size * 0.19,
+                color: fraction > 0 ? color : Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentedRingPainter extends CustomPainter {
+  final double fraction;
+  final Color color;
+  final Color track;
+  final double stroke;
+
+  const _SegmentedRingPainter({
+    required this.fraction,
+    required this.color,
+    required this.track,
+    required this.stroke,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final arcRect =
+        (Offset.zero & size).deflate(stroke / 2 + 1);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+
+    const start = -math.pi / 2;
+    const full = math.pi * 2;
+
+    if (fraction >= 1) {
+      paint.color = color;
+      canvas.drawArc(arcRect, start, full, false, paint);
+      return;
+    }
+
+    // Spent segment and remaining segment, separated by a visible gap.
+    const gap = 0.12;
+    final spentSweep = fraction * full;
+    if (spentSweep > gap) {
+      paint.color = color;
+      canvas.drawArc(arcRect, start, spentSweep - gap, false, paint);
+    } else if (spentSweep > 0) {
+      paint.color = color;
+      canvas.drawArc(arcRect, start, spentSweep, false, paint);
+    }
+
+    final remainingStart = start + spentSweep + gap / 2;
+    final remainingSweep = full - spentSweep - gap * 1.5;
+    if (remainingSweep > 0) {
+      paint.color = track;
+      canvas.drawArc(arcRect, remainingStart, remainingSweep, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SegmentedRingPainter old) =>
+      old.fraction != fraction ||
+      old.color != color ||
+      old.track != track ||
+      old.stroke != stroke;
+}
+
+class _BudgetKv extends StatelessWidget {
+  final String label;
+  final int amountMinor;
+  final Color? color;
+
+  const _BudgetKv({
+    required this.label,
+    required this.amountMinor,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$label ',
+          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
+        ),
+        AmountText(
+          amountMinor,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _StatusCard extends StatelessWidget {
   final BudgetsViewData d;
   const _StatusCard({required this.d});
@@ -172,7 +316,10 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final remaining = d.headlineBudgetMinor - d.spentMinor;
+    final palette = AppPalette.of(context);
+    final remaining = d.headlineRemainingMinor;
+    final over = remaining < 0;
+    final usageColor = _usageColor(scheme, palette, d.headlineUsage);
 
     String? alert;
     Color? alertColor;
@@ -180,10 +327,10 @@ class _StatusCard extends StatelessWidget {
       alert =
           '${d.overCount} envelope${d.overCount == 1 ? '' : 's'} over budget'
           '${d.watchCount > 0 ? ' · ${d.watchCount} close to the limit' : ''}';
-      alertColor = AppColors.danger;
+      alertColor = palette.danger;
     } else if (d.watchCount > 0) {
       alert = '${d.watchCount} close to the limit';
-      alertColor = AppColors.warning;
+      alertColor = palette.warning;
     }
 
     return Container(
@@ -196,6 +343,7 @@ class _StatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -209,57 +357,80 @@ class _StatusCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    AmountText(
-                      d.spentMinor,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: AmountText(
+                              d.headlineSpentMinor,
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.6,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'spent',
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 4,
+                      children: [
+                        _BudgetKv(
+                          label: 'Budgeted',
+                          amountMinor: d.headlineBudgetMinor,
+                        ),
+                        _BudgetKv(
+                          label: over ? 'Over' : 'Left',
+                          amountMinor: remaining.abs(),
+                          color: over ? palette.danger : scheme.primary,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               if (d.headlineBudgetMinor > 0) ...[
                 const SizedBox(width: 12),
-                ProgressRing(fraction: d.headlineUsage),
+                _SegmentedRing(
+                  fraction: d.headlineUsage,
+                  color: usageColor,
+                  track: scheme.surfaceContainerHighest,
+                ),
               ],
             ],
           ),
-          if (d.headlineBudgetMinor > 0) ...[
+          if (d.headlineRolloverMinor > 0) ...[
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  'Budgeted ',
-                  style:
-                      TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
-                ),
-                AmountText(
-                  d.headlineBudgetMinor,
-                  style: const TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700),
-                ),
-                const Spacer(),
-                Text(
-                  remaining >= 0 ? 'Left ' : 'Over ',
-                  style: TextStyle(
-                    color:
-                        remaining >= 0 ? scheme.primary : AppColors.danger,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                AmountText(
-                  remaining.abs(),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: remaining >= 0 ? scheme.primary : AppColors.danger,
-                  ),
-                ),
-              ],
+            _Note(
+              icon: Icons.autorenew_rounded,
+              color: palette.success,
+              amountMinor: d.headlineRolloverMinor,
+              label: 'carried over from last month',
+            ),
+          ],
+          if (d.headlineUsesEnvelopes && d.unbudgetedSpentMinor > 0) ...[
+            const SizedBox(height: 4),
+            _Note(
+              icon: Icons.receipt_long_outlined,
+              color: scheme.onSurfaceVariant,
+              amountMinor: d.unbudgetedSpentMinor,
+              label: 'outside envelopes — not counted above',
             ),
           ],
           const SizedBox(height: 8),
@@ -299,6 +470,51 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
+/// Compact explainer line: icon + amount + label.
+class _Note extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final int amountMinor;
+  final String label;
+
+  const _Note({
+    required this.icon,
+    required this.color,
+    required this.amountMinor,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 13, color: color),
+        const SizedBox(width: 4),
+        AmountText(
+          amountMinor,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 // ---------- overall budget card ----------
 
 class _OverallCard extends ConsumerWidget {
@@ -309,6 +525,7 @@ class _OverallCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     return Card(
       child: ListTile(
         onTap: () => _openOverallEditor(context, ref),
@@ -327,7 +544,27 @@ class _OverallCard extends ConsumerWidget {
                     style: const TextStyle(
                         fontSize: 13.5, fontWeight: FontWeight.w800),
                   ),
-                  if (overall!.rolloverEnabled) ...[
+                  if (overall!.rolloverMinor > 0) ...[
+                    const SizedBox(width: 6),
+                    Text('↻ +',
+                        style: TextStyle(
+                            color: palette.success,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700)),
+                    AmountText(
+                      overall!.rolloverMinor,
+                      style: TextStyle(
+                          color: palette.success,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(width: 4),
+                    Text('rolled in',
+                        style: TextStyle(
+                            color: palette.success,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700)),
+                  ] else if (overall!.rolloverEnabled) ...[
                     const SizedBox(width: 8),
                     Text('↻ rolls over',
                         style: TextStyle(
@@ -343,12 +580,12 @@ class _OverallCard extends ConsumerWidget {
 
 // ---------- envelope rows ----------
 
-/// Colour for a usage fraction — mirrors [ProgressRing].
-Color _usageColor(ColorScheme scheme, double usage) {
-  if (usage >= 1) return AppColors.danger;
-  if (usage >= 0.8) return AppColors.warning;
+/// Colour for a usage fraction — matches the ring and envelope bars.
+Color _usageColor(ColorScheme scheme, AppPalette palette, double usage) {
+  if (usage >= 1) return palette.danger;
+  if (usage >= 0.8) return palette.warning;
   if (usage >= 0.5) return scheme.primary;
-  return AppColors.success;
+  return palette.success;
 }
 
 class _EnvelopeRow extends ConsumerWidget {
@@ -358,8 +595,9 @@ class _EnvelopeRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final s = status;
-    final color = _usageColor(scheme, s.usage);
+    final color = _usageColor(scheme, palette, s.usage);
 
     final Widget statusLabel;
     if (s.health == BudgetHealth.over) {
@@ -451,7 +689,8 @@ class _EnvelopeRow extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       AmountText(
                         s.spentMinor,
@@ -464,40 +703,47 @@ class _EnvelopeRow extends ConsumerWidget {
                             color: scheme.onSurfaceVariant, fontSize: 12),
                       ),
                       AmountText(
-                        s.amountMinor,
+                        s.effectiveMinor,
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (s.rolloverMinor > 0) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          '↻ +',
-                          style: TextStyle(
-                            color: AppColors.success,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                      if (s.rolloverMinor > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '↻ +',
+                                style: TextStyle(
+                                  color: palette.success,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              AmountText(
+                                s.rolloverMinor,
+                                style: TextStyle(
+                                  color: palette.success,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'rolled',
+                                style: TextStyle(
+                                  color: palette.success,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        AmountText(
-                          s.rolloverMinor,
-                          style: TextStyle(
-                            color: AppColors.success,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'rolled',
-                          style: TextStyle(
-                            color: AppColors.success,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),                      ],
                     ],
                   ),
                 ],
@@ -671,10 +917,17 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
   late final TextEditingController _amountCtrl = TextEditingController(
     text: widget.editing == null
         ? ''
-        : (widget.editing!.amountMinor ~/ 100).toString(),
+        : _minorToRaw(widget.editing!.amountMinor),
   );
   late bool _rollover = widget.editing?.rolloverEnabled ?? false;
   String? _amountError;
+
+  /// Preserve paise when editing: ₹1,234.50 must round-trip as "1234.50",
+  /// not "1234" (which would silently drop the 50 paise on save).
+  static String _minorToRaw(int minor) {
+    final r = minor ~/ 100, p = minor % 100;
+    return p == 0 ? '$r' : '$r.${p.toString().padLeft(2, '0')}';
+  }
 
   @override
   void dispose() {
@@ -722,9 +975,10 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
             ? 'New envelope'
             : 'Set monthly budget');
 
-    // Round last month's spend to the nearest ₹100 as a starting hint.
+    // Round last month's spend to the nearest ₹100 as a starting hint
+    // (ceil always nudged the suggestion up to the next hundred).
     final lastMonthR100 =
-        ((widget.lastMonthSpent / 10000).ceil()) * 10000; // minor units
+        ((widget.lastMonthSpent + 5000) ~/ 10000) * 10000; // minor units
 
     return Padding(
       padding: EdgeInsets.only(
@@ -854,6 +1108,28 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
               value: _rollover,
               onChanged: (v) => setState(() => _rollover = v),
             ),
+            if (_rollover)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  widget.editing != null &&
+                          widget.editing!.rolloverMinor > 0
+                      ? (privacy
+                          ? 'Includes last month\'s leftover in this window. '
+                              'Overspending never carries a negative balance.'
+                          : 'Includes '
+                              '${Money.inr(widget.editing!.rolloverMinor)} '
+                              'carried over from last month. Overspending never '
+                              'carries a negative balance.')
+                      : 'Unused money carries over once; overspending never '
+                          'carries a negative balance.',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 11.5,
+                    height: 1.35,
+                  ),
+                ),
+              ),
             const SizedBox(height: 6),
             SizedBox(
               width: double.infinity,

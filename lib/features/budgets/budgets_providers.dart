@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,14 +24,27 @@ class BudgetsViewData {
   /// Active per-category envelopes, overall-style statuses included.
   final List<BudgetStatus> envelopes;
 
-  /// Total expenses in the window (the overall budget's "spent").
+  /// Total expenses in the window (includes spend outside envelopes).
   final int spentMinor;
+
+  /// Spend that counts against the headline budget: all spend when an overall
+  /// budget exists, otherwise only envelope spend. Keeping this separate from
+  /// [spentMinor] stops the ring exceeding 100% while every envelope is fine.
+  final int headlineSpentMinor;
+
+  /// Spend in categories that have no envelope (not counted in the ring).
+  final int unbudgetedSpentMinor;
 
   /// Total expenses in the previous window (overall-budget hint chip).
   final int prevSpentMinor;
 
   /// Headline budget: the overall row when set, else the sum of envelopes.
+  /// Uses each row's effective limit (base + rollover) — the same number the
+  /// rows and their health labels use.
   final int headlineBudgetMinor;
+
+  /// Rollover carried into this window for the headline budget.
+  final int headlineRolloverMinor;
 
   const BudgetsViewData({
     required this.window,
@@ -37,11 +52,17 @@ class BudgetsViewData {
     required this.overall,
     required this.envelopes,
     required this.spentMinor,
+    required this.headlineSpentMinor,
+    required this.unbudgetedSpentMinor,
     required this.prevSpentMinor,
     required this.headlineBudgetMinor,
+    required this.headlineRolloverMinor,
   });
 
   bool get hasAny => overall != null || envelopes.isNotEmpty;
+
+  /// True when the headline is the sum of envelopes rather than one cap.
+  bool get headlineUsesEnvelopes => overall == null && envelopes.isNotEmpty;
 
   int get overCount =>
       envelopes.where((e) => e.health == BudgetHealth.over).length;
@@ -50,8 +71,12 @@ class BudgetsViewData {
       envelopes.where((e) => e.health == BudgetHealth.watch).length;
 
   /// Usage of the headline budget (drives the big ring).
-  double get headlineUsage =>
-      headlineBudgetMinor > 0 ? spentMinor / headlineBudgetMinor : 0.0;
+  double get headlineUsage => headlineBudgetMinor > 0
+      ? headlineSpentMinor / headlineBudgetMinor
+      : 0.0;
+
+  /// Positive when the headline budget has room, negative when overspent.
+  int get headlineRemainingMinor => headlineBudgetMinor - headlineSpentMinor;
 }
 
 /// Master stream: recomputes whenever transactions or budgets change.
@@ -101,6 +126,8 @@ Stream<BudgetsViewData> _budgetsStream(
     BudgetStatus? overall;
     final envelopes = <BudgetStatus>[];
     int envelopeSum = 0;
+    int envelopeSpent = 0;
+    int envelopeRollover = 0;
     for (final (b, cat) in rows) {
       final isOverall = b.categoryId == null;
       final s = BudgetStatus.compute(
@@ -118,7 +145,9 @@ Stream<BudgetsViewData> _budgetsStream(
         overall = s;
       } else {
         envelopes.add(s);
-        envelopeSum += b.amountMinor;
+        envelopeSum += s.effectiveMinor;
+        envelopeSpent += s.spentMinor;
+        envelopeRollover += s.rolloverMinor;
       }
     }
 
@@ -128,8 +157,11 @@ Stream<BudgetsViewData> _budgetsStream(
       overall: overall,
       envelopes: envelopes,
       spentMinor: windowSpent,
+      headlineSpentMinor: overall != null ? windowSpent : envelopeSpent,
+      unbudgetedSpentMinor: math.max(0, windowSpent - envelopeSpent),
       prevSpentMinor: prevSpent,
-      headlineBudgetMinor: overall?.amountMinor ?? envelopeSum,
+      headlineBudgetMinor: overall?.effectiveMinor ?? envelopeSum,
+      headlineRolloverMinor: overall?.rolloverMinor ?? envelopeRollover,
     );
   }
 

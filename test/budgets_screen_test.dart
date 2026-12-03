@@ -221,4 +221,100 @@ void main() {
     await clearSnackbars(tester);
     await unmount(tester);
   });
+
+  testWidgets(
+      'without an overall budget the ring uses envelope spend and '
+      'unbudgeted spend is called out separately', (tester) async {
+    final budgetRepo = BudgetRepository(db);
+    final food = await idOfCategory(db, 'Food');
+    await budgetRepo.upsert(
+        categoryId: food, amountMinor: 10000, rollover: false);
+    final transport = await idOfCategory(db, 'Transport');
+    // ₹50 inside the envelope, ₹100 outside it.
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 5000,
+        accountId: 1,
+        categoryId: food);
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 10000,
+        accountId: 1,
+        categoryId: transport);
+
+    await pumpScreen(tester);
+
+    // Headline = envelope spend only (50% of ₹100), not ₹150 of ₹100.
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('₹150'), findsNothing);
+    expect(find.textContaining('outside envelopes'), findsOneWidget);
+    expect(find.text('₹100'), findsWidgets); // budget + unbudgeted
+    expect(find.text('Over '), findsNothing);
+
+    await unmount(tester);
+  });
+
+  testWidgets('rollover headline uses the effective limit and explains carry',
+      (tester) async {
+    final budgetRepo = BudgetRepository(db);
+    await budgetRepo.upsert(
+        categoryId: null, amountMinor: 3000000, rollover: true);
+    // Last window spend ₹10,000 → +₹20,000 carries into this window.
+    final prevStart = AppDate.addMonths(
+        MonthWindow.fromCustomStart(1, DateTime.now()).start, -1);
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 1000000,
+        accountId: 1,
+        at: prevStart.add(const Duration(days: 5)));
+    await addTx(db,
+        kind: TxKind.expense, amountMinor: 100000, accountId: 1);
+
+    await pumpScreen(tester);
+
+    // ₹1,000 of ₹50,000 = 2%, and the base + carry are both visible.
+    expect(find.text('2%'), findsOneWidget);
+    expect(find.text('₹50,000'), findsOneWidget); // effective Budgeted
+    expect(find.textContaining('carried over'), findsOneWidget);
+    expect(find.text('₹20,000'), findsNWidgets(2)); // hero note + card
+    expect(find.text('₹30,000'), findsWidgets); // base limit on the card
+
+    await unmount(tester);
+  });
+
+  testWidgets('editing preserves paise and the hint rounds to nearest ₹100',
+      (tester) async {
+    final budgetRepo = BudgetRepository(db);
+    final food = await idOfCategory(db, 'Food');
+    await budgetRepo.upsert(
+        categoryId: food, amountMinor: 123450, rollover: false);
+
+    // ₹1,234.56 spent last window → nearest ₹100 hint is ₹1,200, not ₹1,300.
+    final prevStart = AppDate.addMonths(
+        MonthWindow.fromCustomStart(1, DateTime.now()).start, -1);
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 123456,
+        accountId: 1,
+        categoryId: food,
+        at: prevStart.add(const Duration(days: 5)));
+
+    await pumpScreen(tester);
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, '1234.50');
+    expect(find.text('Last month: ₹1,200'), findsOneWidget);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    final rows = await budgetRepo.activeWithCategoriesOnce();
+    final saved = rows.firstWhere((r) => r.$1.categoryId == food).$1;
+    expect(saved.amountMinor, 123450);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
 }
