@@ -277,4 +277,98 @@ void main() {
     final rows = await repo.allRows();
     expect(rows.map((r) => r.tx.amountMinor), [200, 100]);
   });
+
+  test('search matches note, merchant, category and account names', () async {
+    await seedBasic(db);
+    final cash = await _accId(db, 'Cash');
+    final hdfc = await _accId(db, 'HDFC');
+    final food = await _catId(db, 'Food');
+    final transport = await _catId(db, 'Transport');
+
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 100,
+        accountId: cash,
+        categoryId: food,
+        note: 'swiggy dinner');
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 200,
+        accountId: cash,
+        categoryId: transport,
+        note: 'metro card');
+    await addTx(db,
+        kind: TxKind.income,
+        amountMinor: 300,
+        accountId: hdfc,
+        categoryId: await _catId(db, 'Salary'),
+        note: 'monthly pay');
+
+    Future<List<int>> ids(String query) async => (await repo
+            .watchFilteredPaged(query: query, limit: 50)
+            .first)
+        .map((r) => r.tx.amountMinor)
+        .toList();
+
+    // Note, case-insensitive.
+    expect(await ids('SWIGGY'), [100]);
+    // Category name (joined table).
+    expect(await ids('transport'), [200]);
+    // Account name (joined table).
+    expect(await ids('hdfc'), [300]);
+    // Nothing matches.
+    expect(await ids('nope'), isEmpty);
+
+    expect(await repo.countFiltered(query: 'swiggy'), 1);
+    expect(await repo.countFiltered(query: 'nope'), 0);
+  });
+
+  test('countFiltered and watchFilteredPaged agree with soft deletes',
+      () async {
+    await seedBasic(db);
+    final cash = await _accId(db, 'Cash');
+    final deleted = await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 100,
+        accountId: cash,
+        note: 'gone');
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 200, accountId: cash, note: 'kept');
+    await repo.softDelete(deleted);
+
+    expect(await repo.countFiltered(), 1);
+    final rows = await repo.watchFilteredPaged().first;
+    expect(rows.map((r) => r.tx.amountMinor), [200]);
+  });
+
+  test('watchFilteredPaged returns cumulative pages without duplicates',
+      () async {
+    await seedBasic(db);
+    final cash = await _accId(db, 'Cash');
+    final base = DateTime(2026, 6, 1, 12);
+    for (var i = 0; i < 60; i++) {
+      await addTx(db,
+          kind: TxKind.expense,
+          amountMinor: i + 1,
+          accountId: cash,
+          at: base.add(Duration(minutes: i)),
+          dateKey: AppDate.dateKey(base.add(Duration(minutes: i))));
+    }
+
+    expect(await repo.countFiltered(), 60);
+
+    final first = await repo.watchFilteredPaged(limit: 50, offset: 0).first;
+    final second = await repo.watchFilteredPaged(limit: 10, offset: 50).first;
+    expect(first, hasLength(50));
+    expect(second, hasLength(10));
+
+    final ids = {...first.map((r) => r.tx.id)};
+    expect(ids.intersection(second.map((r) => r.tx.id).toSet()), isEmpty);
+    expect(ids.length, 50);
+
+    // Newest first: the first page starts at the most recent amount (60).
+    expect(first.first.tx.amountMinor, 60);
+    expect(second.last.tx.amountMinor, 1);
+  });
 }

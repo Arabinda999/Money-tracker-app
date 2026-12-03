@@ -431,7 +431,7 @@ Rules: nothing exceeds **300 ms**; all durations go through `AppMotion.maybe(con
 ### Sprint 3 — UI, motion, accessibility (weeks 4–5, ~8 days)
 1. Design tokens + icon replacement + chart tokens. ✅ done (AppPalette/AppChart/AppType + WCAG tests)
 2. Home "Safe to spend" hero + Tools row. ✅ done (hero + mini stats + tools, phone-width overflow guard, 4 tests)
-3. Transactions sticky search, menus/semantics, pagination UI.
+3. Transactions sticky search, menus/semantics, pagination UI. ✅ done (SQL search, cumulative paging + honest count, row menu, 6 tests)
 4. Budgets ring/rollover redesign.
 5. Reports pager rewrite + heat-map legend.
 6. Motion audit (all ≤300 ms, reduce-motion).

@@ -8,7 +8,7 @@ import '../../domain/models/enums.dart';
 /// Time-window filter for the transactions list.
 enum TxPeriod { thisMonth, lastMonth, week, all }
 
-/// Structured filters applied in SQL; free-text search is client-side.
+/// Structured filters applied in SQL.
 class TxFilters {
   final TxKind? kind;
   final TxPeriod period;
@@ -38,36 +38,71 @@ class TxFiltersController extends Notifier<TxFilters> {
   @override
   TxFilters build() => const TxFilters();
 
-  void setKind(TxKind? kind) => state = state.copyWith(kind: kind);
-  void setPeriod(TxPeriod period) => state = state.copyWith(period: period);
+  void _resetPage() => ref.read(txPageProvider.notifier).reset();
+
+  void setKind(TxKind? kind) {
+    state = state.copyWith(kind: kind);
+    _resetPage();
+  }
+
+  void setPeriod(TxPeriod period) {
+    state = state.copyWith(period: period);
+    _resetPage();
+  }
+
   void toggleAccount(int id) {
     final next = {...state.accountIds};
     next.contains(id) ? next.remove(id) : next.add(id);
     state = state.copyWith(accountIds: next);
+    _resetPage();
   }
 
-  void clear() => state = const TxFilters();
+  void clear() {
+    state = const TxFilters();
+    _resetPage();
+  }
 }
 
 final txFiltersProvider =
     NotifierProvider<TxFiltersController, TxFilters>(TxFiltersController.new);
 
-/// Free-text search, kept out of [TxFilters] so keystrokes don't
-/// re-subscribe the SQL stream.
+/// Free-text search, applied in SQL so results are honest across the whole
+/// filtered set — not just the rows that happen to be loaded.
 class TxQueryController extends Notifier<String> {
   @override
   String build() => '';
-  void set(String q) => state = q;
+  void set(String q) {
+    state = q;
+    ref.read(txPageProvider.notifier).reset();
+  }
 }
 
 final txQueryProvider =
     NotifierProvider<TxQueryController, String>(TxQueryController.new);
 
-/// Reactive, filtered transaction list (paginated).
-/// Default page size is 50; load more via [txListPaginationProvider].
+/// How many pages (of [txPageSize]) are currently requested. Starts at 1.
+///
+/// "Load more" grows this, and the query re-reads the first `page * size`
+/// rows so earlier pages stay on screen (append, never replace).
+final txPageProvider =
+    NotifierProvider<TxPageController, int>(TxPageController.new);
+
+class TxPageController extends Notifier<int> {
+  static const pageSize = 50;
+
+  @override
+  int build() => 1;
+
+  void loadMore() => state = state + 1;
+
+  void reset() => state = 1;
+}
+
+/// Reactive, filtered transaction list (paginated, cumulative).
 final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
   final f = ref.watch(txFiltersProvider);
-  final offset = ref.watch(txListPaginationProvider);
+  final query = ref.watch(txQueryProvider);
+  final page = ref.watch(txPageProvider);
   final now = DateTime.now();
   MonthWindow? window;
   switch (f.period) {
@@ -88,14 +123,17 @@ final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
         startKey: window?.startKey,
         endKey: window?.endKey,
         accountIds: f.accountIds,
-        limit: 50,
-        offset: offset,
+        query: query,
+        limit: page * TxPageController.pageSize,
+        offset: 0,
       );
 });
 
-/// Total count of transactions matching the current filters (no pagination).
+/// Total count of transactions matching the current filters + search (no
+/// pagination) — drives the honest "Showing X of Y" paging summary.
 final txTotalCountProvider = FutureProvider<int>((ref) async {
   final f = ref.watch(txFiltersProvider);
+  final query = ref.watch(txQueryProvider);
   final now = DateTime.now();
   MonthWindow? window;
   switch (f.period) {
@@ -116,35 +154,6 @@ final txTotalCountProvider = FutureProvider<int>((ref) async {
         startKey: window?.startKey,
         endKey: window?.endKey,
         accountIds: f.accountIds,
+        query: query,
       );
 });
-
-/// Pagination state: offset into the full result set.
-final txListPaginationProvider =
-    NotifierProvider<TxListPaginationController, int>(TxListPaginationController.new);
-
-/// Controller for paginating the transaction list.
-class TxListPaginationController extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void setOffset(int offset) => state = offset;
-
-  void loadMore() => state = state + 50;
-
-  void reset() => state = 0;
-}
-
-/// Client-side matcher over the joined rows (note, merchant, category,
-/// account names).
-bool txMatches(TxWithRefs row, String rawQuery) {
-  final q = rawQuery.trim().toLowerCase();
-  if (q.isEmpty) return true;
-  final hay = [
-    row.tx.note ?? '',
-    row.tx.merchant ?? '',
-    row.category?.name ?? '',
-    row.account?.name ?? '',
-  ].join(' ').toLowerCase();
-  return hay.contains(q);
-}

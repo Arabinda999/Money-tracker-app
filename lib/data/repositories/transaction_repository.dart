@@ -303,8 +303,14 @@ class TransactionRepository {
     String? startKey,
     String? endKey,
     Set<int> accountIds = const {},
+    String query = '',
   }) async {
-    final q = db.selectOnly(db.transactions);
+    final q = db.select(db.transactions).join([
+      leftOuterJoin(
+          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+      leftOuterJoin(
+          db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+    ]);
     final countCol = db.transactions.id.count();
     q.addColumns([countCol]);
     Expression<bool> where = db.transactions.deletedAt.isNull();
@@ -318,9 +324,19 @@ class TransactionRepository {
     if (accountIds.isNotEmpty) {
       where = where & db.transactions.accountId.isIn(accountIds.toList());
     }
+    if (query.trim().isNotEmpty) where = where & _searchFilter(query);
     q.where(where);
     final row = await q.getSingle();
     return row.read(countCol) ?? 0;
+  }
+
+  /// Case-insensitive search across note, merchant, category and account.
+  Expression<bool> _searchFilter(String query) {
+    final needle = '%${query.trim()}%';
+    return db.transactions.note.like(needle) |
+        db.transactions.merchant.like(needle) |
+        db.categories.name.like(needle) |
+        db.accounts.name.like(needle);
   }
 
   /// Paginated variant of [watchFiltered] with offset support.
@@ -330,12 +346,15 @@ class TransactionRepository {
     String? startKey,
     String? endKey,
     Set<int> accountIds = const {},
+    String query = '',
     int limit = 50,
     int offset = 0,
   }) {
     final q = db.select(db.transactions).join([
-      leftOuterJoin(db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
-      leftOuterJoin(db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+      leftOuterJoin(
+          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+      leftOuterJoin(
+          db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
     ]);
     Expression<bool> where = db.transactions.deletedAt.isNull();
     if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
@@ -348,6 +367,7 @@ class TransactionRepository {
     if (accountIds.isNotEmpty) {
       where = where & db.transactions.accountId.isIn(accountIds.toList());
     }
+    if (query.trim().isNotEmpty) where = where & _searchFilter(query);
     q.where(where);
     q.orderBy([OrderingTerm.desc(db.transactions.occurredAt),
         OrderingTerm.desc(db.transactions.id)]);

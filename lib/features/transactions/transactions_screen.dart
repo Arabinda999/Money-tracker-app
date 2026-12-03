@@ -16,61 +16,55 @@ import '../quick_entry/quick_entry_providers.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import 'tx_providers.dart';
 
-/// Small badge showing total matching entries (honest — no silent cap).
-class _TotalCountBadge extends ConsumerWidget {
-  const _TotalCountBadge();
+/// Honest paging summary: "Showing X of Y entries" whenever more exist.
+class _PagingSummary extends ConsumerWidget {
+  const _PagingSummary();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final total = ref.watch(txTotalCountProvider);
-    final filters = ref.watch(txFiltersProvider);
-    final query = ref.watch(txQueryProvider);
-    final hasFilters = filters.kind != null ||
-        filters.period != TxPeriod.thisMonth ||
-        filters.accountIds.isNotEmpty ||
-        query.isNotEmpty;
+    final page = ref.watch(txPageProvider);
+    final scheme = Theme.of(context).colorScheme;
 
-    if (!hasFilters) return const SizedBox.shrink();
-
-    return total.when(
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
+    return total.maybeWhen(
       data: (count) {
-        if (count <= 50) return const SizedBox.shrink(); // all shown on first page
+        final shown = (page * TxPageController.pageSize).clamp(0, count);
+        if (count <= TxPageController.pageSize) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
           child: Row(
             children: [
-              Icon(Icons.filter_list_rounded, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              Icon(Icons.format_list_numbered_rounded,
+                  size: 14, color: scheme.onSurfaceVariant),
               const SizedBox(width: 6),
               Text(
-                'Showing 50 of $count entries',
+                'Showing $shown of $count entries',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ],
           ),
         );
       },
+      orElse: () => const SizedBox.shrink(),
     );
   }
 }
 
-/// Load more button for paginated list.
+/// Load-more control for the cumulative, paginated list.
 class _LoadMoreButton extends ConsumerWidget {
   const _LoadMoreButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final totalAsync = ref.watch(txTotalCountProvider);
-    final offset = ref.watch(txListPaginationProvider);
-    final hasMore = totalAsync.when(
-      loading: () => true,
-      error: (_, _) => false,
-      data: (total) => offset + 50 < total,
+    final total = ref.watch(txTotalCountProvider);
+    final page = ref.watch(txPageProvider);
+    final hasMore = total.maybeWhen(
+      data: (count) => page * TxPageController.pageSize < count,
+      orElse: () => false,
     );
 
     if (!hasMore) return const SizedBox.shrink();
@@ -80,10 +74,8 @@ class _LoadMoreButton extends ConsumerWidget {
       child: SizedBox(
         width: double.infinity,
         child: OutlinedButton.icon(
-          onPressed: () {
-            ref.read(txListPaginationProvider.notifier).loadMore();
-          },
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+          onPressed: () => ref.read(txPageProvider.notifier).loadMore(),
+          icon: const Icon(Icons.expand_more_rounded, size: 18),
           label: const Text('Load more'),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -94,8 +86,9 @@ class _LoadMoreButton extends ConsumerWidget {
   }
 }
 
-/// All entries, one list: day-grouped, searchable, filterable, with
-/// swipe actions (right = duplicate, left = delete) and undo.
+/// All entries, one list: searchable, filterable, day-grouped, with swipe
+/// actions (right = duplicate, left = delete) + a per-row overflow menu for
+/// accessibility, and undo on every mutation.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -104,7 +97,6 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  bool _searching = false;
   final _searchCtrl = TextEditingController();
 
   @override
@@ -115,65 +107,71 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = ref.watch(txQueryProvider);
+    // Watching the query keeps the clear button in sync with the field.
+    ref.watch(txQueryProvider);
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: _searching
-            ? TextField(
-                controller: _searchCtrl,
-                autofocus: true,
-                onChanged: (q) => ref.read(txQueryProvider.notifier).set(q),
-                decoration: const InputDecoration(
-                  hintText: 'Search note, category, account…',
-                  filled: false,
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              )
-            : const Text('Transactions'),
-        actions: [
-          IconButton(
-            tooltip: _searching ? 'Close search' : 'Search',
-            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
-            onPressed: () => setState(() {
-              _searching = !_searching;
-              _searchCtrl.clear();
-              ref.read(txQueryProvider.notifier).set('');
-            }),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Transactions')),
       body: Column(
         children: [
+          // Sticky search: pinned above the scrolling list, not in an AppBar
+          // toggle, so it stays available while you browse.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: TextField(
+              controller: _searchCtrl,
+              textInputAction: TextInputAction.search,
+              onChanged: (q) => ref.read(txQueryProvider.notifier).set(q),
+              decoration: InputDecoration(
+                hintText: 'Search note, category, account…',
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: _searchCtrl.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          ref.read(txQueryProvider.notifier).set('');
+                          setState(() {});
+                        },
+                      ),
+                isDense: true,
+                filled: true,
+                fillColor: scheme.surfaceContainerHigh,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
           const _FilterBar(),
-          // Total count (honest — no silent cap)
-          _TotalCountBadge(),
+          const _PagingSummary(),
           Expanded(
             child: ref.watch(txListProvider).when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (rows) {
-                final filtered = [
-                  for (final r in rows)
-                    if (txMatches(r, query)) r,
-                ];
-                if (filtered.isEmpty) {
-                  return const EmptyState(
-                    emoji: '🧾',
-                    title: 'Nothing here yet',
-                    message:
-                        'Every entry you make shows up in this list — newest first.',
-                  );
-                }
-                return Column(
-                  children: [
-                    Expanded(child: _TxList(rows: filtered)),
-                    _LoadMoreButton(),
-                  ],
-                );
-              },
-            ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => Center(child: Text('Error: $e')),
+                  data: (rows) {
+                    if (rows.isEmpty) {
+                      return const EmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        title: 'Nothing here yet',
+                        message:
+                            'Every entry you make shows up in this list — newest first.',
+                      );
+                    }
+                    return Column(
+                      children: [
+                        Expanded(child: _TxList(rows: rows)),
+                        const _LoadMoreButton(),
+                      ],
+                    );
+                  },
+                ),
           ),
         ],
       ),
@@ -195,8 +193,9 @@ class _FilterBar extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     Widget label(String text, {VoidCallback? onTap, required bool active}) {
-      return GestureDetector(
+      final chip = GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
@@ -219,6 +218,12 @@ class _FilterBar extends ConsumerWidget {
             ),
           ),
         ),
+      );
+      return Semantics(
+        button: true,
+        selected: active,
+        label: text,
+        child: chip,
       );
     }
 
@@ -247,8 +252,9 @@ class _FilterBar extends ConsumerWidget {
           label(
             'This month',
             active: f.period == TxPeriod.thisMonth,
-            onTap: () =>
-                ref.read(txFiltersProvider.notifier).setPeriod(TxPeriod.thisMonth),
+            onTap: () => ref
+                .read(txFiltersProvider.notifier)
+                .setPeriod(TxPeriod.thisMonth),
           ),
           const SizedBox(width: 8),
           label(
@@ -276,35 +282,44 @@ class _FilterBar extends ConsumerWidget {
             const SizedBox(width: 12),
             Container(width: 1, color: scheme.outlineVariant),
             const SizedBox(width: 12),
-            GestureDetector(
-              onTap: () => ref.read(txFiltersProvider.notifier).toggleAccount(a.id),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: f.accountIds.contains(a.id)
-                      ? scheme.secondaryContainer
-                      : scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(18),
-                  border: f.accountIds.contains(a.id)
-                      ? Border.all(color: scheme.secondary.withValues(alpha: 0.5))
-                      : null,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(a.emoji, style: const TextStyle(fontSize: 13)),
-                    const SizedBox(width: 5),
-                    Text(
-                      a.name,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: f.accountIds.contains(a.id)
-                            ? scheme.onSecondaryContainer
-                            : scheme.onSurfaceVariant,
+            Semantics(
+              button: true,
+              selected: f.accountIds.contains(a.id),
+              label: 'Account ${a.name}',
+              child: GestureDetector(
+                onTap: () =>
+                    ref.read(txFiltersProvider.notifier).toggleAccount(a.id),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: f.accountIds.contains(a.id)
+                        ? scheme.secondaryContainer
+                        : scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(18),
+                    border: f.accountIds.contains(a.id)
+                        ? Border.all(
+                            color: scheme.secondary.withValues(alpha: 0.5))
+                        : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(a.emoji, style: const TextStyle(fontSize: 13)),
+                      const SizedBox(width: 5),
+                      Text(
+                        a.name,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: f.accountIds.contains(a.id)
+                              ? scheme.onSecondaryContainer
+                              : scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -330,6 +345,7 @@ class _TxListState extends ConsumerState<_TxList> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final rows =
         widget.rows.where((r) => !_hidden.contains(r.tx.id)).toList();
 
@@ -374,16 +390,18 @@ class _TxListState extends ConsumerState<_TxList> {
             children: [
               Text(
                 '${rows.length} ${rows.length == 1 ? 'entry' : 'entries'}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w600),
               ),
               const Spacer(),
-              Icon(Icons.south_west_rounded, size: 13, color: AppColors.success),
+              Icon(Icons.south_west_rounded,
+                  size: 13, color: palette.success),
               const SizedBox(width: 3),
               AmountText(income,
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(width: 10),
-              Icon(Icons.north_east_rounded, size: 13, color: AppColors.danger),
+              Icon(Icons.north_east_rounded, size: 13, color: palette.danger),
               const SizedBox(width: 3),
               AmountText(expense,
                   style: const TextStyle(
@@ -400,13 +418,16 @@ class _TxListState extends ConsumerState<_TxList> {
               if (item.headerLabel != null) {
                 return Padding(
                   padding: EdgeInsets.fromLTRB(4, i == 0 ? 4 : 14, 4, 4),
-                  child: Text(
-                    item.headerLabel!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.primary,
-                      letterSpacing: 0.2,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      item.headerLabel!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Theme.of(context).colorScheme.primary,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 );
@@ -490,25 +511,26 @@ class _SwipeRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
     return Dismissible(
       key: ValueKey(item.tx.id),
       background: Container(
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 20),
         decoration: BoxDecoration(
-          color: AppColors.success.withValues(alpha: 0.16),
+          color: palette.success.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.copy_all_rounded, size: 18, color: AppColors.success),
+            Icon(Icons.copy_all_rounded, size: 18, color: palette.success),
             const SizedBox(width: 6),
             Text('Duplicate',
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.success)),
+                    color: palette.success)),
           ],
         ),
       ),
@@ -516,7 +538,7 @@ class _SwipeRow extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: AppColors.danger.withValues(alpha: 0.14),
+          color: palette.danger.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -526,9 +548,9 @@ class _SwipeRow extends ConsumerWidget {
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.danger)),
+                    color: palette.danger)),
             const SizedBox(width: 6),
-            Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
+            Icon(Icons.delete_outline_rounded, size: 18, color: palette.danger),
           ],
         ),
       ),
@@ -537,19 +559,31 @@ class _SwipeRow extends ConsumerWidget {
       child: _TxRow(
         item: item,
         onTap: () => QuickEntrySheet.show(context, editing: item),
+        onDuplicate: onDuplicate,
+        onDelete: onDelete,
       ),
     );
   }
 }
 
+enum _RowAction { edit, duplicate, delete }
+
 class _TxRow extends StatelessWidget {
   final TxWithRefs item;
   final VoidCallback onTap;
-  const _TxRow({required this.item, required this.onTap});
+  final VoidCallback onDuplicate;
+  final VoidCallback onDelete;
+  const _TxRow({
+    required this.item,
+    required this.onTap,
+    required this.onDuplicate,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final tx = item.tx;
     final cat = item.category;
     final acc = item.account;
@@ -601,20 +635,71 @@ class _TxRow extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5),
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant, fontSize: 11.5),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            AmountText(
-              tx.amountMinor,
-              withSign: isIncome,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 14.5,
-                color: isIncome ? AppColors.success : scheme.onSurface,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: AmountText(
+                  tx.amountMinor,
+                  withSign: isIncome,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                    color: isIncome ? palette.success : scheme.onSurface,
+                  ),
+                ),
               ),
+            ),
+            PopupMenuButton<_RowAction>(
+              tooltip: 'Entry actions',
+              iconSize: 18,
+              padding: EdgeInsets.zero,
+              onSelected: (action) {
+                switch (action) {
+                  case _RowAction.edit:
+                    onTap();
+                  case _RowAction.duplicate:
+                    onDuplicate();
+                  case _RowAction.delete:
+                    onDelete();
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: _RowAction.edit,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.edit_outlined),
+                    title: Text('Edit'),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _RowAction.duplicate,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.copy_all_rounded),
+                    title: Text('Duplicate'),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _RowAction.delete,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.delete_outline_rounded),
+                    title: Text('Delete'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
