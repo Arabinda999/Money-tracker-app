@@ -322,7 +322,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
     nav.pop();
     showSnack(messenger, _snack(s.saved(amt), onUndo: () async {
       await repo.softDelete(id);
-      showSnack(messenger, snack(s.entryRemoved));
+      showSnack(messenger, snack(s.entryRemoved()));
     }));
   }
 

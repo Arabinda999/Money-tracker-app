@@ -53,6 +53,10 @@ class AppStrings {
   String get navGold => _t('navGold');
   String get navReports => _t('navReports');
 
+  String entryRemoved() => _t('entryRemoved');
+  String saved(String amount) => _format(_t('saved'), {'amount': amount});
+  String updated(String amount) => _format(_t('updated'), {'amount': amount});
+
   String get quickAdd => _t('quickAdd');
   String get editEntry => _t('editEntry');
   String get delete => _t('delete');
@@ -71,12 +75,12 @@ class AppStrings {
   String get saveTransfer => _t('saveTransfer');
   String get saveExpense => _t('saveExpense');
   String get smartMatch => _t('smartMatch');
-  String get saved => _t('saved');
   String get savedExpense => _t('savedExpense');
   String get settingsTooltip => _t('settingsTooltip');
   String get remindersTooltip => _t('remindersTooltip');
   String get privacyTooltip => _t('privacyTooltip');
   String get recentActivity => _t('recentActivity');
+  String get welcomeBack => _t('welcomeBack');
   String get seeAll => _t('seeAll');
   String get noTransactions => _t('noTransactions');
   String get noTransactionsMessage => _t('noTransactionsMessage');
@@ -184,12 +188,13 @@ const _english = <String, String>{
   'saveTransfer': 'Save transfer • {amount}',
   'saveExpense': 'Save expense • {amount}',
   'smartMatch': 'Smart match: {name}',
-  'saved': 'Saved',
+  'saved': 'Saved {amount}',
   'savedExpense': 'Saved expense',
   'settingsTooltip': 'Settings',
   'remindersTooltip': 'Reminders',
   'privacyTooltip': 'Privacy mode',
   'recentActivity': 'Recent activity',
+  'welcomeBack': 'Welcome back',
   'seeAll': 'See all',
   'noTransactions': 'No transactions yet',
   'noTransactionsMessage':
@@ -270,12 +275,13 @@ const _hindi = <String, String>{
   'saveTransfer': 'ट्रांसफर सहेजें • {amount}',
   'saveExpense': 'खर्च सहेजें • {amount}',
   'smartMatch': 'स्मार्ट मैच: {name}',
-  'saved': 'सहेजा गया',
+  'saved': '{amount} सहेजा गया',
   'savedExpense': 'खर्च सहेजा गया',
   'settingsTooltip': 'सेटिंग्स',
   'remindersTooltip': 'रिमाइंडर',
   'privacyTooltip': 'गोपनीयता मोड',
   'recentActivity': 'हाल की गतिविधि',
+  'welcomeBack': 'वापस स्वागत है',
   'seeAll': 'सब देखें',
   'noTransactions': 'अभी कोई लेन-देन नहीं',
   'noTransactionsMessage':
@@ -342,12 +348,13 @@ const _odia = <String, String>{
   'saveTransfer': 'ସ୍ଥାନାନ୍ତର ସେଭ୍ କରନ୍ତୁ • {amount}',
   'saveExpense': 'ଖର୍ଚ୍ଚ ସେଭ୍ କରନ୍ତୁ • {amount}',
   'smartMatch': 'ସ୍ମାର୍ଟ ମ୍ୟାଚ୍: {name}',
-  'saved': 'ସେଭ୍ ହେଲା',
+  'saved': '{amount} ସେଭ୍ ହେଲା',
   'savedExpense': 'ଖର୍ଚ୍ଚ ସେଭ୍ ହେଲା',
   'settingsTooltip': 'ସେଟିଂସ୍',
   'remindersTooltip': 'ରିମାଇଣ୍ଡର',
   'privacyTooltip': 'ଗୋପନୀୟତା ମୋଡ୍',
   'recentActivity': 'ସମ୍ପ୍ରତି କାର୍ଯ୍ୟକଳାପ',
+  'welcomeBack': 'ପୁଣି ସ୍ୱାଗତ',
   'seeAll': 'ସବୁ ଦେଖନ୍ତୁ',
   'noTransactions': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଲେନଦେନ ନାହିଁ',
   'noTransactionsMessage':

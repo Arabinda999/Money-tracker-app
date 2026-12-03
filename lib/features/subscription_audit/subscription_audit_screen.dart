@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/snack.dart';
 import '../../data/repositories/recurring_detection_service.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/services/subscription_auditor.dart';
@@ -71,14 +70,6 @@ class SubscriptionAuditScreen extends ConsumerWidget {
   }
 
   Widget _buildContent(BuildContext context, SubscriptionAudit audit, WidgetRef ref) {
-    final t = AppStrings.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
-
-    if (audit.subscriptions.isEmpty) {
-      return _buildEmptyState(context, ref);
-    }
-
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(subscriptionAuditProvider),
       child: ListView(
@@ -484,7 +475,6 @@ class _SubscriptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),

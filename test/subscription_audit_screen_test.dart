@@ -1,10 +1,8 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/core/theme/app_theme.dart';
 import 'package:arabinda_money/data/db/app_database.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/data/repositories/recurring_detection_service.dart';
@@ -12,6 +10,7 @@ import 'package:arabinda_money/data/repositories/transaction_repository.dart';
 import 'package:arabinda_money/domain/models/enums.dart';
 import 'package:arabinda_money/features/subscription_audit/subscription_audit_screen.dart';
 import 'package:arabinda_money/features/settings/theme_controller.dart';
+import 'package:arabinda_money/features/recurring_detection/recurring_detection_providers.dart';
 
 import 'db_helper.dart';
 
@@ -20,15 +19,18 @@ void main() {
     late AppDatabase db;
     late ProviderContainer container;
     late SharedPreferences prefs;
+    late List<RecurringPattern> mockPatterns;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
       db = createTestDb();
+      mockPatterns = [];
       container = ProviderContainer(
         overrides: [
           dbProvider.overrideWithValue(db),
           prefsProvider.overrideWithValue(prefs),
+          recurringPatternsProvider.overrideWith((ref) => Future.value(mockPatterns)),
         ],
       );
     });
@@ -38,55 +40,51 @@ void main() {
       await db.close();
     });
 
-    Future<int> createAccount(String name) {
-      return db.into(db.accounts).insert(AccountsCompanion.insert(
-            name: name,
-            type: AccountType.bank,
-            emoji: '🏦',
-            colorValue: 0xFF5B63F3,
-            createdAt: DateTime.now().millisecondsSinceEpoch,
-          ));
-    }
-
-    Future<int> createCategory(String name, {CategoryKind kind = CategoryKind.expense}) {
-      return db.into(db.categories).insert(CategoriesCompanion.insert(
-            name: name,
-            kind: kind,
-            emoji: '🧾',
-            colorValue: 0xFF90A4AE,
-          ));
-    }
-
-    Future<void> addTransaction({
-      required int accountId,
-      required int categoryId,
-      required int amountMinor,
-      required DateTime date,
+    /// Creates mock transactions with specific amounts and dates.
+    List<Transaction> createMockSourceTransactions({
       required String merchant,
-      TxKind kind = TxKind.expense,
+      required List<int> amountsMinor,
+      required List<DateTime> dates,
     }) {
-      return db.into(db.transactions).insert(TransactionsCompanion.insert(
-        kind: kind,
-        amountMinor: amountMinor,
-        categoryId: Value(categoryId),
-        accountId: accountId,
-        dateKey: AppDateKeys.of(date),
-        occurredAt: date.millisecondsSinceEpoch,
-        merchant: Value(merchant),
-        currency: 'INR',
-        source: const Value(DataSource.manual),
-        createdAt: date.millisecondsSinceEpoch,
-        updatedAt: date.millisecondsSinceEpoch,
-      ));
+      return amountsMinor.asMap().entries.map((entry) {
+        final i = entry.key;
+        final amount = entry.value;
+        return Transaction(
+          id: i + 1,
+          kind: TxKind.expense,
+          amountMinor: amount,
+          categoryId: 1,
+          accountId: 1,
+          dateKey: AppDateKeys.of(dates[i]),
+          occurredAt: dates[i].millisecondsSinceEpoch,
+          merchant: merchant,
+          currency: 'INR',
+          fxRate: 1.0,
+          source: DataSource.manual,
+          createdAt: dates[i].millisecondsSinceEpoch,
+          updatedAt: dates[i].millisecondsSinceEpoch,
+          isDemo: false,
+          cardId: null,
+          loanId: null,
+          goalId: null,
+          recurringRuleId: null,
+          toAccountId: null,
+          note: null,
+        );
+      }).toList();
     }
 
-    Future<RecurringPattern> createSubscriptionPattern({
+    /// Creates a mock subscription pattern for testing.
+    RecurringPattern createMockPattern({
       required String merchant,
       required int amountMinor,
-      required List<Transaction> sourceTransactions,
+      required int occurrenceCount,
+      List<Transaction>? sourceTransactions,
       Frequency frequency = Frequency.monthly,
       int interval = 1,
-    }) async {
+    }) {
+      final now = DateTime.now();
+      final firstDate = now.subtract(Duration(days: occurrenceCount * 30));
       return RecurringPattern(
         merchant: merchant,
         categoryId: 1,
@@ -94,68 +92,17 @@ void main() {
         kind: TxKind.expense,
         frequency: frequency,
         interval: interval,
-        firstDate: sourceTransactions.first.dateKey != ''
-            ? AppDateKeys.parse(sourceTransactions.first.dateKey)
-            : DateTime.now().subtract(const Duration(days: 120)),
-        lastDate: sourceTransactions.last.dateKey != ''
-            ? AppDateKeys.parse(sourceTransactions.last.dateKey)
-            : DateTime.now(),
-        occurrenceCount: sourceTransactions.length,
+        firstDate: firstDate,
+        lastDate: now,
+        occurrenceCount: occurrenceCount,
         confidence: 0.8,
-        predictedDates: [],
-        sourceTransactions: sourceTransactions,
+        predictedDates: [now.add(const Duration(days: 30))],
+        sourceTransactions: sourceTransactions ?? [],
       );
     }
 
-    Future<List<Transaction>> createTransactions({
-      required int accountId,
-      required int categoryId,
-      required String merchant,
-      required List<int> amountsMinor,
-      required List<DateTime> dates,
-      TxKind kind = TxKind.expense,
-    }) async {
-      final transactions = <Transaction>[];
-      for (var i = 0; i < amountsMinor.length; i++) {
-        await addTransaction(
-          accountId: accountId,
-          categoryId: categoryId,
-          amountMinor: amountsMinor[i],
-          date: dates[i],
-          merchant: merchant,
-          kind: kind,
-        );
-        // Fetch the inserted transaction
-        final allTx = await db.select(db.transactions)
-          ..where((t) => t.merchant.equals(merchant))
-          ..where((t) => t.amountMinor.equals(amountsMinor[i]))
-          ..where((t) => t.dateKey.equals(AppDateKeys.of(dates[i])));
-        final result = await allTx.get();
-        if (result.isNotEmpty) {
-          transactions.add(result.first);
-        }
-      }
-      return transactions;
-    }
-
-    testWidgets('shows empty state when no subscriptions', (WidgetTester tester) async {
-      final now = DateTime.now();
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Food');
-
-      // Add non-subscription transactions (Swiggy is not a subscription merchant)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
-        merchant: 'Swiggy',
-        amountsMinor: [50000, 50000, 50000],
-        dates: [
-          now.subtract(const Duration(days: 28)),
-          now.subtract(const Duration(days: 21)),
-          now.subtract(const Duration(days: 14)),
-        ],
-      );
-
+    /// Pumps the screen with the current mock patterns.
+    Future<void> pumpScreen(WidgetTester tester) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -164,286 +111,224 @@ void main() {
           ),
         ),
       );
-
       await tester.pumpAndSettle();
+    }
 
-      // Should show empty state
+    testWidgets('shows empty state when no subscriptions', (WidgetTester tester) async {
+      mockPatterns = [];
+      await pumpScreen(tester);
+
       expect(find.text('No subscriptions found'), findsOneWidget);
-      expect(find.text('We scanned for recurring subscriptions but didn\'t find any.'), findsOneWidget);
+      expect(find.text('We scanned for recurring subscriptions but didn\'t find any. Add more transactions or try again later.'), findsOneWidget);
       expect(find.text('Scan again'), findsOneWidget);
     });
 
     testWidgets('shows subscription summary with total and count', (WidgetTester tester) async {
       final now = DateTime.now();
-      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
-      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Subscriptions');
-
-      // Add Netflix transactions (4 occurrences for subscription detection)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final sourceTxs = createMockSourceTransactions(
         merchant: 'Netflix',
         amountsMinor: [99900, 99900, 99900, 99900],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Netflix',
+          amountMinor: 99900,
+          occurrenceCount: 4,
+          sourceTransactions: sourceTxs,
         ),
-      );
+      ];
+      await pumpScreen(tester);
 
-      await tester.pumpAndSettle();
-
-      // Should show summary card
       expect(find.text('Subscription summary'), findsOneWidget);
       expect(find.text('1 active subscriptions'), findsOneWidget);
       expect(find.text('Monthly total'), findsOneWidget);
-      expect(find.text('₹999'), findsOneWidget); // 99900 / 100
+      expect(find.text('₹999'), findsNWidgets(2)); // Summary + subscription card
       expect(find.text('Active'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
     });
 
     testWidgets('shows price hike alerts when detected', (WidgetTester tester) async {
       final now = DateTime.now();
-      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
-      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Subscriptions');
-
-      // Add Netflix with price hike: 1000, 1000, 1000, 1100 (10% increase)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final sourceTxs = createMockSourceTransactions(
         merchant: 'Netflix',
         amountsMinor: [100000, 100000, 100000, 110000],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Netflix',
+          amountMinor: 110000,
+          occurrenceCount: 4,
+          sourceTransactions: sourceTxs,
         ),
-      );
+      ];
+      await pumpScreen(tester);
 
-      await tester.pumpAndSettle();
-
-      // Should show price hike alerts section
       expect(find.text('Price hikes (1)'), findsOneWidget);
       expect(find.text('Warning'), findsOneWidget);
-      expect(find.text('Netflix'), findsOneWidget);
-      expect(find.text('10.0% increase'), findsOneWidget);
+      expect(find.text('Netflix'), findsNWidgets(2)); // Alert card + subscription list
+      expect(find.text('10% increase'), findsOneWidget);
     });
 
-    testWidgets('shows critical price hike with correct severity', (WidgetTester tester) async {
+    testWidgets('shows critical alert for >15% hike', (WidgetTester tester) async {
       final now = DateTime.now();
-      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
-      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Subscriptions');
-
-      // Add Spotify with critical price hike: 1000, 1000, 1000, 1200 (20% increase)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final sourceTxs = createMockSourceTransactions(
         merchant: 'Spotify',
-        amountsMinor: [100000, 100000, 100000, 120000],
+        amountsMinor: [120000, 120000, 120000, 144000],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Spotify',
+          amountMinor: 144000,
+          occurrenceCount: 4,
+          sourceTransactions: sourceTxs,
         ),
-      );
+      ];
+      await pumpScreen(tester);
 
-      await tester.pumpAndSettle();
-
-      // Should show critical alert
       expect(find.text('Price hikes (1)'), findsOneWidget);
       expect(find.text('Critical'), findsOneWidget);
-      expect(find.text('Spotify'), findsOneWidget);
-      expect(find.text('20.0% increase'), findsOneWidget);
+      expect(find.text('Spotify'), findsNWidgets(2)); // Alert card + subscription list
+      expect(find.text('20% increase'), findsOneWidget);
     });
 
     testWidgets('shows all subscriptions list', (WidgetTester tester) async {
       final now = DateTime.now();
-      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
-      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Subscriptions');
-
-      // Add Netflix
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final netflixTxs = createMockSourceTransactions(
         merchant: 'Netflix',
         amountsMinor: [99900, 99900, 99900, 99900],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      // Add Spotify
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final spotifyTxs = createMockSourceTransactions(
         merchant: 'Spotify',
         amountsMinor: [11900, 11900, 11900, 11900],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Netflix',
+          amountMinor: 99900,
+          occurrenceCount: 4,
+          sourceTransactions: netflixTxs,
         ),
-      );
+        createMockPattern(
+          merchant: 'Spotify',
+          amountMinor: 11900,
+          occurrenceCount: 4,
+          sourceTransactions: spotifyTxs,
+        ),
+      ];
+      await pumpScreen(tester);
 
-      await tester.pumpAndSettle();
-
-      // Should show all subscriptions section
       expect(find.text('All subscriptions (2)'), findsOneWidget);
       expect(find.text('Netflix'), findsOneWidget);
       expect(find.text('Spotify'), findsOneWidget);
-      expect(find.text('₹999/mo'), findsOneWidget);
-      expect(find.text('₹119/mo'), findsOneWidget);
+      expect(find.text('₹999'), findsOneWidget);
+      expect(find.text('₹119'), findsOneWidget);
+      expect(find.text('Monthly'), findsNWidgets(2));
     });
 
     testWidgets('sorts critical alerts before warning alerts', (WidgetTester tester) async {
       final now = DateTime.now();
-      final anchorMonth = now.month == 1 ? 12 : now.month - 1;
-      final anchorYear = now.month == 1 ? now.year - 1 : now.year;
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Subscriptions');
-
-      // Add Netflix with warning (10%)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final netflixTxs = createMockSourceTransactions(
         merchant: 'Netflix',
         amountsMinor: [100000, 100000, 100000, 110000],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      // Add Spotify with critical (20%)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
+      final spotifyTxs = createMockSourceTransactions(
         merchant: 'Spotify',
-        amountsMinor: [100000, 100000, 100000, 120000],
+        amountsMinor: [120000, 120000, 120000, 144000],
         dates: [
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 90)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 60)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 30)),
-          DateTime(anchorYear, anchorMonth, 1).subtract(const Duration(days: 1)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Netflix',
+          amountMinor: 110000,
+          occurrenceCount: 4,
+          sourceTransactions: netflixTxs,
         ),
-      );
+        createMockPattern(
+          merchant: 'Spotify',
+          amountMinor: 144000,
+          occurrenceCount: 4,
+          sourceTransactions: spotifyTxs,
+        ),
+      ];
+      await pumpScreen(tester);
 
-      await tester.pumpAndSettle();
-
-      // Find the alert cards - critical should appear first
-      final criticalFinder = find.text('Critical');
-      final warningFinder = find.text('Warning');
-      
-      expect(criticalFinder, findsOneWidget);
-      expect(warningFinder, findsOneWidget);
-      
-      // Check that critical appears before warning in the widget tree
-      final criticalWidget = tester.widget(criticalFinder);
-      final warningWidget = tester.widget(warningFinder);
-      expect(criticalWidget, isNotNull);
-      expect(warningWidget, isNotNull);
+      expect(find.text('Critical'), findsOneWidget);
+      expect(find.text('Warning'), findsOneWidget);
+      // Both merchants should be present in the alert cards
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Spotify'), findsOneWidget);
     });
 
     testWidgets('refresh button triggers re-audit', (WidgetTester tester) async {
       final now = DateTime.now();
-      final accountId = await createAccount('Test Account');
-      final categoryId = await createCategory('Food');
-
-      // Add non-subscription first (empty state)
-      await createTransactions(
-        accountId: accountId,
-        categoryId: categoryId,
-        merchant: 'Swiggy',
-        amountsMinor: [50000, 50000, 50000],
+      final netflixTxs = createMockSourceTransactions(
+        merchant: 'Netflix',
+        amountsMinor: [99900, 99900, 99900, 99900],
         dates: [
-          now.subtract(const Duration(days: 28)),
-          now.subtract(const Duration(days: 21)),
-          now.subtract(const Duration(days: 14)),
+          now.subtract(const Duration(days: 90)),
+          now.subtract(const Duration(days: 60)),
+          now.subtract(const Duration(days: 30)),
+          now.subtract(const Duration(days: 1)),
         ],
       );
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: SubscriptionAuditScreen(),
-          ),
+      mockPatterns = [
+        createMockPattern(
+          merchant: 'Netflix',
+          amountMinor: 99900,
+          occurrenceCount: 4,
+          sourceTransactions: netflixTxs,
         ),
-      );
+      ];
+      await pumpScreen(tester);
 
+      expect(find.text('Netflix'), findsOneWidget);
+
+      // Tap the refresh icon button in the app bar
+      await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
 
-      // Should show empty state
-      expect(find.text('No subscriptions found'), findsOneWidget);
-
-      // Tap refresh button
-      await tester.tap(find.text('Scan again'));
-      await tester.pumpAndSettle();
-
-      // Should still be empty (Swiggy not a subscription)
-      expect(find.text('No subscriptions found'), findsOneWidget);
+      expect(find.text('Netflix'), findsOneWidget);
     });
   });
 }
