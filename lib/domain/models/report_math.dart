@@ -53,6 +53,9 @@ class MonthReport {
   /// Sparse expense totals by dateKey.
   final Map<String, int> byDay;
 
+  /// Sparse count of expense entries by dateKey (heat-map day detail).
+  final Map<String, int> countByDay;
+
   final TxWithRefs? biggest;
   final String? busiestDayKey;
   final int busiestMinor;
@@ -68,6 +71,7 @@ class MonthReport {
     required this.byCategory,
     required this.merchants,
     required this.byDay,
+    required this.countByDay,
     required this.biggest,
     required this.busiestDayKey,
     required this.busiestMinor,
@@ -213,6 +217,7 @@ MonthReport buildMonthReport(
   var spent = 0;
   var expenseCount = 0;
   final byDay = <String, int>{};
+  final countByDay = <String, int>{};
   TxWithRefs? biggest;
   var biggestAmount = -1;
 
@@ -224,6 +229,7 @@ MonthReport buildMonthReport(
     expenseCount++;
     spent += tx.amountMinor;
     byDay[tx.dateKey] = (byDay[tx.dateKey] ?? 0) + tx.amountMinor;
+    countByDay[tx.dateKey] = (countByDay[tx.dateKey] ?? 0) + 1;
 
     if (tx.amountMinor > biggestAmount) {
       biggestAmount = tx.amountMinor;
@@ -258,6 +264,7 @@ MonthReport buildMonthReport(
     byCategory: agg.categories,
     merchants: agg.merchants.take(5).toList(),
     byDay: byDay,
+    countByDay: countByDay,
     biggest: biggest,
     busiestDayKey: busiestKey,
     busiestMinor: busiest,

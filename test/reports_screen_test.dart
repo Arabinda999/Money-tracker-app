@@ -7,6 +7,7 @@ import 'package:arabinda_money/core/formatting/app_date.dart';
 import 'package:arabinda_money/data/db/app_database.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:arabinda_money/features/reports/report_charts.dart';
 import 'package:arabinda_money/features/reports/report_search_screen.dart';
 import 'package:arabinda_money/features/reports/reports_screen.dart';
 import 'package:arabinda_money/features/settings/theme_controller.dart';
@@ -93,6 +94,9 @@ void main() {
     expect(find.text(monthLabel), findsOneWidget);
     expect(find.text('SPENT THIS MONTH'), findsOneWidget);
     expect(find.text('Spending calendar'), findsOneWidget);
+    expect(find.text('Less'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
+    expect(find.text('peak '), findsOneWidget);
     expect(find.text('Where it went'), findsOneWidget);
     expect(find.text('Income'), findsOneWidget);
     expect(find.text('Food'), findsWidgets);
@@ -106,6 +110,34 @@ void main() {
     expect(find.text('Highlights'), findsOneWidget);
     expect(find.text('Biggest expense'), findsOneWidget);
     expect(find.text('Busiest day'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('tapping a heat-map day shows spend and entry count',
+      (tester) async {
+    setPhoneSize(tester);
+    await seedMonth(db);
+    await pumpReports(tester);
+
+    final cell = find.descendant(
+      of: find.byType(SpendHeatMap),
+      matching: find.text('${DateTime.now().day}'),
+    );
+    expect(cell, findsOneWidget);
+
+    await tester.tap(cell);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.textContaining('1 entry'), findsOneWidget);
+    expect(find.textContaining('tap again to clear'), findsOneWidget);
+    expect(find.textContaining('₹1,250'), findsWidgets);
+
+    // Tapping the selected day clears the detail again.
+    await tester.tap(cell);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.textContaining('tap again to clear'), findsNothing);
+    expect(find.textContaining('Tap a day'), findsOneWidget);
 
     await unmount(tester);
   });
@@ -150,6 +182,31 @@ void main() {
     expect(find.text('Year highlights'), findsOneWidget);
     expect(find.text('Best savings month'), findsOneWidget);
     expect(find.text('Highest spend'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('tapping a yearly bar jumps the monthly pager to that month',
+      (tester) async {
+    setPhoneSize(tester);
+    await seedMonth(db);
+    await pumpReports(tester);
+
+    await tester.tap(find.text('Yearly'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    final chart = find.byType(YearBars);
+    final rect = tester.getRect(chart);
+    // Right-most slot = December of the visible year.
+    await tester.tapAt(Offset(rect.left + rect.width * 11.5 / 12, rect.center.dy));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+
+    expect(find.text('Monthly'), findsOneWidget);
+    expect(find.text('${DateTime.now().year}'), findsNothing);
+    expect(
+      find.text(AppDate.fmtMonthYear(DateTime(DateTime.now().year, 12, 1))),
+      findsOneWidget,
+    );
 
     await unmount(tester);
   });

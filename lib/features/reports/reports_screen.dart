@@ -23,7 +23,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   late final DateTime _firstMonth;
   late final int _lastPage;
   late final PageController _pager;
-  late int _page;
+
+  /// True while a page change is being written back to the month provider,
+  /// so the provider listener does not restart the animation mid-flight.
+  bool _pagerDriving = false;
 
   @override
   void initState() {
@@ -35,8 +38,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ? DateTime(now.year + 1, 1, 1)
         : DateTime(now.year, 12, 1);
     _lastPage = monthsBetween(_firstMonth, lastMonth);
-    _page = _pageFor(ref.read(reportsMonthProvider));
-    _pager = PageController(initialPage: _page);
+    _pager = PageController(
+      initialPage: _pageFor(ref.read(reportsMonthProvider)),
+    );
   }
 
   @override
@@ -51,6 +55,30 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   DateTime _monthFor(int page) =>
       AppDate.addMonths(_firstMonth, page.clamp(0, _lastPage));
 
+  /// Move the pager in response to an external month change (arrow taps,
+  /// year-chart taps). [reportsMonthProvider] is the single source of truth;
+  /// callers only update it.
+  void _animateToMonth(DateTime month) {
+    if (!_pager.hasClients) return;
+    final target = _pageFor(month);
+    final current = _pager.page ?? 0;
+    if (current.round() == target) return;
+    _pager.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Jump without animating (used when returning from the yearly view).
+  void _jumpToMonth(DateTime month) {
+    if (!_pager.hasClients) return;
+    final target = _pageFor(month);
+    final current = _pager.page ?? 0;
+    if (current.round() == target) return;
+    _pager.jumpToPage(target);
+  }
+
   void _selectView(ReportsView view) {
     if (view == ReportsView.yearly) {
       final month = ref.read(reportsMonthProvider);
@@ -64,36 +92,32 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     // Coming back to Monthly: keep the month number from the visible year.
     final year = ref.read(reportsYearProvider);
     final monthNumber = ref.read(reportsMonthProvider).month;
-    final target = _pageFor(DateTime(year, monthNumber, 1));
-    ref.read(reportsMonthProvider.notifier).select(_monthFor(target));
+    ref
+        .read(reportsMonthProvider.notifier)
+        .select(_monthFor(_pageFor(DateTime(year, monthNumber, 1))));
     ref.read(reportsViewProvider.notifier).select(view);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_pager.hasClients) return;
-      _pager.jumpToPage(target);
+      if (!mounted) return;
+      _jumpToMonth(ref.read(reportsMonthProvider));
     });
   }
 
   void _goToMonth(DateTime month) {
-    final target = _pageFor(month);
-    ref.read(reportsMonthProvider.notifier).select(_monthFor(target));
-    if (_pager.hasClients) {
-      _pager.animateToPage(
-        target,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-      );
-    }
+    ref
+        .read(reportsMonthProvider.notifier)
+        .select(_monthFor(_pageFor(month)));
   }
 
   /// Called when a bar in the yearly chart is tapped.
   void _openMonth(int month) {
     final target = DateTime(ref.read(reportsYearProvider), month, 1);
-    final page = _pageFor(target);
-    ref.read(reportsMonthProvider.notifier).select(_monthFor(page));
+    ref
+        .read(reportsMonthProvider.notifier)
+        .select(_monthFor(_pageFor(target)));
     ref.read(reportsViewProvider.notifier).select(ReportsView.monthly);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_pager.hasClients) return;
-      _pager.jumpToPage(page);
+      if (!mounted) return;
+      _jumpToMonth(ref.read(reportsMonthProvider));
     });
   }
 
@@ -115,18 +139,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final view = ref.watch(reportsViewProvider);
     final month = ref.watch(reportsMonthProvider);
     final year = ref.watch(reportsYearProvider);
+    final monthPage = _pageFor(month);
 
-    // External month changes (year-chart taps, jumps) move the pager.
+    // External month changes (arrow taps, year-chart jumps) move the pager.
+    // The provider is the single source of truth: navigation only selects a
+    // month, and this listener performs the one animation.
     ref.listen<DateTime>(reportsMonthProvider, (_, next) {
-      if (view != ReportsView.monthly) return;
-      final target = _pageFor(next);
-      final current = (_pager.hasClients ? _pager.page : _page.toDouble()) ?? 0;
-      if (current.round() == target) return;
-      _pager.animateToPage(
-        target,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-      );
+      if (_pagerDriving) return;
+      if (ref.read(reportsViewProvider) != ReportsView.monthly) return;
+      _animateToMonth(next);
     });
 
     return Scaffold(
@@ -189,10 +210,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       month.month == DateTime.now().month
                   ? 'This month · swipe or use arrows'
                   : 'Monthly report · swipe or use arrows',
-              onPrevious: _page > 0
+              onPrevious: monthPage > 0
                   ? () => _goToMonth(AppDate.addMonths(month, -1))
                   : null,
-              onNext: _page < _lastPage
+              onNext: monthPage < _lastPage
                   ? () => _goToMonth(AppDate.addMonths(month, 1))
                   : null,
               onTitleTap: () => _goToMonth(DateTime.now()),
@@ -216,10 +237,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     controller: _pager,
                     itemCount: _lastPage + 1,
                     onPageChanged: (page) {
-                      setState(() => _page = page);
+                      _pagerDriving = true;
                       ref
                           .read(reportsMonthProvider.notifier)
                           .select(_monthFor(page));
+                      _pagerDriving = false;
                     },
                     itemBuilder: (context, page) {
                       final pageMonth = _monthFor(page);

@@ -148,6 +148,10 @@ void main() {
       expect(r.byDay['2026-11-14'], 99000);
       expect(r.byDay.containsKey('2026-11-15'), isFalse);
 
+      expect(r.countByDay['2026-11-03'], 2);
+      expect(r.countByDay['2026-11-14'], 1);
+      expect(r.countByDay.containsKey('2026-11-15'), isFalse);
+
       expect(r.byCategory.first.name, 'Food');
       expect(r.byCategory.first.totalMinor, 111500);
       expect(

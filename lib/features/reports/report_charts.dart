@@ -225,6 +225,7 @@ class _YearBarsPainter extends CustomPainter {
 class SpendHeatMap extends StatelessWidget {
   final DateTime month;
   final Map<String, int> byDay;
+  final Map<String, int> countByDay;
   final int maxMinor;
   final String? selectedKey;
   final ValueChanged<String> onSelect;
@@ -232,6 +233,7 @@ class SpendHeatMap extends StatelessWidget {
     super.key,
     required this.month,
     required this.byDay,
+    required this.countByDay,
     required this.maxMinor,
     required this.selectedKey,
     required this.onSelect,
@@ -305,32 +307,43 @@ class SpendHeatMap extends StatelessWidget {
   ) {
     if (key == null) return const SizedBox(height: 34);
     final value = byDay[key] ?? 0;
+    final count = countByDay[key] ?? 0;
     final level = heatLevel(value, maxMinor);
     final selected = key == selectedKey;
     final isToday = key == todayKey;
     final onDark = level >= 3;
+    final date = AppDate.parseKey(key);
+    final spoken = count == 0
+        ? 'no spend'
+        : '$count expense${count == 1 ? '' : 's'}';
 
-    return InkWell(
-      onTap: () => onSelect(key),
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: levelColors[level],
-          borderRadius: BorderRadius.circular(7),
-          border: selected
-              ? Border.all(color: scheme.onSurface, width: 1.6)
-              : isToday
-                  ? Border.all(color: scheme.primary, width: 1.1)
-                  : null,
-        ),
-        child: Text(
-          '${AppDate.parseKey(key).day}',
-          style: TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            color: onDark ? scheme.onPrimary : scheme.onSurfaceVariant,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label:
+          '${AppDate.fmtWeekday(date)}, ${AppDate.fmtDate(date)}: $spoken',
+      child: InkWell(
+        onTap: () => onSelect(key),
+        borderRadius: BorderRadius.circular(7),
+        child: Container(
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: levelColors[level],
+            borderRadius: BorderRadius.circular(7),
+            border: selected
+                ? Border.all(color: scheme.onSurface, width: 1.6)
+                : isToday
+                    ? Border.all(color: scheme.primary, width: 1.1)
+                    : null,
+          ),
+          child: Text(
+            '${date.day}',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: onDark ? scheme.onPrimary : scheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),

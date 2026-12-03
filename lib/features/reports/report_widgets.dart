@@ -94,6 +94,8 @@ class _MonthBody extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final selectedAmount =
         selectedDay == null ? 0 : report.byDay[selectedDay] ?? 0;
+    final selectedCount =
+        selectedDay == null ? 0 : report.countByDay[selectedDay] ?? 0;
     final selectedDate =
         selectedDay == null ? null : AppDate.parseKey(selectedDay!);
 
@@ -109,13 +111,17 @@ class _MonthBody extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: _CardTitle('Spending calendar')),
-                  _HeatLegend(),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _HeatLegend(maxMinor: report.busiestMinor),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               SpendHeatMap(
                 month: report.month,
                 byDay: report.byDay,
+                countByDay: report.countByDay,
                 maxMinor: report.busiestMinor,
                 selectedKey: selectedDay,
                 onSelect: onSelectDay,
@@ -125,30 +131,48 @@ class _MonthBody extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 child: selectedDate == null
                     ? Text(
-                        'Tap a day to see what you spent.',
+                        'Tap a day to see the spend and entry count.',
                         key: const ValueKey('hint'),
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 11.5,
                         ),
                       )
-                    : Row(
+                    : Column(
                         key: ValueKey(selectedDay),
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '${AppDate.fmtWeekday(selectedDate)}, '
-                            '${AppDate.fmtDate(selectedDate)}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${AppDate.fmtWeekday(selectedDate)}, '
+                                  '${AppDate.fmtDate(selectedDate)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              AmountText(
+                                selectedAmount,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
-                          const Spacer(),
-                          AmountText(
-                            selectedAmount,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
+                          const SizedBox(height: 2),
+                          Text(
+                            selectedCount == 0
+                                ? 'No expenses on this day'
+                                : '$selectedCount '
+                                    '${selectedCount == 1 ? 'entry' : 'entries'}'
+                                    ' · tap again to clear',
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 11,
                             ),
                           ),
                         ],
@@ -971,6 +995,9 @@ class _CardTitle extends StatelessWidget {
 }
 
 class _HeatLegend extends StatelessWidget {
+  final int maxMinor;
+  const _HeatLegend({required this.maxMinor});
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -981,30 +1008,48 @@ class _HeatLegend extends StatelessWidget {
       scheme.primary.withValues(alpha: 0.60),
       scheme.primary,
     ];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'Less',
-          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 9.5),
-        ),
-        const SizedBox(width: 4),
-        for (final c in colors)
-          Container(
-            width: 8,
-            height: 8,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            decoration: BoxDecoration(
-              color: c,
-              borderRadius: BorderRadius.circular(2),
-            ),
+    return Semantics(
+      label: 'Heat map legend: less to more daily spend',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Less',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 9.5),
           ),
-        const SizedBox(width: 4),
-        Text(
-          'More',
-          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 9.5),
-        ),
-      ],
+          const SizedBox(width: 4),
+          for (final c in colors)
+            Container(
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+              decoration: BoxDecoration(
+                color: c,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text(
+            'More',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 9.5),
+          ),
+          if (maxMinor > 0) ...[
+            const SizedBox(width: 6),
+            Text(
+              'peak ',
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 9.5),
+            ),
+            AmountText(
+              maxMinor,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
