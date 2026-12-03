@@ -488,6 +488,7 @@ class PayBillSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => PayBillSheet(d: d),
     );
   }

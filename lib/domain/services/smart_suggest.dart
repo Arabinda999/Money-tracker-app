@@ -1,11 +1,16 @@
 import 'dart:math' as math;
 
 import '../models/enums.dart';
+import 'category_input.dart';
+import 'merchant_learning.dart';
+
+export 'category_input.dart';
 
 /// Guesses a category from the note text.
 ///
 /// Strategy (pure + testable):
-/// 1. Habit: exact normalized note match in recent history wins.
+/// 0. Learned: explicit user corrections for this merchant win (highest).
+/// 1. Habit: exact normalized note match in recent history.
 /// 2. Keywords: longest keyword contained in the note wins
 ///    (categories carry comma-separated keywords, e.g. Food: "swiggy,zomato").
 /// 3. Category-name tokens as a weaker signal.
@@ -18,9 +23,20 @@ class SmartSuggest {
     required CategoryKind kind,
     required List<CategoryInput> categories,
     required List<(String, int)> recentNotes,
+    Map<String, Map<int, int>>? learned,
   }) {
     final n = _norm(note);
     if (n.isEmpty) return null;
+
+    // 0. Learned — explicit user correction, highest priority. It beats habit
+    //    and keywords because the user deliberately told us the merchant's
+    //    category; a later re-correction shifts the weighted counts.
+    if (learned != null && learned.isNotEmpty) {
+      final key = MerchantLearningModel.keyFor(note, categories);
+      final learnedId =
+          MerchantLearningModel.bestCategoryFor(learned, key, kind, categories);
+      if (learnedId != null) return learnedId;
+    }
 
     // 1. Habit — same note text before.
     for (final (rawNote, cid) in recentNotes) {
@@ -63,13 +79,4 @@ class SmartSuggest {
 
   static String _norm(String s) =>
       s.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
-}
-
-/// Minimal category view used by the suggester (decouples it from drift).
-class CategoryInput {
-  final int id;
-  final String name;
-  final CategoryKind kind;
-  final String keywords;
-  const CategoryInput(this.id, this.name, this.kind, this.keywords);
 }

@@ -440,8 +440,8 @@ Rules: nothing exceeds **300 ms**; all durations go through `AppMotion.maybe(con
 **Exit:** TalkBack script passes; 200% text scale has no overflow; 120 fps scroll.
 
 ### Sprint 4 — AI & India-specific (weeks 6–8, ~12 days)
-1. On-device merchant/category model from corrections.
-2. Natural-language local query.
+1. On-device merchant/category model from corrections. ✅ done (pure-Dart `MerchantLearningModel`: `keyFor` from longest keyword or full note, weighted corrections per merchant, `maxKeys=300` cap, JSON round-trip; `MerchantLearningStore` in SharedPreferences mirrors `SmsPendingStore`; `SmartSuggest.guessCategory` gets `learned` param — learned beats habit/keyword; `_learnTarget` in sheet fires on edit-refile and insert-override; 11 model tests + 3 widget tests)
+2. Natural-language local query. ✅ done (pure-Dart `NaturalQuery` parser: kind + amount comparisons + date windows; chips in search; 48 parser tests + 5 screen tests)
 3. Subscription auditor + price-hike alerts.
 4. UPI share-intent entry + VPA history.
 5. Tax pack export for CA.

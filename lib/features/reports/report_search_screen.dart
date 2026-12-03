@@ -8,6 +8,7 @@ import '../../core/widgets/amount_text.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/report_math.dart';
+import '../../domain/services/natural_query.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import 'report_widgets.dart';
 import 'reports_providers.dart';
@@ -86,14 +87,16 @@ class _ReportSearchScreenState extends ConsumerState<ReportSearchScreen> {
           if (_year != null && !years.contains(_year)) years.add(_year!);
           years.sort((a, b) => b.compareTo(a));
 
+          final nq = NaturalQueryParser.parse(_query, now: DateTime.now());
           final active = _query.trim().isNotEmpty || _year != null;
-          final filtered = active ? _filter(rows) : const <TxWithRefs>[];
+          final filtered = active ? _filter(rows, nq) : const <TxWithRefs>[];
           final groups = active
               ? groupSearchResults(filtered)
               : const <SearchMonthGroup>[];
 
           return Column(
             children: [
+              if (nq.hasStructured) _ParsedChips(query: nq),
               if (years.isNotEmpty)
                 SizedBox(
                   height: 46,
@@ -166,22 +169,31 @@ class _ReportSearchScreenState extends ConsumerState<ReportSearchScreen> {
     };
   }
 
-  List<TxWithRefs> _filter(List<TxWithRefs> rows) {
-    final tokens = _query
-        .trim()
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((t) => t.isNotEmpty)
-        .toList();
+  List<TxWithRefs> _filter(List<TxWithRefs> rows, NaturalQuery nq) {
     return [
       for (final r in rows)
         if ((_year == null || r.tx.dateKey.startsWith('$_year-')) &&
-            _matches(r, tokens))
+            _matchesNatural(r, nq))
           r,
     ];
   }
 
-  bool _matches(TxWithRefs row, List<String> tokens) {
+  bool _matchesNatural(TxWithRefs row, NaturalQuery nq) {
+    final tx = row.tx;
+    if (nq.kind != null && tx.kind != nq.kind) return false;
+    if (nq.startKey != null && tx.dateKey.compareTo(nq.startKey!) < 0) {
+      return false;
+    }
+    if (nq.endKey != null && tx.dateKey.compareTo(nq.endKey!) >= 0) {
+      return false;
+    }
+    if (nq.minMinor != null && tx.amountMinor < nq.minMinor!) return false;
+    if (nq.maxMinor != null && tx.amountMinor > nq.maxMinor!) return false;
+    if (nq.text.isNotEmpty && !_matchesText(row, nq.text)) return false;
+    return true;
+  }
+
+  bool _matchesText(TxWithRefs row, List<String> tokens) {
     if (tokens.isEmpty) return true;
     final tx = row.tx;
     final date = AppDate.parseKey(tx.dateKey);
@@ -348,6 +360,56 @@ class _MonthHeading extends StatelessWidget {
   }
 }
 
+class _ParsedChips extends StatelessWidget {
+  final NaturalQuery query;
+  const _ParsedChips({required this.query});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final label in query.chips)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 12,
+                      color: scheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _SearchPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -379,8 +441,9 @@ class _SearchPrompt extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Try a merchant, note, category, amount or date. Pick a year to '
-              'narrow the results, then tap any row to edit it.',
+              'Ask in plain English — "swiggy last month", "rent > 5000", '
+              '"food expenses in march", "income this year". Or just type a '
+              'merchant, category, amount or date. Tap any row to edit it.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
@@ -432,7 +495,8 @@ class _NoMatches extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Try a shorter word, an amount, or a different year.',
+              'Try a shorter word, an amount, a year, or a natural phrase '
+              'like "rent > 5000".',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,

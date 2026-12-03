@@ -23,6 +23,7 @@ class GoldEditorSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => Padding(
         padding: MediaQuery.of(context).viewInsets,
         child: GoldEditorSheet(holding: holding),
@@ -360,6 +361,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
     final palette = AppPalette.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (context) => AlertDialog(
         title: const Text('Delete holding?'),
         content: const Text('This cannot be undone.'),

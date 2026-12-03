@@ -20,6 +20,7 @@ Future<void> showAppLockSetup(BuildContext context) async {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _PinFlowSheet(mode: _PinMode.setup),
   );
   if (ok == true && context.mounted) {
@@ -35,6 +36,7 @@ Future<void> showAppLockManager(BuildContext context) async {
     context: context,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _AppLockManagerSheet(),
   );
   if (action == null || !context.mounted) return;
@@ -46,6 +48,7 @@ Future<void> showAppLockManager(BuildContext context) async {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
+        sheetAnimationStyle: AppMotion.sheet(context),
         builder: (_) => const _PinFlowSheet(mode: _PinMode.change),
       );
       if (changed == true && context.mounted) {
@@ -64,6 +67,7 @@ Future<void> _confirmDisable(BuildContext context) async {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _PinFlowSheet(mode: _PinMode.disable),
   );
   if (off == true && context.mounted) {

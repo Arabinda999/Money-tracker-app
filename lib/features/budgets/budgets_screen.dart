@@ -177,18 +177,29 @@ class _SegmentedRing extends StatelessWidget {
   final double fraction;
   final Color color;
   final Color track;
+  final int spentMinor;
+  final int limitMinor;
 
   const _SegmentedRing({
     required this.fraction,
     required this.color,
     required this.track,
+    this.spentMinor = 0,
+    this.limitMinor = 0,
   });
 
   @override
   Widget build(BuildContext context) {
     final pct = (fraction * 100).round();
+    final scheme = Theme.of(context).colorScheme;
+    String label;
+    if (fraction >= 1.0) {
+      label = 'Over budget. Spent ${Money.inr(spentMinor)} of ${Money.inr(limitMinor)}';
+    } else {
+      label = '$pct percent of budget used. Spent ${Money.inr(spentMinor)} of ${Money.inr(limitMinor)}';
+    }
     return Semantics(
-      label: '$pct percent of budget used',
+      label: label,
       child: SizedBox(
         width: _size,
         height: _size,
@@ -205,9 +216,7 @@ class _SegmentedRing extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: _size * 0.19,
-                color: fraction > 0 ? color : Theme.of(context)
-                    .colorScheme
-                    .onSurfaceVariant,
+                color: fraction > 0 ? color : scheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -411,6 +420,8 @@ class _StatusCard extends StatelessWidget {
                   fraction: d.headlineUsage,
                   color: usageColor,
                   track: scheme.surfaceContainerHighest,
+                  spentMinor: d.headlineSpentMinor,
+                  limitMinor: d.headlineBudgetMinor,
                 ),
               ],
             ],
@@ -598,6 +609,13 @@ class _EnvelopeRow extends ConsumerWidget {
     final palette = AppPalette.of(context);
     final s = status;
     final color = _usageColor(scheme, palette, s.usage);
+    final pct = (s.usage * 100).round();
+    String semanticsLabel;
+    if (s.health == BudgetHealth.over) {
+      semanticsLabel = '$s.categoryName envelope. Over budget by ${Money.inr(s.overMinor)}. $pct percent used.';
+    } else {
+      semanticsLabel = '$s.categoryName envelope. ${Money.inr(s.remainingMinor)} remaining. $pct percent used.';
+    }
 
     final Widget statusLabel;
     if (s.health == BudgetHealth.over) {
@@ -630,14 +648,17 @@ class _EnvelopeRow extends ConsumerWidget {
       );
     }
 
-    return InkWell(
-      onTap: () => _openEnvelopeEditor(
-        context,
-        ref,
-        editing: s,
-      ),
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: InkWell(
+        onTap: () => _openEnvelopeEditor(
+          context,
+          ref,
+          editing: s,
+        ),
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
@@ -759,7 +780,8 @@ class _EnvelopeRow extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -896,6 +918,7 @@ class _BudgetEditorSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => _BudgetEditorSheet(
         categoryId: categoryId,
         categoryName: categoryName,

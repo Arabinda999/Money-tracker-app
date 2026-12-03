@@ -18,6 +18,7 @@ Future<void> showPdfImportSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _PdfImportSheet(),
   );
 }
@@ -152,6 +153,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
     return showDialog<String>(
       context: context,
       barrierDismissible: false,
+      animationStyle: AppMotion.dialog(context),
       builder: (dialogContext) => AlertDialog(
         title: const Text('PDF is password-protected'),
         content: Column(

@@ -18,6 +18,7 @@ Future<void> showCsvImportSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _CsvImportSheet(),
   );
 }

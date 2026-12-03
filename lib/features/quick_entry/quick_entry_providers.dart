@@ -6,6 +6,8 @@ import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
+import '../settings/theme_controller.dart' show prefsProvider;
+import 'merchant_learning_store.dart';
 
 /// Accounts shown in the quick-entry account picker.
 final accountsProvider = StreamProvider<List<Account>>(
@@ -31,6 +33,11 @@ final quickRepeatsProvider = FutureProvider.autoDispose<List<QuickRepeat>>(
 final recentNotePairsProvider =
     FutureProvider.autoDispose<List<(String, int)>>(
   (ref) => ref.watch(transactionRepoProvider).recentNoteCategoryPairs(),
+);
+
+/// Device-local merchant → category corrections learned from user overrides.
+final merchantLearningProvider = Provider<MerchantLearningStore>(
+  (ref) => MerchantLearningStore(ref.watch(prefsProvider)),
 );
 
 /// Last used account id — the default for the next entry.

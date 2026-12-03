@@ -540,8 +540,15 @@ class _ToolsRow extends StatelessWidget {
       ),
     ];
 
+    // The cards live in a horizontal list, so their height must be bounded.
+    // Grow it with the label's scaled line height so the cards never overflow
+    // at large accessibility text sizes (e.g. 200%).
+    final textScale = MediaQuery.of(context).textScaler.scale(100) / 100;
+    final lineHeight = DefaultTextStyle.of(context).style.height ?? 1.4;
+    final rowHeight = 44 + 6 + 11.5 * lineHeight * textScale + 20 + 8;
+
     return SizedBox(
-      height: 92,
+      height: rowHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),

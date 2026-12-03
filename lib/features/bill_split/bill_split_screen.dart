@@ -64,6 +64,7 @@ Future<void> _openSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => _SplitSheet(editing: editing),
   );
 }
@@ -596,9 +597,10 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
 
   Future<void> _pickPayerAccount() async {
     final accounts = await ref.read(accountRepoProvider).accountsOnce();
-    if (!context.mounted) return;
+    if (!mounted) return;
     final selected = await showModalBottomSheet<int?>(
       context: context,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

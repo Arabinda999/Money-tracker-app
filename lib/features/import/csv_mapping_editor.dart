@@ -26,6 +26,7 @@ Future<CsvMappingPreset?> showCsvMappingEditor(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => CsvMappingEditorSheet(
       columns: columns,
       initial: initial,
@@ -169,6 +170,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
     if (initial == null || onDelete == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (context) => AlertDialog(
         title: const Text('Delete preset?'),
         content: Text('“${initial.name}” will be removed from this device.'),

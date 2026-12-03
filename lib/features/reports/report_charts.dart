@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/report_math.dart';
 
@@ -33,12 +34,23 @@ class ReportDonut extends StatelessWidget {
       if (other > 0) _Slice(scheme.outline, other),
     ];
 
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _DonutPainter(slices),
-        child: Center(child: center),
+    // Build a text summary for screen readers
+    final topCats = top
+        .map((c) => '${c.name} ${Money.inr(c.totalMinor)}')
+        .join(', ');
+    final otherStr = other > 0 ? ', Other ${Money.inr(other)}' : '';
+    final semanticsLabel =
+        'Spending breakdown by category. Total ${Money.inr(totalMinor)}. $topCats$otherStr';
+
+    return Semantics(
+      label: semanticsLabel,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _DonutPainter(slices),
+          child: Center(child: center),
+        ),
       ),
     );
   }
@@ -107,34 +119,50 @@ class YearBars extends StatelessWidget {
       (m, s) => math.max(m, math.max(s.spentMinor, s.incomeMinor)),
     );
 
-    return SizedBox(
-      height: height,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: onMonthTap == null
-                ? null
-                : (details) {
-                    final slot = constraints.maxWidth / 12;
-                    final month =
-                        (details.localPosition.dx / slot).floor().clamp(0, 11) +
-                            1;
-                    onMonthTap!(month);
-                  },
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _YearBarsPainter(
-                months: months,
-                maxValue: maxValue,
-                spend: scheme.primary,
-                income: AppColors.success,
-                baseline: scheme.outlineVariant,
-                label: scheme.onSurfaceVariant,
+    // Build semantics summary
+    final summaries = <String>[];
+    for (var i = 0; i < months.length; i++) {
+      final m = months[i];
+      final monthName = AppDate.monthsLong[i];
+      if (m.incomeMinor > 0 || m.spentMinor > 0) {
+        summaries.add('$monthName: income ${Money.inr(m.incomeMinor)}, spent ${Money.inr(m.spentMinor)}');
+      } else {
+        summaries.add('$monthName: no data');
+      }
+    }
+    final semanticsLabel = 'Yearly income and spending chart. ${summaries.join('. ')}';
+
+    return Semantics(
+      label: semanticsLabel,
+      child: SizedBox(
+        height: height,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: onMonthTap == null
+                  ? null
+                  : (details) {
+                      final slot = constraints.maxWidth / 12;
+                      final month =
+                          (details.localPosition.dx / slot).floor().clamp(0, 11) +
+                              1;
+                      onMonthTap!(month);
+                    },
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _YearBarsPainter(
+                  months: months,
+                  maxValue: maxValue,
+                  spend: scheme.primary,
+                  income: AppColors.success,
+                  baseline: scheme.outlineVariant,
+                  label: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

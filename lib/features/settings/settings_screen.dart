@@ -16,6 +16,7 @@ import '../import/pdf_import_sheet.dart';
 import '../bill_split/bill_split_screen.dart';
 import '../net_worth/net_worth_screen.dart';
 import '../recurring_detection/recurring_detection_screen.dart';
+import '../subscription_audit/subscription_audit_screen.dart';
 import '../tax_saver/tax_saver_screen.dart';
 import '../onboarding/bootstrap_provider.dart';
 import '../reports/export_service.dart';
@@ -81,19 +82,24 @@ class SettingsScreen extends ConsumerWidget {
                       spacing: 12,
                       children: [
                         for (final (i, a) in accentOptions.indexed)
-                          GestureDetector(
-                            onTap: () =>
-                                ref.read(themeControllerProvider.notifier).setAccent(i),
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: a.color,
-                                shape: BoxShape.circle,
+                          Semantics(
+                            button: true,
+                            selected: t.accentIndex == i,
+                            label: 'Accent ${i + 1}: ${a.name}',
+                            child: GestureDetector(
+                              onTap: () =>
+                                  ref.read(themeControllerProvider.notifier).setAccent(i),
+                              child: Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: a.color,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: t.accentIndex == i
+                                    ? const Icon(Icons.check, color: Colors.white, size: 24)
+                                    : null,
                               ),
-                              child: t.accentIndex == i
-                                  ? const Icon(Icons.check, color: Colors.white, size: 20)
-                                  : null,
                             ),
                           ),
                       ],
@@ -212,6 +218,18 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const RecurringDetectionScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.subscriptions_outlined, color: scheme.primary),
+                  title: const Text('Subscription auditor'),
+                  subtitle: const Text(
+                      'Track subscriptions and get alerts for price hikes'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SubscriptionAuditScreen(),
                     ),
                   ),
                 ),
@@ -359,6 +377,7 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _confirmWipe(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (ctx) => AlertDialog(
         title: const Text('Delete all my data?'),
         content: const Text(
@@ -510,6 +529,7 @@ class _ProfileCard extends ConsumerWidget {
     int day = p.incomeDay;
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           title: const Text('Edit profile'),

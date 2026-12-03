@@ -22,6 +22,7 @@ Future<void> showExportSheet(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => ExportSheet(
       month: month ?? DateTime(now.year, now.month, 1),
       year: year ?? now.year,

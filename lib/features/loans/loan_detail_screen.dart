@@ -386,6 +386,7 @@ class PrepaySheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => PrepaySheet(d: d),
     );
   }

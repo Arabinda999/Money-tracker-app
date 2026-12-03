@@ -19,6 +19,7 @@ Future<void> showVoiceEntrySheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const VoiceEntrySheet(),
   );
 }

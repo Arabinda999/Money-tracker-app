@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -556,11 +557,17 @@ class _SwipeRow extends ConsumerWidget {
       ),
       onDismissed: (direction) =>
           direction == DismissDirection.startToEnd ? onDuplicate() : onDelete(),
-      child: _TxRow(
-        item: item,
-        onTap: () => QuickEntrySheet.show(context, editing: item),
-        onDuplicate: onDuplicate,
-        onDelete: onDelete,
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: 'Delete entry'): onDelete,
+          CustomSemanticsAction(label: 'Duplicate entry'): onDuplicate,
+        },
+        child: _TxRow(
+          item: item,
+          onTap: () => QuickEntrySheet.show(context, editing: item),
+          onDuplicate: onDuplicate,
+          onDelete: onDelete,
+        ),
       ),
     );
   }

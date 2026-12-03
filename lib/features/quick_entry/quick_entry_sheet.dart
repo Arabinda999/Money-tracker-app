@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +14,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/services/merchant_learning.dart';
 import '../../domain/services/smart_suggest.dart';
 import 'quick_entry_providers.dart';
 
@@ -75,6 +78,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (_) => QuickEntrySheet(
         editing: editing,
         prefill: prefill,
@@ -195,21 +199,31 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
     if (note.isEmpty) return null;
     final cats = _categoriesFor(_catKind);
     final pairs = ref.watch(recentNotePairsProvider).value ?? const [];
+    final inputs = [
+      for (final c in cats) CategoryInput(c.id, c.name, c.kind, c.keywords),
+    ];
+    final learned = ref.watch(merchantLearningProvider).read();
     final id = SmartSuggest.guessCategory(
       note: note,
       kind: _catKind,
-      categories: [
-        for (final c in cats) CategoryInput(c.id, c.name, c.kind, c.keywords),
-      ],
+      categories: inputs,
       recentNotes: pairs,
+      learned: learned,
     );
     if (id == null) return null;
     final match = cats.where((c) => c.id == id).firstOrNull;
     if (match == null) return null;
-    return (match, _whySuggested(note, match));
+    final learnedDrove =
+        MerchantLearningModel.hasWinner(learned, note, _catKind, inputs);
+    return (match, _whySuggested(note, match, learnedDrove: learnedDrove));
   }
 
-  static String _whySuggested(String note, Category c) {
+  static String _whySuggested(
+    String note,
+    Category c, {
+    bool learnedDrove = false,
+  }) {
+    if (learnedDrove) return 'based on your correction';
     final n = note.toLowerCase();
     for (final kw in c.keywords.split(',')) {
       final k = kw.trim().toLowerCase();
@@ -240,6 +254,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
     if (!_canSave) return;
     HapticFeedback.mediumImpact();
     final repo = ref.read(transactionRepoProvider);
+    final learning = ref.read(merchantLearningProvider);
     final now = DateTime.now();
     final d = DateTime(_date.year, _date.month, _date.day, now.hour, now.minute);
     final messenger = ScaffoldMessenger.of(context);
@@ -249,6 +264,10 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
     final note =
         _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim();
     final s = AppStrings.of(context);
+
+    // Capture the correction target before any await so the store is safe to
+    // use even after the sheet closes. null => nothing to learn.
+    final (learnKey, learnCategoryId) = _learnTarget(editing, note);
 
     if (editing != null) {
       await repo.updateById(
@@ -265,6 +284,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
           updatedAt: Value(now.millisecondsSinceEpoch),
         ),
       );
+      if (learnKey != null && learnCategoryId != null) {
+        unawaited(learning.record(learnKey, learnCategoryId));
+      }
       nav.pop();
       showSnack(messenger,
           _snack(s.updated(amt), onUndo: () => _undoUpdate(editing, messenger)));
@@ -287,6 +309,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
         updatedAt: now.millisecondsSinceEpoch,
       ),
     );
+    if (learnKey != null && learnCategoryId != null) {
+      unawaited(learning.record(learnKey, learnCategoryId));
+    }
     // Bookkeeping (e.g. marking the SMS handled) must never trap the user in
     // the sheet after the transaction has already been inserted.
     try {
@@ -299,6 +324,37 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
       await repo.softDelete(id);
       showSnack(messenger, snack(s.entryRemoved));
     }));
+  }
+
+  /// What to learn for this save, or (null, null) when the user did not make
+  /// an explicit correction.
+  ///
+  /// Edit: the saved category differs from the transaction's original category
+  /// (an explicit re-file). Insert: the user manually picked a category that
+  /// differs from the auto-suggestion (an override — accepting the suggestion
+  /// is not a correction). The note must be non-empty so the merchant key is
+  /// meaningful.
+  (String?, int?) _learnTarget(TxWithRefs? editing, String? note) {
+    if (note == null || note.isEmpty) return (null, null);
+    final int? newCategoryId;
+    final int? originalCategoryId;
+    if (editing != null) {
+      newCategoryId = _effectiveCategoryId;
+      originalCategoryId = editing.tx.categoryId;
+    } else {
+      newCategoryId = _pickedCategoryId;
+      originalCategoryId = _auto?.$1.id;
+    }
+    if (newCategoryId == null || newCategoryId == originalCategoryId) {
+      return (null, null);
+    }
+    final inputs = [
+      for (final c in _categoriesFor(_catKind))
+        CategoryInput(c.id, c.name, c.kind, c.keywords),
+    ];
+    final key = MerchantLearningModel.keyFor(note, inputs);
+    if (key.isEmpty) return (null, null);
+    return (key, newCategoryId);
   }
 
   Future<void> _undoUpdate(
@@ -1087,25 +1143,31 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
+    final label = k == 'back' ? 'Delete' : 'Digit $k';
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          height: 46,
-          child: Center(
-            child: k == 'back'
-                ? Icon(Icons.backspace_outlined,
-                    size: 20, color: scheme.onSurfaceVariant)
-                : Text(
-                    k,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            height: 48,
+            width: 48,
+            child: Center(
+              child: k == 'back'
+                  ? Icon(Icons.backspace_outlined,
+                      size: 20, color: scheme.onSurfaceVariant)
+                  : Text(
+                      k,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),

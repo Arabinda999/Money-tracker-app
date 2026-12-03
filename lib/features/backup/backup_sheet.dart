@@ -21,6 +21,7 @@ Future<void> showBackupSheet(BuildContext context) async {
     context: context,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => const _BackupSheet(),
   );
   if (action == null || !context.mounted) return;
@@ -32,6 +33,7 @@ Future<void> showBackupSheet(BuildContext context) async {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
+        sheetAnimationStyle: AppMotion.sheet(context),
         builder: (_) => const _CreateBackupSheet(),
       );
       if (saved == true && context.mounted) {
@@ -98,6 +100,7 @@ Future<void> _pickAndRestore(BuildContext context) async {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) =>
         _RestoreBackupSheet(fileName: file.name, bytes: bytes, header: header),
   );

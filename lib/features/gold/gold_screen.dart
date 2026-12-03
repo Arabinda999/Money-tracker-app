@@ -116,6 +116,7 @@ Future<void> _editGoldRate(BuildContext context, WidgetRef ref) async {
 
   final saved = await showDialog<bool>(
     context: context,
+    animationStyle: AppMotion.dialog(context),
     builder: (context) => AlertDialog(
       title: const Text('Set 24K gold rate'),
       content: SingleChildScrollView(
@@ -682,6 +683,7 @@ class _HoldingCard extends ConsumerWidget {
     final palette = AppPalette.of(context);
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppMotion.sheet(context),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -746,6 +748,7 @@ class _HoldingCard extends ConsumerWidget {
 
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (context) => AlertDialog(
         title: const Text('Mark as sold'),
         content: Column(
@@ -803,6 +806,7 @@ class _HoldingCard extends ConsumerWidget {
     final palette = AppPalette.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: AppMotion.dialog(context),
       builder: (context) => AlertDialog(
         title: const Text('Delete holding?'),
         content: Text('Delete ${holding.purityLabel} ${holding.grams}g?'),

@@ -66,6 +66,7 @@ Future<void> _openSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (_) => _SnapshotSheet(editing: editing),
   );
 }

@@ -777,6 +777,7 @@ void _showReliabilityGuide(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
     builder: (context) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: SingleChildScrollView(

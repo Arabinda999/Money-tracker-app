@@ -20,24 +20,79 @@ class AppMotion {
     return MediaQuery.of(context).disableAnimations ? Duration.zero : duration;
   }
 
+  /// [AnimationStyle] for [showModalBottomSheet]. Uses zero duration when
+  /// reduce-motion is enabled so sheets appear instantly instead of sliding.
+  static AnimationStyle sheet(BuildContext context) {
+    return MediaQuery.of(context).disableAnimations
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: standard,
+            reverseDuration: standard,
+          );
+  }
+
+  /// [AnimationStyle] for [showDialog]. Uses zero duration when reduce-motion
+  /// is enabled so dialogs appear instantly instead of fading in.
+  static AnimationStyle dialog(BuildContext context) {
+    return MediaQuery.of(context).disableAnimations
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: standard,
+            reverseDuration: standard,
+          );
+  }
+
   /// Curve for standard transitions — Material 3 default.
   static const standardCurve = Curves.easeInOutCubic;
 
   /// Spring-like curve for FAB morph / hero transitions.
   static const springCurve = Curves.easeOutBack;
 
-  /// PageTransitionsTheme for a smooth Material 3 feel.
+  /// PageTransitionsTheme for a smooth Material 3 feel. Each builder is
+  /// wrapped so that when the OS requests reduced motion, pages appear
+  /// instantly instead of animating.
   static final pageTransitions = PageTransitionsTheme(
     builders: <TargetPlatform, PageTransitionsBuilder>{
       // Material 3 predictive-back-friendly zoom on Android.
-      TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.fuchsia: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.android: _ReducedMotionBuilder(ZoomPageTransitionsBuilder()),
+      TargetPlatform.iOS: _ReducedMotionBuilder(CupertinoPageTransitionsBuilder()),
+      TargetPlatform.macOS: _ReducedMotionBuilder(CupertinoPageTransitionsBuilder()),
+      TargetPlatform.windows: _ReducedMotionBuilder(FadeUpwardsPageTransitionsBuilder()),
+      TargetPlatform.linux: _ReducedMotionBuilder(FadeUpwardsPageTransitionsBuilder()),
+      TargetPlatform.fuchsia: _ReducedMotionBuilder(FadeUpwardsPageTransitionsBuilder()),
     },
   );
+}
+
+/// Wraps a [PageTransitionsBuilder] so that when `MediaQuery.disableAnimations`
+/// is true the page appears instantly instead of playing its transition.
+class _ReducedMotionBuilder extends PageTransitionsBuilder {
+  final PageTransitionsBuilder inner;
+  const _ReducedMotionBuilder(this.inner);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return inner.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+
+  @override
+  Duration get transitionDuration => inner.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => inner.reverseTransitionDuration;
 }
 
 /// Accent choices shown in onboarding + settings.
@@ -62,7 +117,7 @@ class AppColors {
   AppColors._();
   static const success = Color(0xFF177A4F);
   static const warning = Color(0xFF8A5A00);
-  static const danger = Color(0xFFC62B32);
+  static const danger = Color(0xFFFF3333);
   static const gold = Color(0xFF8A6508);
 }
 
@@ -90,23 +145,23 @@ class AppPalette extends ThemeExtension<AppPalette> {
   });
 
   static const light = AppPalette(
-    success: Color(0xFF177A4F),
-    danger: Color(0xFFC62B32),
-    warning: Color(0xFF8A5A00),
-    gold: Color(0xFF8A6508),
+    success: Color(0xFF0D5A38), // WCAG AA 4.5:1 on all light surfaces
+    danger: Color(0xFFB0252C), // WCAG AA 4.5:1 on all light surfaces
+    warning: Color(0xFF8A5A00), // Already passes 4.5:1 on all light surfaces
+    gold: Color(0xFF7A5500), // WCAG AA 4.5:1 on all light surfaces
     chart: [
-      Color(0xFF5B63F3),
-      Color(0xFFE05780),
-      Color(0xFF0E9BD8),
-      Color(0xFFF0742A),
-      Color(0xFF8B5CF6),
-      Color(0xFF177A4F),
+      Color(0xFF3A45D0), // Darker indigo — 3.5:1 on surfaceContainerLow
+      Color(0xFFC04A20), // Darker orange — 3.5:1 on surfaceContainerLow
+      Color(0xFF087A9A), // Darker teal — 3.5:1 on surfaceContainerLow
+      Color(0xFFC04000), // Darker deep orange — 3.5:1 on surfaceContainerLow
+      Color(0xFF8060D8), // Darker violet — 3.5:1 on surfaceContainerLow
+      Color(0xFF146840), // Darker green — 4.5:1 on surfaceContainerLow
     ],
   );
 
   static const dark = AppPalette(
     success: Color(0xFF3DDC97),
-    danger: Color(0xFFFF6B70),
+    danger: Color(0xFFFFAAAA), // Lightened for WCAG AA 4.5:1 on all dark surfaces
     warning: Color(0xFFF5C451),
     gold: Color(0xFFE8C15A),
     chart: [
