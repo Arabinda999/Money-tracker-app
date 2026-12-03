@@ -47,6 +47,10 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
   final TxWithRefs? editing;
   final QuickEntryPrefill? prefill;
 
+  /// Starting kind for a fresh entry (e.g. the Home "Add income" tool).
+  /// Ignored when [editing] or [prefill] is provided.
+  final TxKind initialKind;
+
   /// Called after a new entry is inserted (not on edit). The SMS review screen
   /// uses it to mark the source message as handled.
   final Future<void> Function()? onSaved;
@@ -55,6 +59,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     super.key,
     this.editing,
     this.prefill,
+    this.initialKind = TxKind.expense,
     this.onSaved,
   });
 
@@ -63,6 +68,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     BuildContext context, {
     TxWithRefs? editing,
     QuickEntryPrefill? prefill,
+    TxKind initialKind = TxKind.expense,
     Future<void> Function()? onSaved,
   }) {
     return showModalBottomSheet<void>(
@@ -72,6 +78,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
       builder: (_) => QuickEntrySheet(
         editing: editing,
         prefill: prefill,
+        initialKind: initialKind,
         onSaved: onSaved,
       ),
     );
@@ -117,6 +124,8 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
         _kind = draft.kind;
         _amountRaw = _minorToRaw(draft.amountMinor);
         if (draft.date != null) _date = draft.date!;
+      } else {
+        _kind = widget.initialKind;
       }
       _noteCtrl = TextEditingController(text: draft?.note ?? '')
         ..addListener(_onNoteChanged);

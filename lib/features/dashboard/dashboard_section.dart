@@ -154,12 +154,18 @@ class _DashCard extends ConsumerWidget {
             const SizedBox(height: 2),
             Row(
               children: [
-                AmountText(
-                  d.spentMinor,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AmountText(
+                      d.spentMinor,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),

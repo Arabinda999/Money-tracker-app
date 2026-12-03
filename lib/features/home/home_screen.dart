@@ -24,6 +24,7 @@ import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
+import '../budgets/budgets_screen.dart';
 import 'home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -55,13 +56,13 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            _TipCard(now: now),
-            const SizedBox(height: 12),
             summary.when(
               loading: () => const _SummarySkeleton(),
               error: (e, _) => Text('Could not load summary: $e'),
-              data: (s) => _SummaryCard(s: s),
+              data: (s) => _SafeToSpendHero(s: s),
             ),
+            const SizedBox(height: 12),
+            const _ToolsRow(),
             const SizedBox(height: 12),
             const DashboardSection(),
             const SizedBox(height: 12),
@@ -85,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
               error: (e, _) => Text('Could not load activity: $e'),
               data: (rows) => rows.isEmpty
                   ? EmptyState(
-                      emoji: '🧾',
+                      icon: Icons.receipt_long_outlined,
                       title: 'No transactions yet',
                       message:
                           'Tap the + button — adding an expense takes 3 taps and under 5 seconds.',
@@ -93,11 +94,16 @@ class HomeScreen extends ConsumerWidget {
                   : Column(
                       children: [
                         for (final row in rows)
-                          _TxRow(item: row, onTap: () => QuickEntrySheet.show(context, editing: row)),
+                          _TxRow(
+                              item: row,
+                              onTap: () =>
+                                  QuickEntrySheet.show(context, editing: row)),
                         const SizedBox(height: 4),
                       ],
                     ),
             ),
+            const SizedBox(height: 12),
+            _TipCard(now: now),
             const SizedBox(height: 4),
           ],
         ),
@@ -238,6 +244,7 @@ class _TipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -245,8 +252,9 @@ class _TipCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('💡', style: TextStyle(fontSize: 20)),
+          Icon(Icons.lightbulb_outline_rounded, size: 20, color: palette.warning),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -287,22 +295,40 @@ class _SummarySkeleton extends StatelessWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
+/// "Safe to Spend" hero card — replaces the old _SummaryCard.
+/// Shows the primary "safe per day" figure prominently, with mini stats below.
+class _SafeToSpendHero extends StatelessWidget {
   final HomeSummary s;
-  const _SummaryCard({required this.s});
+  const _SafeToSpendHero({required this.s});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final safe = s.safePerDayMinor;
+    final hasBudget = s.hasBudget;
+    final daysLeft = s.daysLeft;
+
+    // Color coding: green if positive, amber if low, red if zero/negative.
+    final safeColor = safe > 0
+        ? (hasBudget
+            ? (safe * daysLeft >= s.budgetMinor * 0.3
+                ? palette.success
+                : palette.warning)
+            : palette.success)
+        : palette.danger;
+
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: safeColor.withAlpha(60)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header: "Safe to spend" + budget status chip
           Row(
             children: [
               Expanded(
@@ -310,7 +336,7 @@ class _SummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Spent this month • ${s.monthLabel}',
+                      'Safe to spend',
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontSize: 12.5,
@@ -318,64 +344,97 @@ class _SummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    AmountText(
-                      s.expenseMinor,
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.8,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '₹${(safe / 100).toStringAsFixed(0)}',
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1.0,
+                              color: safeColor,
+                              fontFeatures: AppType.moneyFeatures,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '/day',
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              if (s.hasBudget)
-                ProgressRing(fraction: s.budgetUsage)
-              else
-                Text(
-                  'No budget yet',
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 12,
+              if (hasBudget) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: safeColor.withAlpha(20),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: safeColor.withAlpha(80)),
+                  ),
+                  child: Text(
+                    '${s.daysLeft} days left',
+                    style: TextStyle(
+                      color: safeColor,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
+              ],
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
+          // Mini stats row
           Row(
             children: [
               Expanded(
-                child: _Stat(
+                child: _MiniStat(
                   label: 'Income',
                   value: s.incomeMinor,
                   icon: Icons.arrow_downward_rounded,
-                  iconColor: AppColors.success,
+                  iconColor: palette.success,
                 ),
               ),
               Expanded(
-                child: _Stat(
+                child: _MiniStat(
+                  label: 'Spent',
+                  value: s.expenseMinor,
+                  icon: Icons.arrow_upward_rounded,
+                  iconColor: palette.danger,
+                ),
+              ),
+              Expanded(
+                child: _MiniStat(
                   label: 'Savings',
                   value: s.savingsMinor,
                   icon: Icons.savings_outlined,
                   iconColor:
-                      s.savingsMinor >= 0 ? AppColors.success : AppColors.danger,
+                      s.savingsMinor >= 0 ? palette.success : palette.danger,
                 ),
               ),
-              Expanded(
-                child: _Stat(
-                  label: 'Safe / day',
-                  value: s.safePerDayMinor,
-                  icon: Icons.speed_rounded,
-                  iconColor: scheme.primary,
-                  suffix: '/day',
+              if (hasBudget)
+                Expanded(
+                  child: _MiniStat(
+                    label: 'Budget left',
+                    value: (s.budgetMinor - s.expenseMinor).clamp(0, s.budgetMinor),
+                    icon: Icons.account_balance_wallet_outlined,
+                    iconColor: safeColor,
+                  ),
                 ),
-              ),
             ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '${s.daysLeft} days left in this month',
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
           ),
         ],
       ),
@@ -383,18 +442,18 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
+/// Compact stat used in the hero card.
+class _MiniStat extends StatelessWidget {
   final String label;
   final int value;
   final IconData icon;
   final Color iconColor;
-  final String suffix;
-  const _Stat({
+
+  const _MiniStat({
     required this.label,
     required this.value,
     required this.icon,
     required this.iconColor,
-    this.suffix = '',
   });
 
   @override
@@ -405,29 +464,151 @@ class _Stat extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 14, color: iconColor),
+            Icon(icon, size: 13, color: iconColor),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        AmountText(
-          value,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-        ),
-        if (suffix.isNotEmpty)
-          Text(
-            suffix,
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 10.5),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AmountText(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
           ),
+        ),
       ],
+    );
+  }
+}
+
+/// Quick-action tool buttons row (below the hero).
+class _ToolsRow extends StatelessWidget {
+  const _ToolsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+
+    final tools = [
+      _ToolItem(
+        label: 'Add expense',
+        icon: Icons.add_circle_outline_rounded,
+        color: scheme.primary,
+        onTap: () => QuickEntrySheet.show(
+          context,
+          initialKind: TxKind.expense,
+        ),
+      ),
+      _ToolItem(
+        label: 'Add income',
+        icon: Icons.add_circle_outline_rounded,
+        color: palette.success,
+        onTap: () => QuickEntrySheet.show(
+          context,
+          initialKind: TxKind.income,
+        ),
+      ),
+      _ToolItem(
+        label: 'Scan SMS',
+        icon: Icons.sms_outlined,
+        color: palette.warning,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen()),
+        ),
+      ),
+      _ToolItem(
+        label: 'Budgets',
+        icon: Icons.account_balance_wallet_outlined,
+        color: palette.gold,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const BudgetsScreen()),
+        ),
+      ),
+    ];
+
+    return SizedBox(
+      height: 92,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        itemCount: tools.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, i) => tools[i],
+      ),
+    );
+  }
+}
+
+class _ToolItem extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ToolItem({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: 88,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(20),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 22, color: color),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -549,7 +730,8 @@ class _DueRow extends StatelessWidget {
       today: now,
     );
     final label = ReminderMath.dueLabel(due, now);
-    final accent = overdue ? AppColors.danger : scheme.primary;
+    final palette = AppPalette.of(context);
+    final accent = overdue ? palette.danger : scheme.primary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -599,7 +781,7 @@ class _DueRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: overdue
-                              ? AppColors.danger
+                              ? palette.danger
                               : scheme.onSurfaceVariant,
                           fontSize: 11.5,
                           fontWeight:
@@ -615,7 +797,7 @@ class _DueRow extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5,
-                      color: overdue ? AppColors.danger : scheme.onSurface,
+                      color: overdue ? palette.danger : scheme.onSurface,
                     ),
                   ),
                 IconButton(
@@ -645,12 +827,18 @@ class _TxRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
     final tx = item.tx;
     final cat = item.category;
     final acc = item.account;
     final isIncome = tx.kind == TxKind.income;
     final isTransfer = tx.kind == TxKind.transfer;
     final emoji = cat?.emoji ?? acc?.emoji ?? '💸';
+    final iconColor = cat != null
+        ? Color(cat.colorValue)
+        : acc != null
+            ? Color(acc.colorValue)
+            : scheme.primary;
     final title = tx.merchant?.isNotEmpty == true
         ? tx.merchant!
         : cat?.name ?? tx.note ?? (isTransfer ? 'Transfer' : isIncome ? 'Income' : 'Expense');
@@ -668,8 +856,7 @@ class _TxRow extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: Color(cat?.colorValue ?? acc?.colorValue ?? 0xFF90A4AE)
-                    .withValues(alpha: 0.16),
+                color: iconColor.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -702,7 +889,7 @@ class _TxRow extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 14.5,
-                color: isIncome ? AppColors.success : scheme.onSurface,
+                color: isIncome ? palette.success : scheme.onSurface,
               ),
             ),
           ],
