@@ -103,6 +103,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
   DateTime _date = DateTime.now();
   late final TextEditingController _noteCtrl;
   bool _defaultedAccount = false;
+  bool _showKeypad = false; // Track if numeric keypad should be shown
 
   /// Recomputed every build from the current note text.
   (Category, String)? _auto;
@@ -479,13 +480,16 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
                       _SmsDraftBanner(source: widget.prefill!.source),
                       const SizedBox(height: 10),
                     ],
-                    _AmountRow(
-                      amountLabel: _amountLabel,
-                      kind: _kind,
-                      onKindChanged: (k) => setState(() {
-                        _kind = k;
-                        _pickedCategoryId = null;
-                      }),
+                    GestureDetector(
+                      onTap: () => setState(() => _showKeypad = true),
+                      child: _AmountRow(
+                        amountLabel: _amountLabel,
+                        kind: _kind,
+                        onKindChanged: (k) => setState(() {
+                          _kind = k;
+                          _pickedCategoryId = null;
+                        }),
+                      ),
                     ),
                     if (_kind == TxKind.transfer) ...[
                       const SizedBox(height: 14),
@@ -529,9 +533,10 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: _noteCtrl,
+                      keyboardType: TextInputType.text,
                       textInputAction: TextInputAction.done,
                       decoration: InputDecoration(
-                        hintText: 'Note — “swiggy lunch” works',
+                        hintText: 'Note — "swiggy lunch" works',
                         prefixIcon: const Icon(Icons.notes_rounded, size: 20),
                         suffixIcon: _auto != null && _pickedCategoryId == null
                             ? Tooltip(
@@ -541,6 +546,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
                               )
                             : null,
                       ),
+                      onTap: () => setState(() => _showKeypad = false),
                     ),
                     if (!_isEdit && repeats.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -551,13 +557,15 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
                 ),
               ),
             ),
-            const Divider(height: 1),
-            _Keypad(
-              onKey: _onKey,
-              canSave: _canSave,
-              saveLabel: _saveLabel(),
-              onSave: _save,
-            ),
+            if (_showKeypad) ...[
+              const Divider(height: 1),
+              _Keypad(
+                onKey: _onKey,
+                canSave: _canSave,
+                saveLabel: _saveLabel(),
+                onSave: _save,
+              ),
+            ],
           ],
         ),
       ),

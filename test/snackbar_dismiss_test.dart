@@ -46,6 +46,9 @@ void main() {
 
     await _pumpHarness(tester, db);
 
+    // Tap amount row to show keypad, then type "125".
+    await tester.tap(find.textContaining('₹ 0'));
+    await tester.pump();
     await tester.tap(find.text('1'));
     await tester.pump();
     await tester.tap(find.text('2'));

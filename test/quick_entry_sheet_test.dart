@@ -71,7 +71,9 @@ void main() {
 
       await _pumpHarness(tester, db);
 
-      // Type "125".
+      // Tap amount row to show keypad, then type "125".
+      await tester.tap(find.textContaining('₹ 0'));
+      await tester.pump();
       await tester.tap(find.text('1'));
       await tester.pump();
       await tester.tap(find.text('2'));
@@ -120,6 +122,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'swiggy biryani');
     await tester.pump();
 
+    // Tap amount row to show keypad, then type "200".
+    await tester.tap(find.textContaining('₹ 0'));
+    await tester.pump();
     await tester.tap(find.text('2'));
     await tester.pump();
     await tester.tap(find.text('0'));
@@ -152,7 +157,9 @@ void main() {
 
     await _pumpHarness(tester, db);
 
-    // Type 500 first (the natural flow), then switch kind and add a note.
+    // Tap amount row to show keypad, then type 500.
+    await tester.tap(find.textContaining('₹ 0'));
+    await tester.pump();
     await tester.tap(find.text('5'));
     await tester.pump();
     await tester.tap(find.text('0'));
@@ -233,6 +240,10 @@ void main() {
     // Note drives the auto-suggestion (Food via "swiggy").
     await tester.enterText(find.byType(TextField), 'swiggy lunch');
     await tester.pump();
+
+    // Tap amount row to show keypad, then type "200".
+    await tester.tap(find.textContaining('₹ 0'));
+    await tester.pump();
     await tester.tap(find.text('2'));
     await tester.pump();
     await tester.tap(find.text('0'));
@@ -260,6 +271,10 @@ void main() {
     final prefs = await _pumpHarness(tester, db);
 
     await tester.enterText(find.byType(TextField), 'swiggy lunch');
+    await tester.pump();
+
+    // Tap amount row to show keypad, then type "200".
+    await tester.tap(find.textContaining('₹ 0'));
     await tester.pump();
     await tester.tap(find.text('2'));
     await tester.pump();
