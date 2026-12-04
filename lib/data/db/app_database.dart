@@ -1,54 +1,31 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:sqlite3/common.dart';
 
 import '../../domain/models/enums.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
 
-/// Key name in secure storage for the SQLCipher encryption key.
-const _kDbEncryptionKey = 'db_encryption_key_v1';
-
-/// Opens a SQLCipher-encrypted database. The encryption key is stored in
-/// `flutter_secure_storage` (Android Keystore / iOS Keychain) and generated
-/// on first run.
+/// Opens the local database file.
+///
+/// IMPORTANT — do not touch platform channels from a `DriftNativeOptions.setup`
+/// or `MigrationStrategy.beforeOpen` callback.
+///
+/// `drift_flutter` opens the connection in a **background isolate**
+/// (`NativeDatabase.createBackgroundConnection`). In that isolate
+/// `BackgroundIsolateBinaryMessenger` is not initialised, so any call into a
+/// plugin backed by a `MethodChannel` (for example `flutter_secure_storage`,
+/// `path_provider`, `shared_preferences`) throws:
+///
+///   Bad state: The BackgroundIsolateBinaryMessenger.instance value is invalid
+///   until BackgroundIsolateBinaryMessenger.ensureInitialized is executed.
+///
+/// Because that exception happens while the first query is waiting, the
+/// database never opens, `bootstrapProvider` stays in `loading`, and the app
+/// stays on its splash forever. Keep this callback (and `beforeOpen`) to plain
+/// synchronous SQL only.
 QueryExecutor openConnection() {
-  // We use a setup callback in DriftNativeOptions to set the encryption key
-  // via PRAGMA key after the database is opened. The key is generated on first
-  // run and stored in secure storage.
-  return driftDatabase(
-    name: 'arabinda_money',
-    native: DriftNativeOptions(
-      setup: (CommonDatabase db) async {
-        const storage = FlutterSecureStorage();
-        String? key = await storage.read(key: _kDbEncryptionKey);
-
-        if (key == null) {
-          // First run: generate a new 256-bit key (64 hex chars) and store it.
-          final bytes = <int>[];
-          for (int i = 0; i < 32; i++) {
-            bytes.add(DateTime.now().microsecondsSinceEpoch & 0xFF);
-          }
-          key = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-          if (key.length > 64) key = key.substring(0, 64);
-          await storage.write(key: _kDbEncryptionKey, value: key);
-        }
-
-        // Set the encryption key via PRAGMA key
-        // Cast to native Database to access execute
-        (db as dynamic).execute("PRAGMA key = '$key'");
-        // Recommended PRAGMAs for SQLCipher
-        (db as dynamic).execute("PRAGMA cipher_page_size = 4096");
-        (db as dynamic).execute("PRAGMA kdf_iter = 256000");
-        (db as dynamic).execute("PRAGMA cipher_hmac_algorithm = HMAC_SHA512");
-        (db as dynamic).execute(
-          "PRAGMA cipher_kdf_algorithm = PBKDF2_HMAC_SHA512",
-        );
-      },
-    ),
-  );
+  return driftDatabase(name: 'arabinda_money');
 }
 
 @DriftDatabase(
@@ -129,36 +106,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(idxGoldSoldCreated);
       }
     },
-    beforeOpen: (details) async {
+    beforeOpen: (_) async {
+      // Runs on drift's background isolate — SQL statements only, never
+      // platform channels (see openConnection above).
       await customStatement('PRAGMA foreign_keys = ON');
-
-      // For existing databases (not newly created), we need to re-encrypt
-      // if upgrading from v7 or earlier (plaintext).
-      // We do this by checking if the database is already encrypted.
-      if (!details.wasCreated) {
-        try {
-          // Try to read with the current key (set by setup callback).
-          // If this succeeds, DB is already encrypted.
-          await customStatement("PRAGMA cipher_version");
-        } catch (_) {
-          // Database is plaintext (old v7 or earlier). We need to encrypt it.
-          // The setup callback already set PRAGMA key. Now we use
-          // sqlcipher_export to re-encrypt the database in-place.
-          const storage = FlutterSecureStorage();
-          final key = await storage.read(key: _kDbEncryptionKey);
-          if (key != null) {
-            await customStatement("PRAGMA cipher_page_size = 4096");
-            await customStatement("PRAGMA kdf_iter = 256000");
-            await customStatement("PRAGMA cipher_hmac_algorithm = HMAC_SHA512");
-            await customStatement(
-              "PRAGMA cipher_kdf_algorithm = PBKDF2_HMAC_SHA512",
-            );
-            await customStatement("ATTACH DATABASE '' AS plaintext KEY ''");
-            await customStatement("SELECT sqlcipher_export('plaintext')");
-            await customStatement("DETACH DATABASE plaintext");
-          }
-        }
-      }
     },
   );
 
@@ -191,27 +142,5 @@ class AppDatabase extends _$AppDatabase {
       b.deleteAll(profiles);
       b.deleteAll(prefs);
     });
-  }
-
-  /// Rotates the database encryption key. Call this when the user changes
-  /// their app lock PIN (which derives a new backup key). The new key is
-  /// stored in secure storage and the DB is re-encrypted in-place.
-  Future<void> rotateEncryptionKey() async {
-    const storage = FlutterSecureStorage();
-    // Generate new key
-    final bytes = <int>[];
-    for (int i = 0; i < 32; i++) {
-      bytes.add(DateTime.now().microsecondsSinceEpoch & 0xFF);
-    }
-    final newKey = bytes
-        .map((b) => b.toRadixString(16).padLeft(2, '0'))
-        .join()
-        .substring(0, 64);
-
-    // Use PRAGMA rekey to change the encryption key in-place
-    await customStatement("PRAGMA rekey = '$newKey'");
-
-    // Store the new key
-    await storage.write(key: _kDbEncryptionKey, value: newKey);
   }
 }

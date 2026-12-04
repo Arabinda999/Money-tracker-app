@@ -41,5 +41,11 @@ Conventions:
 
 The Drift-generated schema is in `lib/data/db/app_database.g.dart`.
 
-Encryption (Phase 9): swap `openConnection()` to SQLCipher (`sqlcipher_flutter_libs`),
-key material from secure storage; no schema change required.
+Encryption status: the database is **plain SQLite**, stored inside the app's
+private sandbox (`getApplicationSupportDirectory()`), not encrypted at rest.
+`sqlcipher_flutter_libs` is EOL and only bundles plain `libsqlite3.so`, so the
+former `PRAGMA key` calls were silent no-ops; they were removed in v1.0.2
+because they also ran a platform channel on drift's background isolate and
+froze startup. Encrypted backups (`.ambackup`, PBKDF2 + AES-256-GCM) remain the
+supported way to move data off-device. A real SQLCipher migration would need a
+supported cipher library and a one-time re-encrypt before shipping.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/i18n/app_strings.dart';
 import 'core/theme/app_theme.dart';
+import 'data/db/db.dart';
 import 'features/onboarding/bootstrap_provider.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/security/app_lock_overlay.dart';
@@ -18,7 +19,8 @@ class ArabindaMoneyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(themeControllerProvider);
     final language = ref.watch(languageControllerProvider);
-    final seed = accentOptions[t.accentIndex.clamp(0, accentOptions.length - 1)].color;
+    final seed =
+        accentOptions[t.accentIndex.clamp(0, accentOptions.length - 1)].color;
     return MaterialApp(
       title: 'Arabinda Money',
       debugShowCheckedModeBanner: false,
@@ -50,11 +52,76 @@ class _Gate extends ConsumerWidget {
     final boot = ref.watch(bootstrapProvider);
     return boot.when(
       loading: () => const _BrandSplash(),
-      error: (e, _) => Scaffold(
-        body: Center(child: Text('Something went wrong: $e')),
+      error: (e, _) => _StartupErrorScreen(
+        error: e,
+        onRetry: () {
+          // Recreate the connection too: a failed open leaves the old
+          // executor unusable, so re-running the query alone would fail again.
+          ref.invalidate(dbProvider);
+          ref.invalidate(bootstrapProvider);
+        },
       ),
       data: (onboarded) =>
           onboarded ? const AppShell() : const OnboardingScreen(),
+    );
+  }
+}
+
+/// Shown when the local database cannot be opened (or boot takes too long).
+///
+/// It never deletes data: the user can retry, and the message tells them their
+/// data is still on the device. A reboot of the app is the fallback.
+class _StartupErrorScreen extends StatelessWidget {
+  final Object error;
+  final VoidCallback onRetry;
+
+  const _StartupErrorScreen({required this.error, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.storage_rounded, size: 48, color: scheme.error),
+                const SizedBox(height: 16),
+                Text(
+                  'Could not open your data',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Your data is still safe on this device — nothing was '
+                  'deleted. Tap Retry. If this keeps happening, restart the '
+                  'app, and only reinstall after exporting a backup from a '
+                  'working build.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '$error',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: scheme.error),
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -91,9 +158,9 @@ class _BrandSplash extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Arabinda Money',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ],
         ),

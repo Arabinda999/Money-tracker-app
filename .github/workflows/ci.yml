@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.44.8'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Infos are the existing baseline; warnings and errors must stay at zero.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      # Fast regression gate for the cold-start freeze.
+      - name: Startup smoke test
+        run: flutter test test/startup_smoke_test.dart
+
+      - name: Full test suite
+        run: flutter test

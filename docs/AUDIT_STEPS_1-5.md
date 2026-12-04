@@ -418,7 +418,7 @@ Rules: nothing exceeds **300 ms**; all durations go through `AppMotion.maybe(con
 **Exit:** `flutter analyze` 0 errors, `flutter test` green on any calendar day, release APK signed.
 
 ### Sprint 2 — Top P0 trust work (weeks 2–3, ~8 days)
-1. SQLCipher migration (schema v8), key in Keystore, one-time re-encrypt, backup compatibility. ✅ done
+1. SQLCipher migration (schema v8), key in Keystore, one-time re-encrypt, backup compatibility. ❌ not effective — `sqlcipher_flutter_libs` was already EOL (no cipher in the bundled `libsqlite3.so`), so the DB stayed plaintext and the `PRAGMA key` calls were no-ops. v1.0.2 removed the no-op calls (they froze startup on upgraded installs) and documented the plaintext-at-rest status; encrypted `.ambackup` exports remain supported. A real cipher needs a supported library + one-time migration.
 2. Persist lockout/attempt counters (or exponential backoff in secure storage). ✅ done
 3. Localization decision: finish hi/or to ≥90% of user-visible strings, or hide the selector. ✅ done (English-only until coverage clears 90%; `kEnablePartialLocalization`)
 4. SMS policy: Play declaration or optional path. ✅ done (`docs/PLAY_STORE_SMS_POLICY.md`)
