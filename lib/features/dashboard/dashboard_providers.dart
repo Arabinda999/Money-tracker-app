@@ -86,15 +86,29 @@ class DashData {
   bool get hasSpend => spentMinor > 0;
 }
 
+/// Per-container memo of the last computed [DashData] for each period.
+///
+/// Scoped to the provider container (so tests stay isolated). Switching back
+/// to a period you already viewed renders the cached numbers immediately
+/// instead of flashing a skeleton while the query runs again.
+final dashCacheProvider =
+    Provider<Map<DashPeriod, DashData>>((ref) => <DashPeriod, DashData>{});
+
 /// Master dashboard stream: recomputes whenever transactions or the demo flag
 /// change, and when the selected period changes (provider rebuilds).
 final dashProvider = StreamProvider<DashData>((ref) {
   final db = ref.watch(dbProvider);
   final period = ref.watch(dashPeriodProvider);
-  return _dashStream(db, ref, period);
+  final cache = ref.read(dashCacheProvider);
+  return _dashStream(db, ref, period, cache);
 });
 
-Stream<DashData> _dashStream(AppDatabase db, Ref ref, DashPeriod period) async* {
+Stream<DashData> _dashStream(
+  AppDatabase db,
+  Ref ref,
+  DashPeriod period,
+  Map<DashPeriod, DashData> cache,
+) async* {
   // Capture the repos before the first await: `ref` goes invalid the moment
   // the provider is disposed (period switch / pull-to-refresh), which can
   // happen while a compute() is still in flight. Everything inside compute()
@@ -178,9 +192,17 @@ Stream<DashData> _dashStream(AppDatabase db, Ref ref, DashPeriod period) async* 
     );
   }
 
-  yield await compute();
+  // Instant paint from the last visit to this period, if any.
+  final cached = cache[period];
+  if (cached != null) yield cached;
+
+  final first = await compute();
+  cache[period] = first;
+  yield first;
   await for (final _ in db.tableUpdates(
       TableUpdateQuery.onAllTables({db.transactions, db.prefs}))) {
-    yield await compute();
+    final next = await compute();
+    cache[period] = next;
+    yield next;
   }
 }

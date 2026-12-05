@@ -36,12 +36,23 @@ class DashboardSection extends ConsumerWidget {
           ),
         ),
         dash.when(
+          // Keep showing the last period's numbers while the new period is
+          // loading; the segmented control is derived from `d.period`, so the
+          // title and the selected segment can never disagree.
+          skipLoadingOnReload: true,
           loading: () => const _DashSkeleton(),
           error: (e, _) => Text(
             'Could not load dashboard: $e',
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-          data: (d) => _DashCard(d: d),
+          data: (d) => AnimatedSwitcher(
+            duration: MediaQuery.of(context).disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: _DashCard(key: ValueKey(d.period), d: d),
+          ),
         ),
       ],
     );
@@ -108,12 +119,14 @@ class _DashSkeleton extends StatelessWidget {
 
 class _DashCard extends ConsumerWidget {
   final DashData d;
-  const _DashCard({required this.d});
+  const _DashCard({super.key, required this.d});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final period = ref.watch(dashPeriodProvider);
+    // Selection comes from the data itself (period + numbers are one
+    // immutable snapshot), never from a separately-watched provider.
+    final period = d.period;
 
     return Card(
       child: Padding(
