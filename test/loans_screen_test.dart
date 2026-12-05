@@ -46,6 +46,11 @@ void main() {
       );
 
   Future<void> pumpScreen(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -97,6 +102,66 @@ void main() {
     expect(find.text('No loans tracked'), findsOneWidget);
     expect(find.text('Add loan'), findsWidgets); // empty-state CTA (+ FAB)
 
+    await unmount(tester);
+  });
+
+  testWidgets('empty tab shows both sections with their own Add CTAs',
+      (tester) async {
+    await pumpScreen(tester);
+
+    // Cards are never hidden behind an empty loans list.
+    expect(find.text('Your loans'), findsOneWidget);
+    expect(find.text('Your cards'), findsOneWidget);
+    expect(find.text('No loans tracked'), findsOneWidget);
+    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add loan'), findsOneWidget);
+    expect(
+        find.widgetWithText(FilledButton, 'Add credit card'), findsOneWidget);
+
+    // The FAB is a chooser, not a loan-only shortcut.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Loan'), findsOneWidget);
+    expect(find.text('Credit card'), findsOneWidget);
+    expect(find.text('Money lent'), findsOneWidget);
+    expect(find.text('Money borrowed'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('Add credit card flow creates a card and a card account',
+      (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add credit card'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Card name'), 'HDFC Millennia');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Last 4'), '1234');
+    await tester.enterText(find.widgetWithText(TextField, 'Bank'), 'HDFC Bank');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Credit limit'), '100000');
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    await tester.ensureVisible(find.byKey(const Key('card-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('card-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.text('Card added'), findsOneWidget);
+    expect(find.text('HDFC Millennia'), findsOneWidget);
+    expect(find.text('No cards yet'), findsNothing);
+
+    // The editor created a card-type account, which is exactly what the
+    // Quick Add account picker lists.
+    final accounts = await db.select(db.accounts).get();
+    final cardAccounts = accounts.where((a) => a.type == AccountType.card);
+    expect(cardAccounts, hasLength(1));
+    expect(cardAccounts.single.name, 'HDFC Millennia');
+
+    await clearSnackbars(tester);
     await unmount(tester);
   });
 
@@ -177,6 +242,55 @@ void main() {
     expect(rows[1].extraPaidMinor, 1000000);
     // The tail is shorter than the original 11 remaining months.
     expect(rows.length, lessThan(12));
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('detail shows the split/payoff and the calculation sheet',
+      (tester) async {
+    await seedLoan();
+    await pumpScreen(tester);
+    await tester.tap(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('Interest paid'), findsOneWidget);
+    expect(find.text('Payoff today'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('How this is calculated'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('How this is calculated'), findsOneWidget);
+    expect(find.textContaining('Reducing balance'), findsOneWidget);
+    expect(
+        find.textContaining('closing balance is exactly zero'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('prepay sheet offers both modes and the full payoff quote',
+      (tester) async {
+    await seedLoan();
+    final loan = (await repo.loansOnce()).single;
+    await repo.markPaid(loan.id, 1);
+
+    await pumpScreen(tester);
+    await tester.tap(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    await tester.tap(find.text('Calculate'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('Shorter tenure'), findsOneWidget);
+    expect(find.text('Lower EMI'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '10000');
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('Full payoff today'), findsOneWidget);
+    expect(find.text('Interest saved'), findsOneWidget);
+
+    await tester.tap(find.text('Lower EMI'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('New EMI'), findsOneWidget);
 
     await clearSnackbars(tester);
     await unmount(tester);

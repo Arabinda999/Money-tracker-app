@@ -388,25 +388,44 @@ class _TxListState extends ConsumerState<_TxList> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${rows.length} ${rows.length == 1 ? 'entry' : 'entries'}',
-                style: const TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600),
+              Expanded(
+                child: Text(
+                  '${rows.length} ${rows.length == 1 ? 'entry' : 'entries'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600),
+                ),
               ),
-              const Spacer(),
-              Icon(Icons.south_west_rounded,
-                  size: 13, color: palette.success),
-              const SizedBox(width: 3),
-              AmountText(income,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w700)),
-              const SizedBox(width: 10),
-              Icon(Icons.north_east_rounded, size: 13, color: palette.danger),
-              const SizedBox(width: 3),
-              AmountText(expense,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              // Income/expense totals scale down instead of overflowing when
+              // the user has a large font or a very large amount.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.south_west_rounded,
+                          size: 13, color: palette.success),
+                      const SizedBox(width: 3),
+                      AmountText(income,
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700)),
+                      const SizedBox(width: 10),
+                      Icon(Icons.north_east_rounded,
+                          size: 13, color: palette.danger),
+                      const SizedBox(width: 3),
+                      AmountText(expense,
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -649,7 +668,11 @@ class _TxRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Flexible(
+            // The amount keeps its intrinsic width and hugs the right edge;
+            // only the title column flexes. Previously both were flexed
+            // (Expanded + Flexible), so the amount was pushed to mid-row.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 132),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,

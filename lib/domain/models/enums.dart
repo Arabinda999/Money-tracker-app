@@ -20,6 +20,9 @@ enum LoanStatus { active, closed }
 
 enum InstallmentStatus { upcoming, due, paid, partial, skipped }
 
+/// What happens to a loan's schedule when a prepayment lands.
+enum PrepayMode { reduceTenure, reduceEmi }
+
 enum ReminderKind { loanEmi, cardDue, cardStatement, rent, bill, subscription, insurance, sip, custom }
 
 enum RepeatKind { once, monthly, untilPaid }

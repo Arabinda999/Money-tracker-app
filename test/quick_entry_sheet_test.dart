@@ -384,4 +384,56 @@ void main() {
 
     await _teardownTree(tester);
   });
+
+  testWidgets(
+      'quick amount chips update the field and save the right paise; long-press adds',
+      (tester) async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+
+    await _pumpHarness(tester, db);
+    final field = find.byKey(const Key('quick-amount-field'));
+    expect(field, findsOneWidget);
+
+    // Tapping each preset sets the field to exactly that amount.
+    for (final preset in const [10, 20, 50, 100, 200, 500]) {
+      await tester.tap(find.text('₹$preset'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        '$preset',
+        reason: 'chip ₹$preset should set the amount field',
+      );
+    }
+
+    // Long-press adds to the current amount: 500 + 50 = 550.
+    await tester.longPress(find.text('₹50'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, '550');
+
+    // The cursor sits at the end after a chip tap.
+    expect(
+      tester.widget<TextField>(field).controller!.selection.baseOffset,
+      3,
+    );
+
+    // Complete the flow and verify the amount is stored in paise.
+    await _tapPinnedButton(tester, 'Continue');
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash'));
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save expense • ₹550'));
+    await tester.pumpAndSettle();
+
+    final rows = await db.select(db.transactions).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.amountMinor, 55000);
+
+    await _teardownTree(tester);
+  });
 }

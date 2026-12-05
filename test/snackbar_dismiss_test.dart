@@ -46,16 +46,30 @@ void main() {
 
     await _pumpHarness(tester, db);
 
-    // Tap amount row to show keypad, then type "125".
-    await tester.tap(find.textContaining('₹ 0'));
-    await tester.pump();
-    await tester.tap(find.text('1'));
-    await tester.pump();
-    await tester.tap(find.text('2'));
-    await tester.pump();
-    await tester.tap(find.text('5'));
-    await tester.pump();
+    // Type "125" into the amount field and move to Category step.
+    await tester.enterText(find.byType(TextField), '125');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Category step - tap Food category (auto-advances to Account step)
     await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+
+    // Account step - tap Cash account (auto-advances to Note step)
+    await tester.tap(find.text('Cash'));
+    await tester.pumpAndSettle();
+
+    // Note step - skip (optional) - tap Continue
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Review step - Save
+    await tester.tap(find.byKey(const ValueKey('save-button')));
+    await tester.pumpAndSettle();
+
+    // Wait for success animation + snackbar (1500ms timer)
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     expect(find.text('Saved ₹125'), findsOneWidget);

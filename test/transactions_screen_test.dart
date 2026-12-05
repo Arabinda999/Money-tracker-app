@@ -45,8 +45,12 @@ void main() {
     }
   }
 
-  Future<void> pumpScreen(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(420, 1400);
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    Size size = const Size(420, 1400),
+    double textScale = 1.0,
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -60,6 +64,11 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(const Color(0xFF5B63F3)),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: const TransactionsScreen(),
         ),
       ),
@@ -136,5 +145,58 @@ void main() {
     expect(find.text('Delete'), findsOneWidget);
 
     await unmount(tester);
+  });
+
+  testWidgets(
+      'rows span the full width: menu hugs the right edge and amount sits '
+      'beside it at 360/411 dp with large text', (tester) async {
+    final cash = await idOfAccount(db, 'Cash');
+    final food = await idOfCategory(db, 'Food');
+    final now = DateTime.now();
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 12345600, // ₹1,23,456
+      accountId: cash,
+      categoryId: food,
+      note: 'a very long merchant name that must ellipsize, never overflow',
+      at: now,
+      dateKey: AppDate.dateKey(now),
+    );
+
+    for (final width in const [360.0, 411.0]) {
+      for (final scale in const [1.0, 1.6]) {
+        await pumpScreen(
+          tester,
+          size: Size(width, 800),
+          textScale: scale,
+        );
+
+        // The swipe row is the whole row, edge to edge inside list padding.
+        final row = tester.getRect(find.byType(Dismissible).first);
+        expect(
+          row.right,
+          greaterThanOrEqualTo(width - 16 - 0.5),
+          reason: 'row must span the full width at ${width}dp',
+        );
+
+        final menu = tester.getRect(find.byTooltip('Entry actions').first);
+        expect(
+          menu.right,
+          greaterThanOrEqualTo(width - 24),
+          reason: 'menu must sit at the row right edge at ${width}dp',
+        );
+
+        final amount = tester.getRect(find.descendant(
+          of: find.byType(Dismissible),
+          matching: find.text('₹1,23,456'),
+        ));
+        // Amount is immediately left of the menu (right-aligned), not mid-row.
+        expect(amount.right, lessThanOrEqualTo(menu.left + 1));
+        expect(amount.center.dx, greaterThan(width * 0.6));
+
+        await unmount(tester);
+      }
+    }
   });
 }

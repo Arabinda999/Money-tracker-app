@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
+import '../../data/db/app_database.dart';
+import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../domain/models/card_math.dart';
 import '../../domain/models/enums.dart';
@@ -15,6 +17,7 @@ import '../cards/cards_providers.dart';
 import 'loan_detail_screen.dart';
 import 'loan_editor_sheet.dart';
 import 'loans_providers.dart';
+import 'person_ledger_sheet.dart';
 
 /// The Loans & Cards tab: EMI loans (Phase 5) + credit cards (Phase 6).
 ///
@@ -43,11 +46,71 @@ class LoansCardsScreen extends ConsumerWidget {
         data: (d) => _Body(d: d, cards: cards.asData?.value),
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Add loan',
-        onPressed: () => LoanEditorSheet.show(context),
+        tooltip: 'Add loan, card or money lent/borrowed',
+        onPressed: () => _showAddChooser(context),
         child: const Icon(Icons.add),
       ),
     );
+  }
+}
+
+enum _AddChoice { loan, card, lent, borrowed }
+
+/// One FAB, four destinations. Keeps the tab's primary action unambiguous
+/// even when both the loans and cards sections are empty.
+Future<void> _showAddChooser(BuildContext context) async {
+  final choice = await showModalBottomSheet<_AddChoice>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (sheetContext) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+          ListTile(
+            leading: const Icon(Icons.account_balance_outlined),
+            title: const Text('Loan'),
+            subtitle: const Text('EMI loan with amortization schedule'),
+            onTap: () => Navigator.pop(sheetContext, _AddChoice.loan),
+          ),
+          ListTile(
+            leading: const Icon(Icons.credit_card_outlined),
+            title: const Text('Credit card'),
+            subtitle: const Text('Bills, due dates and utilization'),
+            onTap: () => Navigator.pop(sheetContext, _AddChoice.card),
+          ),
+          ListTile(
+            leading: const Icon(Icons.call_made_rounded),
+            title: const Text('Money lent'),
+            subtitle: const Text('Someone owes you'),
+            onTap: () => Navigator.pop(sheetContext, _AddChoice.lent),
+          ),
+          ListTile(
+            leading: const Icon(Icons.call_received_rounded),
+            title: const Text('Money borrowed'),
+            subtitle: const Text('You owe someone'),
+            onTap: () => Navigator.pop(sheetContext, _AddChoice.borrowed),
+          ),
+          const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  switch (choice) {
+    case _AddChoice.loan:
+      await LoanEditorSheet.show(context);
+    case _AddChoice.card:
+      await CardEditorSheet.show(context);
+    case _AddChoice.lent:
+      await PersonLedgerSheet.show(context, direction: LedgerDirection.lent);
+    case _AddChoice.borrowed:
+      await PersonLedgerSheet.show(context,
+          direction: LedgerDirection.borrowed);
   }
 }
 
@@ -60,26 +123,7 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final c = cards;
-    if (d.isEmpty && (c == null || c.isEmpty)) {
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          const SizedBox(height: 24),
-          EmptyState(
-            emoji: '🏦',
-            title: 'No loans tracked',
-            message:
-                'Add an EMI loan to see its full amortization schedule, '
-                'track payments and find out how much a prepayment saves.',
-            action: FilledButton.icon(
-              onPressed: () => LoanEditorSheet.show(context),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add loan'),
-            ),
-          ),
-        ],
-      );
-    }
+    final ledger = ref.watch(personLedgerProvider).asData?.value ?? const [];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
@@ -94,11 +138,14 @@ class _Body extends ConsumerWidget {
                       fontSize: 12.5, fontWeight: FontWeight.w700)),
             )),
         if (d.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text('No loans yet — add one to track EMIs.',
-                style:
-                    TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
+          _SectionEmpty(
+            emoji: '🏦',
+            title: 'No loans tracked',
+            message:
+                'Add an EMI loan to see its full amortization schedule, track '
+                'payments and find out how much a prepayment saves.',
+            actionLabel: 'Add loan',
+            onAction: () => LoanEditorSheet.show(context),
           )
         else
           for (final card in d.loans) _LoanCard(card: card),
@@ -111,12 +158,16 @@ class _Body extends ConsumerWidget {
                   style: TextStyle(
                       fontSize: 12.5, fontWeight: FontWeight.w700)),
             )),
+        // Never gated on loans: the cards section always renders its own
+        // empty state and Add action.
         if (c == null || c.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text('No cards yet — track bills and utilization.',
-                style:
-                    TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
+          _SectionEmpty(
+            emoji: '💳',
+            title: 'No cards yet',
+            message: 'Add a credit card to track bills, due dates and '
+                'utilization.',
+            actionLabel: 'Add credit card',
+            onAction: () => CardEditorSheet.show(context),
           )
         else ...[
           Padding(
@@ -143,7 +194,76 @@ class _Body extends ConsumerWidget {
           ),
           for (final row in c.cards) _CardRow(row: row),
         ],
+        if (ledger.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const SectionHeader('Money lent & borrowed'),
+          for (final entry in ledger) _LedgerRow(entry: entry),
+        ],
       ],
+    );
+  }
+}
+
+/// Compact empty state used inside a section, so both "Your loans" and
+/// "Your cards" can show their own message and CTA side by side.
+class _SectionEmpty extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  const _SectionEmpty({
+    required this.emoji,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 20)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 12.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onAction,
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(actionLabel),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -191,17 +311,31 @@ class _SummaryHeader extends StatelessWidget {
               Icon(Icons.event_repeat_outlined,
                   size: 15, color: scheme.onPrimaryContainer),
               const SizedBox(width: 6),
-              Text('Monthly EMI outflow ',
-                  style: TextStyle(
-                      color: scheme.onPrimaryContainer, fontSize: 12.5)),
-              AmountText(
-                d.monthlyEmiMinor,
-                style: TextStyle(
-                    color: scheme.onPrimaryContainer,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800),
+              // Label + amount scale down rather than overflow when the phone
+              // is narrow or the EMI is large.
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Monthly EMI outflow ',
+                          style: TextStyle(
+                              color: scheme.onPrimaryContainer,
+                              fontSize: 12.5)),
+                      AmountText(
+                        d.monthlyEmiMinor,
+                        style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -574,6 +708,94 @@ class _CardRow extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- money lent / borrowed ----------
+
+class _LedgerRow extends ConsumerWidget {
+  final PersonLedgerData entry;
+  const _LedgerRow({required this.entry});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final lent = entry.direction == LedgerDirection.lent;
+    final color = lent ? palette.success : AppColors.danger;
+    final label = lent ? 'Lent' : 'Borrowed';
+    final note = entry.note;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        leading: CircleAvatar(
+          backgroundColor: color.withValues(alpha: 0.14),
+          child: Icon(
+            lent ? Icons.call_made_rounded : Icons.call_received_rounded,
+            color: color,
+            size: 18,
+          ),
+        ),
+        title: Text(
+          entry.personName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          '$label · ${AppDate.fmtDate(AppDate.parseKey(entry.dateKey))}'
+          '${note != null && note.isNotEmpty ? ' · $note' : ''}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AmountText(
+              entry.amountMinor,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Delete entry',
+              icon: Icon(Icons.delete_outline,
+                  size: 20, color: scheme.onSurfaceVariant),
+              onPressed: () => _delete(context, ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final db = ref.read(dbProvider);
+    await (db.delete(db.personLedger)
+          ..where((t) => t.id.equals(entry.id)))
+        .go();
+    showSnack(
+      messenger,
+      snack(
+        '${entry.personName} entry removed',
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            await db.into(db.personLedger).insert(entry.toCompanion(false));
+          },
         ),
       ),
     );

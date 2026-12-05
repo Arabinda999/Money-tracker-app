@@ -175,6 +175,26 @@ class LoanInstallments extends Table {
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
 }
 
+/// Immutable history of prepayments / part-payments made against a loan.
+/// The schedule itself is regenerated; this table is the audit trail the
+/// detail screen lists so the user can see every extra rupee they paid.
+class LoanPrepayments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get loanId => integer().references(Loans, #id)();
+  TextColumn get dateKey => text()();
+
+  /// Extra principal paid on top of the EMI.
+  IntColumn get amountMinor => integer()();
+
+  /// Foreclosure / processing charge and the GST on it.
+  IntColumn get chargesMinor => integer().withDefault(const Constant(0))();
+  IntColumn get gstMinor => integer().withDefault(const Constant(0))();
+  IntColumn get mode => intEnum<PrepayMode>()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+}
+
 class CreditCards extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get nickname => text()();

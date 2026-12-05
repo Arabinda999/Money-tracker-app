@@ -34,6 +34,12 @@ class LoanDetailScreen extends ConsumerWidget {
         actions: [
           if (detail != null)
             IconButton(
+              tooltip: 'How this is calculated',
+              icon: const Icon(Icons.info_outline, size: 21),
+              onPressed: () => _showHowCalculated(context, detail),
+            ),
+          if (detail != null)
+            IconButton(
               tooltip: 'Edit loan',
               icon: const Icon(Icons.edit_outlined, size: 21),
               onPressed: () =>
@@ -59,12 +65,19 @@ class LoanDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               _Header(d: d),
+              const SizedBox(height: 12),
+              _StatsCard(d: d),
               const SizedBox(height: 14),
               if (d.nextInstallment != null) ...[
                 _NextEmiCard(d: d),
                 const SizedBox(height: 10),
                 _PrepayCard(d: d),
                 const SizedBox(height: 16),
+              ],
+              if (d.prepayments.isNotEmpty) ...[
+                const SectionHeader('Prepayment history'),
+                for (final p in d.prepayments) _PrepaymentRow(p: p),
+                const SizedBox(height: 12),
               ],
               SectionHeader('Amortization schedule',
                   trailing: Text(
@@ -123,7 +136,8 @@ class _Header extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${loan.annualRatePct.toStringAsFixed(loan.annualRatePct == loan.annualRatePct.roundToDouble() ? 0 : 1)}% '
-                  '${loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'} · '
+                  '${loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'}'
+                  '${loan.rateKind == RateKind.flat ? ' (≈${d.effectiveRatePct.toStringAsFixed(1)}% effective)' : ''} · '
                   '${d.paidCount}/${d.totalCount} EMIs paid',
                   style: TextStyle(
                       color: scheme.onPrimaryContainer, fontSize: 12),
@@ -149,6 +163,210 @@ class _Header extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ---------- stats ----------
+
+/// Principal / interest split and the payoff quote, all derived from the
+/// stored schedule so the numbers can never drift from the rows below.
+class _StatsCard extends StatelessWidget {
+  final LoanDetailData d;
+  const _StatsCard({required this.d});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final rows = [
+      ('Principal paid', d.principalPaidMinor, false),
+      ('Interest paid', d.interestPaidMinor, false),
+      ('Interest remaining', d.interestRemainingMinor, false),
+      ('Payoff today', d.payoffMinor, true),
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    rows[i].$1,
+                    style: TextStyle(
+                      color: rows[i].$3
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
+                      fontSize: 12,
+                      fontWeight:
+                          rows[i].$3 ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  rows[i].$2,
+                  style: TextStyle(
+                    color: rows[i].$3 ? scheme.primary : null,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- prepayment history ----------
+
+class _PrepaymentRow extends StatelessWidget {
+  final LoanPrepayment p;
+  const _PrepaymentRow({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final total = p.amountMinor + p.chargesMinor + p.gstMinor;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Icon(Icons.flash_on, size: 16, color: AppColors.success),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${AppDate.fmtDate(AppDate.parseKey(p.dateKey))} · '
+                  '${p.mode == PrepayMode.reduceEmi ? 'lower EMI' : 'shorter tenure'}',
+                  style: const TextStyle(
+                      fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+                if (p.chargesMinor + p.gstMinor > 0)
+                  Text(
+                    'incl. ${Money.inr(p.chargesMinor + p.gstMinor)} charges',
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant, fontSize: 10.5),
+                  ),
+              ],
+            ),
+          ),
+          AmountText(
+            total,
+            style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.success),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- how it is calculated ----------
+
+/// Plain-language explanation of the engine, opened from the AppBar.
+Future<void> _showHowCalculated(BuildContext context, LoanDetailData d) {
+  final scheme = Theme.of(context).colorScheme;
+  final loan = d.loan;
+  final effective = d.effectiveRatePct;
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      maxChildSize: 0.92,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        children: [
+          Text('How this is calculated',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          _InfoBlock(
+            title: 'EMI',
+            body: loan.rateKind == RateKind.flat
+                ? 'Flat rate: interest is charged once on the full principal '
+                    '(${Money.inr(loan.principalMinor)}) for the whole tenure, '
+                    'then split evenly. Your ${loan.annualRatePct.toStringAsFixed(1)}% '
+                    'flat loan is roughly ${effective.toStringAsFixed(1)}% '
+                    'reducing — that is the honest comparison to other offers.'
+                : 'Reducing balance: each month interest is charged only on '
+                    'what you still owe. EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1), '
+                    'where r is the monthly rate. The result is rounded '
+                    'half-up to a whole rupee, bank style.',
+          ),
+          const SizedBox(height: 14),
+          _InfoBlock(
+            title: 'The final instalment',
+            body: 'Every EMI has a principal part and an interest part. The '
+                'last instalment is trimmed (or nudged up by at most ₹10) so '
+                'the closing balance is exactly zero — no stray rupee left.',
+          ),
+          const SizedBox(height: 14),
+          _InfoBlock(
+            title: 'Prepayment',
+            body: 'An extra principal payment is applied with the next EMI. '
+                'Default: keep the EMI and finish earlier (less interest). '
+                'Optional: keep the tenure and lower the EMI. Charges and GST '
+                '(if any) are added to the cash paid today.',
+          ),
+          const SizedBox(height: 14),
+          _InfoBlock(
+            title: 'Payoff today',
+            body: 'Outstanding principal + one month’s interest. A bank may '
+                'also add a foreclosure charge; enter it in the prepay sheet '
+                'to see the exact figure.',
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'All amounts are shown in ₹ and rounded for display. The stored '
+            'schedule keeps paise internally.',
+            style: TextStyle(
+                color: scheme.onSurfaceVariant, fontSize: 11.5, height: 1.4),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _InfoBlock extends StatelessWidget {
+  final String title;
+  final String body;
+  const _InfoBlock({required this.title, required this.body});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(body,
+            style: TextStyle(
+                color: scheme.onSurfaceVariant, fontSize: 12.5, height: 1.4)),
+      ],
     );
   }
 }
@@ -227,12 +445,21 @@ class _NextEmiCard extends ConsumerWidget {
   Future<void> _markPaid(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(loanRepoProvider);
-    await repo.markPaid(
-      d.loan.id,
-      d.nextInstallment!.seq,
-      isDemo: d.loan.isDemo,
+    final seq = d.nextInstallment!.seq;
+    await repo.markPaid(d.loan.id, seq, isDemo: d.loan.isDemo);
+    showSnack(
+      messenger,
+      snack(
+        'EMI #$seq paid',
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            await repo.undoMarkPaid(d.loan.id, seq);
+            showSnack(messenger, snack('EMI #$seq unmarked'));
+          },
+        ),
+      ),
     );
-    showSnack(messenger, snack('EMI #${d.nextInstallment!.seq} paid'));
   }
 }
 
@@ -397,6 +624,11 @@ class PrepaySheet extends ConsumerStatefulWidget {
 
 class _PrepaySheetState extends ConsumerState<PrepaySheet> {
   final _amountCtrl = TextEditingController();
+  PrepayMode _mode = PrepayMode.reduceTenure;
+  double _chargesPct = 0;
+
+  /// Banks usually won't process a token prepayment; ₹1,000 is a safe floor.
+  static const int _minPrepayMinor = 100000;
 
   @override
   void dispose() {
@@ -418,21 +650,36 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
       extraMinor: extra,
       flatPrincipalMinor: widget.d.loan.principalMinor,
       tenureMonths: widget.d.loan.tenureMonths,
+      dueDay: widget.d.loan.dueDay,
+      mode: _mode,
+      chargesPct: _chargesPct,
+      gstPct: 18,
+      minPrepayMinor: _minPrepayMinor,
     );
   }
 
   Future<void> _apply() async {
     final extra = Money.parse(_amountCtrl.text);
-    if (extra <= 0) return;
+    final p = _preview();
+    if (p == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(loanRepoProvider);
     final next = widget.d.nextInstallment;
     if (next == null) return;
     Navigator.of(context).pop();
-    await repo.applyPrepay(widget.d.loan.id, extra);
+    await repo.applyPrepay(
+      widget.d.loan.id,
+      extra,
+      mode: _mode,
+      chargesPct: _chargesPct,
+      gstPct: 18,
+      minPrepayMinor: _minPrepayMinor,
+    );
     showSnack(
       messenger,
-      snack('Prepayment applied to EMI #${next.seq}'),
+      snack(p.newOutstandingMinor == 0
+          ? 'Loan foreclosed 🎉'
+          : 'Prepayment applied to EMI #${next.seq}'),
     );
   }
 
@@ -466,7 +713,7 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
             ),
             Text(
               'Extra principal paid along with EMI #${widget.d.nextInstallment!.seq}. '
-              'Your EMI stays the same — the loan ends sooner.',
+              'Minimum ${Money.inr(_minPrepayMinor)}.',
               style:
                   TextStyle(color: scheme.onSurfaceVariant, fontSize: 12, height: 1.35),
             ),
@@ -479,13 +726,49 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
-              decoration: const InputDecoration(
-                labelText: 'Extra payment',
+              decoration: InputDecoration(
+                labelText: 'Extra principal',
                 prefixText: '₹ ',
-                border: OutlineInputBorder(),
-                helperText: 'On top of the EMI',
+                border: const OutlineInputBorder(),
+                helperText:
+                    'On top of the EMI · payoff today ${Money.inr(widget.d.payoffMinor)}',
               ),
               onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            Text('After the prepayment',
+                style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            SegmentedButton<PrepayMode>(
+              segments: const [
+                ButtonSegment(
+                  value: PrepayMode.reduceTenure,
+                  label: Text('Shorter tenure'),
+                  icon: Icon(Icons.timer_outlined, size: 16),
+                ),
+                ButtonSegment(
+                  value: PrepayMode.reduceEmi,
+                  label: Text('Lower EMI'),
+                  icon: Icon(Icons.trending_down, size: 16),
+                ),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (s) => setState(() => _mode = s.first),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final pct in const [0.0, 1.0, 2.0, 3.0])
+                  ChoiceChip(
+                    label: Text(pct == 0 ? 'No charges' : '${pct.toInt()}% + GST'),
+                    selected: _chargesPct == pct,
+                    onSelected: (_) => setState(() => _chargesPct = pct),
+                  ),
+              ],
             ),
             const SizedBox(height: 12),
             if (p != null)
@@ -502,10 +785,13 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
                         minor: p.interestSavedMinor,
                         highlight: true),
                     const SizedBox(height: 8),
-                    _Stat(
-                        label: 'Loan ends earlier by',
-                        text:
-                            '${p.monthsSaved} month${p.monthsSaved == 1 ? '' : 's'}'),
+                    if (_mode == PrepayMode.reduceEmi)
+                      _Stat(label: 'New EMI', minor: p.newEmiMinor)
+                    else
+                      _Stat(
+                          label: 'Loan ends earlier by',
+                          text:
+                              '${p.monthsSaved} month${p.monthsSaved == 1 ? '' : 's'}'),
                     const SizedBox(height: 8),
                     _Stat(
                         label: 'Remaining after this',
@@ -515,7 +801,27 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
                     _Stat(
                         label: 'Outstanding after prepay',
                         minor: p.newOutstandingMinor),
+                    if (p.chargesMinor + p.gstMinor > 0) ...[
+                      const SizedBox(height: 8),
+                      _Stat(
+                          label: 'Charges + GST',
+                          minor: p.chargesMinor + p.gstMinor),
+                    ],
+                    const SizedBox(height: 8),
+                    _Stat(label: 'Paid today', minor: p.totalOutflowMinor),
+                    const SizedBox(height: 8),
+                    _Stat(
+                        label: 'Full payoff today',
+                        minor: p.foreclosurePayoffMinor),
                   ],
+                ),
+              ),
+            if (p == null && _amountCtrl.text.trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Enter at least ${Money.inr(_minPrepayMinor)} to see the savings.',
+                  style: TextStyle(color: scheme.error, fontSize: 12),
                 ),
               ),
             const SizedBox(height: 14),
@@ -523,7 +829,9 @@ class _PrepaySheetState extends ConsumerState<PrepaySheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: p == null ? null : _apply,
-                child: const Text('Apply prepayment'),
+                child: Text(p != null && p.newOutstandingMinor == 0
+                    ? 'Foreclose loan'
+                    : 'Apply prepayment'),
               ),
             ),
           ],

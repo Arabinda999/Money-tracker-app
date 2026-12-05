@@ -338,6 +338,8 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: shownInitial,
+              // Size to the field, not the widest account row.
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Card account',
                 border: OutlineInputBorder(),
@@ -352,7 +354,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
                       for (final a in accounts) {
                         if (a.id == currentAccount) owned = a;
                       }
-                      return Text('${owned?.emoji ?? '💳'} ${owned?.name ?? 'Card'}');
+                      return Text(
+                          '${owned?.emoji ?? '💳'} ${owned?.name ?? 'Card'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis);
                     }),
                   ),
                 for (final a in cardAccounts)
@@ -363,7 +368,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
                         children: [
                           Text(a.emoji),
                           const SizedBox(width: 8),
-                          Text(a.name),
+                          Flexible(
+                            child: Text(a.name,
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
                         ],
                       ),
                     ),
@@ -373,7 +381,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
                     children: [
                       Icon(Icons.add, size: 18),
                       SizedBox(width: 8),
-                      Text('Create new card account'),
+                      Flexible(
+                        child: Text('Create new card account',
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                   ),
                 ),

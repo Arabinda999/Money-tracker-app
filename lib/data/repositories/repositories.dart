@@ -265,6 +265,13 @@ class LoanRepository {
             ..orderBy([(i) => OrderingTerm.asc(i.seq)]))
           .get();
 
+  /// One-shot: prepayment / part-payment history, newest first.
+  Future<List<LoanPrepayment>> prepaymentsOnce(int loanId) =>
+      (db.select(db.loanPrepayments)
+            ..where((p) => p.loanId.equals(loanId))
+            ..orderBy([(p) => OrderingTerm.desc(p.createdAt)]))
+          .get();
+
   /// Derived numbers for every loan in one pass (one query per table).
   Future<List<LoanSummary>> summariesOnce(List<Loan> loans) async {
     final out = <LoanSummary>[];
@@ -431,10 +438,12 @@ class LoanRepository {
       extraPaidMinor: Value(row.extraPaidMinor + extraMinor),
     ));
 
-    // The expense side of the EMI (EMI + any extra) — only when the loan is
-    // tied to an account (a friend loan tracked informally has none).
+    // The expense side of the EMI — only when the loan is tied to an account
+    // (a friend loan tracked informally has none). Any prepayment already
+    // sitting on this row was expensed when it was applied, so it is not
+    // charged again here; only a directly-supplied extra is added.
     if (loan.accountId != null) {
-      final amount = row.emiMinor + row.extraPaidMinor + extraMinor;
+      final amount = row.emiMinor + extraMinor;
       final categoryId = await _emiCategoryId();
       final txRepo = TransactionRepository(db);
       await txRepo.insert(TransactionsCompanion.insert(
@@ -477,11 +486,22 @@ class LoanRepository {
   }
 
   /// Commits a prepayment against the **next unpaid** installment without
-  /// settling it: the row keeps its EMI (plus the recorded extra) and the
-  /// unpaid tail is regenerated shorter. Returns nothing; callers preview
-  /// with [LoanMath.prepay] first.
-  Future<void> applyPrepay(int loanId, int extraMinor) async {
-    if (extraMinor <= 0) return;
+  /// settling it. Writes a prepayment record, regenerates the tail and (when
+  /// the loan is tied to an account) books an expense for the extra + charges.
+  ///
+  /// [mode] is [PrepayMode.reduceTenure] by default (EMI unchanged, loan ends
+  /// sooner); [PrepayMode.reduceEmi] keeps the tenure and lowers the EMI.
+  Future<void> applyPrepay(
+    int loanId,
+    int extraMinor, {
+    PrepayMode mode = PrepayMode.reduceTenure,
+    double chargesPct = 0,
+    double gstPct = 18,
+    int minPrepayMinor = 0,
+    String? note,
+    bool isDemo = false,
+  }) async {
+    if (extraMinor <= 0 || extraMinor < minPrepayMinor) return;
     final loan = await loanById(loanId);
     if (loan == null) return;
     final rows = await installmentsOnce(loanId);
@@ -490,31 +510,129 @@ class LoanRepository {
     ];
     if (unpaid.isEmpty) return;
     final next = unpaid.first;
+    final outstanding = loan.principalMinor - _settledPrincipalMinor(rows);
+    final preview = LoanMath.prepay(
+      balanceMinor: outstanding,
+      annualRatePct: loan.annualRatePct,
+      kind: loan.rateKind,
+      emiMinor: loan.emiMinor,
+      firstDue: DateTime.parse(next.dueDate),
+      extraMinor: extraMinor,
+      flatPrincipalMinor: loan.principalMinor,
+      tenureMonths: loan.tenureMonths,
+      dueDay: loan.dueDay,
+      mode: mode,
+      chargesPct: chargesPct,
+      gstPct: gstPct,
+      minPrepayMinor: minPrepayMinor,
+    );
+    final now = DateTime.now();
+    final newBalance = preview.newOutstandingMinor;
 
-    // Balance as if this row (with the extra) were settled: the tail is
-    // rebuilt on that basis, so the schedule stays exact.
-    final settled = _settledPrincipalMinor(rows) +
-        next.principalPartMinor +
-        next.extraPaidMinor +
-        extraMinor;
-    final outstanding = loan.principalMinor - settled;
-
+    // Record the extra on the current row and (for reduce-EMI) the new EMI.
     await (db.update(db.loanInstallments)..where((i) => i.id.equals(next.id)))
-        .write(
-            LoanInstallmentsCompanion(extraPaidMinor: Value(next.extraPaidMinor + extraMinor)));
+        .write(LoanInstallmentsCompanion(
+      extraPaidMinor: Value(next.extraPaidMinor + extraMinor),
+    ));
+    if (mode == PrepayMode.reduceEmi) {
+      await (db.update(db.loans)..where((l) => l.id.equals(loanId)))
+          .write(LoansCompanion(emiMinor: Value(preview.newEmiMinor)));
+    }
+
+    // Regenerate the tail from the reduced balance.
     await (db.delete(db.loanInstallments)
           ..where((i) =>
-              i.loanId.equals(loanId) &
-              i.seq.isBiggerThanValue(next.seq)))
+              i.loanId.equals(loanId) & i.seq.isBiggerThanValue(next.seq)))
+        .go();
+    if (newBalance > 0) {
+      final updated = (await loanById(loanId))!;
+      await _writeSchedule(
+        updated,
+        _nextDue(DateTime.parse(next.dueDate), loan.dueDay),
+        startSeq: next.seq + 1,
+        balanceMinor: newBalance,
+        flatPrincipalMinor: loan.principalMinor,
+        flatTenureMonths: loan.tenureMonths,
+      );
+    }
+
+    // Audit trail + the cash leaving the bank today.
+    await db.into(db.loanPrepayments).insert(
+          LoanPrepaymentsCompanion.insert(
+            loanId: loanId,
+            dateKey: AppDateKeys.of(now),
+            amountMinor: extraMinor,
+            chargesMinor: Value(preview.chargesMinor),
+            gstMinor: Value(preview.gstMinor),
+            mode: mode,
+            note: Value(note),
+            isDemo: Value(isDemo),
+            createdAt: now.millisecondsSinceEpoch,
+          ),
+        );
+    if (loan.accountId != null) {
+      final categoryId = await _emiCategoryId();
+      final amount = extraMinor + preview.chargesMinor + preview.gstMinor;
+      await TransactionRepository(db).insert(TransactionsCompanion.insert(
+        kind: TxKind.expense,
+        amountMinor: amount,
+        categoryId: Value(categoryId),
+        accountId: loan.accountId!,
+        dateKey: AppDateKeys.of(now),
+        occurredAt: now.millisecondsSinceEpoch,
+        note: Value('${loan.name} prepayment'),
+        currency: 'INR',
+        loanId: Value(loan.id),
+        isDemo: Value(isDemo),
+        createdAt: now.millisecondsSinceEpoch,
+        updatedAt: now.millisecondsSinceEpoch,
+      ));
+    }
+  }
+
+  /// Reverses [markPaid]: deletes the EMI's expense, marks the row unpaid and
+  /// rebuilds the tail from the outstanding balance before that payment.
+  Future<void> undoMarkPaid(int loanId, int seq) async {
+    final loan = await loanById(loanId);
+    if (loan == null) return;
+    final rows = await installmentsOnce(loanId);
+    final row = rows.where((r) => r.seq == seq).firstOrNull;
+    if (row == null || row.status != InstallmentStatus.paid) return;
+
+    await (db.delete(db.transactions)
+          ..where((t) =>
+              t.loanId.equals(loanId) &
+              t.note.equals('${loan.name} EMI #$seq')))
+        .go();
+    await (db.update(db.loanInstallments)..where((i) => i.id.equals(row.id)))
+        .write(const LoanInstallmentsCompanion(
+      status: Value(InstallmentStatus.upcoming),
+      paidOn: Value(null),
+    ));
+
+    final settled = _settledPrincipalMinor(
+      [for (final r in rows) if (r.seq != seq) r],
+    );
+    // The tail starts *after* this row: subtract the row's own principal (and
+    // any extra already recorded on it) from the balance before the payment.
+    final outstanding = loan.principalMinor -
+        settled -
+        row.principalPartMinor -
+        row.extraPaidMinor;
+    await (db.delete(db.loanInstallments)
+          ..where((i) =>
+              i.loanId.equals(loanId) & i.seq.isBiggerThanValue(seq)))
         .go();
     if (outstanding > 0) {
       await _writeSchedule(
         loan,
-        _nextDue(DateTime.parse(next.dueDate), loan.dueDay),
-        startSeq: next.seq + 1,
+        _nextDue(DateTime.parse(row.dueDate), loan.dueDay),
+        startSeq: seq + 1,
         balanceMinor: outstanding,
       );
     }
+    await (db.update(db.loans)..where((l) => l.id.equals(loanId)))
+        .write(const LoansCompanion(status: Value(LoanStatus.active)));
   }
 
   /// Hard delete with cascade — undo restores loan + installments + marks
@@ -523,6 +641,9 @@ class LoanRepository {
   Future<void> deleteLoan(int id) async {
     await (db.update(db.transactions)..where((t) => t.loanId.equals(id)))
         .write(const TransactionsCompanion(loanId: Value(null)));
+    await (db.delete(db.loanPrepayments)
+          ..where((p) => p.loanId.equals(id)))
+        .go();
     await (db.delete(db.loanInstallments)
           ..where((i) => i.loanId.equals(id)))
         .go();
@@ -610,6 +731,10 @@ class LoanRepository {
       firstDue: firstDue,
       flatPrincipalMinor: flatPrincipalMinor ?? loan.principalMinor,
       tenureMonths: flatTenureMonths ?? loan.tenureMonths,
+      dueDay: loan.dueDay,
+      // Force the final row to zero the balance at the advertised tenure
+      // (counted from the start of this tail, not the original loan).
+      finalSeq: (loan.tenureMonths - (startSeq - 1)).clamp(1, 600),
     );
     var seq = startSeq;
     for (final r in rows) {

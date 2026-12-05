@@ -307,6 +307,17 @@ class AppTheme {
                 : scheme.onSurfaceVariant,
           ),
         ),
+        // Six destinations on a 360 dp phone leave ~60 dp each; a slightly
+        // smaller label keeps every word on one line at large text sizes.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 10,
+            letterSpacing: -0.1,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          ),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

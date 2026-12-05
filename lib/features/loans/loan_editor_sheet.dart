@@ -88,6 +88,37 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     );
   }
 
+  /// Total interest over the life of the loan for the current inputs.
+  int? _totalInterestPreview(int? emi) {
+    final principal = Money.parse(_principalCtrl.text);
+    final rate = double.tryParse(_rateCtrl.text.replaceAll(',', '.'));
+    final tenure = int.tryParse(_tenureCtrl.text);
+    if (emi == null || principal <= 0 || rate == null || tenure == null) {
+      return null;
+    }
+    if (_rateKind == RateKind.flat) {
+      return LoanMath.flatInterestMinor(
+          principalMinor: principal, annualRatePct: rate, tenureMonths: tenure);
+    }
+    return emi * tenure - principal;
+  }
+
+  /// Honest reducing-equivalent rate for a flat loan.
+  double? _effectiveRatePreview() {
+    final principal = Money.parse(_principalCtrl.text);
+    final rate = double.tryParse(_rateCtrl.text.replaceAll(',', '.'));
+    final tenure = int.tryParse(_tenureCtrl.text);
+    if (principal <= 0 || rate == null || tenure == null || tenure <= 0) {
+      return null;
+    }
+    return LoanMath.effectiveAnnualRatePct(
+      principalMinor: principal,
+      annualRatePct: rate,
+      kind: _rateKind,
+      tenureMonths: tenure,
+    );
+  }
+
   Future<void> _save() async {
     final name = _nameCtrl.text.trim();
     final principal = Money.parse(_principalCtrl.text);
@@ -172,6 +203,8 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     final scheme = Theme.of(context).colorScheme;
     final accounts = ref.watch(accountsOnceProvider).value ?? const <Account>[];
     final emi = _emiPreview();
+    final totalInterest = _totalInterestPreview(emi);
+    final effectiveRate = _effectiveRatePreview();
     // The first EMI lands next month: a loan taken mid-month bills next month.
     final firstDueMonth = AppDate.fmtMonthYear(
         AppDate.addMonths(DateTime(_startDate.year, _startDate.month, 1), 1));
@@ -349,6 +382,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             // skip this — payments then never touch any account.
             DropdownButtonFormField<int?>(
               initialValue: _accountId,
+              // Let the field (not the widest item) decide the width, so the
+              // dropdown can never push a wide account row off-screen.
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Pay from account (optional)',
                 border: OutlineInputBorder(),
@@ -366,7 +402,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                       children: [
                         Text(a.emoji),
                         const SizedBox(width: 8),
-                        Text(a.name),
+                        Flexible(
+                          child: Text(a.name,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
                       ],
                     ),
                   ),
@@ -412,14 +451,26 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800),
                           ),
+                        if (totalInterest != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'Total interest ${Money.inr(totalInterest)}',
+                            style: TextStyle(
+                                color: scheme.onPrimaryContainer
+                                    .withAlpha(190),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                   if (emi != null)
                     Text(
-                      _rateKind == RateKind.flat
-                          ? 'flat interest'
-                          : 'reducing balance',
+                      _rateKind == RateKind.flat && effectiveRate != null
+                          ? '≈${effectiveRate.toStringAsFixed(1)}%\neffective'
+                          : 'reducing\nbalance',
+                      textAlign: TextAlign.right,
                       style: TextStyle(
                           color: scheme.onPrimaryContainer.withAlpha(180),
                           fontSize: 11,

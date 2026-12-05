@@ -37,8 +37,8 @@ void main() {
   test('create auto-computes the EMI and writes a full schedule', () async {
     final id = await seedLoan();
     final loan = (await repo.loanById(id))!;
-    // Standard formula for 1L @ 12%/12m → ₹8,884.88.
-    expect(loan.emiMinor, 888488);
+    // Bank EMI for 1L @ 12%/12m → ₹8,884.88, rounded half-up to ₹8,885.
+    expect(loan.emiMinor, 888500);
 
     final rows = await repo.installmentsOnce(id);
     expect(rows, hasLength(12));
@@ -180,6 +180,57 @@ void main() {
     );
     // New EMI reflects 9%.
     expect(loan.emiMinor, lessThan(888488));
+  });
+
+  test('applyPrepay records history, books an expense and can lower the EMI',
+      () async {
+    final id = await seedLoan(accountId: 1);
+    final loan0 = (await repo.loanById(id))!;
+
+    await repo.applyPrepay(id, 2000000,
+        mode: PrepayMode.reduceEmi, chargesPct: 2);
+
+    final records = await repo.prepaymentsOnce(id);
+    expect(records, hasLength(1));
+    expect(records.single.amountMinor, 2000000);
+    expect(records.single.chargesMinor, 40000);
+    expect(records.single.gstMinor, 7200);
+    expect(records.single.mode, PrepayMode.reduceEmi);
+
+    final loan1 = (await repo.loanById(id))!;
+    expect(loan1.emiMinor, lessThan(loan0.emiMinor));
+
+    final txs = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id)))
+        .get();
+    expect(txs, hasLength(1));
+    expect(txs.single.kind, TxKind.expense);
+    expect(txs.single.amountMinor, 2000000 + 40000 + 7200);
+  });
+
+  test('undoMarkPaid reverses the status, expense and regenerated tail',
+      () async {
+    final id = await seedLoan(accountId: 1);
+    final before = await repo.installmentsOnce(id);
+
+    await repo.markPaid(id, 1);
+    expect((await repo.installmentsOnce(id)).first.status,
+        InstallmentStatus.paid);
+
+    await repo.undoMarkPaid(id, 1);
+    final after = await repo.installmentsOnce(id);
+    expect(after.first.status, InstallmentStatus.upcoming);
+    expect(after.first.paidOn, isNull);
+    expect(after, hasLength(before.length));
+    expect(
+      after.fold<int>(0, (s, r) => s + r.principalPartMinor),
+      10000000,
+    );
+    final txs = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id)))
+        .get();
+    expect(txs, isEmpty);
+    expect((await repo.loanById(id))!.status, LoanStatus.active);
   });
 
   test('deleteLoan cascades installments; restore brings both back',

@@ -41,6 +41,7 @@ QueryExecutor openConnection() {
     RecurringRules,
     Loans,
     LoanInstallments,
+    LoanPrepayments,
     CreditCards,
     CardStatements,
     Reminders,
@@ -59,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,6 +106,10 @@ class AppDatabase extends _$AppDatabase {
         // Sprint 2 — Gold: index the active-holdings query.
         await m.createIndex(idxGoldSoldCreated);
       }
+      if (from < 10) {
+        // Bug-fix round 2 — loan prepayment audit trail.
+        await m.createTable(loanPrepayments);
+      }
     },
     beforeOpen: (_) async {
       // Runs on drift's background isolate — SQL statements only, never
@@ -123,6 +128,7 @@ class AppDatabase extends _$AppDatabase {
       b.deleteAll(goalContributions);
       b.deleteAll(personLedgerEntries);
       b.deleteAll(billSplitMembers);
+      b.deleteAll(loanPrepayments);
       b.deleteAll(loanInstallments);
       b.deleteAll(cardStatements);
       b.deleteAll(transactions);

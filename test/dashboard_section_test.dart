@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:arabinda_money/data/db/app_database.dart';
 import 'package:arabinda_money/data/db/db.dart';
 import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:arabinda_money/features/dashboard/dashboard_providers.dart';
 import 'package:arabinda_money/features/dashboard/dashboard_section.dart';
 import 'package:arabinda_money/features/settings/theme_controller.dart';
 
@@ -111,6 +112,71 @@ void main() {
 
     expect(find.text('₹125'), findsNothing);
     expect(find.text('₹••••'), findsWidgets);
+
+    await unmount(tester);
+  });
+
+  testWidgets(
+      'period switch keeps the title and selected segment in sync on every '
+      'frame (no skeleton flash)', (tester) async {
+    await addTx(db,
+        kind: TxKind.expense, amountMinor: 12500, accountId: 1, categoryId: 1);
+    await addTx(db,
+        kind: TxKind.expense,
+        amountMinor: 9900,
+        accountId: 1,
+        categoryId: 1,
+        at: DateTime.now().subtract(const Duration(days: 1)));
+
+    await pumpSection(tester);
+
+    const headline = {
+      DashPeriod.today: 'Spent today',
+      DashPeriod.week: 'Spent this week',
+      DashPeriod.month: 'Spent this month',
+    };
+
+    // Every card on screen must have its selected segment match its headline.
+    // During the cross-fade two cards can coexist; each is self-consistent.
+    void expectNoMismatch(String frame) {
+      final segments = tester
+          .widgetList<SegmentedButton<DashPeriod>>(
+              find.byType(SegmentedButton<DashPeriod>))
+          .toList();
+      expect(segments, isNotEmpty, reason: 'no dashboard card at $frame');
+      for (final seg in segments) {
+        final selected = seg.selected.single;
+        expect(
+          find.text(headline[selected]!),
+          findsWidgets,
+          reason: 'selected ${selected.label} must show its own headline '
+              '($frame)',
+        );
+      }
+    }
+
+    Future<void> tapSegment(String label) async {
+      await tester.tap(find.descendant(
+        of: find.byType(SegmentedButton<DashPeriod>),
+        matching: find.text(label),
+      ));
+      // Frame-by-frame through the reload + 180 ms cross-fade.
+      for (var i = 0; i < 16; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          find.byType(CircularProgressIndicator),
+          findsNothing,
+          reason: 'period switch must not flash a loading skeleton',
+        );
+        expectNoMismatch('$label frame $i');
+      }
+      await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      expectNoMismatch('$label settled');
+    }
+
+    await tapSegment('Today');
+    await tapSegment('Week');
+    await tapSegment('Month');
 
     await unmount(tester);
   });
