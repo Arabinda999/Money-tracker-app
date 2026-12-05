@@ -32,6 +32,20 @@ class CardDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Card'),
         actions: [
+          if (detail != null && detail.card.annualFeeMinor > 0 &&
+              detail.card.feeRenewalDate != null)
+            IconButton(
+              tooltip: 'Add annual fee reminder',
+              icon: const Icon(Icons.alarm_add_outlined, size: 21),
+              onPressed: () => ReminderEditorSheet.show(
+                context,
+                initialDate: AppDate.parseKey(detail.card.feeRenewalDate!),
+                linkType: 'card',
+                linkId: detail.card.id,
+                initialTitle: '${detail.card.nickname} annual fee',
+                initialAmount: detail.card.annualFeeMinor,
+              ),
+            ),
           if (detail != null)
             IconButton(
               tooltip: 'Add to Reminder',
@@ -109,6 +123,19 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final card = d.card;
+    final hasAnnualFee = card.annualFeeMinor > 0;
+    final feeRenewalDate = card.feeRenewalDate != null
+        ? AppDate.parseKey(card.feeRenewalDate!)
+        : null;
+    final today = AppDate.civil(DateTime.now());
+    final feeDueSoon = hasAnnualFee && feeRenewalDate != null
+        ? feeRenewalDate.difference(today).inDays <= 30 &&
+            !feeRenewalDate.isBefore(today)
+        : false;
+    final feeOverdue = hasAnnualFee && feeRenewalDate != null
+        ? feeRenewalDate.isBefore(today)
+        : false;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -119,57 +146,158 @@ class _Header extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProgressRing(
-            fraction: d.utilization,
-            size: 84,
-            stroke: 10,
+          Row(
+            children: [
+              ProgressRing(
+                fraction: d.utilization,
+                size: 84,
+                stroke: 10,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${card.nickname} ·•• ${card.last4}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${card.bank} · limit',
+                      style: TextStyle(
+                          color: scheme.onPrimaryContainer, fontSize: 12),
+                    ),
+                    AmountText(
+                      card.limitMinor,
+                      style: TextStyle(
+                          color: scheme.onPrimaryContainer,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Text('You owe',
+                        style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    AmountText(
+                      d.owedMinor,
+                      style: TextStyle(
+                        color: scheme.onPrimaryContainer,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${card.nickname} ·•• ${card.last4}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: scheme.onPrimaryContainer,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 2),
-                Text(
-                  '${card.bank} · limit',
-                  style: TextStyle(
-                      color: scheme.onPrimaryContainer, fontSize: 12),
+          if (hasAnnualFee) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: feeOverdue
+                    ? AppColors.danger.withAlpha(30)
+                    : feeDueSoon
+                        ? AppColors.warning.withAlpha(30)
+                        : scheme.surfaceContainerHigh.withAlpha(150),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: feeOverdue
+                      ? AppColors.danger.withAlpha(120)
+                      : feeDueSoon
+                          ? AppColors.warning.withAlpha(120)
+                          : Colors.transparent,
                 ),
-                AmountText(
-                  card.limitMinor,
-                  style: TextStyle(
-                      color: scheme.onPrimaryContainer,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                Text('You owe',
-                    style: TextStyle(
-                        color: scheme.onPrimaryContainer,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                AmountText(
-                  d.owedMinor,
-                  style: TextStyle(
-                    color: scheme.onPrimaryContainer,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 20,
+                    color: feeOverdue
+                        ? AppColors.danger
+                        : feeDueSoon
+                            ? AppColors.warning
+                            : scheme.onPrimaryContainer,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Annual fee (incl. 18% GST)',
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        AmountText(
+                          card.annualFeeMinor,
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (feeRenewalDate != null) ...[
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          feeOverdue
+                              ? 'Was due'
+                              : feeDueSoon
+                                  ? 'Due soon'
+                                  : 'Renewal',
+                          style: TextStyle(
+                            color: feeOverdue
+                                ? AppColors.danger
+                                : feeDueSoon
+                                    ? AppColors.warning
+                                    : scheme.onPrimaryContainer,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppDate.fmtDate(feeRenewalDate),
+                          style: TextStyle(
+                            color: feeOverdue
+                                ? AppColors.danger
+                                : feeDueSoon
+                                    ? AppColors.warning
+                                    : scheme.onPrimaryContainer,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

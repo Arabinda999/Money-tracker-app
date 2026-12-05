@@ -984,6 +984,8 @@ class CardRepository {
     required int statementDay,
     required int dueDay,
     required int accountId,
+    int annualFeeMinor = 0,
+    String? feeRenewalDate,
     bool isDemo = false,
     DateTime? createdAt,
   }) {
@@ -995,6 +997,8 @@ class CardRepository {
           statementDay: statementDay.clamp(1, 28),
           dueDay: dueDay.clamp(1, 28),
           accountId: accountId,
+          annualFeeMinor: Value(annualFeeMinor),
+          feeRenewalDate: feeRenewalDate != null ? Value(feeRenewalDate) : const Value.absent(),
           isDemo: Value(isDemo),
           createdAt: (createdAt ?? DateTime.now()).millisecondsSinceEpoch,
         ));
@@ -1009,6 +1013,8 @@ class CardRepository {
     required int statementDay,
     required int dueDay,
     required int accountId,
+    int annualFeeMinor = 0,
+    String? feeRenewalDate,
   }) async {
     await (db.update(db.creditCards)..where((c) => c.id.equals(card.id)))
         .write(CreditCardsCompanion(
@@ -1019,6 +1025,8 @@ class CardRepository {
       statementDay: Value(statementDay.clamp(1, 28)),
       dueDay: Value(dueDay.clamp(1, 28)),
       accountId: Value(accountId),
+      annualFeeMinor: Value(annualFeeMinor),
+      feeRenewalDate: feeRenewalDate != null ? Value(feeRenewalDate) : const Value.absent(),
     ));
     // A cycle-scheme change invalidates existing statements (their windows
     // and due dates were derived from the old days) — drop them and let
@@ -1056,6 +1064,8 @@ class CardRepository {
             statementDay: card.statementDay,
             dueDay: card.dueDay,
             accountId: card.accountId,
+            annualFeeMinor: Value(card.annualFeeMinor),
+            feeRenewalDate: card.feeRenewalDate != null ? Value(card.feeRenewalDate!) : const Value.absent(),
             colorValue: Value(card.colorValue),
             notes: Value(card.notes),
             isDemo: Value(card.isDemo),

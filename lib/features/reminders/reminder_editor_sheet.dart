@@ -21,6 +21,8 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final String? linkType;
   final int? linkId;
+  final String? initialTitle;
+  final int? initialAmount;
 
   const ReminderEditorSheet({
     super.key,
@@ -28,6 +30,8 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
     this.initialDate,
     this.linkType,
     this.linkId,
+    this.initialTitle,
+    this.initialAmount,
   });
 
   static Future<void> show(
@@ -36,6 +40,8 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
     DateTime? initialDate,
     String? linkType,
     int? linkId,
+    String? initialTitle,
+    int? initialAmount,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -47,6 +53,8 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
         initialDate: initialDate,
         linkType: linkType,
         linkId: linkId,
+        initialTitle: initialTitle,
+        initialAmount: initialAmount,
       ),
     );
   }
@@ -58,11 +66,15 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
 
 class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
   late final TextEditingController _titleCtrl =
-      TextEditingController(text: widget.editing?.title ?? '');
+      TextEditingController(text: widget.editing?.title ?? widget.initialTitle ?? '');
   late final TextEditingController _amountCtrl = TextEditingController(
-    text: (widget.editing?.amountMinor ?? 0) > 0
-        ? (widget.editing!.amountMinor ~/ 100).toString()
-        : '',
+    text: widget.editing != null
+        ? (widget.editing!.amountMinor > 0
+            ? (widget.editing!.amountMinor ~/ 100).toString()
+            : '')
+        : widget.initialAmount != null && widget.initialAmount! > 0
+            ? (widget.initialAmount! ~/ 100).toString()
+            : '',
   );
 
   late ReminderKind _kind = widget.editing?.kind ?? ReminderKind.custom;

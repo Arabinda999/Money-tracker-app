@@ -44,12 +44,32 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
         ? ''
         : (widget.editing!.limitMinor ~/ 100).toString(),
   );
-  late int _statementDay = widget.editing?.statementDay ?? 5;
-  late int _dueDay = widget.editing?.dueDay ?? 25;
+  late final TextEditingController _annualFeeCtrl = TextEditingController();
+  late int _statementDay = 5;
+  late int _dueDay = 25;
+  DateTime? _feeRenewalDate;
 
   /// null = keep the linked account; -1 = create a fresh card account.
   int? _accountIdPick;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _limitCtrl.text = widget.editing == null
+        ? ''
+        : (widget.editing!.limitMinor ~/ 100).toString();
+    _annualFeeCtrl.text = widget.editing == null
+        ? ''
+        : widget.editing!.annualFeeMinor > 0
+            ? (widget.editing!.annualFeeMinor ~/ 100).toString()
+            : '';
+    _statementDay = widget.editing?.statementDay ?? 5;
+    _dueDay = widget.editing?.dueDay ?? 25;
+    _feeRenewalDate = widget.editing?.feeRenewalDate != null
+        ? AppDate.parseKey(widget.editing!.feeRenewalDate!)
+        : null;
+  }
 
   @override
   void dispose() {
@@ -84,6 +104,7 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
     final bank = _bankCtrl.text.trim();
     final last4 = _last4Ctrl.text.trim();
     final limit = Money.parse(_limitCtrl.text);
+    final annualFee = Money.parse(_annualFeeCtrl.text);
     if (nickname.isEmpty) {
       setState(() => _error = 'Give the card a name');
       return;
@@ -132,6 +153,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
         statementDay: _statementDay,
         dueDay: _dueDay,
         accountId: accountId,
+        annualFeeMinor: annualFee,
+        feeRenewalDate: _feeRenewalDate != null
+            ? AppDate.dateKey(_feeRenewalDate!)
+            : null,
       );
     } else {
       await cardRepo.updateCard(
@@ -143,6 +168,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
         statementDay: _statementDay,
         dueDay: _dueDay,
         accountId: accountId,
+        annualFeeMinor: annualFee,
+        feeRenewalDate: _feeRenewalDate != null
+            ? AppDate.dateKey(_feeRenewalDate!)
+            : null,
       );
     }
     // Saving can create a fresh card account — refresh the snapshot so the
@@ -306,6 +335,92 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
                     selected: _dueDay == day,
                     onSelected: (_) => setState(() => _dueDay = day),
                   ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Annual fee + GST (18%)
+            Text('Annual fee (incl. 18% GST)',
+                style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _annualFeeCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Annual fee (₹)',
+                hintText: 'e.g. 500 for ₹500/yr',
+                prefixText: '₹ ',
+                border: OutlineInputBorder(),
+                helperText: 'GST (18%) is included in this amount',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _feeRenewalDate ?? DateTime.now(),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(DateTime.now().year + 20, 12, 31),
+                      );
+                      if (picked != null) {
+                        setState(() => _feeRenewalDate = picked);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.event_outlined,
+                              size: 20, color: scheme.onSurfaceVariant),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Fee renewal date',
+                                  style: TextStyle(
+                                    color: scheme.onSurfaceVariant,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  _feeRenewalDate != null
+                                      ? AppDate.fmtDate(_feeRenewalDate!)
+                                      : 'Pick date',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
