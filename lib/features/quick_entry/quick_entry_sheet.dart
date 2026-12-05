@@ -88,6 +88,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
   int? _accountId;
   DateTime _date = DateTime.now();
   final _noteController = TextEditingController();
+  final _amountController = TextEditingController();
   
   // Animation controllers
   late final AnimationController _stepController;
@@ -124,6 +125,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     _stepController.dispose();
     _successController.dispose();
     _noteController.dispose();
+    _amountController.dispose();
     _successTimer?.cancel();
     super.dispose();
   }
@@ -174,6 +176,29 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     if (widget.initialKind != null) {
       _kind = widget.initialKind!;
     }
+    _amountController.text = _amountText(_amountMinor);
+  }
+
+  /// Plain editable amount text: "125" for whole rupees, "125.50" otherwise.
+  static String _amountText(int minor) {
+    if (minor <= 0) return '';
+    final rupees = minor ~/ 100;
+    final paise = minor % 100;
+    return paise == 0 ? '$rupees' : '$rupees.${paise.toString().padLeft(2, '0')}';
+  }
+
+  /// Chip tap sets the amount; long-press adds to the current amount.
+  void _applyChipAmount(int rupees, {required bool add}) {
+    final delta = rupees * 100;
+    final next = add ? _amountMinor + delta : delta;
+    HapticFeedback.selectionClick();
+    setState(() => _amountMinor = next);
+    _amountController.value = TextEditingValue(
+      text: _amountText(next),
+      selection: TextSelection.collapsed(
+        offset: _amountText(next).length,
+      ),
+    );
   }
 
   void _nextStep() {
@@ -431,7 +456,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
           key: const ValueKey('amount'),
           amountMinor: _amountMinor,
           kind: _kind,
+          controller: _amountController,
           onAmountChanged: _onAmountChanged,
+          onChipAmount: _applyChipAmount,
           onKindChanged: (k) => setState(() {
             _kind = k;
             _categoryId = null;
@@ -643,7 +670,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
 class _AmountStep extends StatelessWidget {
   final int amountMinor;
   final TxKind kind;
+  final TextEditingController controller;
   final ValueChanged<String> onAmountChanged;
+  final void Function(int rupees, {required bool add}) onChipAmount;
   final ValueChanged<TxKind> onKindChanged;
   final VoidCallback? onNext;
 
@@ -651,7 +680,9 @@ class _AmountStep extends StatelessWidget {
     super.key,
     required this.amountMinor,
     required this.kind,
+    required this.controller,
     required this.onAmountChanged,
+    required this.onChipAmount,
     required this.onKindChanged,
     this.onNext,
   });
@@ -670,6 +701,8 @@ class _AmountStep extends StatelessWidget {
             label: 'Enter amount',
             textField: true,
             child: TextField(
+              key: const Key('quick-amount-field'),
+              controller: controller,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
@@ -703,9 +736,19 @@ class _AmountStep extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          // Quick amount chips
-          _QuickAmountChips(onTap: (v) => onAmountChanged(v.toStringAsFixed(2))),
-          const SizedBox(height: 24),
+          // Quick amount chips: tap sets, long-press adds.
+          _QuickAmountChips(onChipAmount: onChipAmount),
+          const SizedBox(height: 4),
+          Center(
+            child: Text(
+              'Tap to set · long-press to add',
+              style: TextStyle(
+                fontSize: 11.5,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           // Kind selector (already in header, but show here for clarity in step 0)
           SegmentedButton<TxKind>(
             selected: {kind},
@@ -736,33 +779,53 @@ class _AmountStep extends StatelessWidget {
 }
 
 class _QuickAmountChips extends StatelessWidget {
-  final ValueChanged<double> onTap;
-  
-  const _QuickAmountChips({required this.onTap});
-  
+  final void Function(int rupees, {required bool add}) onChipAmount;
+
+  const _QuickAmountChips({required this.onChipAmount});
+
   static const _presets = [10, 20, 50, 100, 200, 500];
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      children: _presets.map((amt) => ActionChip(
-        label: Text('₹$amt'),
-        onPressed: () {
-          HapticFeedback.selectionClick();
-          onTap(amt.toDouble());
-        },
-        backgroundColor: scheme.surfaceContainerHigh,
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-        labelStyle: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-      )).toList(),
+    // A single horizontally scrollable row keeps every chip on one line, so
+    // the last preset is never orphaned on its own row on narrow screens.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Row(
+        children: [
+          for (final amt in _presets)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Material(
+                color: scheme.surfaceContainerHigh,
+                shape: StadiumBorder(
+                  side: BorderSide(
+                      color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => onChipAmount(amt, add: false),
+                  onLongPress: () => onChipAmount(amt, add: true),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 9),
+                    child: Text(
+                      '₹$amt',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
