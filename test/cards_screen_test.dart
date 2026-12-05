@@ -261,6 +261,8 @@ void main() {
     final cardId = await seedCardWithBill();
     await pumpScreen(tester);
 
+    await tester.ensureVisible(find.byTooltip('Delete card'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Delete card'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 

@@ -247,6 +247,55 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('detail shows the split/payoff and the calculation sheet',
+      (tester) async {
+    await seedLoan();
+    await pumpScreen(tester);
+    await tester.tap(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('Interest paid'), findsOneWidget);
+    expect(find.text('Payoff today'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('How this is calculated'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('How this is calculated'), findsOneWidget);
+    expect(find.textContaining('Reducing balance'), findsOneWidget);
+    expect(
+        find.textContaining('closing balance is exactly zero'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('prepay sheet offers both modes and the full payoff quote',
+      (tester) async {
+    await seedLoan();
+    final loan = (await repo.loansOnce()).single;
+    await repo.markPaid(loan.id, 1);
+
+    await pumpScreen(tester);
+    await tester.tap(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    await tester.tap(find.text('Calculate'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('Shorter tenure'), findsOneWidget);
+    expect(find.text('Lower EMI'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '10000');
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('Full payoff today'), findsOneWidget);
+    expect(find.text('Interest saved'), findsOneWidget);
+
+    await tester.tap(find.text('Lower EMI'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('New EMI'), findsOneWidget);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
   testWidgets('editor sheet creates a loan with auto-computed EMI',
       (tester) async {
     await pumpScreen(tester);

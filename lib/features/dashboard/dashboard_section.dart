@@ -369,7 +369,8 @@ class _DonutChart extends ConsumerWidget {
         _Slice(
           Color(
             c.category?.colorValue ??
-                palette.chart[fallbackIndex++ % palette.chart.length].value,
+                palette.chart[fallbackIndex++ % palette.chart.length]
+                    .toARGB32(),
           ),
           c.totalMinor,
           c.category?.name ?? 'Uncategorised',
@@ -785,7 +786,7 @@ class _TopCategories extends ConsumerWidget {
                                   palette
                                       .chart[top.indexOf(c) %
                                           palette.chart.length]
-                                      .value,
+                                      .toARGB32(),
                             ),
                           ),
                         ),

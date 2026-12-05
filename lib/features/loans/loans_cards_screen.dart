@@ -63,11 +63,13 @@ Future<void> _showAddChooser(BuildContext context) async {
     context: context,
     showDragHandle: true,
     useSafeArea: true,
+    isScrollControlled: true,
     sheetAnimationStyle: AppMotion.sheet(context),
     builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           ListTile(
             leading: const Icon(Icons.account_balance_outlined),
             title: const Text('Loan'),
@@ -93,7 +95,8 @@ Future<void> _showAddChooser(BuildContext context) async {
             onTap: () => Navigator.pop(sheetContext, _AddChoice.borrowed),
           ),
           const SizedBox(height: 8),
-        ],
+          ],
+        ),
       ),
     ),
   );

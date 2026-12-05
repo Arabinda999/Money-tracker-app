@@ -6,6 +6,7 @@ import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/repositories.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/models/loan_math.dart';
 
 /// One loan as the Loans tab renders it.
 class LoanCardData {
@@ -89,6 +90,7 @@ final personLedgerProvider = StreamProvider<List<PersonLedgerData>>((ref) {
 class LoanDetailData {
   final Loan loan;
   final List<LoanInstallment> rows;
+  final List<LoanPrepayment> prepayments;
   final int outstandingMinor;
   final int paidCount;
   final int totalCount;
@@ -99,6 +101,7 @@ class LoanDetailData {
   const LoanDetailData({
     required this.loan,
     required this.rows,
+    required this.prepayments,
     required this.outstandingMinor,
     required this.paidCount,
     required this.totalCount,
@@ -106,6 +109,40 @@ class LoanDetailData {
   });
 
   double get progress => totalCount == 0 ? 0 : paidCount / totalCount;
+
+  /// Principal already settled (EMI principal parts + prepayments).
+  int get principalPaidMinor => rows
+      .where((r) => r.status == InstallmentStatus.paid)
+      .fold<int>(0, (s, r) => s + r.principalPartMinor + r.extraPaidMinor);
+
+  /// Interest already paid across settled EMIs.
+  int get interestPaidMinor => rows
+      .where((r) => r.status == InstallmentStatus.paid)
+      .fold<int>(0, (s, r) => s + r.interestPartMinor);
+
+  /// Interest still scheduled on the remaining plan.
+  int get interestRemainingMinor => rows
+      .where((r) => r.status != InstallmentStatus.paid)
+      .fold<int>(0, (s, r) => s + r.interestPartMinor);
+
+  /// Total interest over the whole life of the loan.
+  int get interestTotalMinor => interestPaidMinor + interestRemainingMinor;
+
+  /// What it costs to close today: outstanding principal + one month's
+  /// interest (foreclosure charges are quoted in the prepay sheet).
+  int get payoffMinor =>
+      LoanMath.foreclosurePayoff(
+        balanceMinor: outstandingMinor,
+        annualRatePct: loan.annualRatePct,
+      );
+
+  /// Effective rate for flat loans (the honest reducing-equivalent).
+  double get effectiveRatePct => LoanMath.effectiveAnnualRatePct(
+        principalMinor: loan.principalMinor,
+        annualRatePct: loan.annualRatePct,
+        kind: loan.rateKind,
+        tenureMonths: loan.tenureMonths,
+      );
 }
 
 /// Detail stream for one loan — same one-shot pattern as the master stream.
@@ -125,6 +162,7 @@ Stream<LoanDetailData?> _loanDetailStream(
     final loan = await loanRepo.loanById(loanId);
     if (loan == null) return null;
     final rows = await loanRepo.installmentsOnce(loanId);
+    final prepayments = await loanRepo.prepaymentsOnce(loanId);
     final paid = [
       for (final r in rows) if (r.status == InstallmentStatus.paid) r,
     ];
@@ -136,6 +174,7 @@ Stream<LoanDetailData?> _loanDetailStream(
     return LoanDetailData(
       loan: loan,
       rows: rows,
+      prepayments: prepayments,
       outstandingMinor: loan.principalMinor - settled,
       paidCount: paid.length,
       totalCount: rows.length,
@@ -145,7 +184,7 @@ Stream<LoanDetailData?> _loanDetailStream(
 
   yield await compute();
   await for (final _ in db.tableUpdates(TableUpdateQuery.onAllTables(
-      {db.loans, db.loanInstallments, db.transactions}))) {
+      {db.loans, db.loanInstallments, db.loanPrepayments, db.transactions}))) {
     yield await compute();
   }
 }
