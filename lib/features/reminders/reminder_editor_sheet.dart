@@ -19,13 +19,23 @@ import 'reminders_providers.dart';
 class ReminderEditorSheet extends ConsumerStatefulWidget {
   final Reminder? editing;
   final DateTime? initialDate;
+  final String? linkType;
+  final int? linkId;
 
-  const ReminderEditorSheet({super.key, this.editing, this.initialDate});
+  const ReminderEditorSheet({
+    super.key,
+    this.editing,
+    this.initialDate,
+    this.linkType,
+    this.linkId,
+  });
 
   static Future<void> show(
     BuildContext context, {
     Reminder? editing,
     DateTime? initialDate,
+    String? linkType,
+    int? linkId,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -35,6 +45,8 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
       builder: (_) => ReminderEditorSheet(
         editing: editing,
         initialDate: initialDate,
+        linkType: linkType,
+        linkId: linkId,
       ),
     );
   }
@@ -119,6 +131,8 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
         dueTime: _timeKey,
         leads: _leads.toList(),
         repeat: _repeat,
+        linkType: widget.linkType,
+        linkId: widget.linkId,
       );
     } else {
       await repo.updateFields(

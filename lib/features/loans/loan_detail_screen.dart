@@ -14,6 +14,7 @@ import '../../domain/models/enums.dart';
 import '../../domain/models/loan_math.dart';
 import 'loan_editor_sheet.dart';
 import 'loans_providers.dart';
+import '../reminders/reminder_editor_sheet.dart';
 
 /// Phase 5: one loan's full amortization schedule with mark-paid and a
 /// prepayment what-if. The tail regenerates as payments land, so the
@@ -37,6 +38,17 @@ class LoanDetailScreen extends ConsumerWidget {
               tooltip: 'How this is calculated',
               icon: const Icon(Icons.info_outline, size: 21),
               onPressed: () => _showHowCalculated(context, detail),
+            ),
+          if (detail != null)
+            IconButton(
+              tooltip: 'Add to Reminder',
+              icon: const Icon(Icons.alarm_add_outlined, size: 21),
+              onPressed: () => ReminderEditorSheet.show(
+                context,
+                initialDate: AppDate.parseKey(detail.loan.startDate),
+                linkType: 'loan',
+                linkId: detail.loan.id,
+              ),
             ),
           if (detail != null)
             IconButton(

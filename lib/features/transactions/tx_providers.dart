@@ -6,28 +6,36 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
 
 /// Time-window filter for the transactions list.
-enum TxPeriod { thisMonth, lastMonth, week, all }
+enum TxPeriod { thisMonth, lastMonth, week, all, custom }
 
 /// Structured filters applied in SQL.
 class TxFilters {
   final TxKind? kind;
   final TxPeriod period;
   final Set<int> accountIds;
+  final DateTime? customStart;
+  final DateTime? customEnd;
   const TxFilters({
     this.kind,
     this.period = TxPeriod.thisMonth,
     this.accountIds = const {},
+    this.customStart,
+    this.customEnd,
   });
 
   TxFilters copyWith({
     Object? kind = _unset,
     TxPeriod? period,
     Set<int>? accountIds,
+    Object? customStart = _unset,
+    Object? customEnd = _unset,
   }) {
     return TxFilters(
       kind: kind == _unset ? this.kind : kind as TxKind?,
       period: period ?? this.period,
       accountIds: accountIds ?? this.accountIds,
+      customStart: customStart == _unset ? this.customStart : customStart as DateTime?,
+      customEnd: customEnd == _unset ? this.customEnd : customEnd as DateTime?,
     );
   }
 
@@ -45,8 +53,12 @@ class TxFiltersController extends Notifier<TxFilters> {
     _resetPage();
   }
 
-  void setPeriod(TxPeriod period) {
-    state = state.copyWith(period: period);
+  void setPeriod(TxPeriod period, {DateTime? start, DateTime? end}) {
+    if (period == TxPeriod.custom) {
+      state = state.copyWith(period: period, customStart: start, customEnd: end);
+    } else {
+      state = state.copyWith(period: period, customStart: null, customEnd: null);
+    }
     _resetPage();
   }
 
@@ -104,24 +116,35 @@ final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
   final query = ref.watch(txQueryProvider);
   final page = ref.watch(txPageProvider);
   final now = DateTime.now();
-  MonthWindow? window;
+  String? startKey;
+  String? endKey;
   switch (f.period) {
     case TxPeriod.thisMonth:
     case TxPeriod.lastMonth:
       final startDay = ref.watch(profileProvider).value?.incomeDay ?? 1;
       final current = MonthWindow.fromCustomStart(startDay, now);
-      window = f.period == TxPeriod.thisMonth
-          ? current
-          : MonthWindow(AppDate.addMonths(current.start, -1), current.start);
+      if (f.period == TxPeriod.thisMonth) {
+        startKey = current.startKey;
+        endKey = current.endKey;
+      } else {
+        final last = MonthWindow(AppDate.addMonths(current.start, -1), current.start);
+        startKey = last.startKey;
+        endKey = last.endKey;
+      }
     case TxPeriod.week:
-      window = MonthWindow.week(now);
+      final week = MonthWindow.week(now);
+      startKey = week.startKey;
+      endKey = week.endKey;
     case TxPeriod.all:
-      window = null;
+      break;
+    case TxPeriod.custom:
+      if (f.customStart != null) startKey = AppDate.dateKey(f.customStart!);
+      if (f.customEnd != null) endKey = AppDate.dateKey(f.customEnd!);
   }
   return ref.watch(transactionRepoProvider).watchFilteredPaged(
         kind: f.kind,
-        startKey: window?.startKey,
-        endKey: window?.endKey,
+        startKey: startKey,
+        endKey: endKey,
         accountIds: f.accountIds,
         query: query,
         limit: page * TxPageController.pageSize,
@@ -135,24 +158,35 @@ final txTotalCountProvider = FutureProvider<int>((ref) async {
   final f = ref.watch(txFiltersProvider);
   final query = ref.watch(txQueryProvider);
   final now = DateTime.now();
-  MonthWindow? window;
+  String? startKey;
+  String? endKey;
   switch (f.period) {
     case TxPeriod.thisMonth:
     case TxPeriod.lastMonth:
       final startDay = ref.watch(profileProvider).value?.incomeDay ?? 1;
       final current = MonthWindow.fromCustomStart(startDay, now);
-      window = f.period == TxPeriod.thisMonth
-          ? current
-          : MonthWindow(AppDate.addMonths(current.start, -1), current.start);
+      if (f.period == TxPeriod.thisMonth) {
+        startKey = current.startKey;
+        endKey = current.endKey;
+      } else {
+        final last = MonthWindow(AppDate.addMonths(current.start, -1), current.start);
+        startKey = last.startKey;
+        endKey = last.endKey;
+      }
     case TxPeriod.week:
-      window = MonthWindow.week(now);
+      final week = MonthWindow.week(now);
+      startKey = week.startKey;
+      endKey = week.endKey;
     case TxPeriod.all:
-      window = null;
+      break;
+    case TxPeriod.custom:
+      if (f.customStart != null) startKey = AppDate.dateKey(f.customStart!);
+      if (f.customEnd != null) endKey = AppDate.dateKey(f.customEnd!);
   }
   return ref.watch(transactionRepoProvider).countFiltered(
         kind: f.kind,
-        startKey: window?.startKey,
-        endKey: window?.endKey,
+        startKey: startKey,
+        endKey: endKey,
         accountIds: f.accountIds,
         query: query,
       );

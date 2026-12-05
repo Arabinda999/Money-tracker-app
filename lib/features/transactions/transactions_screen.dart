@@ -234,6 +234,40 @@ class _FilterBar extends ConsumerWidget {
           onTap: () => ref.read(txFiltersProvider.notifier).setKind(kind),
         );
 
+    Future<void> pickCustomRange() async {
+      final initialStart = f.customStart ?? DateTime.now().subtract(const Duration(days: 30));
+      final initialEnd = f.customEnd ?? DateTime.now();
+      final picked = await showDateRangePicker(
+        context: context,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(DateTime.now().year + 1, 12, 31),
+        initialDateRange: DateTimeRange(start: initialStart, end: initialEnd),
+        builder: (context, child) => Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: scheme.copyWith(
+              primary: scheme.secondary,
+              onPrimary: scheme.onSecondary,
+            ),
+          ),
+          child: child!,
+        ),
+      );
+      if (picked != null) {
+        ref.read(txFiltersProvider.notifier).setPeriod(
+          TxPeriod.custom,
+          start: picked.start,
+          end: picked.end,
+        );
+      }
+    }
+
+    String customLabel() {
+      if (f.customStart != null && f.customEnd != null) {
+        return '${AppDate.fmtDate(f.customStart!)} – ${AppDate.fmtDate(f.customEnd!)}';
+      }
+      return 'Custom';
+    }
+
     return SizedBox(
       height: 44,
       child: ListView(
@@ -278,6 +312,12 @@ class _FilterBar extends ConsumerWidget {
             active: f.period == TxPeriod.all,
             onTap: () =>
                 ref.read(txFiltersProvider.notifier).setPeriod(TxPeriod.all),
+          ),
+          const SizedBox(width: 8),
+          label(
+            customLabel(),
+            active: f.period == TxPeriod.custom,
+            onTap: pickCustomRange,
           ),
           for (final a in accounts) ...[
             const SizedBox(width: 12),

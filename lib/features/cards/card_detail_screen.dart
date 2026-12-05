@@ -13,6 +13,7 @@ import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import 'card_editor_sheet.dart';
 import 'cards_providers.dart';
+import '../reminders/reminder_editor_sheet.dart';
 
 /// Phase 6: one credit card's bill, utilization and statement history.
 /// Statements are generated from the card account's transactions and
@@ -31,6 +32,17 @@ class CardDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Card'),
         actions: [
+          if (detail != null)
+            IconButton(
+              tooltip: 'Add to Reminder',
+              icon: const Icon(Icons.alarm_add_outlined, size: 21),
+              onPressed: () => ReminderEditorSheet.show(
+                context,
+                initialDate: AppDate.parseKey(detail.nextStatementKey),
+                linkType: 'card',
+                linkId: detail.card.id,
+              ),
+            ),
           if (detail != null)
             IconButton(
               tooltip: 'Edit card',
