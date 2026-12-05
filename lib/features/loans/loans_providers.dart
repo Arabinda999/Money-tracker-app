@@ -75,6 +75,16 @@ Stream<LoansViewData> _loansStream(
   }
 }
 
+/// Money lent / borrowed entries, newest first.
+final personLedgerProvider = StreamProvider<List<PersonLedgerData>>((ref) {
+  final db = ref.watch(dbProvider);
+  final query = db.select(db.personLedger)
+    ..orderBy([
+      (t) => OrderingTerm(expression: t.dateKey, mode: OrderingMode.desc),
+    ]);
+  return query.watch();
+});
+
 /// Everything the loan detail screen renders.
 class LoanDetailData {
   final Loan loan;
