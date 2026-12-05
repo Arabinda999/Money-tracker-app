@@ -192,31 +192,41 @@ void main() {
 
     testWidgets('QuickEntry keypad keys: 48dp minimum and Semantics',
         (WidgetTester tester) async {
+      // Open QuickEntrySheet via show() method in a modal bottom sheet
       await tester.pumpWidget(
-        await _wrapWithProviders(Scaffold(
-          body: QuickEntrySheet(
-            onSaved: () async {},
-            initialKind: TxKind.expense,
+        await _wrapWithProviders(MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: FilledButton(
+                  onPressed: () => QuickEntrySheet.show(
+                    context,
+                    initialKind: TxKind.expense,
+                    onSaved: () async {},
+                  ),
+                  child: const Text('open sheet'),
+                ),
+              ),
+            ),
           ),
         )),
       );
+      await tester.tap(find.text('open sheet'));
       await tester.pumpAndSettle();
 
-      // Find keypad keys (the _Key widgets)
-      final keys = find.byWidgetPredicate((w) =>
-          w is Material &&
-          w.borderRadius == BorderRadius.circular(14) &&
-          w.child is InkWell);
+      // The new design uses TextField with number keyboard, not a custom keypad
+      // Check that TextField is present and has proper semantics
+      final textField = find.byType(TextField).first;
+      expect(textField, findsOneWidget);
 
-      expect(keys, findsAtLeastNWidgets(12)); // 0-9, back, 00
+      // Verify the TextField has autofocus and number keyboard
+      final textFieldWidget = tester.widget<TextField>(textField);
+      expect(textFieldWidget.autofocus, isTrue);
+      expect(textFieldWidget.keyboardType, const TextInputType.numberWithOptions(decimal: true));
 
-      for (final key in keys.evaluate()) {
-        final render = key.renderObject as RenderBox?;
-        if (render != null && render.hasSize) {
-          expect(render.size.height, greaterThanOrEqualTo(48.0),
-              reason: 'Keypad key height < 48dp');
-        }
-      }
+      // Check for semantics label using bySemanticsLabel finder
+      final semantics = find.bySemanticsLabel('Enter amount');
+      expect(semantics, findsOneWidget);
 
       await _flushAndUnmount(tester);
     });
@@ -331,14 +341,25 @@ void main() {
             textScaler: TextScaler.linear(2.0),
             disableAnimations: true,
           ),
-          child: Scaffold(
-            body: QuickEntrySheet(
-              onSaved: () async {},
-              initialKind: TxKind.expense,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: FilledButton(
+                    onPressed: () => QuickEntrySheet.show(
+                      context,
+                      initialKind: TxKind.expense,
+                      onSaved: () async {},
+                    ),
+                    child: const Text('open sheet'),
+                  ),
+                ),
+              ),
             ),
           ),
         )),
       );
+      await tester.tap(find.text('open sheet'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

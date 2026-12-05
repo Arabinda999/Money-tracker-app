@@ -1,9 +1,10 @@
+// New redesigned Quick Add sheet
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' show Value;
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
@@ -18,61 +19,44 @@ import '../../domain/services/merchant_learning.dart';
 import '../../domain/services/smart_suggest.dart';
 import 'quick_entry_providers.dart';
 
-/// Optional draft used when an SMS candidate is confirmed.
-///
-/// The sheet still behaves exactly like manual entry — the user can change the
-/// amount, category, account or date before saving. Only the starting state and
-/// the stored [DataSource] differ.
+/// Prefill data for Quick Entry sheet (used by SMS capture, voice entry, GST scanner)
 class QuickEntryPrefill {
   final int amountMinor;
   final TxKind kind;
   final String? note;
   final DateTime? date;
-  final DataSource source;
+  final DataSource? source;
 
   const QuickEntryPrefill({
     required this.amountMinor,
-    this.kind = TxKind.expense,
+    required this.kind,
     this.note,
     this.date,
-    this.source = DataSource.manual,
+    this.source,
   });
 }
 
-/// The hero Quick Entry sheet.
-///
-/// Promise: a saved expense in **3 taps, under 5 seconds** —
-/// type the amount on the keypad → tap a category chip (saves instantly) →
-/// done. The Save button is always visible as the explicit path.
-///
-/// Also handles edit mode: pass [editing] to prefill, update or delete a row.
+/// Step-by-step Quick Add flow with system keyboard
 class QuickEntrySheet extends ConsumerStatefulWidget {
   final TxWithRefs? editing;
   final QuickEntryPrefill? prefill;
-
-  /// Starting kind for a fresh entry (e.g. the Home "Add income" tool).
-  /// Ignored when [editing] or [prefill] is provided.
-  final TxKind initialKind;
-
-  /// Called after a new entry is inserted (not on edit). The SMS review screen
-  /// uses it to mark the source message as handled.
-  final Future<void> Function()? onSaved;
+  final TxKind? initialKind;
+  final VoidCallback? onSaved;
 
   const QuickEntrySheet({
     super.key,
     this.editing,
     this.prefill,
-    this.initialKind = TxKind.expense,
+    this.initialKind,
     this.onSaved,
   });
 
-  /// Convenience opener used by the shell, home and transaction rows.
   static Future<void> show(
     BuildContext context, {
     TxWithRefs? editing,
     QuickEntryPrefill? prefill,
-    TxKind initialKind = TxKind.expense,
-    Future<void> Function()? onSaved,
+    TxKind? initialKind,
+    VoidCallback? onSaved,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -92,167 +76,134 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
   ConsumerState<QuickEntrySheet> createState() => _QuickEntrySheetState();
 }
 
-class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
-  static const _currency = 'INR';
-
+class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerProviderStateMixin {
+  // Step enum for step-by-step flow
+  late int _currentStep = 0;
+  static const _totalSteps = 5; // Amount -> Category -> Account -> Note -> Save
+  
+  // Form data
+  int _amountMinor = 0;
   TxKind _kind = TxKind.expense;
-  String _amountRaw = ''; // keypad output, e.g. "125" or "12.5"
-  int? _pickedCategoryId; // null => the smart suggestion may fill it
+  int? _categoryId;
   int? _accountId;
-  int? _toAccountId;
   DateTime _date = DateTime.now();
-  late final TextEditingController _noteCtrl;
-  bool _defaultedAccount = false;
-  bool _showKeypad = false; // Track if numeric keypad should be shown
-
-  /// Recomputed every build from the current note text.
-  (Category, String)? _auto;
-
-  bool get _isEdit => widget.editing != null;
+  final _noteController = TextEditingController();
+  
+  // Animation controllers
+  late final AnimationController _stepController;
+  late final AnimationController _successController;
+  late final Animation<double> _successScale;
+  
+  // Template data
+  List<QuickRepeat> _templates = [];
+  bool _showSuccess = false;
+  Timer? _successTimer;
 
   @override
   void initState() {
     super.initState();
-    final src = widget.editing;
-    if (src != null) {
-      final tx = src.tx;
-      _kind = tx.kind;
-      _amountRaw = _minorToRaw(tx.amountMinor);
-      _pickedCategoryId = tx.categoryId;
-      _accountId = tx.accountId;
-      _toAccountId = tx.toAccountId;
-      _date = AppDate.parseKey(tx.dateKey);
-      _noteCtrl = TextEditingController(text: tx.note ?? '');
-    } else {
-      final draft = widget.prefill;
-      if (draft != null) {
-        _kind = draft.kind;
-        _amountRaw = _minorToRaw(draft.amountMinor);
-        if (draft.date != null) _date = draft.date!;
-      } else {
-        _kind = widget.initialKind;
-      }
-      _noteCtrl = TextEditingController(text: draft?.note ?? '')
-        ..addListener(_onNoteChanged);
-    }
+    _stepController = AnimationController(
+      duration: AppMotion.standard,
+      vsync: this,
+    );
+    _successController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _successScale = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _successController, curve: Curves.elasticOut),
+    );
+    _stepController.forward();
+    _loadTemplates();
+    _setDefaultAccount();
+    _applyPrefillOrEdit();
   }
 
   @override
   void dispose() {
-    _noteCtrl.dispose();
+    _stepController.dispose();
+    _successController.dispose();
+    _noteController.dispose();
+    _successTimer?.cancel();
     super.dispose();
   }
 
-  void _onNoteChanged() => setState(() {});
-
-  // ---------- amount helpers ----------
-
-  static String _minorToRaw(int minor) {
-    final r = minor ~/ 100, p = minor % 100;
-    return p == 0 ? '$r' : '$r.${p.toString().padLeft(2, '0')}';
+  Future<void> _loadTemplates() async {
+    final repeats = await ref.read(quickRepeatsProvider.future);
+    if (mounted) setState(() => _templates = repeats);
   }
 
-  int get _amountMinor => _amountRaw.isEmpty ? 0 : Money.parse(_amountRaw);
-
-  String get _amountLabel {
-    if (_amountRaw.isEmpty) return '0';
-    final parts = _amountRaw.split('.');
-    var s = Money.group(int.tryParse(parts[0].isEmpty ? '0' : parts[0]) ?? 0);
-    if (parts.length > 1) s = '$s.${parts[1]}';
-    return s;
-  }
-
-  void _onKey(String k) {
-    HapticFeedback.lightImpact();
-    setState(() {
-      if (k == 'back') {
-        if (_amountRaw.isNotEmpty) {
-          _amountRaw = _amountRaw.substring(0, _amountRaw.length - 1);
-        }
-      } else if (k == '.') {
-        if (!_amountRaw.contains('.')) {
-          _amountRaw = _amountRaw.isEmpty ? '0.' : '$_amountRaw.';
-        }
-      } else {
-        final dot = _amountRaw.indexOf('.');
-        if (dot >= 0) {
-          if (_amountRaw.length - dot - 1 < 2) _amountRaw += k; // max 2 paise
-        } else if (_amountRaw.length < 9) {
-          _amountRaw = _amountRaw == '0' ? k : _amountRaw + k;
-        }
+  Future<void> _setDefaultAccount() async {
+    final accounts = (ref.read(accountsProvider).value ?? const <Account>[])
+        .where((a) => !a.isArchived)
+        .toList();
+    if (accounts.isNotEmpty && _accountId == null) {
+      final last = await ref.read(lastUsedAccountIdProvider.future);
+      if (mounted) {
+        setState(() {
+          _accountId = (last != null && accounts.any((a) => a.id == last))
+              ? last
+              : accounts.first.id;
+        });
       }
-    });
-  }
-
-  // ---------- derived ----------
-
-  CategoryKind get _catKind =>
-      _kind == TxKind.income ? CategoryKind.income : CategoryKind.expense;
-
-  List<Category> _categoriesFor(CategoryKind kind) {
-    final all = ref.watch(allCategoriesProvider).value ?? const <Category>[];
-    final usage = ref.watch(categoryUsageProvider).value ?? const {};
-    return orderCategories(all, usage, kind);
-  }
-
-  (Category, String)? _computeAutoSuggestion() {
-    final note = _noteCtrl.text.trim();
-    if (note.isEmpty) return null;
-    final cats = _categoriesFor(_catKind);
-    final pairs = ref.watch(recentNotePairsProvider).value ?? const [];
-    final inputs = [
-      for (final c in cats) CategoryInput(c.id, c.name, c.kind, c.keywords),
-    ];
-    final learned = ref.watch(merchantLearningProvider).read();
-    final id = SmartSuggest.guessCategory(
-      note: note,
-      kind: _catKind,
-      categories: inputs,
-      recentNotes: pairs,
-      learned: learned,
-    );
-    if (id == null) return null;
-    final match = cats.where((c) => c.id == id).firstOrNull;
-    if (match == null) return null;
-    final learnedDrove =
-        MerchantLearningModel.hasWinner(learned, note, _catKind, inputs);
-    return (match, _whySuggested(note, match, learnedDrove: learnedDrove));
-  }
-
-  static String _whySuggested(
-    String note,
-    Category c, {
-    bool learnedDrove = false,
-  }) {
-    if (learnedDrove) return 'based on your correction';
-    final n = note.toLowerCase();
-    for (final kw in c.keywords.split(',')) {
-      final k = kw.trim().toLowerCase();
-      if (k.length >= 3 && (n.contains(k) || k.contains(n))) return '“$kw”';
     }
-    return 'you usually file this here';
   }
 
-  int? get _effectiveCategoryId {
-    if (_kind == TxKind.transfer) return null;
-    if (_pickedCategoryId != null) return _pickedCategoryId;
-    return _auto?.$1.id;
-  }
-
-  bool get _canSave {
-    if (_amountMinor <= 0) return false;
-    if (_kind == TxKind.transfer) {
-      return _accountId != null &&
-          _toAccountId != null &&
-          _accountId != _toAccountId;
+  void _applyPrefillOrEdit() {
+    if (widget.prefill != null) {
+      final p = widget.prefill!;
+      _amountMinor = p.amountMinor;
+      _kind = p.kind;
+      _noteController.text = p.note ?? '';
+      if (p.date != null) {
+        _date = p.date!;
+      }
+      _currentStep = _amountMinor > 0 ? 1 : 0; // Skip amount step if prefilled
+    } else if (widget.editing != null) {
+      final tx = widget.editing!.tx;
+      final cat = widget.editing!.category;
+      final acc = widget.editing!.account;
+      _amountMinor = tx.amountMinor;
+      _kind = tx.kind;
+      _categoryId = cat?.id;
+      _accountId = acc?.id;
+      _date = DateTime.fromMillisecondsSinceEpoch(tx.occurredAt);
+      _noteController.text = tx.note ?? '';
+      _currentStep = 4; // Go directly to review step for editing
     }
-    return _effectiveCategoryId != null && _accountId != null;
+    if (widget.initialKind != null) {
+      _kind = widget.initialKind!;
+    }
   }
 
-  // ---------- persistence ----------
+  void _nextStep() {
+    if (_currentStep < _totalSteps - 1) {
+      HapticFeedback.selectionClick();
+      _stepController.reset();
+      setState(() => _currentStep++);
+      _stepController.forward();
+    }
+  }
+
+  void _previousStep() {
+    if (_currentStep > 0) {
+      HapticFeedback.selectionClick();
+      _stepController.reset();
+      setState(() => _currentStep--);
+      _stepController.forward();
+    }
+  }
+
+  void _onAmountChanged(String value) {
+    final parsed = double.tryParse(value);
+    if (parsed != null) {
+      setState(() => _amountMinor = (parsed * 100).round());
+    }
+  }
 
   Future<void> _save() async {
-    if (!_canSave) return;
+    if (_amountMinor <= 0 || _categoryId == null || _accountId == null) return;
+    
     HapticFeedback.mediumImpact();
     final repo = ref.read(transactionRepoProvider);
     final learning = ref.read(merchantLearningProvider);
@@ -260,363 +211,177 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> {
     final d = DateTime(_date.year, _date.month, _date.day, now.hour, now.minute);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
-    final editing = widget.editing;
-    final amt = Money.inr(_amountMinor);
-    final note =
-        _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim();
-    final s = AppStrings.of(context);
+    final note = _noteController.text.trim().isEmpty ? null : _noteController.text.trim();
 
-    // Capture the correction target before any await so the store is safe to
-    // use even after the sheet closes. null => nothing to learn.
-    final (learnKey, learnCategoryId) = _learnTarget(editing, note);
-
-    if (editing != null) {
-      await repo.updateById(
-        editing.tx.id,
-        TransactionsCompanion(
-          kind: Value(_kind),
-          amountMinor: Value(_amountMinor),
-          categoryId: Value(_effectiveCategoryId),
-          accountId: Value(_accountId!),
-          toAccountId: Value(_kind == TxKind.transfer ? _toAccountId : null),
-          dateKey: Value(AppDate.dateKey(d)),
-          occurredAt: Value(d.millisecondsSinceEpoch),
-          note: Value(note),
-          updatedAt: Value(now.millisecondsSinceEpoch),
-        ),
-      );
-      if (learnKey != null && learnCategoryId != null) {
-        unawaited(learning.record(learnKey, learnCategoryId));
-      }
-      nav.pop();
-      showSnack(messenger,
-          _snack(s.updated(amt), onUndo: () => _undoUpdate(editing, messenger)));
-      return;
+    // Learn from correction
+    final (learnKey, learnCategoryId) = _learnTarget(note);
+    if (learnKey != null && learnCategoryId != null) {
+      unawaited(learning.record(learnKey, learnCategoryId));
     }
 
+    final source = widget.prefill?.source ?? DataSource.manual;
+    
     final id = await repo.insert(
       TransactionsCompanion.insert(
         kind: _kind,
         amountMinor: _amountMinor,
-        categoryId: Value(_effectiveCategoryId),
+        categoryId: Value(_categoryId!),
         accountId: _accountId!,
-        toAccountId: Value(_kind == TxKind.transfer ? _toAccountId : null),
         dateKey: AppDate.dateKey(d),
         occurredAt: d.millisecondsSinceEpoch,
         note: Value(note),
-        currency: _currency,
-        source: Value(widget.prefill?.source ?? DataSource.manual),
+        currency: 'INR',
+        source: Value(source),
         createdAt: now.millisecondsSinceEpoch,
         updatedAt: now.millisecondsSinceEpoch,
       ),
     );
-    if (learnKey != null && learnCategoryId != null) {
-      unawaited(learning.record(learnKey, learnCategoryId));
+
+    // If editing, soft delete the old transaction
+    if (widget.editing != null) {
+      await repo.softDelete(widget.editing!.tx.id);
     }
-    // Bookkeeping (e.g. marking the SMS handled) must never trap the user in
-    // the sheet after the transaction has already been inserted.
-    try {
-      await widget.onSaved?.call();
-    } catch (_) {
-      // Ignore — the entry is saved; the SMS may reappear in the queue.
-    }
-    nav.pop();
-    showSnack(messenger, _snack(s.saved(amt), onUndo: () async {
-      await repo.softDelete(id);
-      showSnack(messenger, snack(s.entryRemoved()));
-    }));
+
+    // Update last used account - handled by the FutureProvider query which returns
+    // the most recent account from the database
+    // No need to manually update as it's derived from the latest transaction
+
+    // Show success animation
+    setState(() {
+      _showSuccess = true;
+    });
+    _successController.forward();
+
+    // Auto-dismiss after success animation
+    _successTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) {
+        nav.pop();
+        widget.onSaved?.call();
+        final s = AppStrings.of(context);
+        showSnack(messenger, _snack(s.saved(Money.inr(_amountMinor)), onUndo: () async {
+          await repo.softDelete(id);
+          if (mounted) {
+            showSnack(messenger, snack(s.entryRemoved()));
+          }
+        }));
+      }
+    });
   }
 
-  /// What to learn for this save, or (null, null) when the user did not make
-  /// an explicit correction.
-  ///
-  /// Edit: the saved category differs from the transaction's original category
-  /// (an explicit re-file). Insert: the user manually picked a category that
-  /// differs from the auto-suggestion (an override — accepting the suggestion
-  /// is not a correction). The note must be non-empty so the merchant key is
-  /// meaningful.
-  (String?, int?) _learnTarget(TxWithRefs? editing, String? note) {
+  (String?, int?) _learnTarget(String? note) {
     if (note == null || note.isEmpty) return (null, null);
-    final int? newCategoryId;
-    final int? originalCategoryId;
-    if (editing != null) {
-      newCategoryId = _effectiveCategoryId;
-      originalCategoryId = editing.tx.categoryId;
-    } else {
-      newCategoryId = _pickedCategoryId;
-      originalCategoryId = _auto?.$1.id;
-    }
-    if (newCategoryId == null || newCategoryId == originalCategoryId) {
-      return (null, null);
-    }
+    
+    // Get the smart suggestion for this note
     final inputs = [
       for (final c in _categoriesFor(_catKind))
         CategoryInput(c.id, c.name, c.kind, c.keywords),
     ];
+    
+    // Get recent note pairs and learned corrections from providers
+    final recentNotes = ref.read(recentNotePairsProvider).value ?? const <(String, int)>[];
+    final learned = ref.read(merchantLearningProvider).read();
+    
+    final suggestedCategoryId = SmartSuggest.guessCategory(
+      note: note,
+      kind: _catKind,
+      categories: inputs,
+      recentNotes: recentNotes,
+      learned: learned,
+    );
+    
+    // Only learn if user's selected category differs from the suggestion (correction)
+    if (suggestedCategoryId != null && suggestedCategoryId == _categoryId) {
+      return (null, null); // User accepted the suggestion, no correction
+    }
+    
     final key = MerchantLearningModel.keyFor(note, inputs);
     if (key.isEmpty) return (null, null);
-    return (key, newCategoryId);
+    return (key, _categoryId);
   }
 
-  Future<void> _undoUpdate(
-    TxWithRefs original,
-    ScaffoldMessengerState messenger,
-  ) async {
-    final tx = original.tx;
-    await ref.read(transactionRepoProvider).updateById(
-          tx.id,
-          TransactionsCompanion(
-            kind: Value(tx.kind),
-            amountMinor: Value(tx.amountMinor),
-            categoryId: Value(tx.categoryId),
-            accountId: Value(tx.accountId),
-            toAccountId: Value(tx.toAccountId),
-            dateKey: Value(tx.dateKey),
-            occurredAt: Value(tx.occurredAt),
-            note: Value(tx.note),
-            updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
-          ),
-        );
-    showSnack(messenger, snack('Change reverted'));
-  }
+  CategoryKind get _catKind => _kind == TxKind.income ? CategoryKind.income : CategoryKind.expense;
 
-  Future<void> _deleteEditing() async {
-    final src = widget.editing;
-    if (src == null) return;
-    HapticFeedback.mediumImpact();
-    final messenger = ScaffoldMessenger.of(context);
-    final nav = Navigator.of(context);
-    await ref.read(transactionRepoProvider).softDelete(src.tx.id);
-    nav.pop();
-    showSnack(
-      messenger,
-      _snack('Deleted ${Money.inr(src.tx.amountMinor)}', onUndo: () async {
-        await ref.read(transactionRepoProvider).restore(src.tx.id);
-        showSnack(messenger, snack('Restored'));
-      }),
-    );
+  List<Category> _categoriesFor(CategoryKind kind) {
+    final all = ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    final usage = ref.watch(categoryUsageProvider).value ?? const <int, CategoryUsage>{};
+    return orderCategories(all, usage, kind);
   }
 
   SnackBar _snack(String message, {required Future<void> Function() onUndo}) {
     return snack(message, action: SnackBarAction(label: 'Undo', onPressed: () => onUndo()));
   }
 
-  // ---------- instant paths ----------
-
-  void _onCategoryTap(Category c) {
-    HapticFeedback.selectionClick();
-    setState(() => _pickedCategoryId = c.id);
-    // The 3-tap path: an amount already on screen means save now.
-    if (_amountMinor > 0) _save();
-  }
-
-  /// One-tap repeat: clone a recent entry dated today.
-  Future<void> _repeat(QuickRepeat qr) async {
-    HapticFeedback.mediumImpact();
-    final repo = ref.read(transactionRepoProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final nav = Navigator.of(context);
-    final id = await repo.duplicate(qr.source.tx.id);
-    nav.pop();
-    showSnack(
-      messenger,
-      _snack('Repeated ${Money.inr(qr.source.tx.amountMinor)}',
-          onUndo: () async {
-        await repo.softDelete(id);
-        showSnack(messenger, snack('Entry removed'));
-      }),
-    );
-  }
-
-  // ---------- build ----------
-
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final accounts = (ref.watch(accountsProvider).value ?? const <Account>[])
         .where((a) => !a.isArchived)
         .toList();
+    final categories = _categoriesFor(_catKind);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
-    // Default account: last used, else first. Done once per sheet open.
-    if (!_isEdit && !_defaultedAccount && accounts.isNotEmpty) {
-      final last = ref.watch(lastUsedAccountIdProvider).value;
-      _accountId = last != null && accounts.any((a) => a.id == last)
-          ? last
-          : accounts.first.id;
-      _toAccountId ??=
-          accounts.length > 1 ? accounts[1].id : null; // no pair with one account
-      _defaultedAccount = true;
+    if (_showSuccess) {
+      return _buildSuccessScreen(context);
     }
-
-    final cats = _categoriesFor(_catKind);
-    _auto = _computeAutoSuggestion();
-    final repeats =
-        ref.watch(quickRepeatsProvider).value ?? const <QuickRepeat>[];
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.92),
+          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Header(
-              title: _isEdit
-                  ? 'Edit entry'
-                  : widget.prefill != null
-                      ? 'Review SMS entry'
-                      : 'Quick add',
-              isEdit: _isEdit,
-              onDelete: _deleteEditing,
-            ),
+            _buildHeader(context),
+            _buildStepIndicator(context),
             Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!_isEdit && widget.prefill != null) ...[
-                      _SmsDraftBanner(source: widget.prefill!.source),
-                      const SizedBox(height: 10),
-                    ],
-                    GestureDetector(
-                      onTap: () => setState(() => _showKeypad = true),
-                      child: _AmountRow(
-                        amountLabel: _amountLabel,
-                        kind: _kind,
-                        onKindChanged: (k) => setState(() {
-                          _kind = k;
-                          _pickedCategoryId = null;
-                        }),
-                      ),
-                    ),
-                    if (_kind == TxKind.transfer) ...[
-                      const SizedBox(height: 14),
-                      _AccountPicker(
-                        label: 'From',
-                        accounts: accounts,
-                        selectedId: _accountId,
-                        excludeId: _toAccountId,
-                        onChanged: (id) => setState(() => _accountId = id),
-                      ),
-                      const SizedBox(height: 10),
-                      _AccountPicker(
-                        label: 'To',
-                        accounts: accounts,
-                        selectedId: _toAccountId,
-                        excludeId: _accountId,
-                        onChanged: (id) => setState(() => _toAccountId = id),
-                      ),
-                    ] else ...[
-                      const SizedBox(height: 14),
-                      _CategoryChips(
-                        categories: cats,
-                        selectedId: _effectiveCategoryId,
-                        autoId: _pickedCategoryId == null ? _auto?.$1.id : null,
-                        onTap: _onCategoryTap,
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    _AccountPicker(
-                      label: _kind == TxKind.transfer ? null : 'Account',
-                      accounts: accounts,
-                      selectedId: _accountId,
-                      excludeId: null,
-                      onChanged: (id) => setState(() => _accountId = id),
-                    ),
-                    const SizedBox(height: 14),
-                    _DateRow(
-                      selected: _date,
-                      onPicked: (d) => setState(() => _date = d),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _noteCtrl,
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        hintText: 'Note — "swiggy lunch" works',
-                        prefixIcon: const Icon(Icons.notes_rounded, size: 20),
-                        suffixIcon: _auto != null && _pickedCategoryId == null
-                            ? Tooltip(
-                                message: 'Smart match: ${_auto!.$2}',
-                                child: Icon(Icons.auto_awesome,
-                                    size: 18, color: scheme.primary),
-                              )
-                            : null,
-                      ),
-                      onTap: () => setState(() => _showKeypad = false),
-                    ),
-                    if (!_isEdit && repeats.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      _RepeatChips(repeats: repeats, onTap: _repeat),
-                    ],
-                    const SizedBox(height: 8),
-                  ],
-                ),
+              child: AnimatedSwitcher(
+                duration: reduceMotion ? Duration.zero : AppMotion.standard,
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: _buildStepContent(context, accounts, categories),
               ),
             ),
-            if (_showKeypad) ...[
-              const Divider(height: 1),
-              _Keypad(
-                onKey: _onKey,
-                canSave: _canSave,
-                saveLabel: _saveLabel(),
-                onSave: _save,
-              ),
-            ],
+            _buildPinnedSaveBar(context),
           ],
         ),
       ),
     );
   }
 
-  String _saveLabel() {
-    if (_amountMinor <= 0) return 'Save';
-    final amt = Money.inr(_amountMinor);
-    return switch (_kind) {
-      TxKind.income => 'Save income • $amt',
-      TxKind.transfer => 'Save transfer • $amt',
-      _ => 'Save expense • $amt',
-    };
-  }
-}
-
-// ============================= header =============================
-
-class _Header extends StatelessWidget {
-  final String title;
-  final bool isEdit;
-  final Future<void> Function() onDelete;
-  const _Header({
-    required this.title,
-    required this.isEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 2, 8, 2),
+      padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              title,
+              'Quick Add',
               style: Theme.of(context)
                   .textTheme
                   .titleLarge
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          if (isEdit)
-            IconButton(
-              tooltip: 'Delete',
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline_rounded,
-                  color: AppColors.danger),
+          SegmentedButton<TxKind>(
+            selected: {_kind},
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              visualDensity: VisualDensity(horizontal: -4, vertical: -2),
             ),
+            segments: const [
+              ButtonSegment(value: TxKind.expense, label: Text('Spend')),
+              ButtonSegment(value: TxKind.income, label: Text('Income')),
+              ButtonSegment(value: TxKind.transfer, label: Text('Move')),
+            ],
+            onSelectionChanged: (s) {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _kind = s.first;
+                _categoryId = null;
+              });
+            },
+          ),
           IconButton(
             tooltip: 'Close',
             onPressed: () => Navigator.of(context).pop(),
@@ -626,41 +391,711 @@ class _Header extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildStepIndicator(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Row(
+        children: List.generate(_totalSteps, (index) {
+          final isActive = index == _currentStep;
+          final isCompleted = index < _currentStep;
+          return Expanded(
+            child: Row(
+              children: [
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: reduceMotion ? Duration.zero : AppMotion.fast,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isCompleted || isActive
+                          ? scheme.primary
+                          : scheme.outlineVariant.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                if (index < _totalSteps - 1) const SizedBox(width: 8),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildStepContent(BuildContext context, List<Account> accounts, List<Category> categories) {
+    switch (_currentStep) {
+      case 0:
+        return _AmountStep(
+          key: const ValueKey('amount'),
+          amountMinor: _amountMinor,
+          kind: _kind,
+          onAmountChanged: _onAmountChanged,
+          onKindChanged: (k) => setState(() {
+            _kind = k;
+            _categoryId = null;
+          }),
+          onNext: _amountMinor > 0 ? _nextStep : null,
+        );
+      case 1:
+        return _CategoryStep(
+          key: const ValueKey('category'),
+          categories: categories,
+          selectedId: _categoryId,
+          onTap: (id) {
+            HapticFeedback.selectionClick();
+            setState(() => _categoryId = id);
+            _nextStep();
+          },
+        );
+      case 2:
+        return _AccountStep(
+          key: const ValueKey('account'),
+          accounts: accounts,
+          selectedId: _accountId,
+          onTap: (id) {
+            HapticFeedback.selectionClick();
+            setState(() => _accountId = id);
+            _nextStep();
+          },
+        );
+      case 3:
+        return _NoteStep(
+          key: const ValueKey('note'),
+          controller: _noteController,
+          templates: _templates,
+          onNext: _nextStep,
+        );
+      case 4:
+        return _ReviewStep(
+          key: const ValueKey('review'),
+          amountMinor: _amountMinor,
+          kind: _kind,
+          categoryId: _categoryId,
+          accountId: _accountId,
+          date: _date,
+          note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+          onBack: _previousStep,
+          onSave: _save,
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildPinnedSaveBar(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final canSave = _amountMinor > 0 && _categoryId != null && _accountId != null;
+    final isLastStep = _currentStep == _totalSteps - 1;
+    
+    // Determine if we can continue to next step
+    bool canContinue = false;
+    switch (_currentStep) {
+      case 0: // Amount
+        canContinue = _amountMinor > 0;
+        break;
+      case 1: // Category
+        canContinue = _categoryId != null;
+        break;
+      case 2: // Account
+        canContinue = _accountId != null;
+        break;
+      case 3: // Note (optional)
+        canContinue = true; // Always can continue from note step
+        break;
+      case 4: // Review
+        canContinue = canSave;
+        break;
+    }
+    
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        MediaQuery.paddingOf(context).bottom + 12,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(
+          top: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.3),
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          if (_currentStep > 0)
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _previousStep,
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                label: const Text('Back'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+          if (_currentStep > 0) const SizedBox(width: 12),
+          Expanded(
+            flex: _currentStep > 0 ? 2 : 3,
+            child: FilledButton(
+              onPressed: isLastStep ? (canSave ? _save : null) : (canContinue ? _nextStep : null),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              child: Text(_actionLabel(canContinue)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _actionLabel(bool canContinue) {
+    if (_currentStep == _totalSteps - 1) {
+      // Review step - Save
+      if (_amountMinor <= 0) return 'Save';
+      final amt = Money.inr(_amountMinor);
+      return switch (_kind) {
+        TxKind.income => 'Save income • $amt',
+        TxKind.transfer => 'Save transfer • $amt',
+        _ => 'Save expense • $amt',
+      };
+    } else {
+      // Intermediate steps - Continue
+      return canContinue ? 'Continue' : 'Continue';
+    }
+  }
+
+  Widget _buildSuccessScreen(BuildContext context) {
+    final palette = AppPalette.of(context);
+    
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 20,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 40),
+          ScaleTransition(
+            scale: _successScale,
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: palette.success.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.check_rounded,
+                size: 50,
+                color: palette.success,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Saved!',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: palette.success,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            Money.inr(_amountMinor),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: AppType.moneyFeatures,
+            ),
+          ),
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+
+  // Accessibility: respect reduce-motion
+  bool get reduceMotion => MediaQuery.of(context).disableAnimations;
 }
 
-// ============================= SMS draft banner =============================
+// ============================================================================
+// Step Widgets
+// ============================================================================
 
-class _SmsDraftBanner extends StatelessWidget {
-  final DataSource source;
-  const _SmsDraftBanner({required this.source});
+class _AmountStep extends StatelessWidget {
+  final int amountMinor;
+  final TxKind kind;
+  final ValueChanged<String> onAmountChanged;
+  final ValueChanged<TxKind> onKindChanged;
+  final VoidCallback? onNext;
+
+  const _AmountStep({
+    super.key,
+    required this.amountMinor,
+    required this.kind,
+    required this.onAmountChanged,
+    required this.onKindChanged,
+    this.onNext,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isSms = source == DataSource.sms;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
+    
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            isSms ? Icons.sms_outlined : Icons.auto_awesome_outlined,
-            size: 18,
-            color: scheme.onSecondaryContainer,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              isSms
-                  ? 'From SMS · check the details before saving'
-                  : 'Draft · check the details before saving',
+          // Semantic label for TalkBack
+          Semantics(
+            label: 'Enter amount',
+            textField: true,
+            child: TextField(
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+              ],
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSecondaryContainer,
+                fontSize: 56,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -2,
+                color: scheme.onSurface,
+              ),
+              textAlign: TextAlign.center,
+              decoration: InputDecoration(
+                hintText: '0.00',
+                hintStyle: TextStyle(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -2,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                ),
+                border: InputBorder.none,
+                prefixText: '₹ ',
+                prefixStyle: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 24),
+              ),
+              onChanged: onAmountChanged,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Quick amount chips
+          _QuickAmountChips(onTap: (v) => onAmountChanged(v.toStringAsFixed(2))),
+          const SizedBox(height: 24),
+          // Kind selector (already in header, but show here for clarity in step 0)
+          SegmentedButton<TxKind>(
+            selected: {kind},
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: TxKind.expense, label: Text('Spend')),
+              ButtonSegment(value: TxKind.income, label: Text('Income')),
+              ButtonSegment(value: TxKind.transfer, label: Text('Move')),
+            ],
+            onSelectionChanged: (s) => onKindChanged(s.first),
+          ),
+          const SizedBox(height: 16),
+          // Continue button hint
+          if (onNext != null)
+            Center(
+              child: Text(
+                'Tap Continue or enter amount',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAmountChips extends StatelessWidget {
+  final ValueChanged<double> onTap;
+  
+  const _QuickAmountChips({required this.onTap});
+  
+  static const _presets = [10, 20, 50, 100, 200, 500];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: _presets.map((amt) => ActionChip(
+        label: Text('₹$amt'),
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          onTap(amt.toDouble());
+        },
+        backgroundColor: scheme.surfaceContainerHigh,
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        labelStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+      )).toList(),
+    );
+  }
+}
+
+class _CategoryStep extends StatelessWidget {
+  final List<Category> categories;
+  final int? selectedId;
+  final ValueChanged<int> onTap;
+
+  const _CategoryStep({
+    super.key,
+    required this.categories,
+    this.selectedId,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    
+    if (categories.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No categories found. Add some in Settings.',
+            style: TextStyle(color: scheme.onSurfaceVariant),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Category',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: categories.map((c) {
+              final selected = c.id == selectedId;
+              return _SelectableChip(
+                emoji: c.emoji,
+                label: c.name,
+                selected: selected,
+                onTap: () => onTap(c.id),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountStep extends StatelessWidget {
+  final List<Account> accounts;
+  final int? selectedId;
+  final ValueChanged<int> onTap;
+
+  const _AccountStep({
+    super.key,
+    required this.accounts,
+    this.selectedId,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    
+    if (accounts.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No accounts found. Add one in Settings.',
+            style: TextStyle(color: scheme.onSurfaceVariant),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Account',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: accounts.map((a) {
+              final selected = a.id == selectedId;
+              return _SelectableChip(
+                emoji: a.emoji,
+                label: a.name,
+                selected: selected,
+                onTap: () => onTap(a.id),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoteStep extends StatelessWidget {
+  final TextEditingController controller;
+  final List<QuickRepeat> templates;
+  final VoidCallback onNext;
+
+  const _NoteStep({
+    super.key,
+    required this.controller,
+    required this.templates,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
+    
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Note (optional)',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            label: 'Note field',
+            textField: true,
+            child: TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                hintText: s.noteHint,
+                prefixIcon: const Icon(Icons.notes_rounded, size: 20),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+                filled: true,
+                fillColor: scheme.surfaceContainerHigh,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+              ),
+              onSubmitted: (_) => onNext(),
+            ),
+          ),
+          if (templates.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              'Quick Templates',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: templates.take(5).map((t) {
+                final src = t.source;
+                final emoji = src.category?.emoji ?? src.account?.emoji ?? '↺';
+                return ActionChip(
+                  avatar: Text(emoji, style: const TextStyle(fontSize: 14)),
+                  label: Text('${Money.inr(src.tx.amountMinor)} • ${src.category?.name ?? src.account?.name ?? ''}'),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    controller.text = src.tx.note ?? '';
+                    onNext();
+                  },
+                  backgroundColor: scheme.secondaryContainer.withValues(alpha: 0.5),
+                );
+              }).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewStep extends ConsumerWidget {
+  final int amountMinor;
+  final TxKind kind;
+  final int? categoryId;
+  final int? accountId;
+  final DateTime date;
+  final String? note;
+  final VoidCallback onBack;
+  final VoidCallback onSave;
+
+  const _ReviewStep({
+    super.key,
+    required this.amountMinor,
+    required this.kind,
+    required this.categoryId,
+    required this.accountId,
+    required this.date,
+    this.note,
+    required this.onBack,
+    required this.onSave,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    
+    // Get category/account names
+    final allCategories = ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    final allAccounts = ref.watch(accountsProvider).value ?? const <Account>[];
+    final category = allCategories.firstWhere(
+      (c) => c.id == categoryId, 
+      orElse: () => Category(
+        id: -1, 
+        name: '', 
+        kind: CategoryKind.expense, 
+        emoji: '', 
+        colorValue: 0,
+        parentId: null,
+        sortOrder: 0, 
+        isDefault: false,
+        isArchived: false, 
+        keywords: ''
+      )
+    );
+    final account = allAccounts.firstWhere(
+      (a) => a.id == accountId, 
+      orElse: () => Account(
+        id: -1, 
+        name: '', 
+        type: AccountType.cash, 
+        openingBalanceMinor: 0,
+        emoji: '', 
+        colorValue: 0,
+        sortOrder: 0, 
+        isArchived: false, 
+        isDemo: false,
+        createdAt: 0
+      )
+    );
+    
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Review',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Amount
+          _ReviewRow(
+            label: kind == TxKind.income ? 'Income' : kind == TxKind.transfer ? 'Transfer' : 'Expense',
+            value: Money.inr(amountMinor),
+            valueStyle: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              fontFeatures: AppType.moneyFeatures,
+              color: kind == TxKind.income
+                  ? AppPalette.of(context).success
+                  : kind == TxKind.transfer
+                      ? scheme.primary
+                      : scheme.onSurface,
+            ),
+          ),
+          const Divider(height: 24),
+          // Category
+          if (category.id != -1)
+            _ReviewRow(
+              label: 'Category',
+              value: '${category.emoji}  ${category.name}',
+              leading: true,
+            ),
+          // Account
+          if (account.id != -1)
+            _ReviewRow(
+              label: 'Account',
+              value: '${account.emoji}  ${account.name}',
+              leading: true,
+            ),
+          // Date
+          _ReviewRow(
+            label: 'Date',
+            value: AppDate.fmtDate(date),
+          ),
+          // Note
+          if (note != null && note!.isNotEmpty)
+            _ReviewRow(
+              label: 'Note',
+              value: note!,
+            ),
+          const SizedBox(height: 24),
+          // Save button handled by pinned bar
+          Center(
+            child: Text(
+              'Review and tap Save',
+              style: TextStyle(
+                fontSize: 13,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -670,208 +1105,77 @@ class _SmsDraftBanner extends StatelessWidget {
   }
 }
 
-// ============================= amount =============================
+class _ReviewRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final TextStyle? valueStyle;
+  final bool leading;
 
-class _AmountRow extends StatelessWidget {
-  final String amountLabel;
-  final TxKind kind;
-  final ValueChanged<TxKind> onKindChanged;
-  const _AmountRow({
-    required this.amountLabel,
-    required this.kind,
-    required this.onKindChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '₹ ',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  TextSpan(
-                    text: amountLabel,
-                    style: TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.5,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        SegmentedButton<TxKind>(
-          selected: {kind},
-          showSelectedIcon: false,
-          style: const ButtonStyle(
-            visualDensity: VisualDensity(horizontal: -4, vertical: -2),
-          ),
-          segments: const [
-            ButtonSegment(value: TxKind.expense, label: Text('Spend')),
-            ButtonSegment(value: TxKind.income, label: Text('Income')),
-            ButtonSegment(value: TxKind.transfer, label: Text('Move')),
-          ],
-          onSelectionChanged: (s) => onKindChanged(s.first),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================= categories =============================
-
-class _CategoryChips extends StatelessWidget {
-  final List<Category> categories;
-  final int? selectedId;
-  final int? autoId; // auto-suggested but not manually picked
-  final ValueChanged<Category> onTap;
-  const _CategoryChips({
-    required this.categories,
-    required this.selectedId,
-    required this.autoId,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 44,
-      child: categories.isEmpty
-          ? Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Loading categories…',
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-              ),
-            )
-          : ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: categories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final c = categories[i];
-                final selected = c.id == selectedId;
-                final isAuto = c.id == autoId && !selected;
-                return _Pill(
-                  emoji: c.emoji,
-                  label: c.name,
-                  selected: selected,
-                  auto: isAuto,
-                  bold: selected,
-                  onTap: () => onTap(c),
-                );
-              },
-            ),
-    );
-  }
-}
-
-// ============================= accounts =============================
-
-class _AccountPicker extends StatelessWidget {
-  final String? label;
-  final List<Account> accounts;
-  final int? selectedId;
-  final int? excludeId;
-  final ValueChanged<int> onChanged;
-  const _AccountPicker({
+  const _ReviewRow({
     required this.label,
-    required this.accounts,
-    required this.selectedId,
-    required this.excludeId,
-    required this.onChanged,
+    required this.value,
+    this.valueStyle,
+    this.leading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (label == null) {
-      return _row(context);
-    }
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6, left: 2),
-          child: Text(
-            label!,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
-              letterSpacing: 0.4,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (leading) const SizedBox(width: 4),
+          Expanded(
+            flex: leading ? 0 : 2,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
-        _row(context),
-      ],
-    );
-  }
-
-  Widget _row(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: accounts.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final a = accounts[i];
-          if (a.id == excludeId) return const SizedBox.shrink();
-          final selected = a.id == selectedId;
-          return _Pill(
-            emoji: a.emoji,
-            label: a.name,
-            selected: selected,
-            onTap: () => onChanged(a.id),
-          );
-        },
+          if (leading) const SizedBox(width: 12),
+          Expanded(
+            flex: leading ? 3 : 2,
+            child: Text(
+              value,
+              style: valueStyle ??
+                  TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+              textAlign: leading ? TextAlign.left : TextAlign.right,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ============================= pill =============================
-
-class _Pill extends StatefulWidget {
+class _SelectableChip extends StatefulWidget {
   final String emoji;
   final String label;
   final bool selected;
-  final bool auto;
-  final bool bold;
   final VoidCallback onTap;
-  const _Pill({
+
+  const _SelectableChip({
     required this.emoji,
     required this.label,
     required this.selected,
-    this.auto = false,
-    this.bold = false,
     required this.onTap,
   });
 
   @override
-  State<_Pill> createState() => _PillState();
+  State<_SelectableChip> createState() => _SelectableChipState();
 }
 
-class _PillState extends State<_Pill> {
+class _SelectableChipState extends State<_SelectableChip> {
   double _scale = 1.0;
 
   void _setScale(double value) {
@@ -882,15 +1186,8 @@ class _PillState extends State<_Pill> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final selected = widget.selected;
-    final auto = widget.auto;
-    final active = selected || auto;
-    final bg = selected
-        ? scheme.primaryContainer
-        : auto
-            ? scheme.primaryContainer.withValues(alpha: 0.45)
-            : scheme.surfaceContainerHigh;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+    
     return GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => _setScale(0.96),
@@ -900,282 +1197,37 @@ class _PillState extends State<_Pill> {
         scale: _scale,
         duration: reduceMotion ? Duration.zero : AppMotion.fast,
         curve: Curves.easeOutCubic,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(22),
+            color: widget.selected
+                ? scheme.primaryContainer
+                : scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: active
+              color: widget.selected
                   ? scheme.primary.withValues(alpha: 0.7)
                   : scheme.outlineVariant.withValues(alpha: 0.5),
+              width: widget.selected ? 2 : 1,
             ),
           ),
-          alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(widget.emoji, style: const TextStyle(fontSize: 15)),
-              const SizedBox(width: 6),
+              Text(widget.emoji, style: const TextStyle(fontSize: 18)),
+              const SizedBox(width: 8),
               Text(
                 widget.label,
                 style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: widget.bold ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: widget.selected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
                 ),
               ),
-              if (auto) ...[
-                const SizedBox(width: 4),
-                Icon(Icons.auto_awesome, size: 12, color: scheme.primary),
-              ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================= date =============================
-
-class _DateRow extends StatelessWidget {
-  final DateTime selected;
-  final ValueChanged<DateTime> onPicked;
-  const _DateRow({required this.selected, required this.onPicked});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final today = AppDate.dateKey(DateTime.now());
-    final yesterday =
-        AppDate.dateKey(DateTime.now().subtract(const Duration(days: 1)));
-    final selKey = AppDate.dateKey(selected);
-    final isToday = selKey == today;
-    final isYesterday = selKey == yesterday && !isToday;
-    final isCustom = !isToday && !isYesterday;
-
-    Widget chip({
-      required Widget child,
-      required bool active,
-      VoidCallback? onTap,
-    }) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: active
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: DefaultTextStyle(
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-            ),
-            child: IconTheme.merge(
-              data: IconThemeData(
-                size: 15,
-                color:
-                    active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        chip(
-          active: isToday,
-          onTap: () => onPicked(DateTime.now()),
-          child: const Text('Today'),
-        ),
-        const SizedBox(width: 8),
-        chip(
-          active: isYesterday,
-          onTap: () =>
-              onPicked(DateTime.now().subtract(const Duration(days: 1))),
-          child: const Text('Yesterday'),
-        ),
-        const SizedBox(width: 8),
-        chip(
-          active: isCustom,
-          onTap: () async {
-            final d = await showDatePicker(
-              context: context,
-              initialDate: selected,
-              firstDate: DateTime(2015),
-              lastDate: DateTime.now().add(const Duration(days: 365)),
-            );
-            if (d != null) onPicked(d);
-          },
-          child: Row(
-            children: [
-              const Icon(Icons.calendar_month_rounded),
-              const SizedBox(width: 5),
-              Text(AppDate.fmtDateShort(selected)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================= repeats =============================
-
-class _RepeatChips extends StatelessWidget {
-  final List<QuickRepeat> repeats;
-  final ValueChanged<QuickRepeat> onTap;
-  const _RepeatChips({required this.repeats, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: repeats.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final r = repeats[i];
-          final src = r.source;
-          final emoji = src.category?.emoji ?? src.account?.emoji ?? '↺';
-          return GestureDetector(
-            onTap: () => onTap(r),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(22),
-                border:
-                    Border.all(color: scheme.secondary.withValues(alpha: 0.35)),
-              ),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.refresh_rounded, size: 14, color: scheme.secondary),
-                  const SizedBox(width: 4),
-                  Text(emoji, style: const TextStyle(fontSize: 14)),
-                  const SizedBox(width: 5),
-                  Text(
-                    '${i == 0 ? 'Last · ' : ''}${Money.inr(src.tx.amountMinor)}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ============================= keypad =============================
-
-class _Keypad extends StatelessWidget {
-  final void Function(String key) onKey;
-  final bool canSave;
-  final String saveLabel;
-  final VoidCallback onSave;
-  const _Keypad({
-    required this.onKey,
-    required this.canSave,
-    required this.saveLabel,
-    required this.onSave,
-  });
-
-  static const _rows = [
-    ['1', '2', '3'],
-    ['4', '5', '6'],
-    ['7', '8', '9'],
-    ['.', '0', 'back'],
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
-      child: Column(
-        children: [
-          for (final row in _rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  for (final k in row)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: k == row.last ? 0 : 8),
-                        child: _Key(k: k, onTap: () => onKey(k)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: canSave ? onSave : null,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-              child: Text(saveLabel),
-            ),
-          ),
-          SizedBox(height: MediaQuery.paddingOf(context).bottom + 10),
-        ],
-      ),
-    );
-  }
-}
-
-class _Key extends StatelessWidget {
-  final String k;
-  final VoidCallback onTap;
-  const _Key({required this.k, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final label = k == 'back' ? 'Delete' : 'Digit $k';
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox(
-            height: 48,
-            width: 48,
-            child: Center(
-              child: k == 'back'
-                  ? Icon(Icons.backspace_outlined,
-                      size: 20, color: scheme.onSurfaceVariant)
-                  : Text(
-                      k,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-            ),
           ),
         ),
       ),
