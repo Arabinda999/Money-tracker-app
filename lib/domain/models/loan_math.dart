@@ -72,6 +72,12 @@ class PrepayPreview {
   /// Interest still scheduled after the prepayment.
   final int interestAfterMinor;
 
+  /// APR (Annual Percentage Rate) including upfront charges.
+  final double? aprPct;
+
+  /// IRR (Internal Rate of Return) - monthly rate annualised as (1+irr)^12 - 1.
+  final double? irrPct;
+
   const PrepayPreview({
     required this.interestSavedMinor,
     required this.monthsSaved,
@@ -86,6 +92,50 @@ class PrepayPreview {
     this.foreclosurePayoffMinor = 0,
     this.interestBeforeMinor = 0,
     this.interestAfterMinor = 0,
+    this.aprPct,
+    this.irrPct,
+  });
+}
+
+/// Cost summary for a loan (total cost, APR, IRR).
+class LoanCostSummary {
+  /// Total principal disbursed (loan amount).
+  final int principalMinor;
+
+  /// Total upfront charges paid at disbursement (processing fee + insurance + GST).
+  final int upfrontChargesMinor;
+
+  /// Total EMI payments over the full tenure.
+  final int totalEmiMinor;
+
+  /// Total interest paid over the full tenure.
+  final int totalInterestMinor;
+
+  /// Total cost of credit = upfront charges + total interest.
+  final int totalCostOfCreditMinor;
+
+  /// Net amount received by borrower = principal - upfront charges.
+  final int netDisbursedMinor;
+
+  /// APR (Annual Percentage Rate) including upfront charges.
+  final double aprPct;
+
+  /// IRR (Internal Rate of Return) - monthly rate annualised as (1+irr)^12 - 1.
+  final double irrPct;
+
+  /// Nominal annual rate (monthly IRR × 12).
+  final double nominalAprPct;
+
+  const LoanCostSummary({
+    required this.principalMinor,
+    required this.upfrontChargesMinor,
+    required this.totalEmiMinor,
+    required this.totalInterestMinor,
+    required this.totalCostOfCreditMinor,
+    required this.netDisbursedMinor,
+    required this.aprPct,
+    required this.irrPct,
+    required this.nominalAprPct,
   });
 }
 
@@ -450,6 +500,153 @@ class LoanMath {
 
   static int _interestOf(List<ScheduleRow> rows) =>
       rows.fold<int>(0, (s, x) => s + x.interestPartMinor);
+
+  /// Computes the loan cost summary including APR and IRR.
+  ///
+  /// APR includes upfront charges in the cost of credit, computed by solving
+  /// for the rate that equates the present value of all payments to the net
+  /// amount disbursed (principal - upfront charges).
+  ///
+  /// IRR is the monthly internal rate of return that makes NPV = 0, then
+  /// annualised as (1+monthly_irr)^12 - 1. The nominal APR is monthly_irr * 12.
+  static LoanCostSummary costSummary({
+    required int principalMinor,
+    required double annualRatePct,
+    required RateKind kind,
+    required int tenureMonths,
+    required int emiMinor,
+    required int upfrontChargesMinor,
+    required int upfrontGstMinor,
+  }) {
+    final totalUpfrontCharges = upfrontChargesMinor + upfrontGstMinor;
+    final netDisbursed = principalMinor - totalUpfrontCharges;
+
+    // For flat loans, total interest is known upfront
+    int totalInterest;
+    if (kind == RateKind.flat) {
+      totalInterest = flatInterestMinor(
+        principalMinor: principalMinor,
+        annualRatePct: annualRatePct,
+        tenureMonths: tenureMonths,
+      );
+    } else {
+      // For reducing balance, compute from schedule
+      final schedule = LoanMath.schedule(
+        balanceMinor: principalMinor,
+        annualRatePct: annualRatePct,
+        kind: kind,
+        emiMinor: emiMinor,
+        firstDue: DateTime.now(), // date doesn't matter for interest calc
+        tenureMonths: tenureMonths,
+      );
+      totalInterest = _interestOf(schedule);
+    }
+
+    final totalEmi = emiMinor * tenureMonths;
+    final totalCostOfCredit = totalUpfrontCharges + totalInterest;
+
+    // APR: solve for rate where PV of payments = net disbursed
+    // For flat loans, APR = effective rate + upfront charges effect
+    // For reducing, we solve numerically
+    double apr = 0;
+    double irr = 0;
+
+    if (netDisbursed > 0 && tenureMonths > 0) {
+      // Monthly IRR solver (bisection)
+      irr = _monthlyIrr(
+        netDisbursed: netDisbursed.toDouble(),
+        emiMinor: emiMinor.toDouble(),
+        tenureMonths: tenureMonths,
+        totalUpfrontCharges: totalUpfrontCharges.toDouble(),
+      );
+
+      // APR = (1 + monthly_irr)^12 - 1
+      apr = math.pow(1 + irr, 12) - 1;
+    }
+
+    final nominalApr = irr * 12;
+
+    return LoanCostSummary(
+      principalMinor: principalMinor,
+      upfrontChargesMinor: totalUpfrontCharges,
+      totalEmiMinor: totalEmi,
+      totalInterestMinor: totalInterest,
+      totalCostOfCreditMinor: totalCostOfCredit,
+      netDisbursedMinor: netDisbursed,
+      aprPct: apr * 100,
+      irrPct: irr * 100,
+      nominalAprPct: nominalApr * 100,
+    );
+  }
+
+  /// Solves for the monthly IRR that makes NPV = 0.
+  ///
+  /// Cash flow: -net_disbursed at t=0, then +emi each month for tenure_months.
+  /// Uses bisection on the monthly rate.
+  static double _monthlyIrr({
+    required double netDisbursed,
+    required double emiMinor,
+    required int tenureMonths,
+    required double totalUpfrontCharges,
+  }) {
+    if (netDisbursed <= 0 || emiMinor <= 0 || tenureMonths <= 0) return 0;
+
+    // Check if even zero rate works
+    if (emiMinor * tenureMonths <= netDisbursed) return 0;
+
+    var lo = 0.0;
+    var hi = 0.5; // 50% monthly = huge, should be enough
+
+    // NPV function: -netDisbursed + Σ(emi / (1+r)^t)
+    double npv(double r) {
+      if (r <= 0) return emiMinor * tenureMonths - netDisbursed;
+      double sum = 0;
+      double factor = 1 + r;
+      double denom = factor;
+      for (int t = 1; t <= tenureMonths; t++) {
+        sum += emiMinor / denom;
+        denom *= factor;
+      }
+      return sum - netDisbursed;
+    }
+
+    // Bisection
+    for (int i = 0; i < 80; i++) {
+      final mid = (lo + hi) / 2;
+      if (npv(mid) > 0) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return (lo + hi) / 2;
+  }
+
+  /// Computes the equivalent APR for a flat-rate loan including upfront charges.
+  /// Returns the IRR-based APR.
+  static double flatLoanApr({
+    required int principalMinor,
+    required double annualRatePct,
+    required int tenureMonths,
+    required int upfrontChargesMinor,
+    required int upfrontGstMinor,
+  }) {
+    final emi = emiMinor(
+      principalMinor: principalMinor,
+      annualRatePct: annualRatePct,
+      kind: RateKind.flat,
+      tenureMonths: tenureMonths,
+    );
+    return costSummary(
+      principalMinor: principalMinor,
+      annualRatePct: annualRatePct,
+      kind: RateKind.flat,
+      tenureMonths: tenureMonths,
+      emiMinor: emi,
+      upfrontChargesMinor: upfrontChargesMinor,
+      upfrontGstMinor: upfrontGstMinor,
+    ).aprPct;
+  }
 
   /// The [day] of the given month, clamped to the month length. Handles
   /// month-end anchors (31 → 28/29/30) and odd-day starts.

@@ -48,6 +48,26 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
   late final TextEditingController _tenureCtrl = TextEditingController(
     text: widget.editing == null ? '' : '${widget.editing!.tenureMonths}',
   );
+  late final TextEditingController _upfrontChargesCtrl = TextEditingController(
+    text: widget.editing == null || widget.editing!.upfrontChargesMinor == 0
+        ? ''
+        : (widget.editing!.upfrontChargesMinor ~/ 100).toString(),
+  );
+  late final TextEditingController _upfrontGstCtrl = TextEditingController(
+    text: widget.editing == null || widget.editing!.upfrontGstMinor == 0
+        ? ''
+        : (widget.editing!.upfrontGstMinor ~/ 100).toString(),
+  );
+  late final TextEditingController _foreclosurePctCtrl = TextEditingController(
+    text: widget.editing == null || widget.editing!.foreclosureChargesPct == 0
+        ? ''
+        : widget.editing!.foreclosureChargesPct.toStringAsFixed(1),
+  );
+  late final TextEditingController _minPrepayCtrl = TextEditingController(
+    text: widget.editing == null || widget.editing!.minPrepayMinor == 0
+        ? ''
+        : (widget.editing!.minPrepayMinor ~/ 100).toString(),
+  );
   late LoanType _type = widget.editing?.type ?? LoanType.personal;
   late RateKind _rateKind = widget.editing?.rateKind ?? RateKind.reducing;
   late int _dueDay = widget.editing?.dueDay ?? 5;
@@ -55,6 +75,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
   late DateTime _startDate = widget.editing == null
       ? DateTime.now()
       : AppDate.parseKey(widget.editing!.startDate);
+  bool _chargesExpanded = false;
   String? _error;
 
   static String _fmtRate(double pct) => pct == pct.roundToDouble()
@@ -124,6 +145,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     final principal = Money.parse(_principalCtrl.text);
     final rate = double.tryParse(_rateCtrl.text.replaceAll(',', '.'));
     final tenure = int.tryParse(_tenureCtrl.text);
+    final upfrontCharges = Money.parse(_upfrontChargesCtrl.text);
+    final upfrontGst = Money.parse(_upfrontGstCtrl.text);
+    final foreclosurePct = double.tryParse(_foreclosurePctCtrl.text.replaceAll(',', '.')) ?? 0;
+    final minPrepay = Money.parse(_minPrepayCtrl.text);
+    
     if (name.isEmpty) {
       setState(() => _error = 'Give the loan a name');
       return;
@@ -166,6 +192,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
         dueDay: _dueDay,
         accountId: _accountId,
         isDemo: false,
+        upfrontChargesMinor: upfrontCharges,
+        upfrontGstMinor: upfrontGst,
+        foreclosureChargesPct: foreclosurePct,
+        minPrepayMinor: minPrepay,
       );
     } else {
       await repo.updateLoan(
@@ -179,6 +209,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
         startDate: _startDate,
         dueDay: _dueDay,
         accountId: _accountId,
+        upfrontChargesMinor: upfrontCharges,
+        upfrontGstMinor: upfrontGst,
+        foreclosureChargesPct: foreclosurePct,
+        minPrepayMinor: minPrepay,
       );
     }
     if (mounted) {
@@ -480,6 +514,95 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               ),
             ),
             const SizedBox(height: 10),
+
+            /// Live Cost Summary with APR/IRR
+            if (emi != null) _CostSummaryPreview(
+              principalMinor: Money.parse(_principalCtrl.text),
+              annualRatePct: double.tryParse(_rateCtrl.text.replaceAll(',', '.')) ?? 0,
+              rateKind: _rateKind,
+              tenureMonths: int.tryParse(_tenureCtrl.text) ?? 0,
+              emiMinor: emi,
+              upfrontChargesMinor: Money.parse(_upfrontChargesCtrl.text),
+              upfrontGstMinor: Money.parse(_upfrontGstCtrl.text),
+            ),
+            const SizedBox(height: 10),
+
+            /// Collapsible Charges & Fees section
+            ExpansionTile(
+              initiallyExpanded: _chargesExpanded,
+              onExpansionChanged: (v) => setState(() => _chargesExpanded = v),
+              title: Text('Charges & fees',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      )),
+              childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              children: [
+                TextField(
+                  controller: _upfrontChargesCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Processing fee + insurance (upfront)',
+                    prefixText: '₹ ',
+                    border: OutlineInputBorder(),
+                    helperText: 'Paid at disbursement (not in EMI)',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _upfrontGstCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'GST on charges',
+                    prefixText: '₹ ',
+                    border: OutlineInputBorder(),
+                    helperText: 'e.g. 18% of processing fee',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _foreclosurePctCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Foreclosure / prepayment charge',
+                    suffixText: '%',
+                    border: OutlineInputBorder(),
+                    helperText: 'Charged on prepaid amount (if below min)',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _minPrepayCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Minimum prepayment amount',
+                    prefixText: '₹ ',
+                    border: OutlineInputBorder(),
+                    helperText: 'No charges if prepayment ≥ this amount',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -499,6 +622,144 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Live cost summary preview with APR/IRR.
+class _CostSummaryPreview extends ConsumerWidget {
+  final int principalMinor;
+  final double annualRatePct;
+  final RateKind rateKind;
+  final int tenureMonths;
+  final int emiMinor;
+  final int upfrontChargesMinor;
+  final int upfrontGstMinor;
+
+  const _CostSummaryPreview({
+    required this.principalMinor,
+    required this.annualRatePct,
+    required this.rateKind,
+    required this.tenureMonths,
+    required this.emiMinor,
+    required this.upfrontChargesMinor,
+    required this.upfrontGstMinor,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final summary = LoanMath.costSummary(
+      principalMinor: principalMinor,
+      annualRatePct: annualRatePct,
+      kind: rateKind,
+      tenureMonths: tenureMonths,
+      emiMinor: emiMinor,
+      upfrontChargesMinor: upfrontChargesMinor,
+      upfrontGstMinor: upfrontGstMinor,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer.withAlpha(80),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outline.withAlpha(60)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cost Summary',
+              style: TextStyle(
+                  color: scheme.onSecondaryContainer,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          _PreviewRow(
+            label: 'Principal',
+            value: Money.inr(summary.principalMinor),
+          ),
+          _PreviewRow(
+            label: 'Upfront charges (incl. GST)',
+            value: Money.inr(summary.upfrontChargesMinor),
+            valueColor: scheme.error,
+          ),
+          _PreviewRow(
+            label: 'Net disbursed',
+            value: Money.inr(summary.netDisbursedMinor),
+            valueWeight: FontWeight.w700,
+          ),
+          const Divider(height: 16),
+          _PreviewRow(
+            label: 'Total EMI payments',
+            value: Money.inr(summary.totalEmiMinor),
+          ),
+          _PreviewRow(
+            label: 'Total interest',
+            value: Money.inr(summary.totalInterestMinor),
+          ),
+          _PreviewRow(
+            label: 'Total cost of credit',
+            value: Money.inr(summary.totalCostOfCreditMinor),
+            valueWeight: FontWeight.w700,
+            valueColor: scheme.error,
+          ),
+          const Divider(height: 16),
+          _PreviewRow(
+            label: 'APR (incl. charges)',
+            value: '${summary.aprPct.toStringAsFixed(2)}%',
+            valueWeight: FontWeight.w700,
+            valueColor: scheme.primary,
+          ),
+          _PreviewRow(
+            label: 'IRR (annualised)',
+            value: '${summary.irrPct.toStringAsFixed(2)}%',
+          ),
+          if (summary.nominalAprPct > 0)
+            _PreviewRow(
+              label: 'Nominal APR (×12)',
+              value: '${summary.nominalAprPct.toStringAsFixed(2)}%',
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final FontWeight? valueWeight;
+  final Color? valueColor;
+
+  const _PreviewRow({
+    required this.label,
+    required this.value,
+    this.valueWeight,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: TextStyle(
+                  color: scheme.onSecondaryContainer.withAlpha(180),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500)),
+          Text(value,
+              style: TextStyle(
+                  color: valueColor ?? scheme.onSecondaryContainer,
+                  fontSize: 11.5,
+                  fontWeight: valueWeight ?? FontWeight.w600)),
+        ],
       ),
     );
   }

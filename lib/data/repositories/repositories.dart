@@ -315,6 +315,10 @@ class LoanRepository {
     int? accountId,
     String? notes,
     bool isDemo = false,
+    int upfrontChargesMinor = 0,
+    int upfrontGstMinor = 0,
+    double foreclosureChargesPct = 0,
+    int minPrepayMinor = 0,
   }) async {
     final emi = LoanMath.emiMinor(
       principalMinor: principalMinor,
@@ -335,6 +339,10 @@ class LoanRepository {
           accountId: Value(accountId),
           notes: Value(notes),
           isDemo: Value(isDemo),
+          upfrontChargesMinor: Value(upfrontChargesMinor),
+          upfrontGstMinor: Value(upfrontGstMinor),
+          foreclosureChargesPct: Value(foreclosureChargesPct),
+          minPrepayMinor: Value(minPrepayMinor),
           createdAt: DateTime.now().millisecondsSinceEpoch,
         ));
     final loan = await loanById(id);
@@ -358,6 +366,10 @@ class LoanRepository {
     required int dueDay,
     int? accountId,
     String? notes,
+    int? upfrontChargesMinor,
+    int? upfrontGstMinor,
+    double? foreclosureChargesPct,
+    int? minPrepayMinor,
   }) async {
     final rows = await installmentsOnce(loan.id);
     final unpaid = [
@@ -387,6 +399,18 @@ class LoanRepository {
         dueDay: Value(dueDay),
         accountId: Value(accountId),
         notes: Value(notes),
+        upfrontChargesMinor: upfrontChargesMinor != null
+            ? Value(upfrontChargesMinor)
+            : const Value.absent(),
+        upfrontGstMinor: upfrontGstMinor != null
+            ? Value(upfrontGstMinor)
+            : const Value.absent(),
+        foreclosureChargesPct: foreclosureChargesPct != null
+            ? Value(foreclosureChargesPct)
+            : const Value.absent(),
+        minPrepayMinor: minPrepayMinor != null
+            ? Value(minPrepayMinor)
+            : const Value.absent(),
       ),
     );
     if (unpaid.isEmpty) return emi; // nothing to regenerate
@@ -960,6 +984,8 @@ class CardRepository {
     required int statementDay,
     required int dueDay,
     required int accountId,
+    int annualFeeMinor = 0,
+    String? feeRenewalDate,
     bool isDemo = false,
     DateTime? createdAt,
   }) {
@@ -971,6 +997,8 @@ class CardRepository {
           statementDay: statementDay.clamp(1, 28),
           dueDay: dueDay.clamp(1, 28),
           accountId: accountId,
+          annualFeeMinor: Value(annualFeeMinor),
+          feeRenewalDate: feeRenewalDate != null ? Value(feeRenewalDate) : const Value.absent(),
           isDemo: Value(isDemo),
           createdAt: (createdAt ?? DateTime.now()).millisecondsSinceEpoch,
         ));
@@ -985,6 +1013,8 @@ class CardRepository {
     required int statementDay,
     required int dueDay,
     required int accountId,
+    int annualFeeMinor = 0,
+    String? feeRenewalDate,
   }) async {
     await (db.update(db.creditCards)..where((c) => c.id.equals(card.id)))
         .write(CreditCardsCompanion(
@@ -995,6 +1025,8 @@ class CardRepository {
       statementDay: Value(statementDay.clamp(1, 28)),
       dueDay: Value(dueDay.clamp(1, 28)),
       accountId: Value(accountId),
+      annualFeeMinor: Value(annualFeeMinor),
+      feeRenewalDate: feeRenewalDate != null ? Value(feeRenewalDate) : const Value.absent(),
     ));
     // A cycle-scheme change invalidates existing statements (their windows
     // and due dates were derived from the old days) — drop them and let
@@ -1032,6 +1064,8 @@ class CardRepository {
             statementDay: card.statementDay,
             dueDay: card.dueDay,
             accountId: card.accountId,
+            annualFeeMinor: Value(card.annualFeeMinor),
+            feeRenewalDate: card.feeRenewalDate != null ? Value(card.feeRenewalDate!) : const Value.absent(),
             colorValue: Value(card.colorValue),
             notes: Value(card.notes),
             isDemo: Value(card.isDemo),

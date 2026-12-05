@@ -12,12 +12,12 @@ import '../../data/db/app_database.dart' show Reminder;
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
+import '../assets/assets_screen.dart';
 import '../budgets/budgets_screen.dart';
 import '../home/home_providers.dart';
 import '../home/home_screen.dart';
 import '../home_widget/home_widget_providers.dart';
 import '../home_widget/home_widget_service.dart';
-import '../gold/gold_screen.dart';
 import '../loans/loans_cards_screen.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import '../reminders/reminder_notifications.dart';
@@ -56,9 +56,9 @@ List<NavigationDestination> appNavDestinations(AppStrings s) => [
         label: s.navLoans,
       ),
       NavigationDestination(
-        icon: const Icon(Icons.diamond_outlined),
-        selectedIcon: const Icon(Icons.diamond_rounded),
-        label: s.navGold,
+        icon: const Icon(Icons.account_balance_wallet_outlined),
+        selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
+        label: s.navAssets,
       ),
       NavigationDestination(
         icon: const Icon(Icons.insights_outlined),
@@ -86,7 +86,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     TransactionsScreen(),
     BudgetsScreen(),
     LoansCardsScreen(),
-    GoldScreen(),
+    AssetsScreen(),
     ReportsScreen(),
   ];
 

@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +109,13 @@ class AppDatabase extends _$AppDatabase {
       if (from < 10) {
         // Bug-fix round 2 — loan prepayment audit trail.
         await m.createTable(loanPrepayments);
+      }
+      if (from < 11) {
+        // Item 1 — Loan Charges: upfront fees, foreclosure %, min prepay.
+        await m.addColumn(loans, loans.upfrontChargesMinor);
+        await m.addColumn(loans, loans.upfrontGstMinor);
+        await m.addColumn(loans, loans.foreclosureChargesPct);
+        await m.addColumn(loans, loans.minPrepayMinor);
       }
     },
     beforeOpen: (_) async {

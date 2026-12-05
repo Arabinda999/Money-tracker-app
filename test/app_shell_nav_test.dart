@@ -56,7 +56,7 @@ void main() {
         'History',
         'Budgets',
         'Loans',
-        'Gold',
+        'Assets',
         'Reports',
       ]) {
         final finder = find.text(label);

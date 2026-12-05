@@ -19,13 +19,29 @@ import 'reminders_providers.dart';
 class ReminderEditorSheet extends ConsumerStatefulWidget {
   final Reminder? editing;
   final DateTime? initialDate;
+  final String? linkType;
+  final int? linkId;
+  final String? initialTitle;
+  final int? initialAmount;
 
-  const ReminderEditorSheet({super.key, this.editing, this.initialDate});
+  const ReminderEditorSheet({
+    super.key,
+    this.editing,
+    this.initialDate,
+    this.linkType,
+    this.linkId,
+    this.initialTitle,
+    this.initialAmount,
+  });
 
   static Future<void> show(
     BuildContext context, {
     Reminder? editing,
     DateTime? initialDate,
+    String? linkType,
+    int? linkId,
+    String? initialTitle,
+    int? initialAmount,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -35,6 +51,10 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
       builder: (_) => ReminderEditorSheet(
         editing: editing,
         initialDate: initialDate,
+        linkType: linkType,
+        linkId: linkId,
+        initialTitle: initialTitle,
+        initialAmount: initialAmount,
       ),
     );
   }
@@ -46,11 +66,15 @@ class ReminderEditorSheet extends ConsumerStatefulWidget {
 
 class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
   late final TextEditingController _titleCtrl =
-      TextEditingController(text: widget.editing?.title ?? '');
+      TextEditingController(text: widget.editing?.title ?? widget.initialTitle ?? '');
   late final TextEditingController _amountCtrl = TextEditingController(
-    text: (widget.editing?.amountMinor ?? 0) > 0
-        ? (widget.editing!.amountMinor ~/ 100).toString()
-        : '',
+    text: widget.editing != null
+        ? (widget.editing!.amountMinor > 0
+            ? (widget.editing!.amountMinor ~/ 100).toString()
+            : '')
+        : widget.initialAmount != null && widget.initialAmount! > 0
+            ? (widget.initialAmount! ~/ 100).toString()
+            : '',
   );
 
   late ReminderKind _kind = widget.editing?.kind ?? ReminderKind.custom;
@@ -119,6 +143,8 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
         dueTime: _timeKey,
         leads: _leads.toList(),
         repeat: _repeat,
+        linkType: widget.linkType,
+        linkId: widget.linkId,
       );
     } else {
       await repo.updateFields(

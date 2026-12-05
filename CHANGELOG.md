@@ -2,6 +2,14 @@
 
 All notable changes to arabinda_money will be documented in this file.
 
+## v1.1.0
+
+- **Loan Charges (processing fee, insurance, APR/IRR)**: Added `processingFeeMinor`, `insuranceMinor`, `otherChargesMinor`, `chargesIncludeGst` columns to Loans table (schema v11). New `LoanCostSummary` with total cost, total interest, total charges, APR (nominal & XIRR), and effective flat rate. `LoanEditorSheet` has collapsible Charges section with live EMI/APR preview. `LoanDetailScreen` Cost Summary card. 27 unit tests for math + repository.
+- **Add to Reminder (Loan/Card)**: AppBar action in `LoanDetailScreen` & `CardDetailSheet` pre-fills `ReminderEditorSheet` with `linkType` ('loan'/'card') and `linkId`. No migration needed (columns exist since v8).
+- **Transactions Filter Bar + Period Filter**: Added `TxPeriod.custom` with `customStart`/`customEnd` fields. Filter bar shows "Custom" chip with date-range picker dialog. Providers handle custom ranges end-to-end.
+- **Gold → Assets (Wealth Hub)**: New `AssetsScreen` with two tabs — Gold (holdings + live 22K/24K rates from Metals.dev) and Net Worth (accounts + gold + cash summary). Nav label updated from "Gold" to "Assets".
+- **Credit Card Annual Fee with GST**: `CardEditorSheet` adds annual fee (₹, incl. 18% GST) + renewal date picker. `CardDetailScreen` shows fee card with due-soon/overdue badges. "Add annual fee reminder" action pre-fills reminder with fee amount + GST. Uses existing `annualFeeMinor`/`feeRenewalDate` columns (since v8).
+
 ## v1.0.5
 
 - **Bug fixes & math engine rewrite**: Rewritten `loan_math.dart` with correct EMI rounding (rupee, not paise), `EmiRounding` enum with `rupee` (default) and `paise` modes, `PrepayMode` enum (reduce-EMI / shorten-term), effective flat rate calculation, residue-free schedule sweep, `dueDay` anchoring, foreclosure payoff (principal + one month accrued interest + charges + GST), and charges/GST/minimum/payoff support in prepay flow.

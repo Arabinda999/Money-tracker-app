@@ -405,4 +405,114 @@ void main() {
       expect(p.newOutstandingMinor, base.balance);
     });
   });
+
+  group('APR / IRR / Cost Summary', () {
+    test('reducing loan with no charges: APR ≈ nominal rate (with EMI rounding)', () {
+      // EMI is rounded to ₹8,885 (888500 paise) vs exact ₹8,884.88
+      // This makes the effective APR slightly higher than the nominal 12%
+      final summary = LoanMath.costSummary(
+        principalMinor: 10000000, // ₹1,00,000
+        annualRatePct: 12.0,
+        kind: RateKind.reducing,
+        tenureMonths: 12,
+        emiMinor: 888500,
+        upfrontChargesMinor: 0,
+        upfrontGstMinor: 0,
+      );
+      // With EMI rounded up, monthly IRR ~1.0002%, APR ~12.68% (0.68% higher due to rounding)
+      expect(summary.aprPct, closeTo(12.68, 0.1));
+      expect(summary.irrPct, closeTo(1.0002, 0.001)); // monthly IRR ~1.0002%
+      expect(summary.nominalAprPct, closeTo(12.0, 0.1)); // monthly * 12
+      expect(summary.totalCostOfCreditMinor, summary.totalInterestMinor);
+      expect(summary.upfrontChargesMinor, 0);
+      expect(summary.netDisbursedMinor, summary.principalMinor);
+    });
+
+    test('reducing loan with upfront charges: APR > nominal rate', () {
+      final summary = LoanMath.costSummary(
+        principalMinor: 10000000, // ₹1,00,000
+        annualRatePct: 12.0,
+        kind: RateKind.reducing,
+        tenureMonths: 12,
+        emiMinor: 888500,
+        upfrontChargesMinor: 200000, // ₹2,000 processing fee
+        upfrontGstMinor: 36000, // ₹360 GST (18%)
+      );
+      // With charges, APR should be higher than the no-charges APR (~12.68%)
+      expect(summary.aprPct, greaterThan(12.68));
+      // Monthly IRR should be > 1.0002%
+      expect(summary.irrPct, greaterThan(1.0002));
+      expect(summary.upfrontChargesMinor, 236000);
+      expect(summary.netDisbursedMinor, 10000000 - 236000);
+      expect(summary.totalCostOfCreditMinor, summary.upfrontChargesMinor + summary.totalInterestMinor);
+    });
+
+    test('flat loan with charges: APR computed via IRR', () {
+      final emi = LoanMath.emiMinor(
+        principalMinor: 20000000, // ₹2,00,000
+        annualRatePct: 13.5,
+        kind: RateKind.flat,
+        tenureMonths: 24,
+      );
+      final summary = LoanMath.costSummary(
+        principalMinor: 20000000,
+        annualRatePct: 13.5,
+        kind: RateKind.flat,
+        tenureMonths: 24,
+        emiMinor: emi,
+        upfrontChargesMinor: 300000, // ₹3,000
+        upfrontGstMinor: 54000, // ₹540 GST (18%)
+      );
+      // Flat 13.5% → ~24-25% effective reducing, plus charges should push APR higher
+      expect(summary.aprPct, greaterThan(25.0));
+      expect(summary.irrPct, greaterThan(25.0 / 12)); // monthly IRR
+      expect(summary.totalInterestMinor, LoanMath.flatInterestMinor(
+        principalMinor: 20000000, annualRatePct: 13.5, tenureMonths: 24));
+    });
+
+    test('zero charges: net disbursed equals principal', () {
+      final summary = LoanMath.costSummary(
+        principalMinor: 5000000,
+        annualRatePct: 10.0,
+        kind: RateKind.reducing,
+        tenureMonths: 60,
+        emiMinor: 1062300, // approx EMI
+        upfrontChargesMinor: 0,
+        upfrontGstMinor: 0,
+      );
+      expect(summary.netDisbursedMinor, summary.principalMinor);
+      expect(summary.upfrontChargesMinor, 0);
+      expect(summary.totalCostOfCreditMinor, summary.totalInterestMinor);
+    });
+
+    test('charges-only loan (0% interest): APR = charges effect', () {
+      final summary = LoanMath.costSummary(
+        principalMinor: 1000000, // ₹10,000
+        annualRatePct: 0.0,
+        kind: RateKind.reducing,
+        tenureMonths: 12,
+        emiMinor: 83334, // ₹10,000 / 12 ≈ 833.33
+        upfrontChargesMinor: 10000, // ₹100
+        upfrontGstMinor: 1800, // ₹18 GST
+      );
+      expect(summary.totalInterestMinor, 0);
+      expect(summary.upfrontChargesMinor, 11800);
+      expect(summary.totalCostOfCreditMinor, 11800);
+      // With 0% interest but charges, APR should be positive
+      expect(summary.aprPct, greaterThan(0));
+    });
+
+    test('PrepayPreview includes APR/IRR when applicable', () {
+      final p = LoanMath.prepay(
+        balanceMinor: 10000000,
+        annualRatePct: 12.0,
+        kind: RateKind.reducing,
+        emiMinor: 888500,
+        firstDue: DateTime(2026, 12, 5),
+        extraMinor: 2000000,
+      );
+      expect(p.aprPct, isNull); // prepay preview doesn't compute APR by default
+      expect(p.irrPct, isNull);
+    });
+  });
 }
