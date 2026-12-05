@@ -166,16 +166,26 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
-    expect(find.text('Review SMS entry'), findsOneWidget);
-    expect(
-      find.text('From SMS · check the details before saving'),
-      findsOneWidget,
-    );
+    // Category step (prefilled amount > 0 skips amount step)
+    expect(find.text('Category'), findsOneWidget);
     expect(find.text('swiggy@ybl'), findsWidgets);
 
-    // Picking a category with an amount already entered saves immediately.
+    // Tap Food category -> auto-advances to Account step
     await tester.tap(find.text('Food'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    // Account step - tap Cash account -> auto-advances to Note step
+    await tester.tap(find.text('Cash'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    // Note step - tap Continue -> advances to Review step
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    // Review step - tap Save
+    await tester.tap(find.byKey(const ValueKey('save-button')));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     final txs = await db.select(db.transactions).get();
     expect(txs, hasLength(1));

@@ -578,6 +578,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
           Expanded(
             flex: _currentStep > 0 ? 2 : 3,
             child: FilledButton(
+              key: const ValueKey('save-button'),
               onPressed: isLastStep ? (canSave ? _save : null) : (canContinue ? _nextStep : null),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
