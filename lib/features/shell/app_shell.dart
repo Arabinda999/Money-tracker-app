@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +29,43 @@ import '../sms_capture/sms_capture_providers.dart';
 import '../transactions/transactions_screen.dart';
 import '../voice_entry/voice_entry_sheet.dart';
 import 'shell_providers.dart';
+
+/// Bottom-nav destinations shared by [AppShell] and its layout regression
+/// test. Six destinations must fit on a 360 dp phone without wrapping, so the
+/// labels are kept short and the theme uses a compact label style.
+@visibleForTesting
+List<NavigationDestination> appNavDestinations(AppStrings s) => [
+      NavigationDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_rounded),
+        label: s.navHome,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.receipt_long_outlined),
+        selectedIcon: const Icon(Icons.receipt_long_rounded),
+        label: s.navTransactions,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.donut_large_outlined),
+        selectedIcon: const Icon(Icons.donut_large_rounded),
+        label: s.navBudgets,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.account_balance_outlined),
+        selectedIcon: const Icon(Icons.account_balance_rounded),
+        label: s.navLoans,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.diamond_outlined),
+        selectedIcon: const Icon(Icons.diamond_rounded),
+        label: s.navGold,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.insights_outlined),
+        selectedIcon: const Icon(Icons.insights_rounded),
+        label: s.navReports,
+      ),
+    ];
 
 /// Bottom navigation: Home, Transactions, Budgets, Loans & Cards, Gold, Reports.
 /// Settings lives behind the profile avatar on Home.
@@ -274,44 +312,136 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppBottomNav(
         selectedIndex: index,
-        onDestinationSelected: (i) {
+        destinations: appNavDestinations(s),
+        onSelected: (i) {
           HapticFeedback.selectionClick();
           ref.read(tabIndexProvider.notifier).goTo(i);
         },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: s.navHome,
+      ),
+    );
+  }
+}
+
+/// Bottom navigation bar.
+///
+/// Material's [NavigationBar] renders each label with no `maxLines`, so on a
+/// narrow phone with large text a long word wraps onto a second line and the
+/// bar grows. This bar pins every label to one line and scales it down with a
+/// [FittedBox] instead, which is what Bug 2 asks for.
+class AppBottomNav extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<NavigationDestination> destinations;
+
+  const AppBottomNav({
+    super.key,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.destinations,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainer,
+      child: SafeArea(
+        top: false,
+        child: Semantics(
+          role: SemanticsRole.tabBar,
+          explicitChildNodes: true,
+          container: true,
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  Expanded(
+                    child: _AppNavItem(
+                      destination: destinations[i],
+                      selected: i == selectedIndex,
+                      onTap: () => onSelected(i),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
-            selectedIcon: const Icon(Icons.receipt_long_rounded),
-            label: s.navTransactions,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.donut_large_outlined),
-            selectedIcon: const Icon(Icons.donut_large_rounded),
-            label: s.navBudgets,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.account_balance_outlined),
-            selectedIcon: const Icon(Icons.account_balance_rounded),
-            label: s.navLoans,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.diamond_outlined),
-            selectedIcon: const Icon(Icons.diamond_rounded),
-            label: s.navGold,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded),
-            label: s.navReports,
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AppNavItem extends StatelessWidget {
+  final NavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _AppNavItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final color =
+        selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+    final icon = selected
+        ? (destination.selectedIcon ?? destination.icon)
+        : destination.icon;
+
+    return Semantics(
+      role: SemanticsRole.tab,
+      selected: selected,
+      button: true,
+      label: destination.label,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: reduceMotion ? Duration.zero : AppMotion.standard,
+              curve: AppMotion.standardCurve,
+              width: 56,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? scheme.secondaryContainer : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: IconTheme(
+                data: IconThemeData(color: color, size: 24),
+                child: icon,
+              ),
+            ),
+            const SizedBox(height: 3),
+            // One line, always: long labels shrink rather than wrap.
+            SizedBox(
+              height: 14,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: color,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -165,7 +165,7 @@ const _english = <String, String>{
   'appName': 'Arabinda Money',
   'quickAddTooltip': 'Quick add (3 taps, long-press for voice)',
   'navHome': 'Home',
-  'navTransactions': 'Transactions',
+  'navTransactions': 'History',
   'navBudgets': 'Budgets',
   'navLoans': 'Loans',
   'navGold': 'Gold',
@@ -252,7 +252,7 @@ const _english = <String, String>{
 const _hindi = <String, String>{
   'quickAddTooltip': 'तुरंत जोड़ें (3 टैप, देर तक दबाएँ आवाज़ के लिए)',
   'navHome': 'होम',
-  'navTransactions': 'लेन-देन',
+  'navTransactions': 'लेनदेन',
   'navBudgets': 'बजट',
   'navLoans': 'लोन',
   'navGold': 'सोना',
