@@ -2735,6 +2735,53 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _upfrontChargesMinorMeta =
+      const VerificationMeta('upfrontChargesMinor');
+  @override
+  late final GeneratedColumn<int> upfrontChargesMinor = GeneratedColumn<int>(
+    'upfront_charges_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _upfrontGstMinorMeta = const VerificationMeta(
+    'upfrontGstMinor',
+  );
+  @override
+  late final GeneratedColumn<int> upfrontGstMinor = GeneratedColumn<int>(
+    'upfront_gst_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _foreclosureChargesPctMeta =
+      const VerificationMeta('foreclosureChargesPct');
+  @override
+  late final GeneratedColumn<double> foreclosureChargesPct =
+      GeneratedColumn<double>(
+        'foreclosure_charges_pct',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _minPrepayMinorMeta = const VerificationMeta(
+    'minPrepayMinor',
+  );
+  @override
+  late final GeneratedColumn<int> minPrepayMinor = GeneratedColumn<int>(
+    'min_prepay_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
   @override
   late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
@@ -2774,6 +2821,10 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
     accountId,
     status,
     notes,
+    upfrontChargesMinor,
+    upfrontGstMinor,
+    foreclosureChargesPct,
+    minPrepayMinor,
     isDemo,
     createdAt,
   ];
@@ -2863,6 +2914,42 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('upfront_charges_minor')) {
+      context.handle(
+        _upfrontChargesMinorMeta,
+        upfrontChargesMinor.isAcceptableOrUnknown(
+          data['upfront_charges_minor']!,
+          _upfrontChargesMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upfront_gst_minor')) {
+      context.handle(
+        _upfrontGstMinorMeta,
+        upfrontGstMinor.isAcceptableOrUnknown(
+          data['upfront_gst_minor']!,
+          _upfrontGstMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('foreclosure_charges_pct')) {
+      context.handle(
+        _foreclosureChargesPctMeta,
+        foreclosureChargesPct.isAcceptableOrUnknown(
+          data['foreclosure_charges_pct']!,
+          _foreclosureChargesPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_prepay_minor')) {
+      context.handle(
+        _minPrepayMinorMeta,
+        minPrepayMinor.isAcceptableOrUnknown(
+          data['min_prepay_minor']!,
+          _minPrepayMinorMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_demo')) {
       context.handle(
         _isDemoMeta,
@@ -2944,6 +3031,22 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      upfrontChargesMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}upfront_charges_minor'],
+      )!,
+      upfrontGstMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}upfront_gst_minor'],
+      )!,
+      foreclosureChargesPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}foreclosure_charges_pct'],
+      )!,
+      minPrepayMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_prepay_minor'],
+      )!,
       isDemo: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_demo'],
@@ -2983,6 +3086,18 @@ class Loan extends DataClass implements Insertable<Loan> {
   final LoanStatus status;
   final String? notes;
 
+  /// Upfront charges (processing fee, insurance, etc.) paid at disbursement.
+  final int upfrontChargesMinor;
+
+  /// GST on upfront charges.
+  final int upfrontGstMinor;
+
+  /// Foreclosure / prepayment charge as a percentage of the prepaid amount.
+  final double foreclosureChargesPct;
+
+  /// Minimum prepayment amount (in minor units) below which charges apply.
+  final int minPrepayMinor;
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   final bool isDemo;
   final int createdAt;
@@ -3000,6 +3115,10 @@ class Loan extends DataClass implements Insertable<Loan> {
     this.accountId,
     required this.status,
     this.notes,
+    required this.upfrontChargesMinor,
+    required this.upfrontGstMinor,
+    required this.foreclosureChargesPct,
+    required this.minPrepayMinor,
     required this.isDemo,
     required this.createdAt,
   });
@@ -3031,6 +3150,10 @@ class Loan extends DataClass implements Insertable<Loan> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    map['upfront_charges_minor'] = Variable<int>(upfrontChargesMinor);
+    map['upfront_gst_minor'] = Variable<int>(upfrontGstMinor);
+    map['foreclosure_charges_pct'] = Variable<double>(foreclosureChargesPct);
+    map['min_prepay_minor'] = Variable<int>(minPrepayMinor);
     map['is_demo'] = Variable<bool>(isDemo);
     map['created_at'] = Variable<int>(createdAt);
     return map;
@@ -3055,6 +3178,10 @@ class Loan extends DataClass implements Insertable<Loan> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      upfrontChargesMinor: Value(upfrontChargesMinor),
+      upfrontGstMinor: Value(upfrontGstMinor),
+      foreclosureChargesPct: Value(foreclosureChargesPct),
+      minPrepayMinor: Value(minPrepayMinor),
       isDemo: Value(isDemo),
       createdAt: Value(createdAt),
     );
@@ -3085,6 +3212,14 @@ class Loan extends DataClass implements Insertable<Loan> {
         serializer.fromJson<int>(json['status']),
       ),
       notes: serializer.fromJson<String?>(json['notes']),
+      upfrontChargesMinor: serializer.fromJson<int>(
+        json['upfrontChargesMinor'],
+      ),
+      upfrontGstMinor: serializer.fromJson<int>(json['upfrontGstMinor']),
+      foreclosureChargesPct: serializer.fromJson<double>(
+        json['foreclosureChargesPct'],
+      ),
+      minPrepayMinor: serializer.fromJson<int>(json['minPrepayMinor']),
       isDemo: serializer.fromJson<bool>(json['isDemo']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
@@ -3110,6 +3245,10 @@ class Loan extends DataClass implements Insertable<Loan> {
         $LoansTable.$converterstatus.toJson(status),
       ),
       'notes': serializer.toJson<String?>(notes),
+      'upfrontChargesMinor': serializer.toJson<int>(upfrontChargesMinor),
+      'upfrontGstMinor': serializer.toJson<int>(upfrontGstMinor),
+      'foreclosureChargesPct': serializer.toJson<double>(foreclosureChargesPct),
+      'minPrepayMinor': serializer.toJson<int>(minPrepayMinor),
       'isDemo': serializer.toJson<bool>(isDemo),
       'createdAt': serializer.toJson<int>(createdAt),
     };
@@ -3129,6 +3268,10 @@ class Loan extends DataClass implements Insertable<Loan> {
     Value<int?> accountId = const Value.absent(),
     LoanStatus? status,
     Value<String?> notes = const Value.absent(),
+    int? upfrontChargesMinor,
+    int? upfrontGstMinor,
+    double? foreclosureChargesPct,
+    int? minPrepayMinor,
     bool? isDemo,
     int? createdAt,
   }) => Loan(
@@ -3145,6 +3288,10 @@ class Loan extends DataClass implements Insertable<Loan> {
     accountId: accountId.present ? accountId.value : this.accountId,
     status: status ?? this.status,
     notes: notes.present ? notes.value : this.notes,
+    upfrontChargesMinor: upfrontChargesMinor ?? this.upfrontChargesMinor,
+    upfrontGstMinor: upfrontGstMinor ?? this.upfrontGstMinor,
+    foreclosureChargesPct: foreclosureChargesPct ?? this.foreclosureChargesPct,
+    minPrepayMinor: minPrepayMinor ?? this.minPrepayMinor,
     isDemo: isDemo ?? this.isDemo,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -3169,6 +3316,18 @@ class Loan extends DataClass implements Insertable<Loan> {
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       status: data.status.present ? data.status.value : this.status,
       notes: data.notes.present ? data.notes.value : this.notes,
+      upfrontChargesMinor: data.upfrontChargesMinor.present
+          ? data.upfrontChargesMinor.value
+          : this.upfrontChargesMinor,
+      upfrontGstMinor: data.upfrontGstMinor.present
+          ? data.upfrontGstMinor.value
+          : this.upfrontGstMinor,
+      foreclosureChargesPct: data.foreclosureChargesPct.present
+          ? data.foreclosureChargesPct.value
+          : this.foreclosureChargesPct,
+      minPrepayMinor: data.minPrepayMinor.present
+          ? data.minPrepayMinor.value
+          : this.minPrepayMinor,
       isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -3190,6 +3349,10 @@ class Loan extends DataClass implements Insertable<Loan> {
           ..write('accountId: $accountId, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('upfrontChargesMinor: $upfrontChargesMinor, ')
+          ..write('upfrontGstMinor: $upfrontGstMinor, ')
+          ..write('foreclosureChargesPct: $foreclosureChargesPct, ')
+          ..write('minPrepayMinor: $minPrepayMinor, ')
           ..write('isDemo: $isDemo, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -3211,6 +3374,10 @@ class Loan extends DataClass implements Insertable<Loan> {
     accountId,
     status,
     notes,
+    upfrontChargesMinor,
+    upfrontGstMinor,
+    foreclosureChargesPct,
+    minPrepayMinor,
     isDemo,
     createdAt,
   );
@@ -3231,6 +3398,10 @@ class Loan extends DataClass implements Insertable<Loan> {
           other.accountId == this.accountId &&
           other.status == this.status &&
           other.notes == this.notes &&
+          other.upfrontChargesMinor == this.upfrontChargesMinor &&
+          other.upfrontGstMinor == this.upfrontGstMinor &&
+          other.foreclosureChargesPct == this.foreclosureChargesPct &&
+          other.minPrepayMinor == this.minPrepayMinor &&
           other.isDemo == this.isDemo &&
           other.createdAt == this.createdAt);
 }
@@ -3249,6 +3420,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
   final Value<int?> accountId;
   final Value<LoanStatus> status;
   final Value<String?> notes;
+  final Value<int> upfrontChargesMinor;
+  final Value<int> upfrontGstMinor;
+  final Value<double> foreclosureChargesPct;
+  final Value<int> minPrepayMinor;
   final Value<bool> isDemo;
   final Value<int> createdAt;
   const LoansCompanion({
@@ -3265,6 +3440,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     this.accountId = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.upfrontChargesMinor = const Value.absent(),
+    this.upfrontGstMinor = const Value.absent(),
+    this.foreclosureChargesPct = const Value.absent(),
+    this.minPrepayMinor = const Value.absent(),
     this.isDemo = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -3282,6 +3461,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     this.accountId = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.upfrontChargesMinor = const Value.absent(),
+    this.upfrontGstMinor = const Value.absent(),
+    this.foreclosureChargesPct = const Value.absent(),
+    this.minPrepayMinor = const Value.absent(),
     this.isDemo = const Value.absent(),
     required int createdAt,
   }) : name = Value(name),
@@ -3304,6 +3487,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     Expression<int>? accountId,
     Expression<int>? status,
     Expression<String>? notes,
+    Expression<int>? upfrontChargesMinor,
+    Expression<int>? upfrontGstMinor,
+    Expression<double>? foreclosureChargesPct,
+    Expression<int>? minPrepayMinor,
     Expression<bool>? isDemo,
     Expression<int>? createdAt,
   }) {
@@ -3321,6 +3508,12 @@ class LoansCompanion extends UpdateCompanion<Loan> {
       if (accountId != null) 'account_id': accountId,
       if (status != null) 'status': status,
       if (notes != null) 'notes': notes,
+      if (upfrontChargesMinor != null)
+        'upfront_charges_minor': upfrontChargesMinor,
+      if (upfrontGstMinor != null) 'upfront_gst_minor': upfrontGstMinor,
+      if (foreclosureChargesPct != null)
+        'foreclosure_charges_pct': foreclosureChargesPct,
+      if (minPrepayMinor != null) 'min_prepay_minor': minPrepayMinor,
       if (isDemo != null) 'is_demo': isDemo,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -3340,6 +3533,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     Value<int?>? accountId,
     Value<LoanStatus>? status,
     Value<String?>? notes,
+    Value<int>? upfrontChargesMinor,
+    Value<int>? upfrontGstMinor,
+    Value<double>? foreclosureChargesPct,
+    Value<int>? minPrepayMinor,
     Value<bool>? isDemo,
     Value<int>? createdAt,
   }) {
@@ -3357,6 +3554,11 @@ class LoansCompanion extends UpdateCompanion<Loan> {
       accountId: accountId ?? this.accountId,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      upfrontChargesMinor: upfrontChargesMinor ?? this.upfrontChargesMinor,
+      upfrontGstMinor: upfrontGstMinor ?? this.upfrontGstMinor,
+      foreclosureChargesPct:
+          foreclosureChargesPct ?? this.foreclosureChargesPct,
+      minPrepayMinor: minPrepayMinor ?? this.minPrepayMinor,
       isDemo: isDemo ?? this.isDemo,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -3408,6 +3610,20 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (upfrontChargesMinor.present) {
+      map['upfront_charges_minor'] = Variable<int>(upfrontChargesMinor.value);
+    }
+    if (upfrontGstMinor.present) {
+      map['upfront_gst_minor'] = Variable<int>(upfrontGstMinor.value);
+    }
+    if (foreclosureChargesPct.present) {
+      map['foreclosure_charges_pct'] = Variable<double>(
+        foreclosureChargesPct.value,
+      );
+    }
+    if (minPrepayMinor.present) {
+      map['min_prepay_minor'] = Variable<int>(minPrepayMinor.value);
+    }
     if (isDemo.present) {
       map['is_demo'] = Variable<bool>(isDemo.value);
     }
@@ -3433,6 +3649,10 @@ class LoansCompanion extends UpdateCompanion<Loan> {
           ..write('accountId: $accountId, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('upfrontChargesMinor: $upfrontChargesMinor, ')
+          ..write('upfrontGstMinor: $upfrontGstMinor, ')
+          ..write('foreclosureChargesPct: $foreclosureChargesPct, ')
+          ..write('minPrepayMinor: $minPrepayMinor, ')
           ..write('isDemo: $isDemo, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -16730,6 +16950,10 @@ typedef $$LoansTableCreateCompanionBuilder =
       Value<int?> accountId,
       Value<LoanStatus> status,
       Value<String?> notes,
+      Value<int> upfrontChargesMinor,
+      Value<int> upfrontGstMinor,
+      Value<double> foreclosureChargesPct,
+      Value<int> minPrepayMinor,
       Value<bool> isDemo,
       required int createdAt,
     });
@@ -16748,6 +16972,10 @@ typedef $$LoansTableUpdateCompanionBuilder =
       Value<int?> accountId,
       Value<LoanStatus> status,
       Value<String?> notes,
+      Value<int> upfrontChargesMinor,
+      Value<int> upfrontGstMinor,
+      Value<double> foreclosureChargesPct,
+      Value<int> minPrepayMinor,
       Value<bool> isDemo,
       Value<int> createdAt,
     });
@@ -16918,6 +17146,26 @@ class $$LoansTableFilterComposer extends Composer<_$AppDatabase, $LoansTable> {
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get upfrontChargesMinor => $composableBuilder(
+    column: $table.upfrontChargesMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get upfrontGstMinor => $composableBuilder(
+    column: $table.upfrontGstMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get foreclosureChargesPct => $composableBuilder(
+    column: $table.foreclosureChargesPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minPrepayMinor => $composableBuilder(
+    column: $table.minPrepayMinor,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17124,6 +17372,26 @@ class $$LoansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get upfrontChargesMinor => $composableBuilder(
+    column: $table.upfrontChargesMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get upfrontGstMinor => $composableBuilder(
+    column: $table.upfrontGstMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get foreclosureChargesPct => $composableBuilder(
+    column: $table.foreclosureChargesPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minPrepayMinor => $composableBuilder(
+    column: $table.minPrepayMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isDemo => $composableBuilder(
     column: $table.isDemo,
     builder: (column) => ColumnOrderings(column),
@@ -17208,6 +17476,26 @@ class $$LoansTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get upfrontChargesMinor => $composableBuilder(
+    column: $table.upfrontChargesMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get upfrontGstMinor => $composableBuilder(
+    column: $table.upfrontGstMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get foreclosureChargesPct => $composableBuilder(
+    column: $table.foreclosureChargesPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minPrepayMinor => $composableBuilder(
+    column: $table.minPrepayMinor,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isDemo =>
       $composableBuilder(column: $table.isDemo, builder: (column) => column);
@@ -17386,6 +17674,10 @@ class $$LoansTableTableManager
                 Value<int?> accountId = const Value.absent(),
                 Value<LoanStatus> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int> upfrontChargesMinor = const Value.absent(),
+                Value<int> upfrontGstMinor = const Value.absent(),
+                Value<double> foreclosureChargesPct = const Value.absent(),
+                Value<int> minPrepayMinor = const Value.absent(),
                 Value<bool> isDemo = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
               }) => LoansCompanion(
@@ -17402,6 +17694,10 @@ class $$LoansTableTableManager
                 accountId: accountId,
                 status: status,
                 notes: notes,
+                upfrontChargesMinor: upfrontChargesMinor,
+                upfrontGstMinor: upfrontGstMinor,
+                foreclosureChargesPct: foreclosureChargesPct,
+                minPrepayMinor: minPrepayMinor,
                 isDemo: isDemo,
                 createdAt: createdAt,
               ),
@@ -17420,6 +17716,10 @@ class $$LoansTableTableManager
                 Value<int?> accountId = const Value.absent(),
                 Value<LoanStatus> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int> upfrontChargesMinor = const Value.absent(),
+                Value<int> upfrontGstMinor = const Value.absent(),
+                Value<double> foreclosureChargesPct = const Value.absent(),
+                Value<int> minPrepayMinor = const Value.absent(),
                 Value<bool> isDemo = const Value.absent(),
                 required int createdAt,
               }) => LoansCompanion.insert(
@@ -17436,6 +17736,10 @@ class $$LoansTableTableManager
                 accountId: accountId,
                 status: status,
                 notes: notes,
+                upfrontChargesMinor: upfrontChargesMinor,
+                upfrontGstMinor: upfrontGstMinor,
+                foreclosureChargesPct: foreclosureChargesPct,
+                minPrepayMinor: minPrepayMinor,
                 isDemo: isDemo,
                 createdAt: createdAt,
               ),

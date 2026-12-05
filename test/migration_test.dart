@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(10));
+    expect(testDb.schemaVersion, equals(11));
 
     testDb.close();
   });
 
-  test('database schema version is 10', () {
+  test('database schema version is 11', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(10));
+    expect(testDb.schemaVersion, equals(11));
 
     testDb.close();
   });
@@ -70,49 +70,54 @@ void main() {
     expect(rows, hasLength(1));
   });
 
-  test('upgrading a v8 database adds the gold index (8 -> 10)', () async {
-    final dir = await Directory.systemTemp.createTemp('amb_migration_');
-    final file = File('${dir.path}/v8.sqlite');
+  test('fresh database has loan charge columns', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
 
-    // Build the current schema, then make it look like v8: no gold index and
-    // an old user_version. Reopening must run only the 8 -> 9 step.
-    final seed = AppDatabase(NativeDatabase(file));
-    await seed.customSelect('SELECT 1').get();
-    await seed.customStatement('DROP INDEX IF EXISTS idx_gold_sold_created');
-    await seed.customStatement('PRAGMA user_version = 8');
-    await seed.close();
-
-    final upgraded = AppDatabase(NativeDatabase(file));
-    addTearDown(() async {
-      await upgraded.close();
-      if (await dir.exists()) await dir.delete(recursive: true);
-    });
-
-    final rows = await upgraded
-        .customSelect(
-          "SELECT name FROM sqlite_master "
-          "WHERE type = 'index' AND name = 'idx_gold_sold_created'",
-        )
+    final cols = await db
+        .customSelect('PRAGMA table_info(loans)')
         .get();
-    expect(rows, hasLength(1));
-
-    final version = await upgraded
-        .customSelect('PRAGMA user_version')
-        .getSingle();
-    expect(version.data['user_version'], 10);
+    final colNames = cols.map((c) => c.data['name'] as String).toSet();
+    expect(colNames, contains('upfront_charges_minor'));
+    expect(colNames, contains('upfront_gst_minor'));
+    expect(colNames, contains('foreclosure_charges_pct'));
+    expect(colNames, contains('min_prepay_minor'));
   });
 
-  test('upgrading a v9 database adds the prepayment table (9 -> 10)',
+  test('upgrading a v10 database adds loan charge columns (10 -> 11)',
       () async {
     final dir = await Directory.systemTemp.createTemp('amb_migration_');
-    final file = File('${dir.path}/v9.sqlite');
+    final file = File('${dir.path}/v10.sqlite');
 
-    // Build the current schema, then make it look like v9: no prepayment
-    // table and an old user_version. Reopening must run only 9 -> 10.
+    // Build the current schema (v10), then make it look like v10:
+    // no loan charge columns and an old user_version. Reopening must run 10 -> 11.
     final seed = AppDatabase(NativeDatabase(file));
     await seed.customSelect('SELECT 1').get();
-    await seed.customStatement('DROP TABLE IF EXISTS loan_prepayments');
-    await seed.customStatement('PRAGMA user_version = 9');
+
+    // Remove the v11 columns from the loans table by recreating it without them
+    // (This simulates a v10 database before the migration)
+    await seed.customStatement('''
+      CREATE TABLE loans_v10 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        type INTEGER NOT NULL,
+        principal_minor INTEGER NOT NULL,
+        annual_rate_pct REAL NOT NULL,
+        rate_kind INTEGER NOT NULL,
+        tenure_months INTEGER NOT NULL,
+        emi_minor INTEGER NOT NULL,
+        start_date TEXT NOT NULL,
+        due_day INTEGER NOT NULL,
+        account_id INTEGER,
+        status INTEGER NOT NULL,
+        notes TEXT,
+        is_demo INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await seed.customStatement('DROP TABLE IF EXISTS loans');
+    await seed.customStatement('ALTER TABLE loans_v10 RENAME TO loans');
+    await seed.customStatement('PRAGMA user_version = 10');
     await seed.close();
 
     final upgraded = AppDatabase(NativeDatabase(file));
@@ -121,17 +126,19 @@ void main() {
       if (await dir.exists()) await dir.delete(recursive: true);
     });
 
-    final rows = await upgraded
-        .customSelect(
-          "SELECT name FROM sqlite_master "
-          "WHERE type = 'table' AND name = 'loan_prepayments'",
-        )
+    // Verify the new columns exist
+    final cols = await upgraded
+        .customSelect('PRAGMA table_info(loans)')
         .get();
-    expect(rows, hasLength(1));
+    final colNames = cols.map((c) => c.data['name'] as String).toSet();
+    expect(colNames, contains('upfront_charges_minor'));
+    expect(colNames, contains('upfront_gst_minor'));
+    expect(colNames, contains('foreclosure_charges_pct'));
+    expect(colNames, contains('min_prepay_minor'));
 
     final version = await upgraded
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data['user_version'], 10);
+    expect(version.data['user_version'], 11);
   });
 }

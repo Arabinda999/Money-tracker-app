@@ -153,6 +153,20 @@ class Loans extends Table {
       intEnum<LoanStatus>().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
 
+  /// Upfront charges (processing fee, insurance, etc.) paid at disbursement.
+  IntColumn get upfrontChargesMinor =>
+      integer().withDefault(const Constant(0))();
+  /// GST on upfront charges.
+  IntColumn get upfrontGstMinor =>
+      integer().withDefault(const Constant(0))();
+
+  /// Foreclosure / prepayment charge as a percentage of the prepaid amount.
+  RealColumn get foreclosureChargesPct =>
+      real().withDefault(const Constant(0))();
+  /// Minimum prepayment amount (in minor units) below which charges apply.
+  IntColumn get minPrepayMinor =>
+      integer().withDefault(const Constant(0))();
+
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();

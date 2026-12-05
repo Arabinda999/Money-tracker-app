@@ -67,6 +67,7 @@ class LoanDetailScreen extends ConsumerWidget {
               _Header(d: d),
               const SizedBox(height: 12),
               _StatsCard(d: d),
+              _CostSummaryCard(d: d),
               const SizedBox(height: 14),
               if (d.nextInstallment != null) ...[
                 _NextEmiCard(d: d),
@@ -220,6 +221,150 @@ class _StatsCard extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Cost Summary card showing total cost of credit, APR, IRR.
+class _CostSummaryCard extends ConsumerWidget {
+  final LoanDetailData d;
+  const _CostSummaryCard({required this.d});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final loan = d.loan;
+    
+    // Only show for loans with upfront charges or for comparison
+    final hasCharges = loan.upfrontChargesMinor > 0 || loan.upfrontGstMinor > 0;
+    if (!hasCharges) return const SizedBox.shrink();
+
+    final summary = LoanMath.costSummary(
+      principalMinor: loan.principalMinor,
+      annualRatePct: loan.annualRatePct,
+      kind: loan.rateKind,
+      tenureMonths: loan.tenureMonths,
+      emiMinor: loan.emiMinor,
+      upfrontChargesMinor: loan.upfrontChargesMinor,
+      upfrontGstMinor: loan.upfrontGstMinor,
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outline.withAlpha(60)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.analytics_outlined, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text('Cost Summary',
+                  style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _SummaryRow(
+            label: 'Principal',
+            value: Money.inr(summary.principalMinor),
+          ),
+          _SummaryRow(
+            label: 'Upfront charges (incl. GST)',
+            value: Money.inr(summary.upfrontChargesMinor),
+            valueColor: scheme.error,
+          ),
+          _SummaryRow(
+            label: 'Net disbursed to you',
+            value: Money.inr(summary.netDisbursedMinor),
+            valueWeight: FontWeight.w700,
+          ),
+          const Divider(height: 20),
+          _SummaryRow(
+            label: 'Total EMI payments',
+            value: Money.inr(summary.totalEmiMinor),
+          ),
+          _SummaryRow(
+            label: 'Total interest',
+            value: Money.inr(summary.totalInterestMinor),
+          ),
+          _SummaryRow(
+            label: 'Total cost of credit',
+            value: Money.inr(summary.totalCostOfCreditMinor),
+            valueWeight: FontWeight.w700,
+            valueColor: scheme.error,
+          ),
+          const Divider(height: 20),
+          _SummaryRow(
+            label: 'APR (incl. charges)',
+            value: '${summary.aprPct.toStringAsFixed(2)}%',
+            valueWeight: FontWeight.w700,
+            valueColor: scheme.primary,
+          ),
+          _SummaryRow(
+            label: 'IRR (annualised)',
+            value: '${summary.irrPct.toStringAsFixed(2)}%',
+          ),
+          if (summary.nominalAprPct > 0)
+            _SummaryRow(
+              label: 'Nominal APR (×12)',
+              value: '${summary.nominalAprPct.toStringAsFixed(2)}%',
+            ),
+          if (loan.rateKind == RateKind.flat) ...[
+            const Divider(height: 20),
+            _SummaryRow(
+              label: 'Equivalent reducing rate',
+              value: '${d.effectiveRatePct.toStringAsFixed(1)}%',
+              valueWeight: FontWeight.w700,
+              valueColor: scheme.primary,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final FontWeight? valueWeight;
+  final Color? valueColor;
+
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.valueWeight,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500)),
+          Text(value,
+              style: TextStyle(
+                  color: valueColor ?? scheme.onSurface,
+                  fontSize: 12.5,
+                  fontWeight: valueWeight ?? FontWeight.w600)),
         ],
       ),
     );
