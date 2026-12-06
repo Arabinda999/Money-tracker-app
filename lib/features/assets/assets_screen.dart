@@ -246,6 +246,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final isPositive = summary.totalPnlMinor >= 0;
+    // The app has no live bullion feed, so every rate is user-entered. Show
+    // that plainly plus when it was last updated.
+    final rateUpdatedAt = ref.read(goldRateServiceProvider).savedAt;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -279,7 +282,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '${Money.inr(rate)}/g (24K) · manual',
+                      '24K ${Money.inr(rate)}/g · manual',
                       style: TextStyle(
                         color: scheme.onPrimaryContainer,
                         fontSize: 11.5,
@@ -291,7 +294,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               ),
               const Spacer(),
               Text(
-                'as of ${AppDate.fmtDateShort(summary.asOf)}',
+                rateUpdatedAt == null
+                    ? 'not updated'
+                    : 'updated ${AppDate.fmtDateShort(rateUpdatedAt)}',
                 style: TextStyle(
                   color: scheme.onPrimaryContainer.withAlpha(180),
                   fontSize: 11,
@@ -344,8 +349,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _StatChip(
-                  label: '${summary.totalPnlPct.toStringAsFixed(1)}%',
+                  label: 'Return',
                   value: 0,
+                  valueText: '${summary.totalPnlPct.toStringAsFixed(1)}%',
                   scheme: scheme,
                   isPositive: isPositive,
                   showAmount: false,
@@ -371,7 +377,8 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '${e.key.name.toUpperCase()}: ${e.value.toStringAsFixed(1)}g',
+                    '${e.key.name.toUpperCase().replaceFirst('K', '')}K'
+                    ' - ${e.value.toStringAsFixed(1)} g',
                     style: TextStyle(
                       color: scheme.onPrimaryContainer,
                       fontSize: 11,
@@ -395,12 +402,17 @@ class _StatChip extends StatelessWidget {
   final bool isPositive;
   final bool showAmount;
 
+  /// Text rendered instead of an amount when [showAmount] is false
+  /// (e.g. the percentage for the Return tile).
+  final String? valueText;
+
   const _StatChip({
     required this.label,
     required this.value,
     required this.scheme,
     this.isPositive = true,
     this.showAmount = true,
+    this.valueText,
   });
 
   @override
@@ -435,7 +447,7 @@ class _StatChip extends StatelessWidget {
             )
           else
             Text(
-              label,
+              valueText ?? label,
               style: TextStyle(
                 color: isPositive ? palette.success : palette.danger,
                 fontSize: 13,
