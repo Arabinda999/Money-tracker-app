@@ -79,6 +79,157 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taglineMeta = const VerificationMeta(
+    'tagline',
+  );
+  @override
+  late final GeneratedColumn<String> tagline = GeneratedColumn<String>(
+    'tagline',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dobMeta = const VerificationMeta('dob');
+  @override
+  late final GeneratedColumn<String> dob = GeneratedColumn<String>(
+    'dob',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _occupationMeta = const VerificationMeta(
+    'occupation',
+  );
+  @override
+  late final GeneratedColumn<String> occupation = GeneratedColumn<String>(
+    'occupation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  @override
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RiskProfile, int> riskProfile =
+      GeneratedColumn<int>(
+        'risk_profile',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(1),
+      ).withConverter<RiskProfile>($ProfilesTable.$converterriskProfile);
+  static const VerificationMeta _emergencyFundMonthsMeta =
+      const VerificationMeta('emergencyFundMonths');
+  @override
+  late final GeneratedColumn<int> emergencyFundMonths = GeneratedColumn<int>(
+    'emergency_fund_months',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(6),
+  );
+  static const VerificationMeta _savingsTargetPctMeta = const VerificationMeta(
+    'savingsTargetPct',
+  );
+  @override
+  late final GeneratedColumn<int> savingsTargetPct = GeneratedColumn<int>(
+    'savings_target_pct',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20),
+  );
+  static const VerificationMeta _dependentsMeta = const VerificationMeta(
+    'dependents',
+  );
+  @override
+  late final GeneratedColumn<int> dependents = GeneratedColumn<int>(
+    'dependents',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _businessModeMeta = const VerificationMeta(
+    'businessMode',
+  );
+  @override
+  late final GeneratedColumn<bool> businessMode = GeneratedColumn<bool>(
+    'business_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("business_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _avatarEmojiMeta = const VerificationMeta(
+    'avatarEmoji',
+  );
+  @override
+  late final GeneratedColumn<String> avatarEmoji = GeneratedColumn<String>(
+    'avatar_emoji',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avatarColorValueMeta = const VerificationMeta(
+    'avatarColorValue',
+  );
+  @override
+  late final GeneratedColumn<int> avatarColorValue = GeneratedColumn<int>(
+    'avatar_color_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -98,6 +249,20 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     monthlyIncomeMinor,
     incomeDay,
     currency,
+    nickname,
+    tagline,
+    dob,
+    occupation,
+    city,
+    phone,
+    email,
+    riskProfile,
+    emergencyFundMonths,
+    savingsTargetPct,
+    dependents,
+    businessMode,
+    avatarEmoji,
+    avatarColorValue,
     createdAt,
   ];
   @override
@@ -152,6 +317,99 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     } else if (isInserting) {
       context.missing(_currencyMeta);
     }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    }
+    if (data.containsKey('tagline')) {
+      context.handle(
+        _taglineMeta,
+        tagline.isAcceptableOrUnknown(data['tagline']!, _taglineMeta),
+      );
+    }
+    if (data.containsKey('dob')) {
+      context.handle(
+        _dobMeta,
+        dob.isAcceptableOrUnknown(data['dob']!, _dobMeta),
+      );
+    }
+    if (data.containsKey('occupation')) {
+      context.handle(
+        _occupationMeta,
+        occupation.isAcceptableOrUnknown(data['occupation']!, _occupationMeta),
+      );
+    }
+    if (data.containsKey('city')) {
+      context.handle(
+        _cityMeta,
+        city.isAcceptableOrUnknown(data['city']!, _cityMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('emergency_fund_months')) {
+      context.handle(
+        _emergencyFundMonthsMeta,
+        emergencyFundMonths.isAcceptableOrUnknown(
+          data['emergency_fund_months']!,
+          _emergencyFundMonthsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('savings_target_pct')) {
+      context.handle(
+        _savingsTargetPctMeta,
+        savingsTargetPct.isAcceptableOrUnknown(
+          data['savings_target_pct']!,
+          _savingsTargetPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dependents')) {
+      context.handle(
+        _dependentsMeta,
+        dependents.isAcceptableOrUnknown(data['dependents']!, _dependentsMeta),
+      );
+    }
+    if (data.containsKey('business_mode')) {
+      context.handle(
+        _businessModeMeta,
+        businessMode.isAcceptableOrUnknown(
+          data['business_mode']!,
+          _businessModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('avatar_emoji')) {
+      context.handle(
+        _avatarEmojiMeta,
+        avatarEmoji.isAcceptableOrUnknown(
+          data['avatar_emoji']!,
+          _avatarEmojiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('avatar_color_value')) {
+      context.handle(
+        _avatarColorValueMeta,
+        avatarColorValue.isAcceptableOrUnknown(
+          data['avatar_color_value']!,
+          _avatarColorValueMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -193,6 +451,64 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
       )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      ),
+      tagline: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tagline'],
+      ),
+      dob: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dob'],
+      ),
+      occupation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occupation'],
+      ),
+      city: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      riskProfile: $ProfilesTable.$converterriskProfile.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}risk_profile'],
+        )!,
+      ),
+      emergencyFundMonths: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}emergency_fund_months'],
+      )!,
+      savingsTargetPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}savings_target_pct'],
+      )!,
+      dependents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dependents'],
+      )!,
+      businessMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}business_mode'],
+      )!,
+      avatarEmoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_emoji'],
+      ),
+      avatarColorValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}avatar_color_value'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -204,6 +520,9 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
   $ProfilesTable createAlias(String alias) {
     return $ProfilesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<RiskProfile, int, int> $converterriskProfile =
+      const EnumIndexConverter<RiskProfile>(RiskProfile.values);
 }
 
 class Profile extends DataClass implements Insertable<Profile> {
@@ -215,6 +534,26 @@ class Profile extends DataClass implements Insertable<Profile> {
   /// Day the financial month starts (salary day), 1–31.
   final int incomeDay;
   final String currency;
+  final String? nickname;
+  final String? tagline;
+  final String? dob;
+  final String? occupation;
+  final String? city;
+
+  /// Stored locally only; never uploaded anywhere.
+  final String? phone;
+  final String? email;
+  final RiskProfile riskProfile;
+  final int emergencyFundMonths;
+
+  /// Share of income the user wants to save, in percent.
+  final int savingsTargetPct;
+  final int dependents;
+  final bool businessMode;
+
+  /// Avatar fallback when no photo: emoji + a palette colour index.
+  final String? avatarEmoji;
+  final int? avatarColorValue;
   final int createdAt;
   const Profile({
     required this.id,
@@ -223,6 +562,20 @@ class Profile extends DataClass implements Insertable<Profile> {
     required this.monthlyIncomeMinor,
     required this.incomeDay,
     required this.currency,
+    this.nickname,
+    this.tagline,
+    this.dob,
+    this.occupation,
+    this.city,
+    this.phone,
+    this.email,
+    required this.riskProfile,
+    required this.emergencyFundMonths,
+    required this.savingsTargetPct,
+    required this.dependents,
+    required this.businessMode,
+    this.avatarEmoji,
+    this.avatarColorValue,
     required this.createdAt,
   });
   @override
@@ -236,6 +589,42 @@ class Profile extends DataClass implements Insertable<Profile> {
     map['monthly_income_minor'] = Variable<int>(monthlyIncomeMinor);
     map['income_day'] = Variable<int>(incomeDay);
     map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || nickname != null) {
+      map['nickname'] = Variable<String>(nickname);
+    }
+    if (!nullToAbsent || tagline != null) {
+      map['tagline'] = Variable<String>(tagline);
+    }
+    if (!nullToAbsent || dob != null) {
+      map['dob'] = Variable<String>(dob);
+    }
+    if (!nullToAbsent || occupation != null) {
+      map['occupation'] = Variable<String>(occupation);
+    }
+    if (!nullToAbsent || city != null) {
+      map['city'] = Variable<String>(city);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    {
+      map['risk_profile'] = Variable<int>(
+        $ProfilesTable.$converterriskProfile.toSql(riskProfile),
+      );
+    }
+    map['emergency_fund_months'] = Variable<int>(emergencyFundMonths);
+    map['savings_target_pct'] = Variable<int>(savingsTargetPct);
+    map['dependents'] = Variable<int>(dependents);
+    map['business_mode'] = Variable<bool>(businessMode);
+    if (!nullToAbsent || avatarEmoji != null) {
+      map['avatar_emoji'] = Variable<String>(avatarEmoji);
+    }
+    if (!nullToAbsent || avatarColorValue != null) {
+      map['avatar_color_value'] = Variable<int>(avatarColorValue);
+    }
     map['created_at'] = Variable<int>(createdAt);
     return map;
   }
@@ -250,6 +639,34 @@ class Profile extends DataClass implements Insertable<Profile> {
       monthlyIncomeMinor: Value(monthlyIncomeMinor),
       incomeDay: Value(incomeDay),
       currency: Value(currency),
+      nickname: nickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nickname),
+      tagline: tagline == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tagline),
+      dob: dob == null && nullToAbsent ? const Value.absent() : Value(dob),
+      occupation: occupation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occupation),
+      city: city == null && nullToAbsent ? const Value.absent() : Value(city),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      riskProfile: Value(riskProfile),
+      emergencyFundMonths: Value(emergencyFundMonths),
+      savingsTargetPct: Value(savingsTargetPct),
+      dependents: Value(dependents),
+      businessMode: Value(businessMode),
+      avatarEmoji: avatarEmoji == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarEmoji),
+      avatarColorValue: avatarColorValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarColorValue),
       createdAt: Value(createdAt),
     );
   }
@@ -266,6 +683,24 @@ class Profile extends DataClass implements Insertable<Profile> {
       monthlyIncomeMinor: serializer.fromJson<int>(json['monthlyIncomeMinor']),
       incomeDay: serializer.fromJson<int>(json['incomeDay']),
       currency: serializer.fromJson<String>(json['currency']),
+      nickname: serializer.fromJson<String?>(json['nickname']),
+      tagline: serializer.fromJson<String?>(json['tagline']),
+      dob: serializer.fromJson<String?>(json['dob']),
+      occupation: serializer.fromJson<String?>(json['occupation']),
+      city: serializer.fromJson<String?>(json['city']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      riskProfile: $ProfilesTable.$converterriskProfile.fromJson(
+        serializer.fromJson<int>(json['riskProfile']),
+      ),
+      emergencyFundMonths: serializer.fromJson<int>(
+        json['emergencyFundMonths'],
+      ),
+      savingsTargetPct: serializer.fromJson<int>(json['savingsTargetPct']),
+      dependents: serializer.fromJson<int>(json['dependents']),
+      businessMode: serializer.fromJson<bool>(json['businessMode']),
+      avatarEmoji: serializer.fromJson<String?>(json['avatarEmoji']),
+      avatarColorValue: serializer.fromJson<int?>(json['avatarColorValue']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -279,6 +714,22 @@ class Profile extends DataClass implements Insertable<Profile> {
       'monthlyIncomeMinor': serializer.toJson<int>(monthlyIncomeMinor),
       'incomeDay': serializer.toJson<int>(incomeDay),
       'currency': serializer.toJson<String>(currency),
+      'nickname': serializer.toJson<String?>(nickname),
+      'tagline': serializer.toJson<String?>(tagline),
+      'dob': serializer.toJson<String?>(dob),
+      'occupation': serializer.toJson<String?>(occupation),
+      'city': serializer.toJson<String?>(city),
+      'phone': serializer.toJson<String?>(phone),
+      'email': serializer.toJson<String?>(email),
+      'riskProfile': serializer.toJson<int>(
+        $ProfilesTable.$converterriskProfile.toJson(riskProfile),
+      ),
+      'emergencyFundMonths': serializer.toJson<int>(emergencyFundMonths),
+      'savingsTargetPct': serializer.toJson<int>(savingsTargetPct),
+      'dependents': serializer.toJson<int>(dependents),
+      'businessMode': serializer.toJson<bool>(businessMode),
+      'avatarEmoji': serializer.toJson<String?>(avatarEmoji),
+      'avatarColorValue': serializer.toJson<int?>(avatarColorValue),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -290,6 +741,20 @@ class Profile extends DataClass implements Insertable<Profile> {
     int? monthlyIncomeMinor,
     int? incomeDay,
     String? currency,
+    Value<String?> nickname = const Value.absent(),
+    Value<String?> tagline = const Value.absent(),
+    Value<String?> dob = const Value.absent(),
+    Value<String?> occupation = const Value.absent(),
+    Value<String?> city = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    Value<String?> email = const Value.absent(),
+    RiskProfile? riskProfile,
+    int? emergencyFundMonths,
+    int? savingsTargetPct,
+    int? dependents,
+    bool? businessMode,
+    Value<String?> avatarEmoji = const Value.absent(),
+    Value<int?> avatarColorValue = const Value.absent(),
     int? createdAt,
   }) => Profile(
     id: id ?? this.id,
@@ -298,6 +763,22 @@ class Profile extends DataClass implements Insertable<Profile> {
     monthlyIncomeMinor: monthlyIncomeMinor ?? this.monthlyIncomeMinor,
     incomeDay: incomeDay ?? this.incomeDay,
     currency: currency ?? this.currency,
+    nickname: nickname.present ? nickname.value : this.nickname,
+    tagline: tagline.present ? tagline.value : this.tagline,
+    dob: dob.present ? dob.value : this.dob,
+    occupation: occupation.present ? occupation.value : this.occupation,
+    city: city.present ? city.value : this.city,
+    phone: phone.present ? phone.value : this.phone,
+    email: email.present ? email.value : this.email,
+    riskProfile: riskProfile ?? this.riskProfile,
+    emergencyFundMonths: emergencyFundMonths ?? this.emergencyFundMonths,
+    savingsTargetPct: savingsTargetPct ?? this.savingsTargetPct,
+    dependents: dependents ?? this.dependents,
+    businessMode: businessMode ?? this.businessMode,
+    avatarEmoji: avatarEmoji.present ? avatarEmoji.value : this.avatarEmoji,
+    avatarColorValue: avatarColorValue.present
+        ? avatarColorValue.value
+        : this.avatarColorValue,
     createdAt: createdAt ?? this.createdAt,
   );
   Profile copyWithCompanion(ProfilesCompanion data) {
@@ -310,6 +791,36 @@ class Profile extends DataClass implements Insertable<Profile> {
           : this.monthlyIncomeMinor,
       incomeDay: data.incomeDay.present ? data.incomeDay.value : this.incomeDay,
       currency: data.currency.present ? data.currency.value : this.currency,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      tagline: data.tagline.present ? data.tagline.value : this.tagline,
+      dob: data.dob.present ? data.dob.value : this.dob,
+      occupation: data.occupation.present
+          ? data.occupation.value
+          : this.occupation,
+      city: data.city.present ? data.city.value : this.city,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      riskProfile: data.riskProfile.present
+          ? data.riskProfile.value
+          : this.riskProfile,
+      emergencyFundMonths: data.emergencyFundMonths.present
+          ? data.emergencyFundMonths.value
+          : this.emergencyFundMonths,
+      savingsTargetPct: data.savingsTargetPct.present
+          ? data.savingsTargetPct.value
+          : this.savingsTargetPct,
+      dependents: data.dependents.present
+          ? data.dependents.value
+          : this.dependents,
+      businessMode: data.businessMode.present
+          ? data.businessMode.value
+          : this.businessMode,
+      avatarEmoji: data.avatarEmoji.present
+          ? data.avatarEmoji.value
+          : this.avatarEmoji,
+      avatarColorValue: data.avatarColorValue.present
+          ? data.avatarColorValue.value
+          : this.avatarColorValue,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -323,21 +834,49 @@ class Profile extends DataClass implements Insertable<Profile> {
           ..write('monthlyIncomeMinor: $monthlyIncomeMinor, ')
           ..write('incomeDay: $incomeDay, ')
           ..write('currency: $currency, ')
+          ..write('nickname: $nickname, ')
+          ..write('tagline: $tagline, ')
+          ..write('dob: $dob, ')
+          ..write('occupation: $occupation, ')
+          ..write('city: $city, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('riskProfile: $riskProfile, ')
+          ..write('emergencyFundMonths: $emergencyFundMonths, ')
+          ..write('savingsTargetPct: $savingsTargetPct, ')
+          ..write('dependents: $dependents, ')
+          ..write('businessMode: $businessMode, ')
+          ..write('avatarEmoji: $avatarEmoji, ')
+          ..write('avatarColorValue: $avatarColorValue, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     name,
     photoPath,
     monthlyIncomeMinor,
     incomeDay,
     currency,
+    nickname,
+    tagline,
+    dob,
+    occupation,
+    city,
+    phone,
+    email,
+    riskProfile,
+    emergencyFundMonths,
+    savingsTargetPct,
+    dependents,
+    businessMode,
+    avatarEmoji,
+    avatarColorValue,
     createdAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -348,6 +887,20 @@ class Profile extends DataClass implements Insertable<Profile> {
           other.monthlyIncomeMinor == this.monthlyIncomeMinor &&
           other.incomeDay == this.incomeDay &&
           other.currency == this.currency &&
+          other.nickname == this.nickname &&
+          other.tagline == this.tagline &&
+          other.dob == this.dob &&
+          other.occupation == this.occupation &&
+          other.city == this.city &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.riskProfile == this.riskProfile &&
+          other.emergencyFundMonths == this.emergencyFundMonths &&
+          other.savingsTargetPct == this.savingsTargetPct &&
+          other.dependents == this.dependents &&
+          other.businessMode == this.businessMode &&
+          other.avatarEmoji == this.avatarEmoji &&
+          other.avatarColorValue == this.avatarColorValue &&
           other.createdAt == this.createdAt);
 }
 
@@ -358,6 +911,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   final Value<int> monthlyIncomeMinor;
   final Value<int> incomeDay;
   final Value<String> currency;
+  final Value<String?> nickname;
+  final Value<String?> tagline;
+  final Value<String?> dob;
+  final Value<String?> occupation;
+  final Value<String?> city;
+  final Value<String?> phone;
+  final Value<String?> email;
+  final Value<RiskProfile> riskProfile;
+  final Value<int> emergencyFundMonths;
+  final Value<int> savingsTargetPct;
+  final Value<int> dependents;
+  final Value<bool> businessMode;
+  final Value<String?> avatarEmoji;
+  final Value<int?> avatarColorValue;
   final Value<int> createdAt;
   const ProfilesCompanion({
     this.id = const Value.absent(),
@@ -366,6 +933,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     this.monthlyIncomeMinor = const Value.absent(),
     this.incomeDay = const Value.absent(),
     this.currency = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.tagline = const Value.absent(),
+    this.dob = const Value.absent(),
+    this.occupation = const Value.absent(),
+    this.city = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.riskProfile = const Value.absent(),
+    this.emergencyFundMonths = const Value.absent(),
+    this.savingsTargetPct = const Value.absent(),
+    this.dependents = const Value.absent(),
+    this.businessMode = const Value.absent(),
+    this.avatarEmoji = const Value.absent(),
+    this.avatarColorValue = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   ProfilesCompanion.insert({
@@ -375,6 +956,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     this.monthlyIncomeMinor = const Value.absent(),
     this.incomeDay = const Value.absent(),
     required String currency,
+    this.nickname = const Value.absent(),
+    this.tagline = const Value.absent(),
+    this.dob = const Value.absent(),
+    this.occupation = const Value.absent(),
+    this.city = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.riskProfile = const Value.absent(),
+    this.emergencyFundMonths = const Value.absent(),
+    this.savingsTargetPct = const Value.absent(),
+    this.dependents = const Value.absent(),
+    this.businessMode = const Value.absent(),
+    this.avatarEmoji = const Value.absent(),
+    this.avatarColorValue = const Value.absent(),
     required int createdAt,
   }) : name = Value(name),
        currency = Value(currency),
@@ -386,6 +981,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Expression<int>? monthlyIncomeMinor,
     Expression<int>? incomeDay,
     Expression<String>? currency,
+    Expression<String>? nickname,
+    Expression<String>? tagline,
+    Expression<String>? dob,
+    Expression<String>? occupation,
+    Expression<String>? city,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<int>? riskProfile,
+    Expression<int>? emergencyFundMonths,
+    Expression<int>? savingsTargetPct,
+    Expression<int>? dependents,
+    Expression<bool>? businessMode,
+    Expression<String>? avatarEmoji,
+    Expression<int>? avatarColorValue,
     Expression<int>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -396,6 +1005,21 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
         'monthly_income_minor': monthlyIncomeMinor,
       if (incomeDay != null) 'income_day': incomeDay,
       if (currency != null) 'currency': currency,
+      if (nickname != null) 'nickname': nickname,
+      if (tagline != null) 'tagline': tagline,
+      if (dob != null) 'dob': dob,
+      if (occupation != null) 'occupation': occupation,
+      if (city != null) 'city': city,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (riskProfile != null) 'risk_profile': riskProfile,
+      if (emergencyFundMonths != null)
+        'emergency_fund_months': emergencyFundMonths,
+      if (savingsTargetPct != null) 'savings_target_pct': savingsTargetPct,
+      if (dependents != null) 'dependents': dependents,
+      if (businessMode != null) 'business_mode': businessMode,
+      if (avatarEmoji != null) 'avatar_emoji': avatarEmoji,
+      if (avatarColorValue != null) 'avatar_color_value': avatarColorValue,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -407,6 +1031,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Value<int>? monthlyIncomeMinor,
     Value<int>? incomeDay,
     Value<String>? currency,
+    Value<String?>? nickname,
+    Value<String?>? tagline,
+    Value<String?>? dob,
+    Value<String?>? occupation,
+    Value<String?>? city,
+    Value<String?>? phone,
+    Value<String?>? email,
+    Value<RiskProfile>? riskProfile,
+    Value<int>? emergencyFundMonths,
+    Value<int>? savingsTargetPct,
+    Value<int>? dependents,
+    Value<bool>? businessMode,
+    Value<String?>? avatarEmoji,
+    Value<int?>? avatarColorValue,
     Value<int>? createdAt,
   }) {
     return ProfilesCompanion(
@@ -416,6 +1054,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
       monthlyIncomeMinor: monthlyIncomeMinor ?? this.monthlyIncomeMinor,
       incomeDay: incomeDay ?? this.incomeDay,
       currency: currency ?? this.currency,
+      nickname: nickname ?? this.nickname,
+      tagline: tagline ?? this.tagline,
+      dob: dob ?? this.dob,
+      occupation: occupation ?? this.occupation,
+      city: city ?? this.city,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      riskProfile: riskProfile ?? this.riskProfile,
+      emergencyFundMonths: emergencyFundMonths ?? this.emergencyFundMonths,
+      savingsTargetPct: savingsTargetPct ?? this.savingsTargetPct,
+      dependents: dependents ?? this.dependents,
+      businessMode: businessMode ?? this.businessMode,
+      avatarEmoji: avatarEmoji ?? this.avatarEmoji,
+      avatarColorValue: avatarColorValue ?? this.avatarColorValue,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -441,6 +1093,50 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
     }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (tagline.present) {
+      map['tagline'] = Variable<String>(tagline.value);
+    }
+    if (dob.present) {
+      map['dob'] = Variable<String>(dob.value);
+    }
+    if (occupation.present) {
+      map['occupation'] = Variable<String>(occupation.value);
+    }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (riskProfile.present) {
+      map['risk_profile'] = Variable<int>(
+        $ProfilesTable.$converterriskProfile.toSql(riskProfile.value),
+      );
+    }
+    if (emergencyFundMonths.present) {
+      map['emergency_fund_months'] = Variable<int>(emergencyFundMonths.value);
+    }
+    if (savingsTargetPct.present) {
+      map['savings_target_pct'] = Variable<int>(savingsTargetPct.value);
+    }
+    if (dependents.present) {
+      map['dependents'] = Variable<int>(dependents.value);
+    }
+    if (businessMode.present) {
+      map['business_mode'] = Variable<bool>(businessMode.value);
+    }
+    if (avatarEmoji.present) {
+      map['avatar_emoji'] = Variable<String>(avatarEmoji.value);
+    }
+    if (avatarColorValue.present) {
+      map['avatar_color_value'] = Variable<int>(avatarColorValue.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -456,6 +1152,20 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
           ..write('monthlyIncomeMinor: $monthlyIncomeMinor, ')
           ..write('incomeDay: $incomeDay, ')
           ..write('currency: $currency, ')
+          ..write('nickname: $nickname, ')
+          ..write('tagline: $tagline, ')
+          ..write('dob: $dob, ')
+          ..write('occupation: $occupation, ')
+          ..write('city: $city, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('riskProfile: $riskProfile, ')
+          ..write('emergencyFundMonths: $emergencyFundMonths, ')
+          ..write('savingsTargetPct: $savingsTargetPct, ')
+          ..write('dependents: $dependents, ')
+          ..write('businessMode: $businessMode, ')
+          ..write('avatarEmoji: $avatarEmoji, ')
+          ..write('avatarColorValue: $avatarColorValue, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3660,6 +4370,1257 @@ class LoansCompanion extends UpdateCompanion<Loan> {
   }
 }
 
+class $AssetsTable extends Assets with TableInfo<$AssetsTable, Asset> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AssetType, int> type =
+      GeneratedColumn<int>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<AssetType>($AssetsTable.$convertertype);
+  static const VerificationMeta _investedMinorMeta = const VerificationMeta(
+    'investedMinor',
+  );
+  @override
+  late final GeneratedColumn<int> investedMinor = GeneratedColumn<int>(
+    'invested_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _currentValueMinorMeta = const VerificationMeta(
+    'currentValueMinor',
+  );
+  @override
+  late final GeneratedColumn<int> currentValueMinor = GeneratedColumn<int>(
+    'current_value_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _startDateKeyMeta = const VerificationMeta(
+    'startDateKey',
+  );
+  @override
+  late final GeneratedColumn<String> startDateKey = GeneratedColumn<String>(
+    'start_date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maturityDateKeyMeta = const VerificationMeta(
+    'maturityDateKey',
+  );
+  @override
+  late final GeneratedColumn<String> maturityDateKey = GeneratedColumn<String>(
+    'maturity_date_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _annualRatePctMeta = const VerificationMeta(
+    'annualRatePct',
+  );
+  @override
+  late final GeneratedColumn<double> annualRatePct = GeneratedColumn<double>(
+    'annual_rate_pct',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DepositCompounding, int>
+  compounding = GeneratedColumn<int>(
+    'compounding',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  ).withConverter<DepositCompounding>($AssetsTable.$convertercompounding);
+  @override
+  late final GeneratedColumnWithTypeConverter<DepositPayout, int> payout =
+      GeneratedColumn<int>(
+        'payout',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<DepositPayout>($AssetsTable.$converterpayout);
+  static const VerificationMeta _monthlyInstallmentMinorMeta =
+      const VerificationMeta('monthlyInstallmentMinor');
+  @override
+  late final GeneratedColumn<int> monthlyInstallmentMinor =
+      GeneratedColumn<int>(
+        'monthly_installment_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _tenureMonthsMeta = const VerificationMeta(
+    'tenureMonths',
+  );
+  @override
+  late final GeneratedColumn<int> tenureMonths = GeneratedColumn<int>(
+    'tenure_months',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitsMeta = const VerificationMeta('units');
+  @override
+  late final GeneratedColumn<double> units = GeneratedColumn<double>(
+    'units',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<int> accountId = GeneratedColumn<int>(
+    'account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES accounts (id)',
+    ),
+  );
+  static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
+    'reminderEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderEnabled = GeneratedColumn<bool>(
+    'reminder_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _includeInNetWorthMeta = const VerificationMeta(
+    'includeInNetWorth',
+  );
+  @override
+  late final GeneratedColumn<bool> includeInNetWorth = GeneratedColumn<bool>(
+    'include_in_net_worth',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("include_in_net_worth" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
+    'isArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+    'is_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
+  @override
+  late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
+    'is_demo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_demo" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    type,
+    investedMinor,
+    currentValueMinor,
+    startDateKey,
+    maturityDateKey,
+    annualRatePct,
+    compounding,
+    payout,
+    monthlyInstallmentMinor,
+    tenureMonths,
+    units,
+    notes,
+    photoPath,
+    accountId,
+    reminderEnabled,
+    includeInNetWorth,
+    isArchived,
+    isDemo,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'assets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Asset> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('invested_minor')) {
+      context.handle(
+        _investedMinorMeta,
+        investedMinor.isAcceptableOrUnknown(
+          data['invested_minor']!,
+          _investedMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_value_minor')) {
+      context.handle(
+        _currentValueMinorMeta,
+        currentValueMinor.isAcceptableOrUnknown(
+          data['current_value_minor']!,
+          _currentValueMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('start_date_key')) {
+      context.handle(
+        _startDateKeyMeta,
+        startDateKey.isAcceptableOrUnknown(
+          data['start_date_key']!,
+          _startDateKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startDateKeyMeta);
+    }
+    if (data.containsKey('maturity_date_key')) {
+      context.handle(
+        _maturityDateKeyMeta,
+        maturityDateKey.isAcceptableOrUnknown(
+          data['maturity_date_key']!,
+          _maturityDateKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('annual_rate_pct')) {
+      context.handle(
+        _annualRatePctMeta,
+        annualRatePct.isAcceptableOrUnknown(
+          data['annual_rate_pct']!,
+          _annualRatePctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('monthly_installment_minor')) {
+      context.handle(
+        _monthlyInstallmentMinorMeta,
+        monthlyInstallmentMinor.isAcceptableOrUnknown(
+          data['monthly_installment_minor']!,
+          _monthlyInstallmentMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tenure_months')) {
+      context.handle(
+        _tenureMonthsMeta,
+        tenureMonths.isAcceptableOrUnknown(
+          data['tenure_months']!,
+          _tenureMonthsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('units')) {
+      context.handle(
+        _unitsMeta,
+        units.isAcceptableOrUnknown(data['units']!, _unitsMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    }
+    if (data.containsKey('reminder_enabled')) {
+      context.handle(
+        _reminderEnabledMeta,
+        reminderEnabled.isAcceptableOrUnknown(
+          data['reminder_enabled']!,
+          _reminderEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('include_in_net_worth')) {
+      context.handle(
+        _includeInNetWorthMeta,
+        includeInNetWorth.isAcceptableOrUnknown(
+          data['include_in_net_worth']!,
+          _includeInNetWorthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+        _isArchivedMeta,
+        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
+      );
+    }
+    if (data.containsKey('is_demo')) {
+      context.handle(
+        _isDemoMeta,
+        isDemo.isAcceptableOrUnknown(data['is_demo']!, _isDemoMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Asset map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Asset(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      type: $AssetsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      investedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}invested_minor'],
+      )!,
+      currentValueMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_value_minor'],
+      )!,
+      startDateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date_key'],
+      )!,
+      maturityDateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}maturity_date_key'],
+      ),
+      annualRatePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}annual_rate_pct'],
+      )!,
+      compounding: $AssetsTable.$convertercompounding.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}compounding'],
+        )!,
+      ),
+      payout: $AssetsTable.$converterpayout.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}payout'],
+        )!,
+      ),
+      monthlyInstallmentMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_installment_minor'],
+      )!,
+      tenureMonths: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tenure_months'],
+      ),
+      units: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}units'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}account_id'],
+      ),
+      reminderEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_enabled'],
+      )!,
+      includeInNetWorth: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}include_in_net_worth'],
+      )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_archived'],
+      )!,
+      isDemo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_demo'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AssetsTable createAlias(String alias) {
+    return $AssetsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AssetType, int, int> $convertertype =
+      const EnumIndexConverter<AssetType>(AssetType.values);
+  static JsonTypeConverter2<DepositCompounding, int, int>
+  $convertercompounding = const EnumIndexConverter<DepositCompounding>(
+    DepositCompounding.values,
+  );
+  static JsonTypeConverter2<DepositPayout, int, int> $converterpayout =
+      const EnumIndexConverter<DepositPayout>(DepositPayout.values);
+}
+
+class Asset extends DataClass implements Insertable<Asset> {
+  final int id;
+  final String name;
+  final AssetType type;
+
+  /// Cost / principal put in.
+  final int investedMinor;
+
+  /// What it is worth today (auto-suggested from the calc preview).
+  final int currentValueMinor;
+  final String startDateKey;
+  final String? maturityDateKey;
+
+  /// Deposit / expected return rate (% p.a.).
+  final double annualRatePct;
+  final DepositCompounding compounding;
+  final DepositPayout payout;
+
+  /// RD monthly instalment (minor units).
+  final int monthlyInstallmentMinor;
+  final int? tenureMonths;
+
+  /// Units for market-linked assets (shares, MF units, crypto).
+  final double? units;
+  final String? notes;
+  final String? photoPath;
+  final int? accountId;
+  final bool reminderEnabled;
+  final bool includeInNetWorth;
+  final bool isArchived;
+  final bool isDemo;
+  final int createdAt;
+  final int updatedAt;
+  const Asset({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.investedMinor,
+    required this.currentValueMinor,
+    required this.startDateKey,
+    this.maturityDateKey,
+    required this.annualRatePct,
+    required this.compounding,
+    required this.payout,
+    required this.monthlyInstallmentMinor,
+    this.tenureMonths,
+    this.units,
+    this.notes,
+    this.photoPath,
+    this.accountId,
+    required this.reminderEnabled,
+    required this.includeInNetWorth,
+    required this.isArchived,
+    required this.isDemo,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    {
+      map['type'] = Variable<int>($AssetsTable.$convertertype.toSql(type));
+    }
+    map['invested_minor'] = Variable<int>(investedMinor);
+    map['current_value_minor'] = Variable<int>(currentValueMinor);
+    map['start_date_key'] = Variable<String>(startDateKey);
+    if (!nullToAbsent || maturityDateKey != null) {
+      map['maturity_date_key'] = Variable<String>(maturityDateKey);
+    }
+    map['annual_rate_pct'] = Variable<double>(annualRatePct);
+    {
+      map['compounding'] = Variable<int>(
+        $AssetsTable.$convertercompounding.toSql(compounding),
+      );
+    }
+    {
+      map['payout'] = Variable<int>(
+        $AssetsTable.$converterpayout.toSql(payout),
+      );
+    }
+    map['monthly_installment_minor'] = Variable<int>(monthlyInstallmentMinor);
+    if (!nullToAbsent || tenureMonths != null) {
+      map['tenure_months'] = Variable<int>(tenureMonths);
+    }
+    if (!nullToAbsent || units != null) {
+      map['units'] = Variable<double>(units);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<int>(accountId);
+    }
+    map['reminder_enabled'] = Variable<bool>(reminderEnabled);
+    map['include_in_net_worth'] = Variable<bool>(includeInNetWorth);
+    map['is_archived'] = Variable<bool>(isArchived);
+    map['is_demo'] = Variable<bool>(isDemo);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  AssetsCompanion toCompanion(bool nullToAbsent) {
+    return AssetsCompanion(
+      id: Value(id),
+      name: Value(name),
+      type: Value(type),
+      investedMinor: Value(investedMinor),
+      currentValueMinor: Value(currentValueMinor),
+      startDateKey: Value(startDateKey),
+      maturityDateKey: maturityDateKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maturityDateKey),
+      annualRatePct: Value(annualRatePct),
+      compounding: Value(compounding),
+      payout: Value(payout),
+      monthlyInstallmentMinor: Value(monthlyInstallmentMinor),
+      tenureMonths: tenureMonths == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tenureMonths),
+      units: units == null && nullToAbsent
+          ? const Value.absent()
+          : Value(units),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      accountId: accountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountId),
+      reminderEnabled: Value(reminderEnabled),
+      includeInNetWorth: Value(includeInNetWorth),
+      isArchived: Value(isArchived),
+      isDemo: Value(isDemo),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Asset.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Asset(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      type: $AssetsTable.$convertertype.fromJson(
+        serializer.fromJson<int>(json['type']),
+      ),
+      investedMinor: serializer.fromJson<int>(json['investedMinor']),
+      currentValueMinor: serializer.fromJson<int>(json['currentValueMinor']),
+      startDateKey: serializer.fromJson<String>(json['startDateKey']),
+      maturityDateKey: serializer.fromJson<String?>(json['maturityDateKey']),
+      annualRatePct: serializer.fromJson<double>(json['annualRatePct']),
+      compounding: $AssetsTable.$convertercompounding.fromJson(
+        serializer.fromJson<int>(json['compounding']),
+      ),
+      payout: $AssetsTable.$converterpayout.fromJson(
+        serializer.fromJson<int>(json['payout']),
+      ),
+      monthlyInstallmentMinor: serializer.fromJson<int>(
+        json['monthlyInstallmentMinor'],
+      ),
+      tenureMonths: serializer.fromJson<int?>(json['tenureMonths']),
+      units: serializer.fromJson<double?>(json['units']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      accountId: serializer.fromJson<int?>(json['accountId']),
+      reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
+      includeInNetWorth: serializer.fromJson<bool>(json['includeInNetWorth']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
+      isDemo: serializer.fromJson<bool>(json['isDemo']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<int>($AssetsTable.$convertertype.toJson(type)),
+      'investedMinor': serializer.toJson<int>(investedMinor),
+      'currentValueMinor': serializer.toJson<int>(currentValueMinor),
+      'startDateKey': serializer.toJson<String>(startDateKey),
+      'maturityDateKey': serializer.toJson<String?>(maturityDateKey),
+      'annualRatePct': serializer.toJson<double>(annualRatePct),
+      'compounding': serializer.toJson<int>(
+        $AssetsTable.$convertercompounding.toJson(compounding),
+      ),
+      'payout': serializer.toJson<int>(
+        $AssetsTable.$converterpayout.toJson(payout),
+      ),
+      'monthlyInstallmentMinor': serializer.toJson<int>(
+        monthlyInstallmentMinor,
+      ),
+      'tenureMonths': serializer.toJson<int?>(tenureMonths),
+      'units': serializer.toJson<double?>(units),
+      'notes': serializer.toJson<String?>(notes),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'accountId': serializer.toJson<int?>(accountId),
+      'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
+      'includeInNetWorth': serializer.toJson<bool>(includeInNetWorth),
+      'isArchived': serializer.toJson<bool>(isArchived),
+      'isDemo': serializer.toJson<bool>(isDemo),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  Asset copyWith({
+    int? id,
+    String? name,
+    AssetType? type,
+    int? investedMinor,
+    int? currentValueMinor,
+    String? startDateKey,
+    Value<String?> maturityDateKey = const Value.absent(),
+    double? annualRatePct,
+    DepositCompounding? compounding,
+    DepositPayout? payout,
+    int? monthlyInstallmentMinor,
+    Value<int?> tenureMonths = const Value.absent(),
+    Value<double?> units = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> photoPath = const Value.absent(),
+    Value<int?> accountId = const Value.absent(),
+    bool? reminderEnabled,
+    bool? includeInNetWorth,
+    bool? isArchived,
+    bool? isDemo,
+    int? createdAt,
+    int? updatedAt,
+  }) => Asset(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    investedMinor: investedMinor ?? this.investedMinor,
+    currentValueMinor: currentValueMinor ?? this.currentValueMinor,
+    startDateKey: startDateKey ?? this.startDateKey,
+    maturityDateKey: maturityDateKey.present
+        ? maturityDateKey.value
+        : this.maturityDateKey,
+    annualRatePct: annualRatePct ?? this.annualRatePct,
+    compounding: compounding ?? this.compounding,
+    payout: payout ?? this.payout,
+    monthlyInstallmentMinor:
+        monthlyInstallmentMinor ?? this.monthlyInstallmentMinor,
+    tenureMonths: tenureMonths.present ? tenureMonths.value : this.tenureMonths,
+    units: units.present ? units.value : this.units,
+    notes: notes.present ? notes.value : this.notes,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    accountId: accountId.present ? accountId.value : this.accountId,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    includeInNetWorth: includeInNetWorth ?? this.includeInNetWorth,
+    isArchived: isArchived ?? this.isArchived,
+    isDemo: isDemo ?? this.isDemo,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Asset copyWithCompanion(AssetsCompanion data) {
+    return Asset(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      investedMinor: data.investedMinor.present
+          ? data.investedMinor.value
+          : this.investedMinor,
+      currentValueMinor: data.currentValueMinor.present
+          ? data.currentValueMinor.value
+          : this.currentValueMinor,
+      startDateKey: data.startDateKey.present
+          ? data.startDateKey.value
+          : this.startDateKey,
+      maturityDateKey: data.maturityDateKey.present
+          ? data.maturityDateKey.value
+          : this.maturityDateKey,
+      annualRatePct: data.annualRatePct.present
+          ? data.annualRatePct.value
+          : this.annualRatePct,
+      compounding: data.compounding.present
+          ? data.compounding.value
+          : this.compounding,
+      payout: data.payout.present ? data.payout.value : this.payout,
+      monthlyInstallmentMinor: data.monthlyInstallmentMinor.present
+          ? data.monthlyInstallmentMinor.value
+          : this.monthlyInstallmentMinor,
+      tenureMonths: data.tenureMonths.present
+          ? data.tenureMonths.value
+          : this.tenureMonths,
+      units: data.units.present ? data.units.value : this.units,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      reminderEnabled: data.reminderEnabled.present
+          ? data.reminderEnabled.value
+          : this.reminderEnabled,
+      includeInNetWorth: data.includeInNetWorth.present
+          ? data.includeInNetWorth.value
+          : this.includeInNetWorth,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+      isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Asset(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('investedMinor: $investedMinor, ')
+          ..write('currentValueMinor: $currentValueMinor, ')
+          ..write('startDateKey: $startDateKey, ')
+          ..write('maturityDateKey: $maturityDateKey, ')
+          ..write('annualRatePct: $annualRatePct, ')
+          ..write('compounding: $compounding, ')
+          ..write('payout: $payout, ')
+          ..write('monthlyInstallmentMinor: $monthlyInstallmentMinor, ')
+          ..write('tenureMonths: $tenureMonths, ')
+          ..write('units: $units, ')
+          ..write('notes: $notes, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('accountId: $accountId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('includeInNetWorth: $includeInNetWorth, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    name,
+    type,
+    investedMinor,
+    currentValueMinor,
+    startDateKey,
+    maturityDateKey,
+    annualRatePct,
+    compounding,
+    payout,
+    monthlyInstallmentMinor,
+    tenureMonths,
+    units,
+    notes,
+    photoPath,
+    accountId,
+    reminderEnabled,
+    includeInNetWorth,
+    isArchived,
+    isDemo,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Asset &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.investedMinor == this.investedMinor &&
+          other.currentValueMinor == this.currentValueMinor &&
+          other.startDateKey == this.startDateKey &&
+          other.maturityDateKey == this.maturityDateKey &&
+          other.annualRatePct == this.annualRatePct &&
+          other.compounding == this.compounding &&
+          other.payout == this.payout &&
+          other.monthlyInstallmentMinor == this.monthlyInstallmentMinor &&
+          other.tenureMonths == this.tenureMonths &&
+          other.units == this.units &&
+          other.notes == this.notes &&
+          other.photoPath == this.photoPath &&
+          other.accountId == this.accountId &&
+          other.reminderEnabled == this.reminderEnabled &&
+          other.includeInNetWorth == this.includeInNetWorth &&
+          other.isArchived == this.isArchived &&
+          other.isDemo == this.isDemo &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AssetsCompanion extends UpdateCompanion<Asset> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<AssetType> type;
+  final Value<int> investedMinor;
+  final Value<int> currentValueMinor;
+  final Value<String> startDateKey;
+  final Value<String?> maturityDateKey;
+  final Value<double> annualRatePct;
+  final Value<DepositCompounding> compounding;
+  final Value<DepositPayout> payout;
+  final Value<int> monthlyInstallmentMinor;
+  final Value<int?> tenureMonths;
+  final Value<double?> units;
+  final Value<String?> notes;
+  final Value<String?> photoPath;
+  final Value<int?> accountId;
+  final Value<bool> reminderEnabled;
+  final Value<bool> includeInNetWorth;
+  final Value<bool> isArchived;
+  final Value<bool> isDemo;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const AssetsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.investedMinor = const Value.absent(),
+    this.currentValueMinor = const Value.absent(),
+    this.startDateKey = const Value.absent(),
+    this.maturityDateKey = const Value.absent(),
+    this.annualRatePct = const Value.absent(),
+    this.compounding = const Value.absent(),
+    this.payout = const Value.absent(),
+    this.monthlyInstallmentMinor = const Value.absent(),
+    this.tenureMonths = const Value.absent(),
+    this.units = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.includeInNetWorth = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AssetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required AssetType type,
+    this.investedMinor = const Value.absent(),
+    this.currentValueMinor = const Value.absent(),
+    required String startDateKey,
+    this.maturityDateKey = const Value.absent(),
+    this.annualRatePct = const Value.absent(),
+    this.compounding = const Value.absent(),
+    this.payout = const Value.absent(),
+    this.monthlyInstallmentMinor = const Value.absent(),
+    this.tenureMonths = const Value.absent(),
+    this.units = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.includeInNetWorth = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : name = Value(name),
+       type = Value(type),
+       startDateKey = Value(startDateKey),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Asset> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? type,
+    Expression<int>? investedMinor,
+    Expression<int>? currentValueMinor,
+    Expression<String>? startDateKey,
+    Expression<String>? maturityDateKey,
+    Expression<double>? annualRatePct,
+    Expression<int>? compounding,
+    Expression<int>? payout,
+    Expression<int>? monthlyInstallmentMinor,
+    Expression<int>? tenureMonths,
+    Expression<double>? units,
+    Expression<String>? notes,
+    Expression<String>? photoPath,
+    Expression<int>? accountId,
+    Expression<bool>? reminderEnabled,
+    Expression<bool>? includeInNetWorth,
+    Expression<bool>? isArchived,
+    Expression<bool>? isDemo,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (investedMinor != null) 'invested_minor': investedMinor,
+      if (currentValueMinor != null) 'current_value_minor': currentValueMinor,
+      if (startDateKey != null) 'start_date_key': startDateKey,
+      if (maturityDateKey != null) 'maturity_date_key': maturityDateKey,
+      if (annualRatePct != null) 'annual_rate_pct': annualRatePct,
+      if (compounding != null) 'compounding': compounding,
+      if (payout != null) 'payout': payout,
+      if (monthlyInstallmentMinor != null)
+        'monthly_installment_minor': monthlyInstallmentMinor,
+      if (tenureMonths != null) 'tenure_months': tenureMonths,
+      if (units != null) 'units': units,
+      if (notes != null) 'notes': notes,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (accountId != null) 'account_id': accountId,
+      if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (includeInNetWorth != null) 'include_in_net_worth': includeInNetWorth,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (isDemo != null) 'is_demo': isDemo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AssetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<AssetType>? type,
+    Value<int>? investedMinor,
+    Value<int>? currentValueMinor,
+    Value<String>? startDateKey,
+    Value<String?>? maturityDateKey,
+    Value<double>? annualRatePct,
+    Value<DepositCompounding>? compounding,
+    Value<DepositPayout>? payout,
+    Value<int>? monthlyInstallmentMinor,
+    Value<int?>? tenureMonths,
+    Value<double?>? units,
+    Value<String?>? notes,
+    Value<String?>? photoPath,
+    Value<int?>? accountId,
+    Value<bool>? reminderEnabled,
+    Value<bool>? includeInNetWorth,
+    Value<bool>? isArchived,
+    Value<bool>? isDemo,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return AssetsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      investedMinor: investedMinor ?? this.investedMinor,
+      currentValueMinor: currentValueMinor ?? this.currentValueMinor,
+      startDateKey: startDateKey ?? this.startDateKey,
+      maturityDateKey: maturityDateKey ?? this.maturityDateKey,
+      annualRatePct: annualRatePct ?? this.annualRatePct,
+      compounding: compounding ?? this.compounding,
+      payout: payout ?? this.payout,
+      monthlyInstallmentMinor:
+          monthlyInstallmentMinor ?? this.monthlyInstallmentMinor,
+      tenureMonths: tenureMonths ?? this.tenureMonths,
+      units: units ?? this.units,
+      notes: notes ?? this.notes,
+      photoPath: photoPath ?? this.photoPath,
+      accountId: accountId ?? this.accountId,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      includeInNetWorth: includeInNetWorth ?? this.includeInNetWorth,
+      isArchived: isArchived ?? this.isArchived,
+      isDemo: isDemo ?? this.isDemo,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<int>(
+        $AssetsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (investedMinor.present) {
+      map['invested_minor'] = Variable<int>(investedMinor.value);
+    }
+    if (currentValueMinor.present) {
+      map['current_value_minor'] = Variable<int>(currentValueMinor.value);
+    }
+    if (startDateKey.present) {
+      map['start_date_key'] = Variable<String>(startDateKey.value);
+    }
+    if (maturityDateKey.present) {
+      map['maturity_date_key'] = Variable<String>(maturityDateKey.value);
+    }
+    if (annualRatePct.present) {
+      map['annual_rate_pct'] = Variable<double>(annualRatePct.value);
+    }
+    if (compounding.present) {
+      map['compounding'] = Variable<int>(
+        $AssetsTable.$convertercompounding.toSql(compounding.value),
+      );
+    }
+    if (payout.present) {
+      map['payout'] = Variable<int>(
+        $AssetsTable.$converterpayout.toSql(payout.value),
+      );
+    }
+    if (monthlyInstallmentMinor.present) {
+      map['monthly_installment_minor'] = Variable<int>(
+        monthlyInstallmentMinor.value,
+      );
+    }
+    if (tenureMonths.present) {
+      map['tenure_months'] = Variable<int>(tenureMonths.value);
+    }
+    if (units.present) {
+      map['units'] = Variable<double>(units.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<int>(accountId.value);
+    }
+    if (reminderEnabled.present) {
+      map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
+    }
+    if (includeInNetWorth.present) {
+      map['include_in_net_worth'] = Variable<bool>(includeInNetWorth.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
+    if (isDemo.present) {
+      map['is_demo'] = Variable<bool>(isDemo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('investedMinor: $investedMinor, ')
+          ..write('currentValueMinor: $currentValueMinor, ')
+          ..write('startDateKey: $startDateKey, ')
+          ..write('maturityDateKey: $maturityDateKey, ')
+          ..write('annualRatePct: $annualRatePct, ')
+          ..write('compounding: $compounding, ')
+          ..write('payout: $payout, ')
+          ..write('monthlyInstallmentMinor: $monthlyInstallmentMinor, ')
+          ..write('tenureMonths: $tenureMonths, ')
+          ..write('units: $units, ')
+          ..write('notes: $notes, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('accountId: $accountId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('includeInNetWorth: $includeInNetWorth, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -3750,6 +5711,94 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _expectedReturnPctMeta = const VerificationMeta(
+    'expectedReturnPct',
+  );
+  @override
+  late final GeneratedColumn<double> expectedReturnPct =
+      GeneratedColumn<double>(
+        'expected_return_pct',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _inflationPctMeta = const VerificationMeta(
+    'inflationPct',
+  );
+  @override
+  late final GeneratedColumn<double> inflationPct = GeneratedColumn<double>(
+    'inflation_pct',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(6),
+  );
+  static const VerificationMeta _plannedMonthlyMinorMeta =
+      const VerificationMeta('plannedMonthlyMinor');
+  @override
+  late final GeneratedColumn<int> plannedMonthlyMinor = GeneratedColumn<int>(
+    'planned_monthly_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isPausedMeta = const VerificationMeta(
+    'isPaused',
+  );
+  @override
+  late final GeneratedColumn<bool> isPaused = GeneratedColumn<bool>(
+    'is_paused',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_paused" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _achievedAtMeta = const VerificationMeta(
+    'achievedAt',
+  );
+  @override
+  late final GeneratedColumn<String> achievedAt = GeneratedColumn<String>(
+    'achieved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _linkedAssetIdMeta = const VerificationMeta(
+    'linkedAssetId',
+  );
+  @override
+  late final GeneratedColumn<int> linkedAssetId = GeneratedColumn<int>(
+    'linked_asset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id)',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3771,6 +5820,13 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     colorValue,
     status,
     note,
+    expectedReturnPct,
+    inflationPct,
+    plannedMonthlyMinor,
+    isPaused,
+    priority,
+    achievedAt,
+    linkedAssetId,
     createdAt,
   ];
   @override
@@ -3831,6 +5887,60 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('expected_return_pct')) {
+      context.handle(
+        _expectedReturnPctMeta,
+        expectedReturnPct.isAcceptableOrUnknown(
+          data['expected_return_pct']!,
+          _expectedReturnPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('inflation_pct')) {
+      context.handle(
+        _inflationPctMeta,
+        inflationPct.isAcceptableOrUnknown(
+          data['inflation_pct']!,
+          _inflationPctMeta,
+        ),
+      );
+    }
+    if (data.containsKey('planned_monthly_minor')) {
+      context.handle(
+        _plannedMonthlyMinorMeta,
+        plannedMonthlyMinor.isAcceptableOrUnknown(
+          data['planned_monthly_minor']!,
+          _plannedMonthlyMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_paused')) {
+      context.handle(
+        _isPausedMeta,
+        isPaused.isAcceptableOrUnknown(data['is_paused']!, _isPausedMeta),
+      );
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('achieved_at')) {
+      context.handle(
+        _achievedAtMeta,
+        achievedAt.isAcceptableOrUnknown(data['achieved_at']!, _achievedAtMeta),
+      );
+    }
+    if (data.containsKey('linked_asset_id')) {
+      context.handle(
+        _linkedAssetIdMeta,
+        linkedAssetId.isAcceptableOrUnknown(
+          data['linked_asset_id']!,
+          _linkedAssetIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3882,6 +5992,34 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      expectedReturnPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}expected_return_pct'],
+      )!,
+      inflationPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}inflation_pct'],
+      )!,
+      plannedMonthlyMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_monthly_minor'],
+      )!,
+      isPaused: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_paused'],
+      )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      achievedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achieved_at'],
+      ),
+      linkedAssetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}linked_asset_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -3907,6 +6045,22 @@ class Goal extends DataClass implements Insertable<Goal> {
   final int colorValue;
   final GoalStatus status;
   final String? note;
+
+  /// Expected annual return used to plan the required monthly contribution.
+  final double expectedReturnPct;
+
+  /// Inflation used to gross up the target.
+  final double inflationPct;
+
+  /// What the user currently puts aside each month (for status/ETA).
+  final int plannedMonthlyMinor;
+  final bool isPaused;
+  final int priority;
+  final String? achievedAt;
+
+  /// Optional asset whose value funds this goal — excluded from net worth to
+  /// avoid counting the same money twice.
+  final int? linkedAssetId;
   final int createdAt;
   const Goal({
     required this.id,
@@ -3917,6 +6071,13 @@ class Goal extends DataClass implements Insertable<Goal> {
     required this.colorValue,
     required this.status,
     this.note,
+    required this.expectedReturnPct,
+    required this.inflationPct,
+    required this.plannedMonthlyMinor,
+    required this.isPaused,
+    required this.priority,
+    this.achievedAt,
+    this.linkedAssetId,
     required this.createdAt,
   });
   @override
@@ -3936,6 +6097,17 @@ class Goal extends DataClass implements Insertable<Goal> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['expected_return_pct'] = Variable<double>(expectedReturnPct);
+    map['inflation_pct'] = Variable<double>(inflationPct);
+    map['planned_monthly_minor'] = Variable<int>(plannedMonthlyMinor);
+    map['is_paused'] = Variable<bool>(isPaused);
+    map['priority'] = Variable<int>(priority);
+    if (!nullToAbsent || achievedAt != null) {
+      map['achieved_at'] = Variable<String>(achievedAt);
+    }
+    if (!nullToAbsent || linkedAssetId != null) {
+      map['linked_asset_id'] = Variable<int>(linkedAssetId);
+    }
     map['created_at'] = Variable<int>(createdAt);
     return map;
   }
@@ -3952,6 +6124,17 @@ class Goal extends DataClass implements Insertable<Goal> {
       colorValue: Value(colorValue),
       status: Value(status),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      expectedReturnPct: Value(expectedReturnPct),
+      inflationPct: Value(inflationPct),
+      plannedMonthlyMinor: Value(plannedMonthlyMinor),
+      isPaused: Value(isPaused),
+      priority: Value(priority),
+      achievedAt: achievedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(achievedAt),
+      linkedAssetId: linkedAssetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedAssetId),
       createdAt: Value(createdAt),
     );
   }
@@ -3972,6 +6155,15 @@ class Goal extends DataClass implements Insertable<Goal> {
         serializer.fromJson<int>(json['status']),
       ),
       note: serializer.fromJson<String?>(json['note']),
+      expectedReturnPct: serializer.fromJson<double>(json['expectedReturnPct']),
+      inflationPct: serializer.fromJson<double>(json['inflationPct']),
+      plannedMonthlyMinor: serializer.fromJson<int>(
+        json['plannedMonthlyMinor'],
+      ),
+      isPaused: serializer.fromJson<bool>(json['isPaused']),
+      priority: serializer.fromJson<int>(json['priority']),
+      achievedAt: serializer.fromJson<String?>(json['achievedAt']),
+      linkedAssetId: serializer.fromJson<int?>(json['linkedAssetId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -3989,6 +6181,13 @@ class Goal extends DataClass implements Insertable<Goal> {
         $GoalsTable.$converterstatus.toJson(status),
       ),
       'note': serializer.toJson<String?>(note),
+      'expectedReturnPct': serializer.toJson<double>(expectedReturnPct),
+      'inflationPct': serializer.toJson<double>(inflationPct),
+      'plannedMonthlyMinor': serializer.toJson<int>(plannedMonthlyMinor),
+      'isPaused': serializer.toJson<bool>(isPaused),
+      'priority': serializer.toJson<int>(priority),
+      'achievedAt': serializer.toJson<String?>(achievedAt),
+      'linkedAssetId': serializer.toJson<int?>(linkedAssetId),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -4002,6 +6201,13 @@ class Goal extends DataClass implements Insertable<Goal> {
     int? colorValue,
     GoalStatus? status,
     Value<String?> note = const Value.absent(),
+    double? expectedReturnPct,
+    double? inflationPct,
+    int? plannedMonthlyMinor,
+    bool? isPaused,
+    int? priority,
+    Value<String?> achievedAt = const Value.absent(),
+    Value<int?> linkedAssetId = const Value.absent(),
     int? createdAt,
   }) => Goal(
     id: id ?? this.id,
@@ -4012,6 +6218,15 @@ class Goal extends DataClass implements Insertable<Goal> {
     colorValue: colorValue ?? this.colorValue,
     status: status ?? this.status,
     note: note.present ? note.value : this.note,
+    expectedReturnPct: expectedReturnPct ?? this.expectedReturnPct,
+    inflationPct: inflationPct ?? this.inflationPct,
+    plannedMonthlyMinor: plannedMonthlyMinor ?? this.plannedMonthlyMinor,
+    isPaused: isPaused ?? this.isPaused,
+    priority: priority ?? this.priority,
+    achievedAt: achievedAt.present ? achievedAt.value : this.achievedAt,
+    linkedAssetId: linkedAssetId.present
+        ? linkedAssetId.value
+        : this.linkedAssetId,
     createdAt: createdAt ?? this.createdAt,
   );
   Goal copyWithCompanion(GoalsCompanion data) {
@@ -4028,6 +6243,23 @@ class Goal extends DataClass implements Insertable<Goal> {
           : this.colorValue,
       status: data.status.present ? data.status.value : this.status,
       note: data.note.present ? data.note.value : this.note,
+      expectedReturnPct: data.expectedReturnPct.present
+          ? data.expectedReturnPct.value
+          : this.expectedReturnPct,
+      inflationPct: data.inflationPct.present
+          ? data.inflationPct.value
+          : this.inflationPct,
+      plannedMonthlyMinor: data.plannedMonthlyMinor.present
+          ? data.plannedMonthlyMinor.value
+          : this.plannedMonthlyMinor,
+      isPaused: data.isPaused.present ? data.isPaused.value : this.isPaused,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      achievedAt: data.achievedAt.present
+          ? data.achievedAt.value
+          : this.achievedAt,
+      linkedAssetId: data.linkedAssetId.present
+          ? data.linkedAssetId.value
+          : this.linkedAssetId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -4043,6 +6275,13 @@ class Goal extends DataClass implements Insertable<Goal> {
           ..write('colorValue: $colorValue, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
+          ..write('expectedReturnPct: $expectedReturnPct, ')
+          ..write('inflationPct: $inflationPct, ')
+          ..write('plannedMonthlyMinor: $plannedMonthlyMinor, ')
+          ..write('isPaused: $isPaused, ')
+          ..write('priority: $priority, ')
+          ..write('achievedAt: $achievedAt, ')
+          ..write('linkedAssetId: $linkedAssetId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4058,6 +6297,13 @@ class Goal extends DataClass implements Insertable<Goal> {
     colorValue,
     status,
     note,
+    expectedReturnPct,
+    inflationPct,
+    plannedMonthlyMinor,
+    isPaused,
+    priority,
+    achievedAt,
+    linkedAssetId,
     createdAt,
   );
   @override
@@ -4072,6 +6318,13 @@ class Goal extends DataClass implements Insertable<Goal> {
           other.colorValue == this.colorValue &&
           other.status == this.status &&
           other.note == this.note &&
+          other.expectedReturnPct == this.expectedReturnPct &&
+          other.inflationPct == this.inflationPct &&
+          other.plannedMonthlyMinor == this.plannedMonthlyMinor &&
+          other.isPaused == this.isPaused &&
+          other.priority == this.priority &&
+          other.achievedAt == this.achievedAt &&
+          other.linkedAssetId == this.linkedAssetId &&
           other.createdAt == this.createdAt);
 }
 
@@ -4084,6 +6337,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
   final Value<int> colorValue;
   final Value<GoalStatus> status;
   final Value<String?> note;
+  final Value<double> expectedReturnPct;
+  final Value<double> inflationPct;
+  final Value<int> plannedMonthlyMinor;
+  final Value<bool> isPaused;
+  final Value<int> priority;
+  final Value<String?> achievedAt;
+  final Value<int?> linkedAssetId;
   final Value<int> createdAt;
   const GoalsCompanion({
     this.id = const Value.absent(),
@@ -4094,6 +6354,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.colorValue = const Value.absent(),
     this.status = const Value.absent(),
     this.note = const Value.absent(),
+    this.expectedReturnPct = const Value.absent(),
+    this.inflationPct = const Value.absent(),
+    this.plannedMonthlyMinor = const Value.absent(),
+    this.isPaused = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.achievedAt = const Value.absent(),
+    this.linkedAssetId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   GoalsCompanion.insert({
@@ -4105,6 +6372,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.colorValue = const Value.absent(),
     this.status = const Value.absent(),
     this.note = const Value.absent(),
+    this.expectedReturnPct = const Value.absent(),
+    this.inflationPct = const Value.absent(),
+    this.plannedMonthlyMinor = const Value.absent(),
+    this.isPaused = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.achievedAt = const Value.absent(),
+    this.linkedAssetId = const Value.absent(),
     required int createdAt,
   }) : name = Value(name),
        targetMinor = Value(targetMinor),
@@ -4118,6 +6392,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Expression<int>? colorValue,
     Expression<int>? status,
     Expression<String>? note,
+    Expression<double>? expectedReturnPct,
+    Expression<double>? inflationPct,
+    Expression<int>? plannedMonthlyMinor,
+    Expression<bool>? isPaused,
+    Expression<int>? priority,
+    Expression<String>? achievedAt,
+    Expression<int>? linkedAssetId,
     Expression<int>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -4129,6 +6410,14 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       if (colorValue != null) 'color_value': colorValue,
       if (status != null) 'status': status,
       if (note != null) 'note': note,
+      if (expectedReturnPct != null) 'expected_return_pct': expectedReturnPct,
+      if (inflationPct != null) 'inflation_pct': inflationPct,
+      if (plannedMonthlyMinor != null)
+        'planned_monthly_minor': plannedMonthlyMinor,
+      if (isPaused != null) 'is_paused': isPaused,
+      if (priority != null) 'priority': priority,
+      if (achievedAt != null) 'achieved_at': achievedAt,
+      if (linkedAssetId != null) 'linked_asset_id': linkedAssetId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -4142,6 +6431,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Value<int>? colorValue,
     Value<GoalStatus>? status,
     Value<String?>? note,
+    Value<double>? expectedReturnPct,
+    Value<double>? inflationPct,
+    Value<int>? plannedMonthlyMinor,
+    Value<bool>? isPaused,
+    Value<int>? priority,
+    Value<String?>? achievedAt,
+    Value<int?>? linkedAssetId,
     Value<int>? createdAt,
   }) {
     return GoalsCompanion(
@@ -4153,6 +6449,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       colorValue: colorValue ?? this.colorValue,
       status: status ?? this.status,
       note: note ?? this.note,
+      expectedReturnPct: expectedReturnPct ?? this.expectedReturnPct,
+      inflationPct: inflationPct ?? this.inflationPct,
+      plannedMonthlyMinor: plannedMonthlyMinor ?? this.plannedMonthlyMinor,
+      isPaused: isPaused ?? this.isPaused,
+      priority: priority ?? this.priority,
+      achievedAt: achievedAt ?? this.achievedAt,
+      linkedAssetId: linkedAssetId ?? this.linkedAssetId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -4186,6 +6489,27 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (expectedReturnPct.present) {
+      map['expected_return_pct'] = Variable<double>(expectedReturnPct.value);
+    }
+    if (inflationPct.present) {
+      map['inflation_pct'] = Variable<double>(inflationPct.value);
+    }
+    if (plannedMonthlyMinor.present) {
+      map['planned_monthly_minor'] = Variable<int>(plannedMonthlyMinor.value);
+    }
+    if (isPaused.present) {
+      map['is_paused'] = Variable<bool>(isPaused.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (achievedAt.present) {
+      map['achieved_at'] = Variable<String>(achievedAt.value);
+    }
+    if (linkedAssetId.present) {
+      map['linked_asset_id'] = Variable<int>(linkedAssetId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -4203,6 +6527,13 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
           ..write('colorValue: $colorValue, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
+          ..write('expectedReturnPct: $expectedReturnPct, ')
+          ..write('inflationPct: $inflationPct, ')
+          ..write('plannedMonthlyMinor: $plannedMonthlyMinor, ')
+          ..write('isPaused: $isPaused, ')
+          ..write('priority: $priority, ')
+          ..write('achievedAt: $achievedAt, ')
+          ..write('linkedAssetId: $linkedAssetId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -14500,6 +16831,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $CreditCardsTable creditCards = $CreditCardsTable(this);
   late final $LoansTable loans = $LoansTable(this);
+  late final $AssetsTable assets = $AssetsTable(this);
   late final $GoalsTable goals = $GoalsTable(this);
   late final $RecurringRulesTable recurringRules = $RecurringRulesTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
@@ -14560,6 +16892,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     creditCards,
     loans,
+    assets,
     goals,
     recurringRules,
     transactions,
@@ -14595,6 +16928,20 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       Value<int> monthlyIncomeMinor,
       Value<int> incomeDay,
       required String currency,
+      Value<String?> nickname,
+      Value<String?> tagline,
+      Value<String?> dob,
+      Value<String?> occupation,
+      Value<String?> city,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<RiskProfile> riskProfile,
+      Value<int> emergencyFundMonths,
+      Value<int> savingsTargetPct,
+      Value<int> dependents,
+      Value<bool> businessMode,
+      Value<String?> avatarEmoji,
+      Value<int?> avatarColorValue,
       required int createdAt,
     });
 typedef $$ProfilesTableUpdateCompanionBuilder =
@@ -14605,6 +16952,20 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<int> monthlyIncomeMinor,
       Value<int> incomeDay,
       Value<String> currency,
+      Value<String?> nickname,
+      Value<String?> tagline,
+      Value<String?> dob,
+      Value<String?> occupation,
+      Value<String?> city,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<RiskProfile> riskProfile,
+      Value<int> emergencyFundMonths,
+      Value<int> savingsTargetPct,
+      Value<int> dependents,
+      Value<bool> businessMode,
+      Value<String?> avatarEmoji,
+      Value<int?> avatarColorValue,
       Value<int> createdAt,
     });
 
@@ -14644,6 +17005,77 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get currency => $composableBuilder(
     column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagline => $composableBuilder(
+    column: $table.tagline,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dob => $composableBuilder(
+    column: $table.dob,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occupation => $composableBuilder(
+    column: $table.occupation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RiskProfile, RiskProfile, int>
+  get riskProfile => $composableBuilder(
+    column: $table.riskProfile,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get emergencyFundMonths => $composableBuilder(
+    column: $table.emergencyFundMonths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get savingsTargetPct => $composableBuilder(
+    column: $table.savingsTargetPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dependents => $composableBuilder(
+    column: $table.dependents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get businessMode => $composableBuilder(
+    column: $table.businessMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarEmoji => $composableBuilder(
+    column: $table.avatarEmoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get avatarColorValue => $composableBuilder(
+    column: $table.avatarColorValue,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14692,6 +17124,76 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagline => $composableBuilder(
+    column: $table.tagline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dob => $composableBuilder(
+    column: $table.dob,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occupation => $composableBuilder(
+    column: $table.occupation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get riskProfile => $composableBuilder(
+    column: $table.riskProfile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get emergencyFundMonths => $composableBuilder(
+    column: $table.emergencyFundMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get savingsTargetPct => $composableBuilder(
+    column: $table.savingsTargetPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dependents => $composableBuilder(
+    column: $table.dependents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get businessMode => $composableBuilder(
+    column: $table.businessMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarEmoji => $composableBuilder(
+    column: $table.avatarEmoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get avatarColorValue => $composableBuilder(
+    column: $table.avatarColorValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -14726,6 +17228,65 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<String> get tagline =>
+      $composableBuilder(column: $table.tagline, builder: (column) => column);
+
+  GeneratedColumn<String> get dob =>
+      $composableBuilder(column: $table.dob, builder: (column) => column);
+
+  GeneratedColumn<String> get occupation => $composableBuilder(
+    column: $table.occupation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RiskProfile, int> get riskProfile =>
+      $composableBuilder(
+        column: $table.riskProfile,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get emergencyFundMonths => $composableBuilder(
+    column: $table.emergencyFundMonths,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get savingsTargetPct => $composableBuilder(
+    column: $table.savingsTargetPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dependents => $composableBuilder(
+    column: $table.dependents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get businessMode => $composableBuilder(
+    column: $table.businessMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarEmoji => $composableBuilder(
+    column: $table.avatarEmoji,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get avatarColorValue => $composableBuilder(
+    column: $table.avatarColorValue,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -14765,6 +17326,20 @@ class $$ProfilesTableTableManager
                 Value<int> monthlyIncomeMinor = const Value.absent(),
                 Value<int> incomeDay = const Value.absent(),
                 Value<String> currency = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<String?> tagline = const Value.absent(),
+                Value<String?> dob = const Value.absent(),
+                Value<String?> occupation = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<RiskProfile> riskProfile = const Value.absent(),
+                Value<int> emergencyFundMonths = const Value.absent(),
+                Value<int> savingsTargetPct = const Value.absent(),
+                Value<int> dependents = const Value.absent(),
+                Value<bool> businessMode = const Value.absent(),
+                Value<String?> avatarEmoji = const Value.absent(),
+                Value<int?> avatarColorValue = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
@@ -14773,6 +17348,20 @@ class $$ProfilesTableTableManager
                 monthlyIncomeMinor: monthlyIncomeMinor,
                 incomeDay: incomeDay,
                 currency: currency,
+                nickname: nickname,
+                tagline: tagline,
+                dob: dob,
+                occupation: occupation,
+                city: city,
+                phone: phone,
+                email: email,
+                riskProfile: riskProfile,
+                emergencyFundMonths: emergencyFundMonths,
+                savingsTargetPct: savingsTargetPct,
+                dependents: dependents,
+                businessMode: businessMode,
+                avatarEmoji: avatarEmoji,
+                avatarColorValue: avatarColorValue,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -14783,6 +17372,20 @@ class $$ProfilesTableTableManager
                 Value<int> monthlyIncomeMinor = const Value.absent(),
                 Value<int> incomeDay = const Value.absent(),
                 required String currency,
+                Value<String?> nickname = const Value.absent(),
+                Value<String?> tagline = const Value.absent(),
+                Value<String?> dob = const Value.absent(),
+                Value<String?> occupation = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<RiskProfile> riskProfile = const Value.absent(),
+                Value<int> emergencyFundMonths = const Value.absent(),
+                Value<int> savingsTargetPct = const Value.absent(),
+                Value<int> dependents = const Value.absent(),
+                Value<bool> businessMode = const Value.absent(),
+                Value<String?> avatarEmoji = const Value.absent(),
+                Value<int?> avatarColorValue = const Value.absent(),
                 required int createdAt,
               }) => ProfilesCompanion.insert(
                 id: id,
@@ -14791,6 +17394,20 @@ class $$ProfilesTableTableManager
                 monthlyIncomeMinor: monthlyIncomeMinor,
                 incomeDay: incomeDay,
                 currency: currency,
+                nickname: nickname,
+                tagline: tagline,
+                dob: dob,
+                occupation: occupation,
+                city: city,
+                phone: phone,
+                email: email,
+                riskProfile: riskProfile,
+                emergencyFundMonths: emergencyFundMonths,
+                savingsTargetPct: savingsTargetPct,
+                dependents: dependents,
+                businessMode: businessMode,
+                avatarEmoji: avatarEmoji,
+                avatarColorValue: avatarColorValue,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -14887,6 +17504,25 @@ final class $$AccountsTableReferences
     ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_loansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AssetsTable, List<Asset>> _assetsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.assets,
+    aliasName: 'accounts__id__assets__account_id',
+  );
+
+  $$AssetsTableProcessedTableManager get assetsRefs {
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_assetsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -15030,6 +17666,31 @@ class $$AccountsTableFilterComposer
           }) => $$LoansTableFilterComposer(
             $db: $db,
             $table: $db.loans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> assetsRefs(
+    Expression<bool> Function($$AssetsTableFilterComposer f) f,
+  ) {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -15245,6 +17906,31 @@ class $$AccountsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> assetsRefs<T extends Object>(
+    Expression<T> Function($$AssetsTableAnnotationComposer a) f,
+  ) {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> billSplitsRefs<T extends Object>(
     Expression<T> Function($$BillSplitsTableAnnotationComposer a) f,
   ) {
@@ -15312,6 +17998,7 @@ class $$AccountsTableTableManager
           PrefetchHooks Function({
             bool creditCardsRefs,
             bool loansRefs,
+            bool assetsRefs,
             bool billSplitsRefs,
             bool goldHoldingsRefs,
           })
@@ -15387,6 +18074,7 @@ class $$AccountsTableTableManager
               ({
                 creditCardsRefs = false,
                 loansRefs = false,
+                assetsRefs = false,
                 billSplitsRefs = false,
                 goldHoldingsRefs = false,
               }) {
@@ -15395,6 +18083,7 @@ class $$AccountsTableTableManager
                   explicitlyWatchedTables: [
                     if (creditCardsRefs) db.creditCards,
                     if (loansRefs) db.loans,
+                    if (assetsRefs) db.assets,
                     if (billSplitsRefs) db.billSplits,
                     if (goldHoldingsRefs) db.goldHoldings,
                   ],
@@ -15437,6 +18126,26 @@ class $$AccountsTableTableManager
                                 table,
                                 p0,
                               ).loansRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'account_id',
+                          typedResults: items,
+                        ),
+                      if (assetsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Account,
+                          $AccountsTable,
+                          Asset,
+                          $AssetsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AccountsTableReferences
+                              ._assetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AccountsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).assetsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'account_id',
                           typedResults: items,
@@ -15504,6 +18213,7 @@ typedef $$AccountsTableProcessedTableManager =
       PrefetchHooks Function({
         bool creditCardsRefs,
         bool loansRefs,
+        bool assetsRefs,
         bool billSplitsRefs,
         bool goldHoldingsRefs,
       })
@@ -17909,6 +20619,753 @@ typedef $$LoansTableProcessedTableManager =
         bool loanPrepaymentsRefs,
       })
     >;
+typedef $$AssetsTableCreateCompanionBuilder =
+    AssetsCompanion Function({
+      Value<int> id,
+      required String name,
+      required AssetType type,
+      Value<int> investedMinor,
+      Value<int> currentValueMinor,
+      required String startDateKey,
+      Value<String?> maturityDateKey,
+      Value<double> annualRatePct,
+      Value<DepositCompounding> compounding,
+      Value<DepositPayout> payout,
+      Value<int> monthlyInstallmentMinor,
+      Value<int?> tenureMonths,
+      Value<double?> units,
+      Value<String?> notes,
+      Value<String?> photoPath,
+      Value<int?> accountId,
+      Value<bool> reminderEnabled,
+      Value<bool> includeInNetWorth,
+      Value<bool> isArchived,
+      Value<bool> isDemo,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$AssetsTableUpdateCompanionBuilder =
+    AssetsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<AssetType> type,
+      Value<int> investedMinor,
+      Value<int> currentValueMinor,
+      Value<String> startDateKey,
+      Value<String?> maturityDateKey,
+      Value<double> annualRatePct,
+      Value<DepositCompounding> compounding,
+      Value<DepositPayout> payout,
+      Value<int> monthlyInstallmentMinor,
+      Value<int?> tenureMonths,
+      Value<double?> units,
+      Value<String?> notes,
+      Value<String?> photoPath,
+      Value<int?> accountId,
+      Value<bool> reminderEnabled,
+      Value<bool> includeInNetWorth,
+      Value<bool> isArchived,
+      Value<bool> isDemo,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+final class $$AssetsTableReferences
+    extends BaseReferences<_$AppDatabase, $AssetsTable, Asset> {
+  $$AssetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AccountsTable _accountIdTable(_$AppDatabase db) =>
+      db.accounts.createAlias('assets__account_id__accounts__id');
+
+  $$AccountsTableProcessedTableManager? get accountId {
+    final $_column = $_itemColumn<int>('account_id');
+    if ($_column == null) return null;
+    final manager = $$AccountsTableTableManager(
+      $_db,
+      $_db.accounts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_accountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$GoalsTable, List<Goal>> _goalsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.goals,
+    aliasName: 'assets__id__goals__linked_asset_id',
+  );
+
+  $$GoalsTableProcessedTableManager get goalsRefs {
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.linkedAssetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_goalsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AssetsTableFilterComposer
+    extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AssetType, AssetType, int> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get investedMinor => $composableBuilder(
+    column: $table.investedMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentValueMinor => $composableBuilder(
+    column: $table.currentValueMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startDateKey => $composableBuilder(
+    column: $table.startDateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get maturityDateKey => $composableBuilder(
+    column: $table.maturityDateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get annualRatePct => $composableBuilder(
+    column: $table.annualRatePct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DepositCompounding, DepositCompounding, int>
+  get compounding => $composableBuilder(
+    column: $table.compounding,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DepositPayout, DepositPayout, int>
+  get payout => $composableBuilder(
+    column: $table.payout,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get monthlyInstallmentMinor => $composableBuilder(
+    column: $table.monthlyInstallmentMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tenureMonths => $composableBuilder(
+    column: $table.tenureMonths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get includeInNetWorth => $composableBuilder(
+    column: $table.includeInNetWorth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AccountsTableFilterComposer get accountId {
+    final $$AccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> goalsRefs(
+    Expression<bool> Function($$GoalsTableFilterComposer f) f,
+  ) {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.linkedAssetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get investedMinor => $composableBuilder(
+    column: $table.investedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentValueMinor => $composableBuilder(
+    column: $table.currentValueMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startDateKey => $composableBuilder(
+    column: $table.startDateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get maturityDateKey => $composableBuilder(
+    column: $table.maturityDateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get annualRatePct => $composableBuilder(
+    column: $table.annualRatePct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get compounding => $composableBuilder(
+    column: $table.compounding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get payout => $composableBuilder(
+    column: $table.payout,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monthlyInstallmentMinor => $composableBuilder(
+    column: $table.monthlyInstallmentMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tenureMonths => $composableBuilder(
+    column: $table.tenureMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get includeInNetWorth => $composableBuilder(
+    column: $table.includeInNetWorth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AccountsTableOrderingComposer get accountId {
+    final $$AccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AssetType, int> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get investedMinor => $composableBuilder(
+    column: $table.investedMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get currentValueMinor => $composableBuilder(
+    column: $table.currentValueMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startDateKey => $composableBuilder(
+    column: $table.startDateKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get maturityDateKey => $composableBuilder(
+    column: $table.maturityDateKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get annualRatePct => $composableBuilder(
+    column: $table.annualRatePct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DepositCompounding, int> get compounding =>
+      $composableBuilder(
+        column: $table.compounding,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<DepositPayout, int> get payout =>
+      $composableBuilder(column: $table.payout, builder: (column) => column);
+
+  GeneratedColumn<int> get monthlyInstallmentMinor => $composableBuilder(
+    column: $table.monthlyInstallmentMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get tenureMonths => $composableBuilder(
+    column: $table.tenureMonths,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get units =>
+      $composableBuilder(column: $table.units, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get includeInNetWorth => $composableBuilder(
+    column: $table.includeInNetWorth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDemo =>
+      $composableBuilder(column: $table.isDemo, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$AccountsTableAnnotationComposer get accountId {
+    final $$AccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> goalsRefs<T extends Object>(
+    Expression<T> Function($$GoalsTableAnnotationComposer a) f,
+  ) {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.linkedAssetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetsTable,
+          Asset,
+          $$AssetsTableFilterComposer,
+          $$AssetsTableOrderingComposer,
+          $$AssetsTableAnnotationComposer,
+          $$AssetsTableCreateCompanionBuilder,
+          $$AssetsTableUpdateCompanionBuilder,
+          (Asset, $$AssetsTableReferences),
+          Asset,
+          PrefetchHooks Function({bool accountId, bool goalsRefs})
+        > {
+  $$AssetsTableTableManager(_$AppDatabase db, $AssetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<AssetType> type = const Value.absent(),
+                Value<int> investedMinor = const Value.absent(),
+                Value<int> currentValueMinor = const Value.absent(),
+                Value<String> startDateKey = const Value.absent(),
+                Value<String?> maturityDateKey = const Value.absent(),
+                Value<double> annualRatePct = const Value.absent(),
+                Value<DepositCompounding> compounding = const Value.absent(),
+                Value<DepositPayout> payout = const Value.absent(),
+                Value<int> monthlyInstallmentMinor = const Value.absent(),
+                Value<int?> tenureMonths = const Value.absent(),
+                Value<double?> units = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<int?> accountId = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<bool> includeInNetWorth = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => AssetsCompanion(
+                id: id,
+                name: name,
+                type: type,
+                investedMinor: investedMinor,
+                currentValueMinor: currentValueMinor,
+                startDateKey: startDateKey,
+                maturityDateKey: maturityDateKey,
+                annualRatePct: annualRatePct,
+                compounding: compounding,
+                payout: payout,
+                monthlyInstallmentMinor: monthlyInstallmentMinor,
+                tenureMonths: tenureMonths,
+                units: units,
+                notes: notes,
+                photoPath: photoPath,
+                accountId: accountId,
+                reminderEnabled: reminderEnabled,
+                includeInNetWorth: includeInNetWorth,
+                isArchived: isArchived,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required AssetType type,
+                Value<int> investedMinor = const Value.absent(),
+                Value<int> currentValueMinor = const Value.absent(),
+                required String startDateKey,
+                Value<String?> maturityDateKey = const Value.absent(),
+                Value<double> annualRatePct = const Value.absent(),
+                Value<DepositCompounding> compounding = const Value.absent(),
+                Value<DepositPayout> payout = const Value.absent(),
+                Value<int> monthlyInstallmentMinor = const Value.absent(),
+                Value<int?> tenureMonths = const Value.absent(),
+                Value<double?> units = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<int?> accountId = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<bool> includeInNetWorth = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => AssetsCompanion.insert(
+                id: id,
+                name: name,
+                type: type,
+                investedMinor: investedMinor,
+                currentValueMinor: currentValueMinor,
+                startDateKey: startDateKey,
+                maturityDateKey: maturityDateKey,
+                annualRatePct: annualRatePct,
+                compounding: compounding,
+                payout: payout,
+                monthlyInstallmentMinor: monthlyInstallmentMinor,
+                tenureMonths: tenureMonths,
+                units: units,
+                notes: notes,
+                photoPath: photoPath,
+                accountId: accountId,
+                reminderEnabled: reminderEnabled,
+                includeInNetWorth: includeInNetWorth,
+                isArchived: isArchived,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AssetsTable, Asset>(table),
+                  $$AssetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({accountId = false, goalsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (goalsRefs) db.goals],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (accountId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable: $$AssetsTableReferences
+                                    ._accountIdTable(db),
+                                referencedColumn: $$AssetsTableReferences
+                                    ._accountIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (goalsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Asset,
+                      $AssetsTable,
+                      Goal,
+                      $GoalsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AssetsTableReferences._goalsRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$AssetsTableReferences(db, table, p0).goalsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'linked_asset_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetsTable,
+      Asset,
+      $$AssetsTableFilterComposer,
+      $$AssetsTableOrderingComposer,
+      $$AssetsTableAnnotationComposer,
+      $$AssetsTableCreateCompanionBuilder,
+      $$AssetsTableUpdateCompanionBuilder,
+      (Asset, $$AssetsTableReferences),
+      Asset,
+      PrefetchHooks Function({bool accountId, bool goalsRefs})
+    >;
 typedef $$GoalsTableCreateCompanionBuilder =
     GoalsCompanion Function({
       Value<int> id,
@@ -17919,6 +21376,13 @@ typedef $$GoalsTableCreateCompanionBuilder =
       Value<int> colorValue,
       Value<GoalStatus> status,
       Value<String?> note,
+      Value<double> expectedReturnPct,
+      Value<double> inflationPct,
+      Value<int> plannedMonthlyMinor,
+      Value<bool> isPaused,
+      Value<int> priority,
+      Value<String?> achievedAt,
+      Value<int?> linkedAssetId,
       required int createdAt,
     });
 typedef $$GoalsTableUpdateCompanionBuilder =
@@ -17931,12 +21395,36 @@ typedef $$GoalsTableUpdateCompanionBuilder =
       Value<int> colorValue,
       Value<GoalStatus> status,
       Value<String?> note,
+      Value<double> expectedReturnPct,
+      Value<double> inflationPct,
+      Value<int> plannedMonthlyMinor,
+      Value<bool> isPaused,
+      Value<int> priority,
+      Value<String?> achievedAt,
+      Value<int?> linkedAssetId,
       Value<int> createdAt,
     });
 
 final class $$GoalsTableReferences
     extends BaseReferences<_$AppDatabase, $GoalsTable, Goal> {
   $$GoalsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _linkedAssetIdTable(_$AppDatabase db) =>
+      db.assets.createAlias('goals__linked_asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager? get linkedAssetId {
+    final $_column = $_itemColumn<int>('linked_asset_id');
+    if ($_column == null) return null;
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_linkedAssetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$TransactionsTable, List<Transaction>>
   _transactionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -18045,10 +21533,63 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get expectedReturnPct => $composableBuilder(
+    column: $table.expectedReturnPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get inflationPct => $composableBuilder(
+    column: $table.inflationPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plannedMonthlyMinor => $composableBuilder(
+    column: $table.plannedMonthlyMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPaused => $composableBuilder(
+    column: $table.isPaused,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$AssetsTableFilterComposer get linkedAssetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.linkedAssetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> transactionsRefs(
     Expression<bool> Function($$TransactionsTableFilterComposer f) f,
@@ -18175,10 +21716,63 @@ class $$GoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get expectedReturnPct => $composableBuilder(
+    column: $table.expectedReturnPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get inflationPct => $composableBuilder(
+    column: $table.inflationPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plannedMonthlyMinor => $composableBuilder(
+    column: $table.plannedMonthlyMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPaused => $composableBuilder(
+    column: $table.isPaused,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$AssetsTableOrderingComposer get linkedAssetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.linkedAssetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$GoalsTableAnnotationComposer
@@ -18218,8 +21812,57 @@ class $$GoalsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<double> get expectedReturnPct => $composableBuilder(
+    column: $table.expectedReturnPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get inflationPct => $composableBuilder(
+    column: $table.inflationPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get plannedMonthlyMinor => $composableBuilder(
+    column: $table.plannedMonthlyMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPaused =>
+      $composableBuilder(column: $table.isPaused, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<String> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get linkedAssetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.linkedAssetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> transactionsRefs<T extends Object>(
     Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
@@ -18312,6 +21955,7 @@ class $$GoalsTableTableManager
           (Goal, $$GoalsTableReferences),
           Goal,
           PrefetchHooks Function({
+            bool linkedAssetId,
             bool transactionsRefs,
             bool attachmentsRefs,
             bool goalContributionsRefs,
@@ -18338,6 +21982,13 @@ class $$GoalsTableTableManager
                 Value<int> colorValue = const Value.absent(),
                 Value<GoalStatus> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double> expectedReturnPct = const Value.absent(),
+                Value<double> inflationPct = const Value.absent(),
+                Value<int> plannedMonthlyMinor = const Value.absent(),
+                Value<bool> isPaused = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<String?> achievedAt = const Value.absent(),
+                Value<int?> linkedAssetId = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
               }) => GoalsCompanion(
                 id: id,
@@ -18348,6 +21999,13 @@ class $$GoalsTableTableManager
                 colorValue: colorValue,
                 status: status,
                 note: note,
+                expectedReturnPct: expectedReturnPct,
+                inflationPct: inflationPct,
+                plannedMonthlyMinor: plannedMonthlyMinor,
+                isPaused: isPaused,
+                priority: priority,
+                achievedAt: achievedAt,
+                linkedAssetId: linkedAssetId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -18360,6 +22018,13 @@ class $$GoalsTableTableManager
                 Value<int> colorValue = const Value.absent(),
                 Value<GoalStatus> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double> expectedReturnPct = const Value.absent(),
+                Value<double> inflationPct = const Value.absent(),
+                Value<int> plannedMonthlyMinor = const Value.absent(),
+                Value<bool> isPaused = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<String?> achievedAt = const Value.absent(),
+                Value<int?> linkedAssetId = const Value.absent(),
                 required int createdAt,
               }) => GoalsCompanion.insert(
                 id: id,
@@ -18370,6 +22035,13 @@ class $$GoalsTableTableManager
                 colorValue: colorValue,
                 status: status,
                 note: note,
+                expectedReturnPct: expectedReturnPct,
+                inflationPct: inflationPct,
+                plannedMonthlyMinor: plannedMonthlyMinor,
+                isPaused: isPaused,
+                priority: priority,
+                achievedAt: achievedAt,
+                linkedAssetId: linkedAssetId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -18382,6 +22054,7 @@ class $$GoalsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                linkedAssetId = false,
                 transactionsRefs = false,
                 attachmentsRefs = false,
                 goalContributionsRefs = false,
@@ -18393,7 +22066,38 @@ class $$GoalsTableTableManager
                     if (attachmentsRefs) db.attachments,
                     if (goalContributionsRefs) db.goalContributions,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (linkedAssetId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.linkedAssetId,
+                                    referencedTable: $$GoalsTableReferences
+                                        ._linkedAssetIdTable(db),
+                                    referencedColumn: $$GoalsTableReferences
+                                        ._linkedAssetIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (transactionsRefs)
@@ -18477,6 +22181,7 @@ typedef $$GoalsTableProcessedTableManager =
       (Goal, $$GoalsTableReferences),
       Goal,
       PrefetchHooks Function({
+        bool linkedAssetId,
         bool transactionsRefs,
         bool attachmentsRefs,
         bool goalContributionsRefs,
@@ -26916,6 +30621,8 @@ class $AppDatabaseManager {
       $$CreditCardsTableTableManager(_db, _db.creditCards);
   $$LoansTableTableManager get loans =>
       $$LoansTableTableManager(_db, _db.loans);
+  $$AssetsTableTableManager get assets =>
+      $$AssetsTableTableManager(_db, _db.assets);
   $$GoalsTableTableManager get goals =>
       $$GoalsTableTableManager(_db, _db.goals);
   $$RecurringRulesTableTableManager get recurringRules =>

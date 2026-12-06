@@ -5,12 +5,15 @@ import 'db/db.dart';
 import 'repositories/bill_split_repository.dart';
 import 'repositories/demo_data_service.dart';
 import 'repositories/net_worth_repository.dart';
+import 'repositories/asset_repository.dart';
+import 'repositories/goal_repository.dart';
 import 'repositories/repositories.dart';
 import 'repositories/recurring_detection_service.dart';
 import 'repositories/tax_saver_service.dart';
 import 'repositories/transaction_repository.dart';
 import 'repositories/seed_service.dart';
 import 'repositories/gold_repository.dart';
+import '../domain/services/net_worth_service.dart';
 import '../features/import/bank_layout_presets.dart';
 import '../features/import/csv_mapping_presets.dart';
 import '../features/settings/theme_controller.dart';
@@ -37,6 +40,12 @@ final billSplitRepoProvider =
     Provider((ref) => BillSplitRepository(ref.watch(dbProvider)));
 final goldRepoProvider =
     Provider((ref) => GoldRepository(ref.watch(dbProvider)));
+final assetRepoProvider =
+    Provider((ref) => AssetRepository(ref.watch(dbProvider)));
+final goalRepoProvider =
+    Provider((ref) => GoalRepository(ref.watch(dbProvider)));
+final netWorthServiceProvider =
+    Provider((ref) => NetWorthService(ref.watch(dbProvider)));
 final recurringDetectionProvider = Provider((ref) =>
     RecurringDetectionService(ref.watch(transactionRepoProvider)));
 final taxSaverProvider =

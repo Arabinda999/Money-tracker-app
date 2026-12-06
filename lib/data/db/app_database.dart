@@ -45,6 +45,7 @@ QueryExecutor openConnection() {
     CreditCards,
     CardStatements,
     Reminders,
+    Assets,
     Goals,
     GoalContributions,
     PersonLedger,
@@ -60,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -116,6 +117,32 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(loans, loans.upfrontGstMinor);
         await m.addColumn(loans, loans.foreclosureChargesPct);
         await m.addColumn(loans, loans.minPrepayMinor);
+      }
+      if (from < 12) {
+        // Wealth Hub + Profile: generic assets table, richer goals, money
+        // profile. All additive — no existing data is touched.
+        await m.createTable(assets);
+        await m.addColumn(goals, goals.expectedReturnPct);
+        await m.addColumn(goals, goals.inflationPct);
+        await m.addColumn(goals, goals.plannedMonthlyMinor);
+        await m.addColumn(goals, goals.isPaused);
+        await m.addColumn(goals, goals.priority);
+        await m.addColumn(goals, goals.achievedAt);
+        await m.addColumn(goals, goals.linkedAssetId);
+        await m.addColumn(profiles, profiles.nickname);
+        await m.addColumn(profiles, profiles.tagline);
+        await m.addColumn(profiles, profiles.dob);
+        await m.addColumn(profiles, profiles.occupation);
+        await m.addColumn(profiles, profiles.city);
+        await m.addColumn(profiles, profiles.phone);
+        await m.addColumn(profiles, profiles.email);
+        await m.addColumn(profiles, profiles.riskProfile);
+        await m.addColumn(profiles, profiles.emergencyFundMonths);
+        await m.addColumn(profiles, profiles.savingsTargetPct);
+        await m.addColumn(profiles, profiles.dependents);
+        await m.addColumn(profiles, profiles.businessMode);
+        await m.addColumn(profiles, profiles.avatarEmoji);
+        await m.addColumn(profiles, profiles.avatarColorValue);
       }
     },
     beforeOpen: (_) async {
