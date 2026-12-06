@@ -216,7 +216,7 @@ class _NetWorthTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return NetWorthScreen();
+    return NetWorthScreen(embedded: true);
   }
 }
 
