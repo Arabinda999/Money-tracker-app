@@ -145,7 +145,7 @@ class _GoldTab extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => ref.read(goldRateServiceProvider).reload(),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
           // Portfolio summary header
           _PortfolioSummaryCard(summary: summary, rate: rate),

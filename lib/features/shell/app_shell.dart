@@ -97,6 +97,23 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Drives the FAB press-morph micro-interaction.
   bool _fabPressed = false;
 
+  /// Hide the FAB while the user scrolls down so it never covers content
+  /// (e.g. the Dashboard card); bring it back on the next upward scroll.
+  bool _fabVisible = true;
+
+  bool _onScroll(ScrollNotification n) {
+    // Only react to the outermost scrollable of the active tab.
+    if (n.depth != 0) return false;
+    final delta = n is ScrollUpdateNotification ? n.scrollDelta : null;
+    if (delta != null && delta.abs() > 2) {
+      final show = delta < 0;
+      if (show != _fabVisible && mounted) {
+        setState(() => _fabVisible = show);
+      }
+    }
+    return false;
+  }
+
   Future<void> _openQuickEntry() async {
     if (_fabPressed) return;
     setState(() => _fabPressed = true);
@@ -291,24 +308,41 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     return Scaffold(
-      body: IndexedStack(index: index, children: _screens),
-      floatingActionButton: AnimatedScale(
-        scale: _fabPressed ? 0.9 : 1.0,
-        duration:
-            MediaQuery.of(context).disableAnimations ? Duration.zero : AppMotion.standard,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: IndexedStack(index: index, children: _screens),
+      ),
+      floatingActionButton: AnimatedSlide(
+        offset: Offset(0, _fabVisible ? 0 : 1.5),
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : AppMotion.standard,
         curve: AppMotion.springCurve,
-        child: GestureDetector(
-          onLongPress: () {
-            HapticFeedback.heavyImpact();
-            _openVoiceEntry();
-          },
-          child: FloatingActionButton(
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              _openQuickEntry();
-            },
-            tooltip: s.quickAddTooltip,
-            child: const Icon(Icons.add, size: 30),
+        child: AnimatedOpacity(
+          opacity: _fabVisible ? 1 : 0,
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : AppMotion.standard,
+          child: AnimatedScale(
+            scale: _fabPressed ? 0.9 : 1.0,
+            duration: MediaQuery.of(context).disableAnimations
+                ? Duration.zero
+                : AppMotion.standard,
+            curve: AppMotion.springCurve,
+            child: GestureDetector(
+              onLongPress: () {
+                HapticFeedback.heavyImpact();
+                _openVoiceEntry();
+              },
+              child: FloatingActionButton(
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  _openQuickEntry();
+                },
+                tooltip: s.quickAddTooltip,
+                child: const Icon(Icons.add, size: 30),
+              ),
+            ),
           ),
         ),
       ),
