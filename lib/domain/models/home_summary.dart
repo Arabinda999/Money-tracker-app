@@ -4,6 +4,14 @@ import '../../core/formatting/app_date.dart';
 
 /// Pure, testable month summary math. The data layer feeds raw sums; this
 /// class never touches the database.
+///
+/// Safe-to-spend formula (see docs/CALCULATIONS.md):
+///
+///   remaining = income + openingBalance − spent − committedOutflows
+///               − savingsTarget
+///   safe/day  = max(0, remaining) / max(1, daysLeft)
+///
+/// [daysLeft] **includes today** and runs to the end of the financial month.
 class HomeSummary {
   final int incomeMinor;
   final int expenseMinor;
@@ -13,6 +21,17 @@ class HomeSummary {
   final int daysLeft;
   final String monthLabel;
 
+  /// Cash the user started the financial month with (opening balances of
+  /// liquid accounts). Optional; defaults to 0.
+  final int openingBalanceMinor;
+
+  /// Committed outflows still to be paid this month: EMIs, card dues,
+  /// reminders and recurring bills due in the remaining window.
+  final int committedMinor;
+
+  /// Amount the user wants to keep as savings (from settings). Defaults to 0.
+  final int savingsTargetMinor;
+
   const HomeSummary({
     required this.incomeMinor,
     required this.expenseMinor,
@@ -21,6 +40,9 @@ class HomeSummary {
     required this.daysElapsed,
     required this.daysLeft,
     required this.monthLabel,
+    this.openingBalanceMinor = 0,
+    this.committedMinor = 0,
+    this.savingsTargetMinor = 0,
   });
 
   int get savingsMinor => incomeMinor - expenseMinor;
@@ -29,14 +51,23 @@ class HomeSummary {
   double get budgetUsage =>
       hasBudget && budgetMinor > 0 ? expenseMinor / budgetMinor : 0;
 
-  /// "Safe to spend per day": remaining budget (or remaining income when no
-  /// budget is set) divided by days left, floored at zero.
+  /// Money left to spend over the rest of the month after committed outflows
+  /// and the savings target, floored at zero.
+  ///
+  /// When a budget is set it acts as the spending cap; otherwise we plan
+  /// against income plus any opening balance.
+  int get remainingMinor {
+    final source = hasBudget ? budgetMinor : incomeMinor + openingBalanceMinor;
+    final remaining =
+        source - expenseMinor - committedMinor - savingsTargetMinor;
+    return math.max(0, remaining);
+  }
+
+  /// "Safe to spend per day": remaining money divided by the days left
+  /// (including today), floored at zero.
   int get safePerDayMinor {
-    final remaining = hasBudget
-        ? budgetMinor - expenseMinor
-        : (incomeMinor > 0 ? incomeMinor - expenseMinor : 0);
-    if (remaining <= 0) return 0;
-    return remaining ~/ math.max(1, daysLeft);
+    if (remainingMinor <= 0) return 0;
+    return remainingMinor ~/ math.max(1, daysLeft);
   }
 
   static HomeSummary compute({
@@ -45,6 +76,9 @@ class HomeSummary {
     required int? overallBudgetMinor,
     required MonthWindow window,
     required DateTime now,
+    int openingBalanceMinor = 0,
+    int committedMinor = 0,
+    int savingsTargetMinor = 0,
   }) {
     return HomeSummary(
       incomeMinor: incomeMinor,
@@ -54,6 +88,9 @@ class HomeSummary {
       daysElapsed: window.daysElapsed(now),
       daysLeft: window.daysLeft(now),
       monthLabel: AppDate.fmtMonthYear(window.start),
+      openingBalanceMinor: openingBalanceMinor,
+      committedMinor: committedMinor,
+      savingsTargetMinor: savingsTargetMinor,
     );
   }
 }

@@ -318,7 +318,12 @@ class _SafeToSpendHero extends StatelessWidget {
             : palette.success)
         : palette.danger;
 
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _showBreakdown(context, s),
+        child: Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
@@ -335,13 +340,23 @@ class _SafeToSpendHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Safe to spend',
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'Safe to spend',
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     FittedBox(
@@ -438,8 +453,145 @@ class _SafeToSpendHero extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
+}
+
+/// Breakdown of how the daily safe-to-spend figure was derived.
+void _showBreakdown(BuildContext context, HomeSummary s) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      Widget row(String label, int value, {bool negative = false}) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  negative ? -value : value,
+                  withSign: negative,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          );
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'How safe-to-spend is calculated',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Money left for the rest of ${s.monthLabel}, divided by the '
+              '${s.daysLeft} spending days left (including today).',
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+            const Divider(height: 24),
+            row('Income', s.incomeMinor),
+            if (s.openingBalanceMinor > 0)
+              row('Opening balance', s.openingBalanceMinor),
+            row('Spent', s.expenseMinor, negative: true),
+            if (s.committedMinor > 0)
+              row('Committed (EMIs, cards, bills)', s.committedMinor,
+                  negative: true),
+            if (s.savingsTargetMinor > 0)
+              row('Savings target', s.savingsTargetMinor, negative: true),
+            const Divider(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Left to spend',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.remainingMinor,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '÷ ${s.daysLeft} days',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.safePerDayMinor,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                Text(
+                  ' /day',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Compact stat used in the hero card.
