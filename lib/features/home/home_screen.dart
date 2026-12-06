@@ -22,7 +22,6 @@ import '../dashboard/dashboard_section.dart';
 import '../reminders/reminder_ui.dart';
 import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
-import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
 import 'home_providers.dart';
@@ -123,63 +122,91 @@ class _Header extends ConsumerWidget {
     final t = ref.watch(themeControllerProvider);
     final name = profile?.name ?? 'Arabinda';
     final greeting = timeGreeting(now.hour);
+    final displayName = name.trim().isEmpty ? 'there' : name.trim();
+
+    // Compact header: avatar | two single-line rows (greeting, name) | icons.
+    // Each text row ellipsizes so a long name or 200% text never wraps to a
+    // third line or squeezes the avatar / actions.
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: scheme.primaryContainer,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            name.isEmpty ? 'A' : name[0].toUpperCase(),
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: scheme.onPrimaryContainer,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
+        _Avatar(name: displayName, size: 44),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$greeting, $name',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              Text(
-                '${AppDate.fmtWeekday(now)}, ${AppDate.fmtDate(now)}',
+                '$greeting,',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: scheme.onSurfaceVariant,
-                  fontSize: 12.5,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
                 ),
+              ),
+              Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
               ),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Privacy mode',
-          onPressed: () =>
-              ref.read(themeControllerProvider.notifier).setPrivacy(!t.privacyMode),
+          visualDensity: VisualDensity.compact,
+          onPressed: () => ref
+              .read(themeControllerProvider.notifier)
+              .setPrivacy(!t.privacyMode),
           icon: Icon(t.privacyMode ? Icons.visibility_off : Icons.visibility),
         ),
-        const _SmsAutoScanBadge(),
         const _RemindersBell(),
         IconButton(
           tooltip: 'Settings',
+          visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
           ),
           icon: const Icon(Icons.settings_outlined),
         ),
       ],
+    );
+  }
+}
+
+/// Circular initials avatar, reused on Home and Profile.
+class _Avatar extends StatelessWidget {
+  final String name;
+  final double size;
+  const _Avatar({required this.name, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final initial = name.trim().isEmpty ? 'A' : name.trim()[0].toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: TextStyle(
+          fontSize: size * 0.43,
+          fontWeight: FontWeight.w800,
+          color: scheme.onPrimaryContainer,
+        ),
+      ),
     );
   }
 }
@@ -202,37 +229,6 @@ class _RemindersBell extends ConsumerWidget {
         isLabelVisible: sections.dueCount > 0,
         child: const Icon(Icons.notifications_none_rounded),
       ),
-    );
-  }
-}
-
-/// Badge shown when SMS auto-scan finds new payment messages.
-/// Opens the SMS capture screen when tapped.
-class _SmsAutoScanBadge extends ConsumerWidget {
-  const _SmsAutoScanBadge();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final countAsync = ref.watch(smsAutoScanProvider);
-
-    return countAsync.when(
-      data: (count) {
-        if (count == 0) return const SizedBox.shrink();
-        return IconButton(
-          tooltip: '$count new payment message${count == 1 ? '' : 's'} found',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SmsCaptureScreen()),
-          ),
-          icon: Badge.count(
-            count: count,
-            isLabelVisible: true,
-            child: Icon(Icons.sms_outlined, color: scheme.primary),
-          ),
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -341,13 +337,18 @@ class _SafeToSpendHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Safe to spend',
-                          style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            'Safe to spend',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),

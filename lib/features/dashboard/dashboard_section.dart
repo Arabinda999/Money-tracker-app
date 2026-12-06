@@ -134,20 +134,26 @@ class _DashCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SegmentedButton<DashPeriod>(
-              segments: [
-                for (final p in DashPeriod.values)
-                  ButtonSegment(value: p, label: Text(p.label)),
-              ],
-              selected: {period},
-              showSelectedIcon: false,
-              onSelectionChanged: (sel) =>
-                  ref.read(dashPeriodProvider.notifier).select(sel.first),
-              style: const ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: WidgetStatePropertyAll(
-                  TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+            // Scrolls horizontally instead of overflowing at large text
+            // scales (200% accessibility font made the three segments ~93px
+            // wider than the card).
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<DashPeriod>(
+                segments: [
+                  for (final p in DashPeriod.values)
+                    ButtonSegment(value: p, label: Text(p.label)),
+                ],
+                selected: {period},
+                showSelectedIcon: false,
+                onSelectionChanged: (sel) =>
+                    ref.read(dashPeriodProvider.notifier).select(sel.first),
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: WidgetStatePropertyAll(
+                    TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
@@ -165,23 +171,25 @@ class _DashCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Row(
+            // Wrap instead of Row so the trend pill drops to its own line at
+            // large accessibility text sizes instead of overflowing.
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: AmountText(
-                      d.spentMinor,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.8,
-                      ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AmountText(
+                    d.spentMinor,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
                 _TrendPill(d: d),
               ],
             ),
@@ -276,12 +284,16 @@ class _TrendPill extends StatelessWidget {
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 3),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
