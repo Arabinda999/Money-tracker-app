@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +157,29 @@ class AppDatabase extends _$AppDatabase {
           "WHERE date_key IS NULL OR date_key NOT GLOB "
           "'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'",
         );
+      }
+      if (from < 14) {
+        // Document import: attachments can belong to an asset, and carry an
+        // explicit label/mime/size for the encrypted-on-disk blob. All
+        // additive, so no existing receipt rows change. The column check keeps
+        // this idempotent for test snapshots and for backups restored with a
+        // lower user_version than their physical schema.
+        final columns = await customSelect(
+          'PRAGMA table_info(attachments)',
+        ).get();
+        final names = columns.map((c) => c.data['name']).toSet();
+        if (!names.contains('asset_id')) {
+          await m.addColumn(attachments, attachments.assetId);
+        }
+        if (!names.contains('label')) {
+          await m.addColumn(attachments, attachments.label);
+        }
+        if (!names.contains('mime_type')) {
+          await m.addColumn(attachments, attachments.mimeType);
+        }
+        if (!names.contains('byte_size')) {
+          await m.addColumn(attachments, attachments.byteSize);
+        }
       }
     },
     beforeOpen: (_) async {

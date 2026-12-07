@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +8,13 @@ import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
+import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/loan_math.dart';
+import '../doc_import/attachment_store.dart';
+import '../doc_import/doc_models.dart';
+import '../doc_import/doc_scan_sheet.dart';
 
 /// Bottom sheet to create or edit an EMI loan. The EMI is auto-computed and
 /// shown live as the inputs change — no manual override in this phase.
@@ -33,17 +38,16 @@ class LoanEditorSheet extends ConsumerStatefulWidget {
 }
 
 class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
-  late final TextEditingController _nameCtrl =
-      TextEditingController(text: widget.editing?.name ?? '');
+  late final TextEditingController _nameCtrl = TextEditingController(
+    text: widget.editing?.name ?? '',
+  );
   late final TextEditingController _principalCtrl = TextEditingController(
     text: widget.editing == null
         ? ''
         : (widget.editing!.principalMinor ~/ 100).toString(),
   );
   late final TextEditingController _rateCtrl = TextEditingController(
-    text: widget.editing == null
-        ? ''
-        : _fmtRate(widget.editing!.annualRatePct),
+    text: widget.editing == null ? '' : _fmtRate(widget.editing!.annualRatePct),
   );
   late final TextEditingController _tenureCtrl = TextEditingController(
     text: widget.editing == null ? '' : '${widget.editing!.tenureMonths}',
@@ -77,6 +81,79 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
       : AppDate.parseKey(widget.editing!.startDate);
   bool _chargesExpanded = false;
   String? _error;
+  StoredAttachment? _pendingAttachment;
+
+  /// Fills the form from a confirmed OCR review. Nothing is written to the
+  /// database until the user taps Save.
+  Future<void> _scanDocument() async {
+    await DocumentScanSheet.show(
+      context,
+      target: DocTarget.loan,
+      onConfirmed: (outcome) async {
+        final d = outcome.loan;
+        if (d == null || !mounted) return;
+        setState(() {
+          if (d.lender != null) {
+            _nameCtrl.text = d.lender!;
+          }
+          if (d.type != null) _type = d.type!;
+          if (d.principalMinor != null) {
+            _principalCtrl.text = (d.principalMinor! ~/ 100).toString();
+          }
+          if (d.annualRatePct != null) {
+            _rateCtrl.text = _fmtRate(d.annualRatePct!);
+          }
+          if (d.rateKind != null) _rateKind = d.rateKind!;
+          if (d.tenureMonths != null) {
+            _tenureCtrl.text = '${d.tenureMonths}';
+          }
+          if (d.startDate != null) _startDate = d.startDate!;
+          if (d.dueDay != null) _dueDay = d.dueDay!;
+          if (d.processingFeeMinor != null) {
+            _upfrontChargesCtrl.text = (d.processingFeeMinor! ~/ 100)
+                .toString();
+          }
+          if (d.gstMinor != null) {
+            _upfrontGstCtrl.text = (d.gstMinor! ~/ 100).toString();
+          }
+          if (d.foreclosurePct != null) {
+            _foreclosurePctCtrl.text = _fmtRate(d.foreclosurePct!);
+          }
+          if (d.minPrepayMinor != null) {
+            _minPrepayCtrl.text = (d.minPrepayMinor! ~/ 100).toString();
+          }
+          _pendingAttachment = outcome.attachment;
+          _error = null;
+        });
+        if (mounted) {
+          showSnack(
+            ScaffoldMessenger.of(context),
+            snack('Details filled from the document — check and save'),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _saveAttachment(int loanId) async {
+    final attachment = _pendingAttachment;
+    if (attachment == null) return;
+    final db = ref.read(dbProvider);
+    await db
+        .into(db.attachments)
+        .insert(
+          AttachmentsCompanion.insert(
+            loanId: Value(loanId),
+            filePath: attachment.path,
+            kind: const Value(3),
+            label: const Value('Scanned loan document'),
+            mimeType: Value(attachment.mimeType),
+            byteSize: Value(attachment.byteSize),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    _pendingAttachment = null;
+  }
 
   static String _fmtRate(double pct) => pct == pct.roundToDouble()
       ? pct.round().toString()
@@ -119,7 +196,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     }
     if (_rateKind == RateKind.flat) {
       return LoanMath.flatInterestMinor(
-          principalMinor: principal, annualRatePct: rate, tenureMonths: tenure);
+        principalMinor: principal,
+        annualRatePct: rate,
+        tenureMonths: tenure,
+      );
     }
     return emi * tenure - principal;
   }
@@ -147,9 +227,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     final tenure = int.tryParse(_tenureCtrl.text);
     final upfrontCharges = Money.parse(_upfrontChargesCtrl.text);
     final upfrontGst = Money.parse(_upfrontGstCtrl.text);
-    final foreclosurePct = double.tryParse(_foreclosurePctCtrl.text.replaceAll(',', '.')) ?? 0;
+    final foreclosurePct =
+        double.tryParse(_foreclosurePctCtrl.text.replaceAll(',', '.')) ?? 0;
     final minPrepay = Money.parse(_minPrepayCtrl.text);
-    
+
     if (name.isEmpty) {
       setState(() => _error = 'Give the loan a name');
       return;
@@ -181,7 +262,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     final repo = ref.read(loanRepoProvider);
     final editing = widget.editing;
     if (editing == null) {
-      await repo.createLoan(
+      final loanId = await repo.createLoan(
         name: name,
         type: _type,
         principalMinor: principal,
@@ -197,6 +278,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
         foreclosureChargesPct: foreclosurePct,
         minPrepayMinor: minPrepay,
       );
+      await _saveAttachment(loanId);
     } else {
       await repo.updateLoan(
         editing,
@@ -214,11 +296,14 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
         foreclosureChargesPct: foreclosurePct,
         minPrepayMinor: minPrepay,
       );
+      await _saveAttachment(editing.id);
     }
     if (mounted) {
       Navigator.of(context).pop();
-      showSnack(ScaffoldMessenger.of(context),
-          snack(_editing ? 'Loan updated' : 'Loan added'));
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack(_editing ? 'Loan updated' : 'Loan added'),
+      );
     }
   }
 
@@ -241,10 +326,13 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
     final effectiveRate = _effectiveRatePreview();
     // The first EMI lands next month: a loan taken mid-month bills next month.
     final firstDueMonth = AppDate.fmtMonthYear(
-        AppDate.addMonths(DateTime(_startDate.year, _startDate.month, 1), 1));
+      AppDate.addMonths(DateTime(_startDate.year, _startDate.month, 1), 1),
+    );
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
@@ -256,10 +344,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 Expanded(
                   child: Text(
                     _editing ? 'Edit loan' : 'Add loan',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -268,6 +355,19 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 ),
               ],
             ),
+            if (!_editing)
+              Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: const Icon(Icons.document_scanner_outlined),
+                  title: const Text('Scan the sanction letter'),
+                  subtitle: const Text(
+                    'Fills the form on this phone — you still review everything',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _scanDocument,
+                ),
+              ),
             TextField(
               controller: _nameCtrl,
               autofocus: !_editing,
@@ -305,8 +405,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _principalCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
@@ -326,7 +427,8 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   child: TextField(
                     controller: _rateCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
@@ -343,9 +445,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   child: TextField(
                     controller: _tenureCtrl,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: const InputDecoration(
                       labelText: 'Tenure',
                       suffixText: 'months',
@@ -371,8 +471,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 ),
               ],
               selected: {_rateKind},
-              onSelectionChanged: (s) =>
-                  setState(() => _rateKind = s.first),
+              onSelectionChanged: (s) => setState(() => _rateKind = s.first),
             ),
             const SizedBox(height: 12),
             Row(
@@ -393,11 +492,14 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               ],
             ),
             const SizedBox(height: 10),
-            Text('EMI due day (first: $firstDueMonth)',
-                style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              'EMI due day (first: $firstDueMonth)',
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -437,8 +539,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                         Text(a.emoji),
                         const SizedBox(width: 8),
                         Flexible(
-                          child: Text(a.name,
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            a.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
@@ -461,39 +566,43 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Monthly EMI',
-                            style: TextStyle(
-                                color: scheme.onPrimaryContainer,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          'Monthly EMI',
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         if (emi != null)
                           Text(
                             '₹${Money.group(emi ~/ 100)}',
                             style: TextStyle(
-                                color: scheme.onPrimaryContainer,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4),
+                              color: scheme.onPrimaryContainer,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
                           )
                         else
                           Text(
                             '—',
                             style: TextStyle(
-                                color: scheme.onPrimaryContainer
-                                    .withAlpha(130),
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800),
+                              color: scheme.onPrimaryContainer.withAlpha(130),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         if (totalInterest != null) ...[
                           const SizedBox(height: 2),
                           Text(
                             'Total interest ${Money.inr(totalInterest)}',
                             style: TextStyle(
-                                color: scheme.onPrimaryContainer
-                                    .withAlpha(190),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600),
+                              color: scheme.onPrimaryContainer.withAlpha(190),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ],
@@ -506,9 +615,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                           : 'reducing\nbalance',
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                          color: scheme.onPrimaryContainer.withAlpha(180),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600),
+                        color: scheme.onPrimaryContainer.withAlpha(180),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                 ],
               ),
@@ -516,31 +626,36 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             const SizedBox(height: 10),
 
             /// Live Cost Summary with APR/IRR
-            if (emi != null) _CostSummaryPreview(
-              principalMinor: Money.parse(_principalCtrl.text),
-              annualRatePct: double.tryParse(_rateCtrl.text.replaceAll(',', '.')) ?? 0,
-              rateKind: _rateKind,
-              tenureMonths: int.tryParse(_tenureCtrl.text) ?? 0,
-              emiMinor: emi,
-              upfrontChargesMinor: Money.parse(_upfrontChargesCtrl.text),
-              upfrontGstMinor: Money.parse(_upfrontGstCtrl.text),
-            ),
+            if (emi != null)
+              _CostSummaryPreview(
+                principalMinor: Money.parse(_principalCtrl.text),
+                annualRatePct:
+                    double.tryParse(_rateCtrl.text.replaceAll(',', '.')) ?? 0,
+                rateKind: _rateKind,
+                tenureMonths: int.tryParse(_tenureCtrl.text) ?? 0,
+                emiMinor: emi,
+                upfrontChargesMinor: Money.parse(_upfrontChargesCtrl.text),
+                upfrontGstMinor: Money.parse(_upfrontGstCtrl.text),
+              ),
             const SizedBox(height: 10),
 
             /// Collapsible Charges & Fees section
             ExpansionTile(
               initiallyExpanded: _chargesExpanded,
               onExpansionChanged: (v) => setState(() => _chargesExpanded = v),
-              title: Text('Charges & fees',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      )),
+              title: Text(
+                'Charges & fees',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
               childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
               children: [
                 TextField(
                   controller: _upfrontChargesCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
@@ -555,8 +670,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _upfrontGstCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
@@ -571,8 +687,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _foreclosurePctCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
@@ -587,8 +704,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _minPrepayCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
@@ -606,11 +724,14 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_error!,
-                    style: TextStyle(
-                        color: scheme.error,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(
+                    color: scheme.error,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             SizedBox(
               width: double.infinity,
@@ -671,11 +792,14 @@ class _CostSummaryPreview extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cost Summary',
-              style: TextStyle(
-                  color: scheme.onSecondaryContainer,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Cost Summary',
+            style: TextStyle(
+              color: scheme.onSecondaryContainer,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 8),
           _PreviewRow(
             label: 'Principal',
@@ -749,16 +873,22 @@ class _PreviewRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: scheme.onSecondaryContainer.withAlpha(180),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500)),
-          Text(value,
-              style: TextStyle(
-                  color: valueColor ?? scheme.onSecondaryContainer,
-                  fontSize: 11.5,
-                  fontWeight: valueWeight ?? FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onSecondaryContainer.withAlpha(180),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: valueColor ?? scheme.onSecondaryContainer,
+              fontSize: 11.5,
+              fontWeight: valueWeight ?? FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

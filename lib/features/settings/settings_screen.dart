@@ -8,6 +8,7 @@ import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../backup/backup_sheet.dart';
 import '../dashboard/dashboard_providers.dart';
+import '../doc_import/doc_privacy_sheet.dart';
 import '../home/home_providers.dart';
 import '../home_widget/home_widget_providers.dart';
 import '../home_widget/home_widget_service.dart';
@@ -43,7 +44,11 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _ProfileCard(profileName: profile?.name, incomeMinor: profile?.monthlyIncomeMinor, incomeDay: profile?.incomeDay),
+          _ProfileCard(
+            profileName: profile?.name,
+            incomeMinor: profile?.monthlyIncomeMinor,
+            incomeDay: profile?.incomeDay,
+          ),
           const SizedBox(height: 16),
           _SectionTitle('Appearance'),
           Card(
@@ -53,13 +58,20 @@ class SettingsScreen extends ConsumerWidget {
                 children: [
                   SegmentedButton<ThemeMode>(
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
-                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        label: Text('System'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        label: Text('Light'),
+                      ),
                       ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
                     ],
                     selected: {t.mode},
-                    onSelectionChanged: (s) =>
-                        ref.read(themeControllerProvider.notifier).setMode(s.first),
+                    onSelectionChanged: (s) => ref
+                        .read(themeControllerProvider.notifier)
+                        .setMode(s.first),
                   ),
                   const SizedBox(height: 10),
                   SwitchListTile(
@@ -73,7 +85,10 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Accent', style: Theme.of(context).textTheme.titleSmall),
+                    child: Text(
+                      'Accent',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Align(
@@ -87,8 +102,9 @@ class SettingsScreen extends ConsumerWidget {
                             selected: t.accentIndex == i,
                             label: 'Accent ${i + 1}: ${a.name}',
                             child: GestureDetector(
-                              onTap: () =>
-                                  ref.read(themeControllerProvider.notifier).setAccent(i),
+                              onTap: () => ref
+                                  .read(themeControllerProvider.notifier)
+                                  .setAccent(i),
                               child: Container(
                                 width: 48,
                                 height: 48,
@@ -97,7 +113,11 @@ class SettingsScreen extends ConsumerWidget {
                                   shape: BoxShape.circle,
                                 ),
                                 child: t.accentIndex == i
-                                    ? const Icon(Icons.check, color: Colors.white, size: 24)
+                                    ? const Icon(
+                                        Icons.check,
+                                        color: Colors.white,
+                                        size: 24,
+                                      )
                                     : null,
                               ),
                             ),
@@ -115,7 +135,8 @@ class SettingsScreen extends ConsumerWidget {
               leading: Icon(Icons.widgets_outlined, color: scheme.primary),
               title: const Text('Home-screen widget'),
               subtitle: const Text(
-                  "See this month's spend, income and savings at a glance"),
+                "See this month's spend, income and savings at a glance",
+              ),
               trailing: const Icon(Icons.add_to_home_screen_outlined),
               onTap: () => _pinWidget(context, ref),
             ),
@@ -128,7 +149,10 @@ class SettingsScreen extends ConsumerWidget {
                 SwitchListTile(
                   title: const Text('Privacy mode'),
                   subtitle: const Text('Hide all amounts behind ••••'),
-                  secondary: Icon(Icons.visibility_off_outlined, color: scheme.primary),
+                  secondary: Icon(
+                    Icons.visibility_off_outlined,
+                    color: scheme.primary,
+                  ),
                   value: t.privacyMode,
                   onChanged: (v) =>
                       ref.read(themeControllerProvider.notifier).setPrivacy(v),
@@ -144,31 +168,43 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.trending_up_rounded, color: scheme.primary),
+                  leading: Icon(
+                    Icons.trending_up_rounded,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Net worth tracker'),
                   subtitle: const Text('Monthly assets, liabilities and trend'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const NetWorthScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NetWorthScreen(),
+                    ),
                   ),
                 ),
                 ListTile(
                   leading: Icon(Icons.group_outlined, color: scheme.primary),
                   title: const Text('Split bills'),
-                  subtitle: const Text('Share expenses with friends and track settlements'),
+                  subtitle: const Text(
+                    'Share expenses with friends and track settlements',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const BillSplitScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const BillSplitScreen(),
+                    ),
                   ),
                 ),
                 ListTile(
                   leading: Icon(Icons.savings_outlined, color: scheme.primary),
                   title: const Text('Tax saver'),
                   subtitle: const Text(
-                      '80C, 80D & 24(b) deductions from your transactions'),
+                    '80C, 80D & 24(b) deductions from your transactions',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const TaxSaverScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TaxSaverScreen(),
+                    ),
                   ),
                 ),
               ],
@@ -183,7 +219,8 @@ class SettingsScreen extends ConsumerWidget {
                   leading: Icon(Icons.sms_outlined, color: scheme.primary),
                   title: const Text('SMS capture'),
                   subtitle: const Text(
-                      'Turn bank & UPI texts into drafts — on-device'),
+                    'Turn bank & UPI texts into drafts — on-device',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -202,10 +239,14 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.receipt_long_outlined, color: scheme.primary),
+                  leading: Icon(
+                    Icons.receipt_long_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('GST invoice scanner'),
                   subtitle: const Text(
-                      'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR'),
+                    'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showGstScanScreen(context),
                 ),
@@ -213,7 +254,8 @@ class SettingsScreen extends ConsumerWidget {
                   leading: Icon(Icons.repeat_outlined, color: scheme.primary),
                   title: const Text('Recurring bill detection'),
                   subtitle: const Text(
-                      'Scan transactions for recurring patterns and create reminders'),
+                    'Scan transactions for recurring patterns and create reminders',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -222,10 +264,14 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.subscriptions_outlined, color: scheme.primary),
+                  leading: Icon(
+                    Icons.subscriptions_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Subscription auditor'),
                   subtitle: const Text(
-                      'Track subscriptions and get alerts for price hikes'),
+                    'Track subscriptions and get alerts for price hikes',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -234,19 +280,28 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 SwitchListTile(
-                  secondary: Icon(Icons.smartphone_outlined, color: scheme.primary),
+                  secondary: Icon(
+                    Icons.smartphone_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Auto-scan on app open'),
                   subtitle: const Text(
-                      'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.'),
+                    'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.',
+                  ),
                   value: t.smsAutoScan,
-                  onChanged: (v) =>
-                      ref.read(themeControllerProvider.notifier).setSmsAutoScan(v),
+                  onChanged: (v) => ref
+                      .read(themeControllerProvider.notifier)
+                      .setSmsAutoScan(v),
                 ),
                 SwitchListTile(
-                  secondary: Icon(Icons.auto_mode_outlined, color: scheme.primary),
+                  secondary: Icon(
+                    Icons.auto_mode_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Background SMS capture'),
                   subtitle: const Text(
-                      'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.'),
+                    'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.',
+                  ),
                   value: t.smsBackgroundCapture,
                   onChanged: (v) async {
                     if (v) {
@@ -258,8 +313,10 @@ class SettingsScreen extends ConsumerWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                                content: Text(
-                                    'RECEIVE_SMS permission is required for background capture')),
+                              content: Text(
+                                'RECEIVE_SMS permission is required for background capture',
+                              ),
+                            ),
                           );
                         }
                         return;
@@ -279,11 +336,16 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: Icon(Icons.science_outlined,
-                      color: demoActive ? scheme.primary : scheme.onSurfaceVariant),
+                  secondary: Icon(
+                    Icons.science_outlined,
+                    color: demoActive
+                        ? scheme.primary
+                        : scheme.onSurfaceVariant,
+                  ),
                   title: const Text('Demo data'),
                   subtitle: const Text(
-                      'Adds ₹-realistic sample transactions to try charts & reports'),
+                    'Adds ₹-realistic sample transactions to try charts & reports',
+                  ),
                   value: demoActive,
                   onChanged: (v) => _toggleDemo(context, ref, v),
                 ),
@@ -297,33 +359,55 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.cloud_upload_outlined,
-                      color: scheme.primary),
+                  leading: Icon(
+                    Icons.document_scanner_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: const Text('Document import'),
+                  subtitle: const Text(
+                    'Scan loan papers and receipts on this phone',
+                  ),
+                  onTap: () => showDocumentImportSheet(context, ref),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.cloud_upload_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Encrypted backup'),
                   subtitle: const Text(
-                      'Save or restore a passphrase-locked .ambackup file'),
+                    'Save or restore a passphrase-locked .ambackup file',
+                  ),
                   onTap: () => showBackupSheet(context),
                 ),
                 ListTile(
-                  leading: Icon(Icons.file_download_outlined,
-                      color: scheme.primary),
+                  leading: Icon(
+                    Icons.file_download_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Import from CSV'),
                   subtitle: const Text(
-                      'Add transactions from a spreadsheet export'),
+                    'Add transactions from a spreadsheet export',
+                  ),
                   onTap: () => showCsvImportSheet(context),
                 ),
                 ListTile(
-                  leading: Icon(Icons.picture_as_pdf_outlined,
-                      color: scheme.primary),
+                  leading: Icon(
+                    Icons.picture_as_pdf_outlined,
+                    color: scheme.primary,
+                  ),
                   title: const Text('Import bank statement (PDF)'),
                   subtitle: const Text(
-                      'Read statement text on this phone — no upload'),
+                    'Read statement text on this phone — no upload',
+                  ),
                   onTap: () => showPdfImportSheet(context),
                 ),
                 ListTile(
                   leading: Icon(Icons.delete_forever, color: AppColors.danger),
-                  title: Text('Delete all my data',
-                      style: TextStyle(color: AppColors.danger)),
+                  title: Text(
+                    'Delete all my data',
+                    style: TextStyle(color: AppColors.danger),
+                  ),
                   subtitle: const Text('Erases everything on this device'),
                   onTap: () => _confirmWipe(context, ref),
                 ),
@@ -384,7 +468,10 @@ class SettingsScreen extends ConsumerWidget {
           'Every transaction, account, loan, card and setting on this device will be erased permanently. This cannot be undone.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
@@ -497,9 +584,13 @@ class _ProfileCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       'Income ${Money.inr(incomeMinor ?? 0)} • month starts ${incomeDay ?? 1}',
@@ -525,7 +616,10 @@ class _ProfileCard extends ConsumerWidget {
     if (p == null || !context.mounted) return;
     final nameCtrl = TextEditingController(text: p.name);
     final incomeCtrl = TextEditingController(
-        text: p.monthlyIncomeMinor == 0 ? '' : Money.inr(p.monthlyIncomeMinor, withSymbol: false));
+      text: p.monthlyIncomeMinor == 0
+          ? ''
+          : Money.inr(p.monthlyIncomeMinor, withSymbol: false),
+    );
     int day = p.incomeDay;
     final ok = await showDialog<bool>(
       context: context,
@@ -544,8 +638,9 @@ class _ProfileCard extends ConsumerWidget {
               const SizedBox(height: 12),
               TextField(
                 controller: incomeCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Monthly income',
                   prefixText: '₹ ',
@@ -571,8 +666,14 @@ class _ProfileCard extends ConsumerWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
@@ -581,8 +682,9 @@ class _ProfileCard extends ConsumerWidget {
       await repo.update(
         id: p.id,
         name: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
-        monthlyIncomeMinor:
-            incomeCtrl.text.trim().isEmpty ? 0 : Money.parse(incomeCtrl.text),
+        monthlyIncomeMinor: incomeCtrl.text.trim().isEmpty
+            ? 0
+            : Money.parse(incomeCtrl.text),
         incomeDay: day,
       );
       ref.invalidate(homeSummaryProvider);

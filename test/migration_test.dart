@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(13));
+    expect(testDb.schemaVersion, equals(14));
 
     testDb.close();
   });
 
-  test('database schema version is 13', () {
+  test('database schema version is 14', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(13));
+    expect(testDb.schemaVersion, equals(14));
 
     testDb.close();
   });
@@ -74,9 +74,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    final cols = await db
-        .customSelect('PRAGMA table_info(loans)')
-        .get();
+    final cols = await db.customSelect('PRAGMA table_info(loans)').get();
     final colNames = cols.map((c) => c.data['name'] as String).toSet();
     expect(colNames, contains('upfront_charges_minor'));
     expect(colNames, contains('upfront_gst_minor'));
@@ -84,19 +82,20 @@ void main() {
     expect(colNames, contains('min_prepay_minor'));
   });
 
-  test('upgrading a v10 database adds loan charge columns and v12 schema (10 -> 13)',
-      () async {
-    final dir = await Directory.systemTemp.createTemp('amb_migration_');
-    final file = File('${dir.path}/v10.sqlite');
+  test(
+    'upgrading a v10 database adds loan charge columns and current schema (10 -> 14)',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_migration_');
+      final file = File('${dir.path}/v10.sqlite');
 
-    // Build the current schema (v10), then make it look like v10:
-    // no loan charge columns, no v12 goals/profiles columns, and old user_version.
-    // Reopening must run 10 -> 11 (loan charges) then 11 -> 12 (wealth hub).
-    final seed = AppDatabase(NativeDatabase(file));
-    await seed.customSelect('SELECT 1').get();
+      // Build the current schema (v10), then make it look like v10:
+      // no loan charge columns, no v12 goals/profiles columns, and old user_version.
+      // Reopening must run 10 -> 11 (loan charges) then 11 -> 12 (wealth hub).
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
 
-    // Remove the v11/v12 columns from loans by recreating it in v10 form.
-    await seed.customStatement('''
+      // Remove the v11/v12 columns from loans by recreating it in v10 form.
+      await seed.customStatement('''
       CREATE TABLE loans_v10 (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -115,11 +114,11 @@ void main() {
         created_at TEXT NOT NULL
       )
     ''');
-    await seed.customStatement('DROP TABLE IF EXISTS loans');
-    await seed.customStatement('ALTER TABLE loans_v10 RENAME TO loans');
+      await seed.customStatement('DROP TABLE IF EXISTS loans');
+      await seed.customStatement('ALTER TABLE loans_v10 RENAME TO loans');
 
-    // Recreate goals in v10 form (before v12 additions).
-    await seed.customStatement('''
+      // Recreate goals in v10 form (before v12 additions).
+      await seed.customStatement('''
       CREATE TABLE goals_v10 (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -132,12 +131,12 @@ void main() {
         created_at INTEGER NOT NULL
       )
     ''');
-    await seed.customStatement('DROP TABLE IF EXISTS goals');
-    await seed.customStatement('ALTER TABLE goals_v10 RENAME TO goals');
+      await seed.customStatement('DROP TABLE IF EXISTS goals');
+      await seed.customStatement('ALTER TABLE goals_v10 RENAME TO goals');
 
-    // Recreate profiles in true v10/v11 form — risk_profile, emergency fund
-    // etc. did NOT exist before v12.
-    await seed.customStatement('''
+      // Recreate profiles in true v10/v11 form — risk_profile, emergency fund
+      // etc. did NOT exist before v12.
+      await seed.customStatement('''
       CREATE TABLE profiles_v10 (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -148,98 +147,155 @@ void main() {
         created_at INTEGER NOT NULL
       )
     ''');
-    await seed.customStatement('DROP TABLE IF EXISTS profiles');
-    await seed.customStatement('ALTER TABLE profiles_v10 RENAME TO profiles');
+      await seed.customStatement('DROP TABLE IF EXISTS profiles');
+      await seed.customStatement('ALTER TABLE profiles_v10 RENAME TO profiles');
 
-    await seed.customStatement('PRAGMA user_version = 10');
-    await seed.close();
+      await seed.customStatement('PRAGMA user_version = 10');
+      await seed.close();
 
-    final upgraded = AppDatabase(NativeDatabase(file));
-    addTearDown(() async {
-      await upgraded.close();
-      if (await dir.exists()) await dir.delete(recursive: true);
-    });
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
 
-    // Verify v11 loan charge columns exist
-    final loanCols = await upgraded
-        .customSelect('PRAGMA table_info(loans)')
-        .get();
-    final loanColNames = loanCols.map((c) => c.data['name'] as String).toSet();
-    expect(loanColNames, contains('upfront_charges_minor'));
-    expect(loanColNames, contains('upfront_gst_minor'));
-    expect(loanColNames, contains('foreclosure_charges_pct'));
-    expect(loanColNames, contains('min_prepay_minor'));
+      // Verify v11 loan charge columns exist
+      final loanCols = await upgraded
+          .customSelect('PRAGMA table_info(loans)')
+          .get();
+      final loanColNames = loanCols
+          .map((c) => c.data['name'] as String)
+          .toSet();
+      expect(loanColNames, contains('upfront_charges_minor'));
+      expect(loanColNames, contains('upfront_gst_minor'));
+      expect(loanColNames, contains('foreclosure_charges_pct'));
+      expect(loanColNames, contains('min_prepay_minor'));
 
-    // Verify v12 goals columns exist
-    final goalCols = await upgraded
-        .customSelect('PRAGMA table_info(goals)')
-        .get();
-    final goalColNames = goalCols.map((c) => c.data['name'] as String).toSet();
-    expect(goalColNames, contains('expected_return_pct'));
-    expect(goalColNames, contains('inflation_pct'));
-    expect(goalColNames, contains('planned_monthly_minor'));
-    expect(goalColNames, contains('is_paused'));
-    expect(goalColNames, contains('priority'));
-    expect(goalColNames, contains('achieved_at'));
-    expect(goalColNames, contains('linked_asset_id'));
+      // Verify v12 goals columns exist
+      final goalCols = await upgraded
+          .customSelect('PRAGMA table_info(goals)')
+          .get();
+      final goalColNames = goalCols
+          .map((c) => c.data['name'] as String)
+          .toSet();
+      expect(goalColNames, contains('expected_return_pct'));
+      expect(goalColNames, contains('inflation_pct'));
+      expect(goalColNames, contains('planned_monthly_minor'));
+      expect(goalColNames, contains('is_paused'));
+      expect(goalColNames, contains('priority'));
+      expect(goalColNames, contains('achieved_at'));
+      expect(goalColNames, contains('linked_asset_id'));
 
-    // Verify v12 profiles columns exist
-    final profileCols = await upgraded
-        .customSelect('PRAGMA table_info(profiles)')
-        .get();
-    final profileColNames = profileCols.map((c) => c.data['name'] as String).toSet();
-    expect(profileColNames, contains('nickname'));
-    expect(profileColNames, contains('tagline'));
-    expect(profileColNames, contains('dob'));
-    expect(profileColNames, contains('occupation'));
-    expect(profileColNames, contains('city'));
-    expect(profileColNames, contains('phone'));
-    expect(profileColNames, contains('email'));
-    expect(profileColNames, contains('updated_at'));
+      // Verify v12 profiles columns exist
+      final profileCols = await upgraded
+          .customSelect('PRAGMA table_info(profiles)')
+          .get();
+      final profileColNames = profileCols
+          .map((c) => c.data['name'] as String)
+          .toSet();
+      expect(profileColNames, contains('nickname'));
+      expect(profileColNames, contains('tagline'));
+      expect(profileColNames, contains('dob'));
+      expect(profileColNames, contains('occupation'));
+      expect(profileColNames, contains('city'));
+      expect(profileColNames, contains('phone'));
+      expect(profileColNames, contains('email'));
+      expect(profileColNames, contains('updated_at'));
 
-    // Verify assets table exists
-    final tables = await upgraded
-        .customSelect(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'assets'")
-        .get();
-    expect(tables, hasLength(1));
+      // Verify assets table exists
+      final tables = await upgraded
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'assets'",
+          )
+          .get();
+      expect(tables, hasLength(1));
 
-    final version = await upgraded
-        .customSelect('PRAGMA user_version')
-        .getSingle();
-    expect(version.data['user_version'], 13);
-  });
+      final version = await upgraded
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.data['user_version'], 14);
+    },
+  );
 
-  test('v13 repairs malformed date keys from the epoch without deleting rows',
-      () async {
-    final dir = await Directory.systemTemp.createTemp('amb_datekey_');
-    final file = File('${dir.path}/v12.sqlite');
+  test(
+    'v13 repairs malformed date keys from the epoch without deleting rows',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_datekey_');
+      final file = File('${dir.path}/v12.sqlite');
 
-    final seed = AppDatabase(NativeDatabase(file));
-    await seed.customSelect('SELECT 1').get();
-    await seed.customStatement(
-      'INSERT INTO accounts (id, name, type, opening_balance_minor, emoji, '
-      'color_value, sort_order, is_archived, is_demo, created_at) '
-      "VALUES (1, 'Cash', 0, 0, '💵', 0, 0, 0, 0, 0)",
-    );
-    final epoch = DateTime(2026, 12, 7, 10).millisecondsSinceEpoch;
-    await seed.customStatement(
-      'INSERT INTO transactions (kind, amount_minor, account_id, date_key, '
-      'occurred_at, currency, fx_rate, is_demo, source, created_at, updated_at) '
-      "VALUES (0, 12345, 1, '07/12/2026', $epoch, 'INR', 1, 0, 0, $epoch, $epoch)",
-    );
-    await seed.customStatement('PRAGMA user_version = 12');
-    await seed.close();
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      await seed.customStatement(
+        'INSERT INTO accounts (id, name, type, opening_balance_minor, emoji, '
+        'color_value, sort_order, is_archived, is_demo, created_at) '
+        "VALUES (1, 'Cash', 0, 0, '💵', 0, 0, 0, 0, 0)",
+      );
+      final epoch = DateTime(2026, 12, 7, 10).millisecondsSinceEpoch;
+      await seed.customStatement(
+        'INSERT INTO transactions (kind, amount_minor, account_id, date_key, '
+        'occurred_at, currency, fx_rate, is_demo, source, created_at, updated_at) '
+        "VALUES (0, 12345, 1, '07/12/2026', $epoch, 'INR', 1, 0, 0, $epoch, $epoch)",
+      );
+      await seed.customStatement('PRAGMA user_version = 12');
+      await seed.close();
 
-    final upgraded = AppDatabase(NativeDatabase(file));
-    addTearDown(() async {
-      await upgraded.close();
-      if (await dir.exists()) await dir.delete(recursive: true);
-    });
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
 
-    final row = await upgraded
-        .customSelect('SELECT date_key FROM transactions')
-        .getSingle();
-    expect(row.data['date_key'], '2026-12-07');
-  });
+      final row = await upgraded
+          .customSelect('SELECT date_key FROM transactions')
+          .getSingle();
+      expect(row.data['date_key'], '2026-12-07');
+    },
+  );
+
+  test(
+    'v14 adds asset attachment columns and keeps existing receipt rows',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_attach_mig_');
+      final file = File('${dir.path}/v13.sqlite');
+
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      await seed.customStatement(
+        'INSERT INTO accounts (id, name, type, opening_balance_minor, emoji, '
+        'color_value, sort_order, is_archived, is_demo, created_at) '
+        "VALUES (1, 'Cash', 0, 0, '💵', 0, 0, 0, 0, 0)",
+      );
+      final epoch = DateTime(2026, 12, 7, 10).millisecondsSinceEpoch;
+      await seed.customStatement(
+        'INSERT INTO attachments (id, transaction_id, file_path, kind, created_at) '
+        "VALUES (1, NULL, '/old/receipt.jpg', 0, $epoch)",
+      );
+      await seed.customStatement('PRAGMA user_version = 13');
+      await seed.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+
+      final cols = await upgraded
+          .customSelect('PRAGMA table_info(attachments)')
+          .get();
+      final names = cols.map((c) => c.data['name'] as String).toSet();
+      expect(
+        names,
+        containsAll(['asset_id', 'label', 'mime_type', 'byte_size']),
+      );
+
+      final row = await upgraded
+          .customSelect(
+            'SELECT file_path, asset_id, byte_size FROM attachments',
+          )
+          .getSingle();
+      expect(row.data['file_path'], '/old/receipt.jpg');
+      expect(row.data['asset_id'], isNull);
+      expect(row.data['byte_size'], 0);
+    },
+  );
 }

@@ -9365,6 +9365,20 @@ class $AttachmentsTable extends Attachments
       'REFERENCES goals (id)',
     ),
   );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id)',
+    ),
+  );
   static const VerificationMeta _filePathMeta = const VerificationMeta(
     'filePath',
   );
@@ -9380,6 +9394,38 @@ class $AttachmentsTable extends Attachments
   @override
   late final GeneratedColumn<int> kind = GeneratedColumn<int>(
     'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _byteSizeMeta = const VerificationMeta(
+    'byteSize',
+  );
+  @override
+  late final GeneratedColumn<int> byteSize = GeneratedColumn<int>(
+    'byte_size',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -9403,8 +9449,12 @@ class $AttachmentsTable extends Attachments
     transactionId,
     loanId,
     goalId,
+    assetId,
     filePath,
     kind,
+    label,
+    mimeType,
+    byteSize,
     createdAt,
   ];
   @override
@@ -9443,6 +9493,12 @@ class $AttachmentsTable extends Attachments
         goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
       );
     }
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    }
     if (data.containsKey('file_path')) {
       context.handle(
         _filePathMeta,
@@ -9455,6 +9511,24 @@ class $AttachmentsTable extends Attachments
       context.handle(
         _kindMeta,
         kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('byte_size')) {
+      context.handle(
+        _byteSizeMeta,
+        byteSize.isAcceptableOrUnknown(data['byte_size']!, _byteSizeMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -9490,6 +9564,10 @@ class $AttachmentsTable extends Attachments
         DriftSqlType.int,
         data['${effectivePrefix}goal_id'],
       ),
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      ),
       filePath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}file_path'],
@@ -9497,6 +9575,18 @@ class $AttachmentsTable extends Attachments
       kind: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}kind'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      byteSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}byte_size'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -9516,16 +9606,27 @@ class Attachment extends DataClass implements Insertable<Attachment> {
   final int? transactionId;
   final int? loanId;
   final int? goalId;
+  final int? assetId;
+
+  /// Path to the encrypted blob on disk. The plaintext original is never kept
+  /// unless the user explicitly asks to store it.
   final String filePath;
   final int kind;
+  final String? label;
+  final String? mimeType;
+  final int byteSize;
   final int createdAt;
   const Attachment({
     required this.id,
     this.transactionId,
     this.loanId,
     this.goalId,
+    this.assetId,
     required this.filePath,
     required this.kind,
+    this.label,
+    this.mimeType,
+    required this.byteSize,
     required this.createdAt,
   });
   @override
@@ -9541,8 +9642,18 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     if (!nullToAbsent || goalId != null) {
       map['goal_id'] = Variable<int>(goalId);
     }
+    if (!nullToAbsent || assetId != null) {
+      map['asset_id'] = Variable<int>(assetId);
+    }
     map['file_path'] = Variable<String>(filePath);
     map['kind'] = Variable<int>(kind);
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    map['byte_size'] = Variable<int>(byteSize);
     map['created_at'] = Variable<int>(createdAt);
     return map;
   }
@@ -9559,8 +9670,18 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       goalId: goalId == null && nullToAbsent
           ? const Value.absent()
           : Value(goalId),
+      assetId: assetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assetId),
       filePath: Value(filePath),
       kind: Value(kind),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      byteSize: Value(byteSize),
       createdAt: Value(createdAt),
     );
   }
@@ -9575,8 +9696,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       transactionId: serializer.fromJson<int?>(json['transactionId']),
       loanId: serializer.fromJson<int?>(json['loanId']),
       goalId: serializer.fromJson<int?>(json['goalId']),
+      assetId: serializer.fromJson<int?>(json['assetId']),
       filePath: serializer.fromJson<String>(json['filePath']),
       kind: serializer.fromJson<int>(json['kind']),
+      label: serializer.fromJson<String?>(json['label']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      byteSize: serializer.fromJson<int>(json['byteSize']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -9588,8 +9713,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       'transactionId': serializer.toJson<int?>(transactionId),
       'loanId': serializer.toJson<int?>(loanId),
       'goalId': serializer.toJson<int?>(goalId),
+      'assetId': serializer.toJson<int?>(assetId),
       'filePath': serializer.toJson<String>(filePath),
       'kind': serializer.toJson<int>(kind),
+      'label': serializer.toJson<String?>(label),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'byteSize': serializer.toJson<int>(byteSize),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -9599,8 +9728,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     Value<int?> transactionId = const Value.absent(),
     Value<int?> loanId = const Value.absent(),
     Value<int?> goalId = const Value.absent(),
+    Value<int?> assetId = const Value.absent(),
     String? filePath,
     int? kind,
+    Value<String?> label = const Value.absent(),
+    Value<String?> mimeType = const Value.absent(),
+    int? byteSize,
     int? createdAt,
   }) => Attachment(
     id: id ?? this.id,
@@ -9609,8 +9742,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
         : this.transactionId,
     loanId: loanId.present ? loanId.value : this.loanId,
     goalId: goalId.present ? goalId.value : this.goalId,
+    assetId: assetId.present ? assetId.value : this.assetId,
     filePath: filePath ?? this.filePath,
     kind: kind ?? this.kind,
+    label: label.present ? label.value : this.label,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    byteSize: byteSize ?? this.byteSize,
     createdAt: createdAt ?? this.createdAt,
   );
   Attachment copyWithCompanion(AttachmentsCompanion data) {
@@ -9621,8 +9758,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           : this.transactionId,
       loanId: data.loanId.present ? data.loanId.value : this.loanId,
       goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
       filePath: data.filePath.present ? data.filePath.value : this.filePath,
       kind: data.kind.present ? data.kind.value : this.kind,
+      label: data.label.present ? data.label.value : this.label,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      byteSize: data.byteSize.present ? data.byteSize.value : this.byteSize,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -9634,16 +9775,31 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           ..write('transactionId: $transactionId, ')
           ..write('loanId: $loanId, ')
           ..write('goalId: $goalId, ')
+          ..write('assetId: $assetId, ')
           ..write('filePath: $filePath, ')
           ..write('kind: $kind, ')
+          ..write('label: $label, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('byteSize: $byteSize, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, transactionId, loanId, goalId, filePath, kind, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    transactionId,
+    loanId,
+    goalId,
+    assetId,
+    filePath,
+    kind,
+    label,
+    mimeType,
+    byteSize,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9652,8 +9808,12 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           other.transactionId == this.transactionId &&
           other.loanId == this.loanId &&
           other.goalId == this.goalId &&
+          other.assetId == this.assetId &&
           other.filePath == this.filePath &&
           other.kind == this.kind &&
+          other.label == this.label &&
+          other.mimeType == this.mimeType &&
+          other.byteSize == this.byteSize &&
           other.createdAt == this.createdAt);
 }
 
@@ -9662,16 +9822,24 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   final Value<int?> transactionId;
   final Value<int?> loanId;
   final Value<int?> goalId;
+  final Value<int?> assetId;
   final Value<String> filePath;
   final Value<int> kind;
+  final Value<String?> label;
+  final Value<String?> mimeType;
+  final Value<int> byteSize;
   final Value<int> createdAt;
   const AttachmentsCompanion({
     this.id = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.loanId = const Value.absent(),
     this.goalId = const Value.absent(),
+    this.assetId = const Value.absent(),
     this.filePath = const Value.absent(),
     this.kind = const Value.absent(),
+    this.label = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.byteSize = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   AttachmentsCompanion.insert({
@@ -9679,8 +9847,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.transactionId = const Value.absent(),
     this.loanId = const Value.absent(),
     this.goalId = const Value.absent(),
+    this.assetId = const Value.absent(),
     required String filePath,
     this.kind = const Value.absent(),
+    this.label = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.byteSize = const Value.absent(),
     required int createdAt,
   }) : filePath = Value(filePath),
        createdAt = Value(createdAt);
@@ -9689,8 +9861,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Expression<int>? transactionId,
     Expression<int>? loanId,
     Expression<int>? goalId,
+    Expression<int>? assetId,
     Expression<String>? filePath,
     Expression<int>? kind,
+    Expression<String>? label,
+    Expression<String>? mimeType,
+    Expression<int>? byteSize,
     Expression<int>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -9698,8 +9874,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       if (transactionId != null) 'transaction_id': transactionId,
       if (loanId != null) 'loan_id': loanId,
       if (goalId != null) 'goal_id': goalId,
+      if (assetId != null) 'asset_id': assetId,
       if (filePath != null) 'file_path': filePath,
       if (kind != null) 'kind': kind,
+      if (label != null) 'label': label,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (byteSize != null) 'byte_size': byteSize,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -9709,8 +9889,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Value<int?>? transactionId,
     Value<int?>? loanId,
     Value<int?>? goalId,
+    Value<int?>? assetId,
     Value<String>? filePath,
     Value<int>? kind,
+    Value<String?>? label,
+    Value<String?>? mimeType,
+    Value<int>? byteSize,
     Value<int>? createdAt,
   }) {
     return AttachmentsCompanion(
@@ -9718,8 +9902,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       transactionId: transactionId ?? this.transactionId,
       loanId: loanId ?? this.loanId,
       goalId: goalId ?? this.goalId,
+      assetId: assetId ?? this.assetId,
       filePath: filePath ?? this.filePath,
       kind: kind ?? this.kind,
+      label: label ?? this.label,
+      mimeType: mimeType ?? this.mimeType,
+      byteSize: byteSize ?? this.byteSize,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -9739,11 +9927,23 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     if (goalId.present) {
       map['goal_id'] = Variable<int>(goalId.value);
     }
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
     if (filePath.present) {
       map['file_path'] = Variable<String>(filePath.value);
     }
     if (kind.present) {
       map['kind'] = Variable<int>(kind.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (byteSize.present) {
+      map['byte_size'] = Variable<int>(byteSize.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -9758,8 +9958,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
           ..write('transactionId: $transactionId, ')
           ..write('loanId: $loanId, ')
           ..write('goalId: $goalId, ')
+          ..write('assetId: $assetId, ')
           ..write('filePath: $filePath, ')
           ..write('kind: $kind, ')
+          ..write('label: $label, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('byteSize: $byteSize, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -20777,6 +20981,24 @@ final class $$AssetsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$AttachmentsTable, List<Attachment>>
+  _attachmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.attachments,
+    aliasName: 'assets__id__attachments__asset_id',
+  );
+
+  $$AttachmentsTableProcessedTableManager get attachmentsRefs {
+    final manager = $$AttachmentsTableTableManager(
+      $_db,
+      $_db.attachments,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_attachmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AssetsTableFilterComposer
@@ -20935,6 +21157,31 @@ class $$AssetsTableFilterComposer
           }) => $$GoalsTableFilterComposer(
             $db: $db,
             $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attachmentsRefs(
+    Expression<bool> Function($$AttachmentsTableFilterComposer f) f,
+  ) {
+    final $$AttachmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.attachments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -21225,6 +21472,31 @@ class $$AssetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> attachmentsRefs<T extends Object>(
+    Expression<T> Function($$AttachmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AttachmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AssetsTableTableManager
@@ -21240,7 +21512,11 @@ class $$AssetsTableTableManager
           $$AssetsTableUpdateCompanionBuilder,
           (Asset, $$AssetsTableReferences),
           Asset,
-          PrefetchHooks Function({bool accountId, bool goalsRefs})
+          PrefetchHooks Function({
+            bool accountId,
+            bool goalsRefs,
+            bool attachmentsRefs,
+          })
         > {
   $$AssetsTableTableManager(_$AppDatabase db, $AssetsTable table)
     : super(
@@ -21357,65 +21633,92 @@ class $$AssetsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({accountId = false, goalsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (goalsRefs) db.goals],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable: $$AssetsTableReferences
-                                    ._accountIdTable(db),
-                                referencedColumn: $$AssetsTableReferences
-                                    ._accountIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                accountId = false,
+                goalsRefs = false,
+                attachmentsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (goalsRefs) db.goals,
+                    if (attachmentsRefs) db.attachments,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (accountId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.accountId,
+                                    referencedTable: $$AssetsTableReferences
+                                        ._accountIdTable(db),
+                                    referencedColumn: $$AssetsTableReferences
+                                        ._accountIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (goalsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Goal,
+                          $GoalsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._goalsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(db, table, p0).goalsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'linked_asset_id',
+                          typedResults: items,
+                        ),
+                      if (attachmentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Asset,
+                          $AssetsTable,
+                          Attachment,
+                          $AttachmentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AssetsTableReferences
+                              ._attachmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AssetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attachmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'asset_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (goalsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Asset,
-                      $AssetsTable,
-                      Goal,
-                      $GoalsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$AssetsTableReferences._goalsRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$AssetsTableReferences(db, table, p0).goalsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'linked_asset_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -21432,7 +21735,11 @@ typedef $$AssetsTableProcessedTableManager =
       $$AssetsTableUpdateCompanionBuilder,
       (Asset, $$AssetsTableReferences),
       Asset,
-      PrefetchHooks Function({bool accountId, bool goalsRefs})
+      PrefetchHooks Function({
+        bool accountId,
+        bool goalsRefs,
+        bool attachmentsRefs,
+      })
     >;
 typedef $$GoalsTableCreateCompanionBuilder =
     GoalsCompanion Function({
@@ -25215,8 +25522,12 @@ typedef $$AttachmentsTableCreateCompanionBuilder =
       Value<int?> transactionId,
       Value<int?> loanId,
       Value<int?> goalId,
+      Value<int?> assetId,
       required String filePath,
       Value<int> kind,
+      Value<String?> label,
+      Value<String?> mimeType,
+      Value<int> byteSize,
       required int createdAt,
     });
 typedef $$AttachmentsTableUpdateCompanionBuilder =
@@ -25225,8 +25536,12 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
       Value<int?> transactionId,
       Value<int?> loanId,
       Value<int?> goalId,
+      Value<int?> assetId,
       Value<String> filePath,
       Value<int> kind,
+      Value<String?> label,
+      Value<String?> mimeType,
+      Value<int> byteSize,
       Value<int> createdAt,
     });
 
@@ -25285,6 +25600,23 @@ final class $$AttachmentsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $AssetsTable _assetIdTable(_$AppDatabase db) =>
+      db.assets.createAlias('attachments__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager? get assetId {
+    final $_column = $_itemColumn<int>('asset_id');
+    if ($_column == null) return null;
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$AttachmentsTableFilterComposer
@@ -25308,6 +25640,21 @@ class $$AttachmentsTableFilterComposer
 
   ColumnFilters<int> get kind => $composableBuilder(
     column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get byteSize => $composableBuilder(
+    column: $table.byteSize,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25384,6 +25731,29 @@ class $$AttachmentsTableFilterComposer
     );
     return composer;
   }
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AttachmentsTableOrderingComposer
@@ -25407,6 +25777,21 @@ class $$AttachmentsTableOrderingComposer
 
   ColumnOrderings<int> get kind => $composableBuilder(
     column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get byteSize => $composableBuilder(
+    column: $table.byteSize,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -25483,6 +25868,29 @@ class $$AttachmentsTableOrderingComposer
     );
     return composer;
   }
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AttachmentsTableAnnotationComposer
@@ -25502,6 +25910,15 @@ class $$AttachmentsTableAnnotationComposer
 
   GeneratedColumn<int> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<int> get byteSize =>
+      $composableBuilder(column: $table.byteSize, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -25574,6 +25991,29 @@ class $$AttachmentsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AttachmentsTableTableManager
@@ -25589,7 +26029,12 @@ class $$AttachmentsTableTableManager
           $$AttachmentsTableUpdateCompanionBuilder,
           (Attachment, $$AttachmentsTableReferences),
           Attachment,
-          PrefetchHooks Function({bool transactionId, bool loanId, bool goalId})
+          PrefetchHooks Function({
+            bool transactionId,
+            bool loanId,
+            bool goalId,
+            bool assetId,
+          })
         > {
   $$AttachmentsTableTableManager(_$AppDatabase db, $AttachmentsTable table)
     : super(
@@ -25608,16 +26053,24 @@ class $$AttachmentsTableTableManager
                 Value<int?> transactionId = const Value.absent(),
                 Value<int?> loanId = const Value.absent(),
                 Value<int?> goalId = const Value.absent(),
+                Value<int?> assetId = const Value.absent(),
                 Value<String> filePath = const Value.absent(),
                 Value<int> kind = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int> byteSize = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
               }) => AttachmentsCompanion(
                 id: id,
                 transactionId: transactionId,
                 loanId: loanId,
                 goalId: goalId,
+                assetId: assetId,
                 filePath: filePath,
                 kind: kind,
+                label: label,
+                mimeType: mimeType,
+                byteSize: byteSize,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -25626,16 +26079,24 @@ class $$AttachmentsTableTableManager
                 Value<int?> transactionId = const Value.absent(),
                 Value<int?> loanId = const Value.absent(),
                 Value<int?> goalId = const Value.absent(),
+                Value<int?> assetId = const Value.absent(),
                 required String filePath,
                 Value<int> kind = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<int> byteSize = const Value.absent(),
                 required int createdAt,
               }) => AttachmentsCompanion.insert(
                 id: id,
                 transactionId: transactionId,
                 loanId: loanId,
                 goalId: goalId,
+                assetId: assetId,
                 filePath: filePath,
                 kind: kind,
+                label: label,
+                mimeType: mimeType,
+                byteSize: byteSize,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -25647,7 +26108,12 @@ class $$AttachmentsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({transactionId = false, loanId = false, goalId = false}) {
+              ({
+                transactionId = false,
+                loanId = false,
+                goalId = false,
+                assetId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -25712,6 +26178,21 @@ class $$AttachmentsTableTableManager
                                   )
                                   as T;
                         }
+                        if (assetId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.assetId,
+                                    referencedTable:
+                                        $$AttachmentsTableReferences
+                                            ._assetIdTable(db),
+                                    referencedColumn:
+                                        $$AttachmentsTableReferences
+                                            ._assetIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -25736,7 +26217,12 @@ typedef $$AttachmentsTableProcessedTableManager =
       $$AttachmentsTableUpdateCompanionBuilder,
       (Attachment, $$AttachmentsTableReferences),
       Attachment,
-      PrefetchHooks Function({bool transactionId, bool loanId, bool goalId})
+      PrefetchHooks Function({
+        bool transactionId,
+        bool loanId,
+        bool goalId,
+        bool assetId,
+      })
     >;
 typedef $$BudgetsTableCreateCompanionBuilder =
     BudgetsCompanion Function({

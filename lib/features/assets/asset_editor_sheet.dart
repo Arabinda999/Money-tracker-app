@@ -7,8 +7,12 @@ import '../../core/formatting/app_date.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
+import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
+import '../doc_import/attachment_store.dart';
+import '../doc_import/doc_models.dart';
+import '../doc_import/doc_scan_sheet.dart';
 
 /// Add / edit any Wealth Hub asset. One screen: pick a category, fill the
 /// numbers, watch the live calculation preview update.
@@ -28,10 +32,8 @@ class AssetEditorSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       sheetAnimationStyle: AppMotion.sheet(context),
-      builder: (_) => AssetEditorSheet(
-        editing: editing,
-        initialType: initialType,
-      ),
+      builder: (_) =>
+          AssetEditorSheet(editing: editing, initialType: initialType),
     );
   }
 
@@ -56,6 +58,71 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
   bool _includeInNetWorth = true;
   bool _reminder = false;
   bool _saving = false;
+  StoredAttachment? _pendingAttachment;
+
+  /// Fills the form from a confirmed OCR review. Save is still a separate tap.
+  Future<void> _scanDocument() async {
+    await DocumentScanSheet.show(
+      context,
+      target: DocTarget.asset,
+      onConfirmed: (outcome) async {
+        final d = outcome.asset;
+        if (d == null || !mounted) return;
+        setState(() {
+          if (d.name != null && d.name!.isNotEmpty) _name.text = d.name!;
+          if (d.type != null) _type = d.type!;
+          if (d.investedMinor != null) {
+            _invested.text = _rupeeText(d.investedMinor!);
+          }
+          if (d.currentValueMinor != null) {
+            _current.text = _rupeeText(d.currentValueMinor!);
+          }
+          if (d.annualRatePct != null) {
+            _rate.text = d.annualRatePct!.toStringAsFixed(
+              d.annualRatePct! % 1 == 0 ? 0 : 2,
+            );
+          }
+          if (d.tenureMonths != null) _tenure.text = '${d.tenureMonths}';
+          if (d.monthlyInstallmentMinor != null) {
+            _monthly.text = _rupeeText(d.monthlyInstallmentMinor!);
+          }
+          if (d.units != null) _units.text = d.units!.toString();
+          if (d.startDate != null) _start = d.startDate!;
+          if (d.maturityDate != null) _maturity = d.maturityDate!;
+          if (d.notes != null && d.notes!.isNotEmpty) {
+            _notes.text = d.notes!;
+          }
+          _pendingAttachment = outcome.attachment;
+        });
+        if (mounted) {
+          showSnack(
+            ScaffoldMessenger.of(context),
+            snack('Details filled from the document — check and save'),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _saveAttachment(int assetId) async {
+    final attachment = _pendingAttachment;
+    if (attachment == null) return;
+    final db = ref.read(dbProvider);
+    await db
+        .into(db.attachments)
+        .insert(
+          AttachmentsCompanion.insert(
+            assetId: Value(assetId),
+            filePath: attachment.path,
+            kind: const Value(3),
+            label: const Value('Scanned asset document'),
+            mimeType: Value(attachment.mimeType),
+            byteSize: Value(attachment.byteSize),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    _pendingAttachment = null;
+  }
 
   @override
   void initState() {
@@ -66,7 +133,9 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
       _name.text = e.name;
       _invested.text = _rupeeText(e.investedMinor);
       _current.text = _rupeeText(e.currentValueMinor);
-      _rate.text = e.annualRatePct.toStringAsFixed(e.annualRatePct % 1 == 0 ? 0 : 1);
+      _rate.text = e.annualRatePct.toStringAsFixed(
+        e.annualRatePct % 1 == 0 ? 0 : 1,
+      );
       if (e.tenureMonths != null) _tenure.text = '${e.tenureMonths}';
       if (e.monthlyInstallmentMinor > 0) {
         _monthly.text = _rupeeText(e.monthlyInstallmentMinor);
@@ -177,14 +246,17 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
             tenureMonths: Value(_months <= 0 ? null : _months),
             monthlyInstallmentMinor: _monthlyMinor,
             units: Value(double.tryParse(_units.text.trim())),
-            notes: Value(_notes.text.trim().isEmpty ? null : _notes.text.trim()),
+            notes: Value(
+              _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+            ),
             includeInNetWorth: _includeInNetWorth,
             reminderEnabled: _reminder,
             updatedAt: now,
           ),
         );
+        await _saveAttachment(widget.editing!.id);
       } else {
-        await repo.insert(
+        final assetId = await repo.insert(
           AssetsCompanion.insert(
             name: _name.text.trim(),
             type: _type,
@@ -198,13 +270,16 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
             tenureMonths: Value(_months <= 0 ? null : _months),
             monthlyInstallmentMinor: Value(_monthlyMinor),
             units: Value(double.tryParse(_units.text.trim())),
-            notes: Value(_notes.text.trim().isEmpty ? null : _notes.text.trim()),
+            notes: Value(
+              _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+            ),
             includeInNetWorth: Value(_includeInNetWorth),
             reminderEnabled: Value(_reminder),
             createdAt: now,
             updatedAt: now,
           ),
         );
+        await _saveAttachment(assetId);
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -236,10 +311,9 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                 Expanded(
                   child: Text(
                     widget.editing == null ? 'Add asset' : 'Edit asset',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -250,6 +324,19 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
               ],
             ),
             const SizedBox(height: 4),
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                leading: const Icon(Icons.document_scanner_outlined),
+                title: const Text('Scan a receipt or statement'),
+                subtitle: const Text(
+                  'Gold bill, FD/RD, PPF, SGB, mutual fund or policy — read '
+                  'on this phone',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _scanDocument,
+              ),
+            ),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -312,9 +399,8 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
-                  onPressed: () => setState(
-                    () => _current.text = _rupeeText(suggested),
-                  ),
+                  onPressed: () =>
+                      setState(() => _current.text = _rupeeText(suggested)),
                   icon: const Icon(Icons.calculate_outlined, size: 16),
                   label: Text('Use calculated ${_rupees(suggested)}'),
                 ),
@@ -344,7 +430,8 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                     onPressed: () async {
                       final picked = await showDatePicker(
                         context: context,
-                        initialDate: _maturity ??
+                        initialDate:
+                            _maturity ??
                             DateTime.now().add(const Duration(days: 365)),
                         firstDate: _start,
                         lastDate: DateTime(2100),
@@ -352,7 +439,8 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                       if (picked != null) {
                         setState(() {
                           _maturity = picked;
-                          final months = (picked.year - _start.year) * 12 +
+                          final months =
+                              (picked.year - _start.year) * 12 +
                               picked.month -
                               _start.month;
                           if (months > 0) _tenure.text = '$months';
@@ -471,11 +559,11 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                     Text(
                       _type == AssetType.recurringDeposit
                           ? '₹${_rupees(_monthlyMinor)} × $_months months at '
-                              '${_ratePct.toStringAsFixed(1)}% → '
-                              '${_rupees(suggested)}'
+                                '${_ratePct.toStringAsFixed(1)}% → '
+                                '${_rupees(suggested)}'
                           : '${_rupees(_investedMinor)} at '
-                              '${_ratePct.toStringAsFixed(1)}% for $_months '
-                              'months → ${_rupees(suggested)}',
+                                '${_ratePct.toStringAsFixed(1)}% for $_months '
+                                'months → ${_rupees(suggested)}',
                       style: const TextStyle(fontSize: 12.5, height: 1.35),
                     ),
                   ],

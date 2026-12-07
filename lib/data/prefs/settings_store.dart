@@ -20,6 +20,7 @@ class SettingsStore {
   static const _kSmsAutoScan = 'sms_auto_scan';
   static const _kSmsBackgroundCapture = 'sms_background_capture';
   static const _kDismissedRecurringPatterns = 'dismissed_recurring_patterns_v1';
+  static const _kDocAiConsent = 'doc_ai_consent';
 
   bool get onboarded => sp.getBool(_kOnboarded) ?? false;
   Future<void> setOnboarded(bool v) => sp.setBool(_kOnboarded, v);
@@ -43,17 +44,23 @@ class SettingsStore {
   Future<void> setBiometricEnabled(bool v) => sp.setBool(_kBiometricEnabled, v);
 
   bool get blockScreenshots => sp.getBool(_kBlockScreenshots) ?? false;
-  Future<void> setBlockScreenshots(bool v) =>
-      sp.setBool(_kBlockScreenshots, v);
+  Future<void> setBlockScreenshots(bool v) => sp.setBool(_kBlockScreenshots, v);
 
   bool get smsAutoScan => sp.getBool(_kSmsAutoScan) ?? false;
   Future<void> setSmsAutoScan(bool v) => sp.setBool(_kSmsAutoScan, v);
 
   bool get smsBackgroundCapture => sp.getBool(_kSmsBackgroundCapture) ?? false;
-  Future<void> setSmsBackgroundCapture(bool v) => sp.setBool(_kSmsBackgroundCapture, v);
+  Future<void> setSmsBackgroundCapture(bool v) =>
+      sp.setBool(_kSmsBackgroundCapture, v);
 
   String get languageCode => sp.getString(_kLanguage) ?? 'en';
   Future<void> setLanguageCode(String v) => sp.setString(_kLanguage, v);
+
+  /// Explicit opt-in for the optional AI assist on document scans. Off by
+  /// default; only masked text can ever be sent, and only when the build was
+  /// configured with an assist endpoint.
+  bool get docAiConsent => sp.getBool(_kDocAiConsent) ?? false;
+  Future<void> setDocAiConsent(bool v) => sp.setBool(_kDocAiConsent, v);
 
   /// Dismissed recurring patterns - stored as JSON array of pattern keys.
   /// Pattern key format: "merchant|categoryId|amountMinor|frequency|interval"
@@ -76,7 +83,10 @@ class SettingsStore {
   Future<void> addDismissedRecurringPattern(String patternKey) async {
     final current = dismissedRecurringPatterns.toSet();
     current.add(patternKey);
-    await sp.setString(_kDismissedRecurringPatterns, jsonEncode(current.toList()));
+    await sp.setString(
+      _kDismissedRecurringPatterns,
+      jsonEncode(current.toList()),
+    );
   }
 
   Future<void> clearDismissedRecurringPatterns() async {

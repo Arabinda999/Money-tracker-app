@@ -92,9 +92,16 @@ class Attachments extends Table {
       integer().nullable().references(Transactions, #id)();
   IntColumn get loanId => integer().nullable().references(Loans, #id)();
   IntColumn get goalId => integer().nullable().references(Goals, #id)();
+  IntColumn get assetId => integer().nullable().references(Assets, #id)();
+
+  /// Path to the encrypted blob on disk. The plaintext original is never kept
+  /// unless the user explicitly asks to store it.
   TextColumn get filePath => text()();
-  // 0 = receipt, 1 = bill, 2 = photo
+  // 0 = receipt, 1 = bill, 2 = photo, 3 = scanned document
   IntColumn get kind => integer().withDefault(const Constant(0))();
+  TextColumn get label => text().nullable()();
+  TextColumn get mimeType => text().nullable()();
+  IntColumn get byteSize => integer().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
 }
 
@@ -156,16 +163,16 @@ class Loans extends Table {
   /// Upfront charges (processing fee, insurance, etc.) paid at disbursement.
   IntColumn get upfrontChargesMinor =>
       integer().withDefault(const Constant(0))();
+
   /// GST on upfront charges.
-  IntColumn get upfrontGstMinor =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get upfrontGstMinor => integer().withDefault(const Constant(0))();
 
   /// Foreclosure / prepayment charge as a percentage of the prepaid amount.
   RealColumn get foreclosureChargesPct =>
       real().withDefault(const Constant(0))();
+
   /// Minimum prepayment amount (in minor units) below which charges apply.
-  IntColumn get minPrepayMinor =>
-      integer().withDefault(const Constant(0))();
+  IntColumn get minPrepayMinor => integer().withDefault(const Constant(0))();
 
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
@@ -302,8 +309,10 @@ class Goals extends Table {
 
   /// Expected annual return used to plan the required monthly contribution.
   RealColumn get expectedReturnPct => real().withDefault(const Constant(0))();
+
   /// Inflation used to gross up the target.
   RealColumn get inflationPct => real().withDefault(const Constant(6))();
+
   /// What the user currently puts aside each month (for status/ETA).
   IntColumn get plannedMonthlyMinor =>
       integer().withDefault(const Constant(0))();
@@ -420,6 +429,7 @@ class Assets extends Table {
 
   /// Cost / principal put in.
   IntColumn get investedMinor => integer().withDefault(const Constant(0))();
+
   /// What it is worth today (auto-suggested from the calc preview).
   IntColumn get currentValueMinor => integer().withDefault(const Constant(0))();
 
@@ -432,6 +442,7 @@ class Assets extends Table {
       intEnum<DepositCompounding>().withDefault(const Constant(1))();
   IntColumn get payout =>
       intEnum<DepositPayout>().withDefault(const Constant(0))();
+
   /// RD monthly instalment (minor units).
   IntColumn get monthlyInstallmentMinor =>
       integer().withDefault(const Constant(0))();
@@ -481,6 +492,7 @@ class Profiles extends Table {
   TextColumn get dob => text().nullable()();
   TextColumn get occupation => text().nullable()();
   TextColumn get city => text().nullable()();
+
   /// Stored locally only; never uploaded anywhere.
   TextColumn get phone => text().nullable()();
   TextColumn get email => text().nullable()();
@@ -489,6 +501,7 @@ class Profiles extends Table {
       intEnum<RiskProfile>().withDefault(const Constant(1))();
   IntColumn get emergencyFundMonths =>
       integer().withDefault(const Constant(6))();
+
   /// Share of income the user wants to save, in percent.
   IntColumn get savingsTargetPct => integer().withDefault(const Constant(20))();
   IntColumn get dependents => integer().withDefault(const Constant(0))();
