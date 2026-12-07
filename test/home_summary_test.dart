@@ -8,14 +8,24 @@ HomeSummary _make({
   required int expense,
   int? budget,
   required int nowDay,
+  int committed = 0,
+  int savings = 0,
+  int opening = 0,
+  int month = 11,
+  int startDay = 1,
+  int year = 2026,
 }) {
-  final window = MonthWindow.fromCustomStart(1, DateTime(2026, 11, nowDay));
+  final now = DateTime(year, month, nowDay, 19);
+  final window = MonthWindow.fromCustomStart(startDay, now);
   return HomeSummary.compute(
     incomeMinor: income,
     expenseMinor: expense,
     overallBudgetMinor: budget,
     window: window,
-    now: DateTime(2026, 11, nowDay, 19),
+    now: now,
+    committedMinor: committed,
+    savingsTargetMinor: savings,
+    openingBalanceMinor: opening,
   );
 }
 
@@ -25,22 +35,23 @@ void main() {
     expect(s.savingsMinor, 3000000);
     expect(s.hasBudget, isFalse);
     expect(s.monthLabel, 'November 2026');
-    expect(s.daysLeft, 16);
+    // 14..30 Nov inclusive = 17 days.
+    expect(s.daysLeft, 17);
   });
 
   test('safe per day from budget', () {
-    // 14 Nov → 16 days left. Budget 30,000₹ spent 9,000₹ → 21,000₹ / 16 days
-    // = 1312.5₹/day → floor in minor units: 131250 paise.
+    // 14 Nov → 17 days left. Budget 30,000₹ spent 9,000₹ → 21,000₹ / 17 days
+    // = 1235.29₹/day → floor in minor units: 123529 paise.
     final s = _make(income: 0, expense: 900000, budget: 3000000, nowDay: 14);
     expect(s.hasBudget, isTrue);
     expect(s.budgetUsage, closeTo(0.3, 0.001));
-    expect(s.safePerDayMinor, 131250);
+    expect(s.safePerDayMinor, 123529);
   });
 
   test('safe per day falls back to income when no budget', () {
-    // Income 45,000₹ spent 10,000₹ → 35,000₹ / 16 = 2187.5₹/day.
+    // Income 45,000₹ spent 10,000₹ → 35,000₹ / 17 = 2058.82₹/day.
     final s = _make(income: 4500000, expense: 1000000, nowDay: 14);
-    expect(s.safePerDayMinor, 218750);
+    expect(s.safePerDayMinor, 205882);
   });
 
   test('never negative: overspent budget → 0 per day', () {
@@ -49,22 +60,82 @@ void main() {
     expect(s.budgetUsage, greaterThan(1));
   });
 
-  test('last day of window avoids division by zero', () {
-    final window = MonthWindow.fromCustomStart(1, DateTime(2026, 11, 30));
-    final s = HomeSummary.compute(
-      incomeMinor: 1000000,
-      expenseMinor: 300000,
-      overallBudgetMinor: null,
-      window: window,
-      now: DateTime(2026, 11, 30, 23),
-    );
-    expect(s.daysLeft, 0); // window ends at midnight; last evening of the month
+  test('last day of window: 1 day left, no division by zero', () {
+    final s = _make(income: 1000000, expense: 300000, nowDay: 30);
+    expect(s.daysLeft, 1);
     expect(s.safePerDayMinor, 700000);
   });
 
+  group('safe-to-spend denominator (Fix First #5)', () {
+    test('Dec 6 calendar month → 26 spending days (6..31 inclusive)', () {
+      final s = _make(income: 2000000, expense: 0, nowDay: 6, month: 12);
+      expect(s.daysLeft, 26);
+      // 20,000 / 26 = 769.23 → 769 (was wrongly 690 with /29).
+      expect(s.safePerDayMinor, 76923);
+    });
+
+    test('Dec 31 calendar month → 1 day left', () {
+      final s = _make(income: 2000000, expense: 0, nowDay: 31, month: 12);
+      expect(s.daysLeft, 1);
+      expect(s.safePerDayMinor, 2000000);
+    });
+
+    test('Feb 28 (non-leap) → 1 day left on 28th', () {
+      final s = _make(income: 1000000, expense: 0, nowDay: 28, month: 2, year: 2026);
+      expect(s.daysLeft, 1);
+    });
+
+    test('Feb 29 (leap 2028) is a valid last day', () {
+      final s = _make(income: 1000000, expense: 0, nowDay: 29, month: 2, year: 2028);
+      expect(s.daysLeft, 1);
+    });
+
+    test('30-day month (Apr): Apr 1 → 30 days', () {
+      final s = _make(income: 1000000, expense: 0, nowDay: 1, month: 4);
+      expect(s.daysLeft, 30);
+    });
+
+    test('custom salary day 25: Dec 6 is in the Nov 25 → Dec 25 window', () {
+      final s = _make(
+        income: 2000000,
+        expense: 0,
+        nowDay: 6,
+        month: 12,
+        startDay: 25,
+      );
+      // 6..24 Dec inclusive = 19 days.
+      expect(s.daysLeft, 19);
+    });
+  });
+
+  group('full formula', () {
+    test('subtracts committed outflows and savings target', () {
+      final s = _make(
+        income: 5000000,
+        expense: 1000000,
+        nowDay: 1,
+        committed: 1500000,
+        savings: 500000,
+        opening: 200000,
+      );
+      // 50,000 + 2,000 − 10,000 − 15,000 − 5,000 = 22,000 over 30 days.
+      expect(s.remainingMinor, 2200000);
+      expect(s.safePerDayMinor, 73333);
+    });
+
+    test('committed outflow larger than income floors at zero', () {
+      final s = _make(
+        income: 1000000,
+        expense: 0,
+        nowDay: 10,
+        committed: 2000000,
+      );
+      expect(s.remainingMinor, 0);
+      expect(s.safePerDayMinor, 0);
+    });
+  });
+
   test('rows outside the window are excluded by the caller (contract)', () {
-    // The repository filters by dateKey; HomeSummary.compute trusts that.
-    // This test documents the contract so future refactors keep it.
     final window = MonthWindow.fromCustomStart(25, DateTime(2026, 11, 14));
     expect(window.containsKey('2026-10-24'), isFalse);
     expect(window.containsKey('2026-10-26'), isTrue);

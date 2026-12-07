@@ -112,7 +112,16 @@ class MonthWindow {
     return elapsed.clamp(0, lengthDays);
   }
 
-  int daysLeft(DateTime now) => lengthDays - daysElapsed(now);
+  /// Days remaining **including today**, through the window end (exclusive).
+  ///
+  /// On 6 Dec in a calendar month this returns 26 (6–31 Dec inclusive), not
+  /// 25 — the old `lengthDays - daysElapsed` dropped today, which made
+  /// safe-to-spend divide by one day too few.
+  int daysLeft(DateTime now) {
+    final civilNow = AppDate.civil(now);
+    if (!civilNow.isBefore(end)) return 0;
+    return end.difference(civilNow).inDays.clamp(0, lengthDays);
+  }
 
   /// The current "financial month" given a custom start day (e.g. salary day
   /// 25). [startDay] 1 gives plain calendar months.

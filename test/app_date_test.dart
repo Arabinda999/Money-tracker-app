@@ -104,7 +104,8 @@ void main() {
       final w = MonthWindow.fromCustomStart(1, DateTime(2026, 11, 14));
       final now = DateTime(2026, 11, 14, 18, 30);
       expect(w.daysElapsed(now), 14);
-      expect(w.daysLeft(now), 16);
+      // 14..30 Nov inclusive = 17 days (daysLeft now includes today).
+      expect(w.daysLeft(now), 17);
     });
 
     test('week window is Monday-based', () {

@@ -57,11 +57,13 @@ void main() {
         rollover: false,
       );
 
-  Future<void> pumpHome(WidgetTester tester) async {
+  Future<void> pumpHome(WidgetTester tester, {double textScale = 1.0}) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
@@ -135,6 +137,36 @@ void main() {
     expect(find.text('Safe to spend'), findsOneWidget);
     expect(find.text('/day'), findsOneWidget);
     expect(find.text('Budgets'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('compact header: greeting and long name on one line each at '
+      '200% text, no overflow', (tester) async {
+    const longName = 'Arabinda Kumar Mohapatra Panigrahi';
+    await ProfileRepository(db).create(
+      name: longName,
+      monthlyIncomeMinor: 5000000,
+      incomeDay: 1,
+      currency: 'INR',
+    );
+
+    await pumpHome(tester, textScale: 2.0);
+
+    // Greeting and name are separate single-line rows (not "$greeting, $name").
+    expect(find.textContaining('$longName,'), findsNothing);
+    expect(find.text(longName), findsOneWidget);
+    // Exactly one of the greetings is shown, ending with a comma.
+    final greeting = [
+      'Good morning,',
+      'Good afternoon,',
+      'Good evening,',
+      'Good night,',
+    ].where((g) => find.text(g).evaluate().isNotEmpty).toList();
+    expect(greeting, hasLength(1));
+
+    // No RenderFlex overflow or layout exceptions.
+    expect(tester.takeException(), isNull);
 
     await unmount(tester);
   });

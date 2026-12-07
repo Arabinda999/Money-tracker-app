@@ -57,6 +57,24 @@ class ProfileRepository {
       ),
     );
   }
+
+  /// Persist every editable profile field at once (Profile page save).
+  Future<int> save(Profile profile) async {
+    final updated = await db.update(db.profiles).replace(profile);
+    return updated ? 1 : 0;
+  }
+
+  /// Create the single profile row if onboarding skipped it.
+  Future<Profile> ensure(String name) async {
+    final existing = await current();
+    if (existing != null) return existing;
+    return create(
+      name: name,
+      monthlyIncomeMinor: 0,
+      incomeDay: 1,
+      currency: 'INR',
+    );
+  }
 }
 
 class AccountRepository {

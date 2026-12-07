@@ -1,0 +1,1134 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/calc/calc.dart';
+import '../../core/formatting/app_date.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/amount_text.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/snack.dart';
+import '../../data/db/app_database.dart';
+import '../../data/providers.dart';
+import '../../domain/models/enums.dart';
+import '../net_worth/net_worth_providers.dart';
+
+/// Goals list + create wizard. Embedded inside the Assets Hub and also
+/// reachable from Home.
+class GoalsScreen extends ConsumerWidget {
+  final bool embedded;
+  const GoalsScreen({super.key, this.embedded = false});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(goalsWithSavedProvider);
+    final body = async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('Could not load goals: $e'),
+        ),
+      ),
+      data: (rows) => rows.isEmpty
+          ? _EmptyGoals(onCreate: (t) => openGoalWizard(context, ref, template: t))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${rows.where((g) => g.goal.status == GoalStatus.active).length} active goals',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => openGoalWizard(context, ref),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('New goal'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                for (final g in rows) _GoalCard(item: g),
+              ],
+            ),
+    );
+    if (embedded) return body;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Goals')),
+      body: body,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => openGoalWizard(context, ref),
+        icon: const Icon(Icons.add),
+        label: const Text('New goal'),
+      ),
+    );
+  }
+}
+
+class _EmptyGoals extends StatelessWidget {
+  final ValueChanged<GoalTemplate?> onCreate;
+  const _EmptyGoals({required this.onCreate});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 96),
+      children: [
+        const EmptyState(
+          emoji: '🎯',
+          title: 'Set your first goal',
+          message:
+              'A goal turns a wish into a monthly number. We calculate how much to set aside and how long it will take.',
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Start from a template',
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final t in goalTemplates)
+              ActionChip(
+                avatar: Text(t.emoji),
+                label: Text(t.name),
+                onPressed: () => onCreate(t),
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          onPressed: () => onCreate(null),
+          icon: const Icon(Icons.add),
+          label: const Text('Create a custom goal'),
+        ),
+      ],
+    );
+  }
+}
+
+class GoalTemplate {
+  final String name;
+  final String emoji;
+  final int targetMinor;
+  final int months;
+  const GoalTemplate(this.name, this.emoji, this.targetMinor, this.months);
+}
+
+const goalTemplates = [
+  GoalTemplate('Emergency fund', '🛟', 30000000, 12), // ₹3,00,000
+  GoalTemplate('New phone', '📱', 8000000, 6), // ₹80,000
+  GoalTemplate('Vacation', '✈️', 15000000, 10), // ₹1,50,000
+  GoalTemplate('Car down payment', '🚗', 50000000, 24), // ₹5,00,000
+  GoalTemplate('Home down payment', '🏠', 200000000, 60), // ₹20,00,000
+];
+
+class _GoalCard extends ConsumerWidget {
+  final GoalWithSaved item;
+  const _GoalCard({required this.item});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final g = item.goal;
+    final saved = item.savedMinor;
+    final now = DateTime.now();
+    final deadline = g.deadline == null ? null : DateTime.tryParse(g.deadline!);
+    final monthsLeft = deadline == null ? 0 : GoalMath.monthsBetween(now, deadline);
+    final gap = (g.targetMinor - saved).clamp(0, g.targetMinor);
+    final required = GoalMath.requiredMonthlyMinor(
+      gapMinor: gap,
+      annualReturnPct: g.expectedReturnPct,
+      months: monthsLeft,
+    );
+    final status = GoalMath.status(
+      savedMinor: saved,
+      targetMinor: g.targetMinor,
+      deadline: deadline,
+      requiredMonthlyMinor: required,
+      plannedMonthlyMinor: g.plannedMonthlyMinor,
+      now: now,
+    );
+    final progress = GoalMath.progress(
+      savedMinor: saved,
+      targetMinor: g.targetMinor,
+    );
+    final eta = GoalMath.etaDate(
+      from: now,
+      gapMinor: gap,
+      monthlyMinor: g.plannedMonthlyMinor > 0 ? g.plannedMonthlyMinor : required,
+      annualReturnPct: g.expectedReturnPct,
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => GoalDetailScreen(goalId: g.id),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _ProgressRing(progress: progress, color: Color(g.colorValue)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(g.emoji, style: const TextStyle(fontSize: 16)),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                g.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            AmountText(
+                              saved,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              ' of ',
+                              style: TextStyle(
+                                color: scheme.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
+                            ),
+                            AmountText(
+                              g.targetMinor,
+                              style: TextStyle(
+                                color: scheme.onSurfaceVariant,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  _StatusChip(status: status, palette: palette),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  _MetaChip(
+                    icon: Icons.calendar_today_outlined,
+                    label: deadline == null
+                        ? 'No deadline'
+                        : monthsLeft <= 0
+                            ? 'Due now'
+                            : '$monthsLeft mo left',
+                  ),
+                  _MetaChip(
+                    icon: Icons.savings_outlined,
+                    label: 'Need ${_rupees(required)}/mo',
+                  ),
+                  if (eta != null)
+                    _MetaChip(
+                      icon: Icons.flag_outlined,
+                      label: 'ETA ${AppDate.fmtMonthYear(eta)}',
+                    ),
+                  if (g.isPaused)
+                    const _MetaChip(
+                      icon: Icons.pause_circle_outline,
+                      label: 'Paused',
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _rupees(int minor) => '₹${(minor / 100).round()}';
+
+class _ProgressRing extends StatelessWidget {
+  final double progress;
+  final Color color;
+  const _ProgressRing({required this.progress, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 46,
+      height: 46,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CircularProgressIndicator(
+            value: progress,
+            strokeWidth: 5,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
+            color: color,
+          ),
+          Text(
+            '${(progress * 100).round()}%',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  final GoalStatusHint status;
+  final AppPalette palette;
+  const _StatusChip({required this.status, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (status) {
+      GoalStatusHint.onTrack => ('On track', palette.success),
+      GoalStatusHint.slightlyBehind => ('Slightly behind', palette.warning),
+      GoalStatusHint.behind => ('Behind', palette.danger),
+      GoalStatusHint.achieved => ('Achieved', palette.gold),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withAlpha(24),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withAlpha(90)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _MetaChip({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------- Wizard ----------------
+
+Future<void> openGoalWizard(
+  BuildContext context,
+  WidgetRef ref, {
+  GoalTemplate? template,
+  Goal? editing,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (_) => _GoalWizard(template: template, editing: editing),
+  );
+}
+
+class _GoalWizard extends ConsumerStatefulWidget {
+  final GoalTemplate? template;
+  final Goal? editing;
+  const _GoalWizard({this.template, this.editing});
+
+  @override
+  ConsumerState<_GoalWizard> createState() => _GoalWizardState();
+}
+
+class _GoalWizardState extends ConsumerState<_GoalWizard> {
+  int _step = 0;
+  final _name = TextEditingController();
+  final _target = TextEditingController();
+  final _monthly = TextEditingController();
+  final _return = TextEditingController(text: '12');
+  final _inflation = TextEditingController(text: '6');
+  String _emoji = '🎯';
+  DateTime? _deadline;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.editing;
+    if (e != null) {
+      _name.text = e.name;
+      _target.text = (e.targetMinor / 100).toStringAsFixed(0);
+      _monthly.text = e.plannedMonthlyMinor > 0
+          ? (e.plannedMonthlyMinor / 100).toStringAsFixed(0)
+          : '';
+      _return.text = e.expectedReturnPct.toStringAsFixed(0);
+      _inflation.text = e.inflationPct.toStringAsFixed(0);
+      _emoji = e.emoji;
+      _deadline = e.deadline == null ? null : DateTime.tryParse(e.deadline!);
+    } else if (widget.template != null) {
+      final t = widget.template!;
+      _name.text = t.name;
+      _target.text = (t.targetMinor / 100).toStringAsFixed(0);
+      _emoji = t.emoji;
+      _deadline = DateTime.now().add(Duration(days: t.months * 30));
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _target.dispose();
+    _monthly.dispose();
+    _return.dispose();
+    _inflation.dispose();
+    super.dispose();
+  }
+
+  int get _targetMinor => _parseRupees(_target.text) ?? 0;
+  int get _monthlyMinor => _parseRupees(_monthly.text) ?? 0;
+  double get _returnPct => double.tryParse(_return.text) ?? 0;
+  double get _inflationPct => double.tryParse(_inflation.text) ?? 0;
+  int get _monthsLeft => _deadline == null
+      ? 0
+      : GoalMath.monthsBetween(DateTime.now(), _deadline!);
+  int get _required => GoalMath.requiredMonthlyMinor(
+        gapMinor: _targetMinor,
+        annualReturnPct: _returnPct,
+        months: _monthsLeft,
+      );
+  int get _inflatedTarget => GoalMath.inflationAdjustedTargetMinor(
+        targetMinor: _targetMinor,
+        annualInflationPct: _inflationPct,
+        years: _monthsLeft / 12,
+      );
+
+  void _next() {
+    if (_step == 0) {
+      if (_name.text.trim().isEmpty || _targetMinor <= 0) {
+        showSnack(
+          ScaffoldMessenger.of(context),
+          snack('Add a name and a target above zero'),
+        );
+        return;
+      }
+    }
+    setState(() => _step++);
+  }
+
+  Future<void> _save() async {
+    final repo = ref.read(goalRepoProvider);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (widget.editing != null) {
+      await repo.update(
+        widget.editing!.copyWith(
+          name: _name.text.trim(),
+          targetMinor: _targetMinor,
+          emoji: _emoji,
+          deadline: Value(_deadline == null ? null : AppDate.dateKey(_deadline!)),
+          expectedReturnPct: _returnPct,
+          inflationPct: _inflationPct,
+          plannedMonthlyMinor: _monthlyMinor,
+        ),
+      );
+    } else {
+      await repo.insert(
+        GoalsCompanion.insert(
+          name: _name.text.trim(),
+          targetMinor: _targetMinor,
+          emoji: Value(_emoji),
+          deadline: Value(
+            _deadline == null ? null : AppDate.dateKey(_deadline!),
+          ),
+          expectedReturnPct: Value(_returnPct),
+          inflationPct: Value(_inflationPct),
+          plannedMonthlyMinor: Value(
+            _monthlyMinor > 0 ? _monthlyMinor : _required,
+          ),
+          createdAt: now,
+        ),
+      );
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.9,
+        maxChildSize: 0.95,
+        builder: (context, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.editing == null ? 'New goal' : 'Edit goal',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: i <= _step
+                            ? scheme.primary
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  if (i < 2) const SizedBox(width: 6),
+                ],
+              ],
+            ),
+            const SizedBox(height: 18),
+            if (_step == 0) ..._stepOne(context) else if (_step == 1) ..._stepTwo(context) else ..._stepThree(context),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                if (_step > 0)
+                  OutlinedButton(
+                    onPressed: () => setState(() => _step--),
+                    child: const Text('Back'),
+                  ),
+                const Spacer(),
+                FilledButton(
+                  onPressed: _step == 2 ? _save : _next,
+                  child: Text(_step == 2 ? 'Create goal' : 'Next'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _stepOne(BuildContext context) => [
+        const Text('What are you saving for?'),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _name,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Goal name',
+            hintText: 'e.g. Emergency fund',
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final e in const ['🎯', '🛟', '📱', '✈️', '🚗', '🏠', '🎓', '💍'])
+              ChoiceChip(
+                label: Text(e, style: const TextStyle(fontSize: 16)),
+                selected: _emoji == e,
+                onSelected: (_) => setState(() => _emoji = e),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _target,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Target amount',
+            prefixText: '₹ ',
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ];
+
+  List<Widget> _stepTwo(BuildContext context) => [
+        const Text('By when, and at what return?'),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _deadline ?? DateTime.now().add(const Duration(days: 365)),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 365 * 40)),
+            );
+            if (picked != null) setState(() => _deadline = picked);
+          },
+          icon: const Icon(Icons.calendar_today_outlined, size: 18),
+          label: Text(
+            _deadline == null
+                ? 'Pick a target date'
+                : AppDate.fmtDate(_deadline!),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _return,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Expected return % p.a.',
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _inflation,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Inflation % p.a.'),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _monthly,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Monthly contribution (optional)',
+            prefixText: '₹ ',
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        _CalcPreview(
+          rows: [
+            ('Months left', '$_monthsLeft'),
+            ('Required / month', _rupees(_required)),
+            ('Inflation-adjusted target', _rupees(_inflatedTarget)),
+          ],
+        ),
+      ];
+
+  List<Widget> _stepThree(BuildContext context) => [
+        const Text('Review'),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(_emoji, style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _name.text.trim(),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _CalcPreview(
+                rows: [
+                  ('Target', _rupees(_targetMinor)),
+                  ('Inflation-adjusted target', _rupees(_inflatedTarget)),
+                  ('Target date',
+                      _deadline == null ? 'None' : AppDate.fmtDate(_deadline!)),
+                  ('Months left', '$_monthsLeft'),
+                  ('Expected return', '${_returnPct.toStringAsFixed(1)}%'),
+                  ('Required / month', _rupees(_required)),
+                  ('Your monthly plan',
+                      _monthlyMinor > 0 ? _rupees(_monthlyMinor) : 'Not set'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ];
+}
+
+class _CalcPreview extends StatelessWidget {
+  final List<(String, String)> rows;
+  const _CalcPreview({required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      r.$1,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    r.$2,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+int? _parseRupees(String raw) {
+  final v = double.tryParse(raw.replaceAll(',', '').trim());
+  if (v == null || v < 0) return null;
+  return (v * 100).round();
+}
+
+// ---------------- Detail ----------------
+
+class GoalDetailScreen extends ConsumerWidget {
+  final int goalId;
+  const GoalDetailScreen({super.key, required this.goalId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final goals = ref.watch(goalsWithSavedProvider).asData?.value ?? [];
+    final item = goals.where((g) => g.goal.id == goalId).firstOrNull;
+    if (item == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Goal')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    return _GoalDetailBody(item: item);
+  }
+}
+
+class _GoalDetailBody extends ConsumerWidget {
+  final GoalWithSaved item;
+  const _GoalDetailBody({required this.item});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final g = item.goal;
+    final saved = item.savedMinor;
+    final now = DateTime.now();
+    final deadline = g.deadline == null ? null : DateTime.tryParse(g.deadline!);
+    final monthsLeft = deadline == null ? 0 : GoalMath.monthsBetween(now, deadline);
+    final gap = (g.targetMinor - saved).clamp(0, g.targetMinor);
+    final required = GoalMath.requiredMonthlyMinor(
+      gapMinor: gap,
+      annualReturnPct: g.expectedReturnPct,
+      months: monthsLeft,
+    );
+    final progress = GoalMath.progress(
+      savedMinor: saved,
+      targetMinor: g.targetMinor,
+    );
+    final contributions =
+        ref.watch(goalContributionsProvider(g.id)).asData?.value ?? [];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(g.name),
+        actions: [
+          IconButton(
+            tooltip: 'Edit',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => openGoalWizard(context, ref, editing: g),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (v) async {
+              final repo = ref.read(goalRepoProvider);
+              if (v == 'pause') {
+                await repo.update(g.copyWith(isPaused: !g.isPaused));
+              } else if (v == 'achieve') {
+                await repo.setStatus(g.id, GoalStatus.achieved);
+                await repo.update(
+                  g.copyWith(
+                    status: GoalStatus.achieved,
+                    achievedAt: Value(AppDate.dateKey(now)),
+                  ),
+                );
+                if (context.mounted) _celebrate(context, g);
+              } else if (v == 'delete') {
+                await repo.deleteById(g.id);
+                if (context.mounted) Navigator.of(context).pop();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'pause',
+                child: Text(g.isPaused ? 'Resume' : 'Pause'),
+              ),
+              const PopupMenuItem(value: 'achieve', child: Text('Mark achieved')),
+              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+            ],
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                _ProgressRing(progress: progress, color: Color(g.colorValue)),
+                const SizedBox(height: 12),
+                AmountText(
+                  saved,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'saved of ${_rupees(g.targetMinor)}',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _DetailStat(
+                      label: 'Needed / mo',
+                      value: _rupees(required),
+                    ),
+                    _DetailStat(
+                      label: 'Months left',
+                      value: '$monthsLeft',
+                    ),
+                    _DetailStat(
+                      label: 'Gap',
+                      value: _rupees(gap),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _addMoney(context, ref, g, saved, true),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Add money'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _addMoney(context, ref, g, saved, false),
+                        icon: const Icon(Icons.remove, size: 18),
+                        label: const Text('Withdraw'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          SectionHeader('History'),
+          if (contributions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No contributions yet.',
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                ),
+              ),
+            )
+          else
+            for (final c in contributions)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  c.amountMinor >= 0
+                      ? Icons.add_circle_outline
+                      : Icons.remove_circle_outline,
+                  color: c.amountMinor >= 0
+                      ? AppPalette.of(context).success
+                      : AppPalette.of(context).danger,
+                ),
+                title: AmountText(
+                  c.amountMinor,
+                  withSign: true,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  c.note?.isNotEmpty == true ? c.note! : c.dateKey,
+                ),
+                trailing: Text(
+                  c.dateKey,
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addMoney(
+    BuildContext context,
+    WidgetRef ref,
+    Goal g,
+    int saved,
+    bool add,
+  ) async {
+    final controller = TextEditingController();
+    final note = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(add ? 'Add money' : 'Withdraw'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Amount',
+                prefixText: '₹ ',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: note,
+              decoration: const InputDecoration(labelText: 'Note (optional)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(add ? 'Add' : 'Withdraw'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final amount = _parseRupees(controller.text);
+    if (amount == null || amount <= 0) return;
+    if (!add && amount > saved) {
+      if (context.mounted) {
+        showSnack(
+          ScaffoldMessenger.of(context),
+          snack('You cannot withdraw more than you saved'),
+        );
+      }
+      return;
+    }
+    final signed = add ? amount : -amount;
+    await ref.read(goalRepoProvider).addContribution(
+          GoalContributionsCompanion.insert(
+            goalId: g.id,
+            amountMinor: signed,
+            dateKey: AppDate.dateKey(DateTime.now()),
+            note: Value(note.text.trim().isEmpty ? null : note.text.trim()),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    final newSaved = saved + signed;
+    final crossed = _crossedMilestone(saved, newSaved, g.targetMinor);
+    if (crossed != null && context.mounted) {
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack('${(crossed * 100).round()}% of ${g.name} reached!'),
+      );
+    }
+    if (newSaved >= g.targetMinor && g.targetMinor > 0) {
+      await ref.read(goalRepoProvider).setStatus(g.id, GoalStatus.achieved);
+      if (context.mounted) _celebrate(context, g);
+    }
+  }
+
+  double? _crossedMilestone(int before, int after, int target) {
+    if (target <= 0) return null;
+    for (final m in const [0.25, 0.5, 0.75, 1.0]) {
+      final threshold = (target * m).round();
+      if (before < threshold && after >= threshold) return m;
+    }
+    return null;
+  }
+
+  void _celebrate(BuildContext context, Goal g) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${g.emoji} Goal achieved!'),
+        content: Text(
+          'You reached "${g.name}". That is real progress — take a moment to enjoy it.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Nice!'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailStat extends StatelessWidget {
+  final String label;
+  final String value;
+  const _DetailStat({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        ),
+        Text(
+          label,
+          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 10.5),
+        ),
+      ],
+    );
+  }
+}
+
+/// Live contributions for one goal.
+final goalContributionsProvider =
+    StreamProvider.family<List<GoalContribution>, int>((ref, goalId) {
+  return ref.watch(goalRepoProvider).watchContributions(goalId);
+});

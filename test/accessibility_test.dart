@@ -651,7 +651,7 @@ class _SegmentedRing extends StatelessWidget {
     final percent = (fraction * 100).round();
     return Semantics(
       label: '$percent percent of budget used',
-      child: Container(
+      child: SizedBox(
         width: 100,
         height: 100,
         child: CustomPaint(

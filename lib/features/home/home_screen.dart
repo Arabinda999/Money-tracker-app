@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/snack.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/app_database.dart' show Profile, Reminder;
@@ -13,6 +14,7 @@ import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
 import '../../domain/models/reminder_math.dart';
 import '../../domain/services/greeting.dart';
+import '../profile/profile_page.dart';
 import '../settings/settings_screen.dart';
 import '../settings/theme_controller.dart';
 import '../quick_entry/quick_entry_sheet.dart';
@@ -22,7 +24,6 @@ import '../dashboard/dashboard_section.dart';
 import '../reminders/reminder_ui.dart';
 import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
-import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
 import 'home_providers.dart';
@@ -46,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           children: [
             SafeArea(
               bottom: false,
@@ -123,57 +124,66 @@ class _Header extends ConsumerWidget {
     final t = ref.watch(themeControllerProvider);
     final name = profile?.name ?? 'Arabinda';
     final greeting = timeGreeting(now.hour);
+    final displayName = name.trim().isEmpty ? 'there' : name.trim();
+
+    // Compact header: avatar | two single-line rows (greeting, name) | icons.
+    // Each text row ellipsizes so a long name or 200% text never wraps to a
+    // third line or squeezes the avatar / actions.
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: scheme.primaryContainer,
-            shape: BoxShape.circle,
+        GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
           ),
-          alignment: Alignment.center,
-          child: Text(
-            name.isEmpty ? 'A' : name[0].toUpperCase(),
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: scheme.onPrimaryContainer,
-            ),
+          // ProfileAvatar renders the Hero itself (heroTag), so don't wrap it.
+          child: ProfileAvatar(
+            profile: profile,
+            fallbackName: displayName,
+            size: 44,
+            heroTag: 'profile-avatar',
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$greeting, $name',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              Text(
-                '${AppDate.fmtWeekday(now)}, ${AppDate.fmtDate(now)}',
+                '$greeting,',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: scheme.onSurfaceVariant,
-                  fontSize: 12.5,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
                 ),
+              ),
+              Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
               ),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Privacy mode',
-          onPressed: () =>
-              ref.read(themeControllerProvider.notifier).setPrivacy(!t.privacyMode),
+          visualDensity: VisualDensity.compact,
+          onPressed: () => ref
+              .read(themeControllerProvider.notifier)
+              .setPrivacy(!t.privacyMode),
           icon: Icon(t.privacyMode ? Icons.visibility_off : Icons.visibility),
         ),
-        const _SmsAutoScanBadge(),
         const _RemindersBell(),
         IconButton(
           tooltip: 'Settings',
+          visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
           ),
@@ -202,37 +212,6 @@ class _RemindersBell extends ConsumerWidget {
         isLabelVisible: sections.dueCount > 0,
         child: const Icon(Icons.notifications_none_rounded),
       ),
-    );
-  }
-}
-
-/// Badge shown when SMS auto-scan finds new payment messages.
-/// Opens the SMS capture screen when tapped.
-class _SmsAutoScanBadge extends ConsumerWidget {
-  const _SmsAutoScanBadge();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final countAsync = ref.watch(smsAutoScanProvider);
-
-    return countAsync.when(
-      data: (count) {
-        if (count == 0) return const SizedBox.shrink();
-        return IconButton(
-          tooltip: '$count new payment message${count == 1 ? '' : 's'} found',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SmsCaptureScreen()),
-          ),
-          icon: Badge.count(
-            count: count,
-            isLabelVisible: true,
-            child: Icon(Icons.sms_outlined, color: scheme.primary),
-          ),
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -318,7 +297,12 @@ class _SafeToSpendHero extends StatelessWidget {
             : palette.success)
         : palette.danger;
 
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _showBreakdown(context, s),
+        child: Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
@@ -335,13 +319,28 @@ class _SafeToSpendHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Safe to spend',
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Safe to spend',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     FittedBox(
@@ -438,8 +437,145 @@ class _SafeToSpendHero extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
+}
+
+/// Breakdown of how the daily safe-to-spend figure was derived.
+void _showBreakdown(BuildContext context, HomeSummary s) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      Widget row(String label, int value, {bool negative = false}) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  negative ? -value : value,
+                  withSign: negative,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          );
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'How safe-to-spend is calculated',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Money left for the rest of ${s.monthLabel}, divided by the '
+              '${s.daysLeft} spending days left (including today).',
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+            const Divider(height: 24),
+            row('Income', s.incomeMinor),
+            if (s.openingBalanceMinor > 0)
+              row('Opening balance', s.openingBalanceMinor),
+            row('Spent', s.expenseMinor, negative: true),
+            if (s.committedMinor > 0)
+              row('Committed (EMIs, cards, bills)', s.committedMinor,
+                  negative: true),
+            if (s.savingsTargetMinor > 0)
+              row('Savings target', s.savingsTargetMinor, negative: true),
+            const Divider(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Left to spend',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.remainingMinor,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '÷ ${s.daysLeft} days',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.safePerDayMinor,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                Text(
+                  ' /day',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Compact stat used in the hero card.
@@ -547,15 +683,26 @@ class _ToolsRow extends StatelessWidget {
     final lineHeight = DefaultTextStyle.of(context).style.height ?? 1.4;
     final rowHeight = 44 + 6 + 11.5 * lineHeight * textScale + 20 + 8;
 
-    return SizedBox(
-      height: rowHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        itemCount: tools.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => tools[i],
+    return ShaderMask(
+      // Fade the right edge so it reads as "more to scroll" instead of a
+      // clipped card.
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0.0, 0.88, 1.0],
+      ).createShader(rect),
+      blendMode: BlendMode.dstIn,
+      child: SizedBox(
+        height: rowHeight,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          itemCount: tools.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
+          itemBuilder: (_, i) => tools[i],
+        ),
       ),
     );
   }

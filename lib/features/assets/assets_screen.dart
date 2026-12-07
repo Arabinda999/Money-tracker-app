@@ -1,37 +1,51 @@
 /// Assets (Wealth Hub) screen - combines Gold Tracker + Net Worth.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
+import '../../core/widgets/calc_info.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
+import '../../data/db/app_database.dart' hide GoldHolding;
 import '../../domain/models/enums.dart';
 import '../../domain/models/gold_holding.dart';
+import '../../domain/services/net_worth_service.dart';
+import '../../features/goals/goals_screen.dart';
 import '../../features/gold/gold_editor_sheet.dart';
 import '../../features/gold/gold_providers.dart';
 import '../../features/gold/gold_rate_service.dart';
+import '../../features/net_worth/net_worth_providers.dart';
 import '../../features/net_worth/net_worth_screen.dart';
+import 'asset_detail_screen.dart';
+import 'asset_editor_sheet.dart';
 
-/// Main Assets (Wealth Hub) screen
+/// Wealth Hub: Overview | Holdings | Net worth | Goals.
 class AssetsScreen extends ConsumerWidget {
   const AssetsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
-      length: 2,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Assets'),
+          title: const Text('Wealth'),
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(text: 'Gold'),
-              Tab(text: 'Net Worth'),
+              Tab(text: 'Overview'),
+              Tab(text: 'Holdings'),
+              Tab(text: 'Net worth'),
+              Tab(text: 'Goals'),
             ],
           ),
           actions: [
@@ -44,11 +58,13 @@ class AssetsScreen extends ConsumerWidget {
         ),
         body: const TabBarView(
           children: [
-            _GoldTab(),
+            _OverviewTab(),
+            _HoldingsTab(),
             _NetWorthTab(),
+            _GoalsTab(),
           ],
         ),
-        floatingActionButton: _GoldTabFAB(),
+        floatingActionButton: const _HubFab(),
       ),
     );
   }
@@ -132,28 +148,33 @@ Future<void> _editGoldRate(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Gold tab content
-class _GoldTab extends ConsumerWidget {
-  const _GoldTab();
+/// Overview: total wealth, gold summary, allocation and top movers.
+class _OverviewTab extends ConsumerWidget {
+  const _OverviewTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final holdingsAsync = ref.watch(activeGoldHoldingsStreamProvider);
     final summary = ref.watch(goldPortfolioSummaryProvider);
     final rate = ref.watch(goldRateProvider);
+    final assets = ref.watch(assetsStreamProvider).asData?.value ?? const [];
+    final breakdown = ref.watch(netWorthBreakdownProvider).asData?.value;
 
     return RefreshIndicator(
       onRefresh: () async => ref.read(goldRateServiceProvider).reload(),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
-          // Portfolio summary header
+          _WealthHero(breakdown: breakdown, assets: assets),
+          const SizedBox(height: 12),
           _PortfolioSummaryCard(summary: summary, rate: rate),
           const SizedBox(height: 16),
-
-          // Holdings list
+          if (breakdown != null) _AllocationCard(breakdown: breakdown),
+          if (breakdown != null) const SizedBox(height: 16),
+          _TopMovers(assets: assets, summary: summary),
+          const SizedBox(height: 16),
           SectionHeader(
-            'Holdings',
+            'Gold holdings',
             trailing: TextButton.icon(
               onPressed: () => GoldEditorSheet.show(context),
               icon: const Icon(Icons.add, size: 17),
@@ -196,18 +217,241 @@ class _GoldTab extends ConsumerWidget {
               }
               return Column(
                 children: [
-                  for (final holding in holdings) _HoldingCard(holding: holding),
+                  for (final holding in holdings.take(3))
+                    _HoldingCard(holding: holding),
                 ],
               );
             },
           ),
-
-          // Sold holdings section (collapsible)
           _SoldHoldingsSection(),
         ],
       ),
     );
   }
+}
+
+/// Holdings: every asset grouped by category, gold first.
+class _HoldingsTab extends ConsumerWidget {
+  const _HoldingsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final assetsAsync = ref.watch(assetsStreamProvider);
+    final gold = ref.watch(goldPortfolioSummaryProvider);
+
+    return assetsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Could not load assets: $e')),
+      data: (assets) {
+        final grouped = <AssetGroup, List<Asset>>{};
+        for (final a in assets) {
+          grouped.putIfAbsent(a.type.group, () => []).add(a);
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${assets.length + gold.holdings.where((h) => !h.isSold).length} holdings',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: () => AssetEditorSheet.show(context),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add asset'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (gold.holdings.any((h) => !h.isSold)) ...[
+              _GroupHeader(
+                emoji: '🥇',
+                label: 'Gold & Silver',
+                totalMinor: gold.totalCurrentValueMinor,
+              ),
+              for (final h in gold.holdings.where((h) => !h.isSold))
+                _GoldHoldingRow(holding: h, rate: gold.currentRatePerGramMinor),
+              const SizedBox(height: 14),
+            ],
+            for (final entry in grouped.entries)
+              if (entry.key != AssetGroup.goldSilver) ...[
+                _GroupHeader(
+                  emoji: _groupEmoji(entry.key),
+                  label: _groupLabel(entry.key),
+                  totalMinor: entry.value.fold(
+                    0,
+                    (s, a) => s + a.currentValueMinor,
+                  ),
+                ),
+                for (final a in entry.value) _AssetRow(asset: a),
+                const SizedBox(height: 14),
+              ],
+            if (assets.isEmpty && !gold.holdings.any((h) => !h.isSold))
+              const EmptyState(
+                emoji: '💼',
+                title: 'Your wealth, in one place',
+                message:
+                    'Add fixed deposits, stocks, mutual funds, PPF, property — anything you own. Net worth updates automatically.',
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final int totalMinor;
+  const _GroupHeader({
+    required this.emoji,
+    required this.label,
+    required this.totalMinor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+      child: Row(
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: 15)),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+            ),
+          ),
+          AmountText(
+            totalMinor,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoldHoldingRow extends StatelessWidget {
+  final GoldHolding holding;
+  final int rate;
+  const _GoldHoldingRow({required this.holding, required this.rate});
+
+  @override
+  Widget build(BuildContext context) {
+    final v = GoldValuation(
+      holding: holding,
+      currentRatePerGramMinor: rate,
+      asOf: DateTime.now(),
+    );
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: CircleAvatar(
+        backgroundColor:
+            Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: Text(_purityLabel(holding.purity)),
+      ),
+      title: Text(
+        '${holding.grams.toStringAsFixed(1)} g · ${holding.vendor ?? 'Gold'}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        '${AppDate.fmtDateShort(DateTime.tryParse(holding.dateKey) ?? DateTime.now())}'
+        ' · ${_purityLabel(holding.purity)}',
+        style: const TextStyle(fontSize: 11),
+      ),
+      trailing: AmountText(
+        v.currentValueMinor,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      ),
+      onTap: () => GoldEditorSheet.show(context, holding: holding),
+    );
+  }
+}
+
+class _AssetRow extends StatelessWidget {
+  final Asset asset;
+  const _AssetRow({required this.asset});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final gain = asset.currentValueMinor - asset.investedMinor;
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: CircleAvatar(
+        backgroundColor: scheme.surfaceContainerHighest,
+        child: Text(asset.type.emoji, style: const TextStyle(fontSize: 15)),
+      ),
+      title: Text(
+        asset.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        asset.maturityDateKey == null
+            ? asset.type.label
+            : '${asset.type.label} · matures '
+                '${AppDate.fmtDateShort(DateTime.tryParse(asset.maturityDateKey!) ?? DateTime.now())}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11),
+      ),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          AmountText(
+            asset.currentValueMinor,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+          if (asset.investedMinor > 0)
+            Text(
+              '${gain >= 0 ? '+' : ''}${(gain / 100).round()}',
+              style: TextStyle(
+                color: gain >= 0
+                    ? AppPalette.of(context).success
+                    : AppPalette.of(context).danger,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AssetDetailScreen(assetId: asset.id),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoalsTab extends StatelessWidget {
+  const _GoalsTab();
+
+  @override
+  Widget build(BuildContext context) => const GoalsScreen(embedded: true);
 }
 
 /// Net Worth tab content
@@ -216,21 +460,487 @@ class _NetWorthTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return NetWorthScreen();
+    return NetWorthScreen(embedded: true);
   }
 }
 
-/// FAB for Gold tab only
-class _GoldTabFAB extends ConsumerWidget {
+/// Context-aware FAB: adds an asset on Overview/Holdings, a goal on Goals,
+/// and hides on Net worth (that tab is read-only).
+class _HubFab extends ConsumerWidget {
+  const _HubFab();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabController = DefaultTabController.of(context);
-    if (tabController.index != 0) return const SizedBox.shrink();
+    final tab = DefaultTabController.of(context);
+    return AnimatedBuilder(
+      animation: tab,
+      builder: (context, _) {
+        if (tab.index == 2) return const SizedBox.shrink();
+        final isGoals = tab.index == 3;
+        return FloatingActionButton.extended(
+          onPressed: () {
+            if (isGoals) {
+              openGoalWizard(context, ref);
+            } else {
+              AssetEditorSheet.show(context);
+            }
+          },
+          icon: Icon(isGoals ? Icons.flag_outlined : Icons.add),
+          label: Text(isGoals ? 'New goal' : 'Add asset'),
+        );
+      },
+    );
+  }
+}
 
-    return FloatingActionButton(
-      onPressed: () => GoldEditorSheet.show(context),
-      tooltip: 'Add gold holding',
-      child: const Icon(Icons.add, size: 30),
+String _purityLabel(GoldPurity p) => '${p.name.substring(1)}K';
+
+String _groupLabel(AssetGroup g) => switch (g) {
+      AssetGroup.goldSilver => 'Gold & Silver',
+      AssetGroup.deposits => 'Deposits',
+      AssetGroup.market => 'Market',
+      AssetGroup.smallSavings => 'Small savings',
+      AssetGroup.other => 'Other',
+      AssetGroup.cashOther => 'Cash & bank',
+    };
+
+String _groupEmoji(AssetGroup g) => switch (g) {
+      AssetGroup.goldSilver => '🥇',
+      AssetGroup.deposits => '🏦',
+      AssetGroup.market => '📈',
+      AssetGroup.smallSavings => '🛡️',
+      AssetGroup.other => '🏠',
+      AssetGroup.cashOther => '💵',
+    };
+
+/// Total wealth hero: assets, invested, gain and XIRR.
+class _WealthHero extends ConsumerWidget {
+  final NetWorthBreakdown? breakdown;
+  final List<Asset> assets;
+  const _WealthHero({required this.breakdown, required this.assets});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final gold = ref.watch(goldPortfolioSummaryProvider);
+    final invested = gold.totalInvestedMinor +
+        assets.fold<int>(0, (s, a) => s + a.investedMinor);
+    final current = breakdown?.assetsMinor ??
+        gold.totalCurrentValueMinor +
+            assets.fold<int>(0, (s, a) => s + a.currentValueMinor);
+    final gain = current - invested;
+    final positive = gain >= 0;
+
+    // XIRR from dated money-in and one money-out today. Falls back to 0 when
+    // there is not enough history.
+    final flows = <CashFlow>[];
+    for (final a in assets) {
+      if (a.investedMinor <= 0) continue;
+      flows.add(
+        CashFlow(DateTime.tryParse(a.startDateKey) ?? DateTime.now(), -a.investedMinor),
+      );
+    }
+    for (final h in gold.holdings.where((h) => !h.isSold)) {
+      flows.add(
+        CashFlow(DateTime.tryParse(h.dateKey) ?? DateTime.now(), -h.investedMinor),
+      );
+    }
+    if (current > 0) flows.add(CashFlow(DateTime.now(), current));
+    final xirr = Returns.xirrPct(flows);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [scheme.primaryContainer, scheme.secondaryContainer],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Total assets',
+                  style: TextStyle(
+                    color: scheme.onPrimaryContainer.withAlpha(200),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              CalcInfoButton(
+                title: 'How total assets is calculated',
+                formula:
+                    'Total assets = cash & bank balances + gold (grams × rate × '
+                    'purity) + every holding marked "Include in net worth".\n\n'
+                    'XIRR solves the dated cash-flow equation below for the '
+                    'annual rate r:\n'
+                    'Σ CFₜ / (1 + r)^(daysₜ/365) = 0',
+                inputs: [
+                  ('Holdings counted', '${breakdown?.includedCount ?? 0}'),
+                  ('Invested', Money.inr(invested)),
+                  ('Current value', Money.inr(current)),
+                  ('Gain / loss', Money.inr(gain)),
+                  ('XIRR', '${xirr.toStringAsFixed(1)}%'),
+                ],
+                note:
+                    'Gold purity is applied as 22K = 91.6%, 18K = 75%, 24K = 99.9%.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AmountText(
+              current,
+              style: TextStyle(
+                color: scheme.onPrimaryContainer,
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            children: [
+              _HeroStat(
+                label: 'Total invested',
+                value: Money.inr(invested),
+              ),
+              _HeroStat(
+                label: 'Gain / loss',
+                value:
+                    '${positive ? '+' : ''}${Money.inr(gain)}',
+                color: positive ? palette.success : palette.danger,
+              ),
+              _HeroStat(
+                label: 'XIRR',
+                value: '${xirr.toStringAsFixed(1)}%',
+                color: xirr >= 0 ? palette.success : palette.danger,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          FilledButton.tonalIcon(
+            onPressed: () => AssetEditorSheet.show(context),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Add asset'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? color;
+  const _HeroStat({required this.label, required this.value, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: scheme.surface.withAlpha(110),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer.withAlpha(170),
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: color ?? scheme.onPrimaryContainer,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Allocation donut with a legend.
+class _AllocationCard extends StatelessWidget {
+  final NetWorthBreakdown breakdown;
+  const _AllocationCard({required this.breakdown});
+
+  static const _colors = [
+    Color(0xFFE0A100),
+    Color(0xFF2E9E6B),
+    Color(0xFF5B63F3),
+    Color(0xFF1B9AAA),
+    Color(0xFFE4572E),
+    Color(0xFF8E6BBF),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final totals = <AssetGroup, int>{};
+    for (final a in breakdown.assets) {
+      totals.update(a.group, (v) => v + a.valueMinor,
+          ifAbsent: () => a.valueMinor);
+    }
+    final entries = totals.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = entries.fold<int>(0, (s, e) => s + e.value);
+    if (total <= 0) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Allocation',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              SizedBox(
+                width: 110,
+                height: 110,
+                child: CustomPaint(
+                  painter: _DonutPainter(
+                    values: [for (final e in entries) e.value],
+                    colors: _colors,
+                    background: scheme.surfaceContainerHighest,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${entries.length}\ngroups',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < entries.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: _colors[i % _colors.length],
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _groupLabel(entries[i].key),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 11.5),
+                              ),
+                            ),
+                            Text(
+                              '${(entries[i].value / total * 100).toStringAsFixed(0)}%',
+                              style: TextStyle(
+                                color: scheme.onSurfaceVariant,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  final List<int> values;
+  final List<Color> colors;
+  final Color background;
+  _DonutPainter({
+    required this.values,
+    required this.colors,
+    required this.background,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = values.fold<int>(0, (s, v) => s + v);
+    final rect = Offset.zero & size;
+    final stroke = size.width * 0.18;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    canvas.drawArc(
+      rect.deflate(stroke / 2),
+      0,
+      math.pi * 2,
+      false,
+      paint..color = background,
+    );
+    if (total <= 0) return;
+    var start = -math.pi / 2;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = values[i] / total * math.pi * 2;
+      canvas.drawArc(
+        rect.deflate(stroke / 2),
+        start,
+        sweep,
+        false,
+        paint..color = colors[i % colors.length],
+      );
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DonutPainter old) =>
+      old.values != values || old.colors != colors;
+}
+
+/// Best and worst performers.
+class _TopMovers extends ConsumerWidget {
+  final List<Asset> assets;
+  final GoldPortfolioSummary summary;
+  const _TopMovers({required this.assets, required this.summary});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final rows = <(String, String, int, int, double)>[];
+    if (summary.totalInvestedMinor > 0) {
+      rows.add((
+        '🥇',
+        'Gold & Silver',
+        summary.totalInvestedMinor,
+        summary.totalCurrentValueMinor,
+        summary.totalPnlPct,
+      ));
+    }
+    for (final a in assets) {
+      if (a.investedMinor <= 0) continue;
+      final gain = a.currentValueMinor - a.investedMinor;
+      rows.add((
+        a.type.emoji,
+        a.name,
+        a.investedMinor,
+        a.currentValueMinor,
+        gain / a.investedMinor * 100,
+      ));
+    }
+    rows.sort((a, b) => b.$5.compareTo(a.$5));
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Top movers',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final r in rows.take(3))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  Text(r.$1, style: const TextStyle(fontSize: 16)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      r.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${r.$5 >= 0 ? '+' : ''}${r.$5.toStringAsFixed(1)}%',
+                    style: TextStyle(
+                      color: r.$5 >= 0 ? palette.success : palette.danger,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 74,
+                    child: Text(
+                      '${r.$4 - r.$3 >= 0 ? '+' : ''}${Money.inr(r.$4 - r.$3)}',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -246,6 +956,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final isPositive = summary.totalPnlMinor >= 0;
+    // The app has no live bullion feed, so every rate is user-entered. Show
+    // that plainly plus when it was last updated.
+    final rateUpdatedAt = ref.read(goldRateServiceProvider).savedAt;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -279,7 +992,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '${Money.inr(rate)}/g (24K) · manual',
+                      '24K ${Money.inr(rate)}/g · manual',
                       style: TextStyle(
                         color: scheme.onPrimaryContainer,
                         fontSize: 11.5,
@@ -291,7 +1004,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               ),
               const Spacer(),
               Text(
-                'as of ${AppDate.fmtDateShort(summary.asOf)}',
+                rateUpdatedAt == null
+                    ? 'not updated'
+                    : 'updated ${AppDate.fmtDateShort(rateUpdatedAt)}',
                 style: TextStyle(
                   color: scheme.onPrimaryContainer.withAlpha(180),
                   fontSize: 11,
@@ -344,8 +1059,9 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _StatChip(
-                  label: '${summary.totalPnlPct.toStringAsFixed(1)}%',
+                  label: 'Return',
                   value: 0,
+                  valueText: '${summary.totalPnlPct.toStringAsFixed(1)}%',
                   scheme: scheme,
                   isPositive: isPositive,
                   showAmount: false,
@@ -371,7 +1087,8 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '${e.key.name.toUpperCase()}: ${e.value.toStringAsFixed(1)}g',
+                    '${e.key.name.toUpperCase().replaceFirst('K', '')}K'
+                    ' - ${e.value.toStringAsFixed(1)} g',
                     style: TextStyle(
                       color: scheme.onPrimaryContainer,
                       fontSize: 11,
@@ -395,12 +1112,17 @@ class _StatChip extends StatelessWidget {
   final bool isPositive;
   final bool showAmount;
 
+  /// Text rendered instead of an amount when [showAmount] is false
+  /// (e.g. the percentage for the Return tile).
+  final String? valueText;
+
   const _StatChip({
     required this.label,
     required this.value,
     required this.scheme,
     this.isPositive = true,
     this.showAmount = true,
+    this.valueText,
   });
 
   @override
@@ -435,7 +1157,7 @@ class _StatChip extends StatelessWidget {
             )
           else
             Text(
-              label,
+              valueText ?? label,
               style: TextStyle(
                 color: isPositive ? palette.success : palette.danger,
                 fontSize: 13,

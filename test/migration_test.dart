@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(11));
+    expect(testDb.schemaVersion, equals(12));
 
     testDb.close();
   });
 
-  test('database schema version is 11', () {
+  test('database schema version is 12', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(11));
+    expect(testDb.schemaVersion, equals(12));
 
     testDb.close();
   });
@@ -84,18 +84,18 @@ void main() {
     expect(colNames, contains('min_prepay_minor'));
   });
 
-  test('upgrading a v10 database adds loan charge columns (10 -> 11)',
+  test('upgrading a v10 database adds loan charge columns and v12 schema (10 -> 12)',
       () async {
     final dir = await Directory.systemTemp.createTemp('amb_migration_');
     final file = File('${dir.path}/v10.sqlite');
 
     // Build the current schema (v10), then make it look like v10:
-    // no loan charge columns and an old user_version. Reopening must run 10 -> 11.
+    // no loan charge columns, no v12 goals/profiles columns, and old user_version.
+    // Reopening must run 10 -> 11 (loan charges) then 11 -> 12 (wealth hub).
     final seed = AppDatabase(NativeDatabase(file));
     await seed.customSelect('SELECT 1').get();
 
-    // Remove the v11 columns from the loans table by recreating it without them
-    // (This simulates a v10 database before the migration)
+    // Remove the v11/v12 columns from loans by recreating it in v10 form.
     await seed.customStatement('''
       CREATE TABLE loans_v10 (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -117,6 +117,40 @@ void main() {
     ''');
     await seed.customStatement('DROP TABLE IF EXISTS loans');
     await seed.customStatement('ALTER TABLE loans_v10 RENAME TO loans');
+
+    // Recreate goals in v10 form (before v12 additions).
+    await seed.customStatement('''
+      CREATE TABLE goals_v10 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        target_minor INTEGER NOT NULL,
+        deadline TEXT,
+        emoji TEXT NOT NULL DEFAULT '🎯',
+        color_value INTEGER NOT NULL DEFAULT 3115499,
+        status INTEGER NOT NULL DEFAULT 0,
+        note TEXT,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    await seed.customStatement('DROP TABLE IF EXISTS goals');
+    await seed.customStatement('ALTER TABLE goals_v10 RENAME TO goals');
+
+    // Recreate profiles in true v10/v11 form — risk_profile, emergency fund
+    // etc. did NOT exist before v12.
+    await seed.customStatement('''
+      CREATE TABLE profiles_v10 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        photo_path TEXT,
+        monthly_income_minor INTEGER NOT NULL DEFAULT 0,
+        income_day INTEGER NOT NULL DEFAULT 1,
+        currency TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    await seed.customStatement('DROP TABLE IF EXISTS profiles');
+    await seed.customStatement('ALTER TABLE profiles_v10 RENAME TO profiles');
+
     await seed.customStatement('PRAGMA user_version = 10');
     await seed.close();
 
@@ -126,19 +160,53 @@ void main() {
       if (await dir.exists()) await dir.delete(recursive: true);
     });
 
-    // Verify the new columns exist
-    final cols = await upgraded
+    // Verify v11 loan charge columns exist
+    final loanCols = await upgraded
         .customSelect('PRAGMA table_info(loans)')
         .get();
-    final colNames = cols.map((c) => c.data['name'] as String).toSet();
-    expect(colNames, contains('upfront_charges_minor'));
-    expect(colNames, contains('upfront_gst_minor'));
-    expect(colNames, contains('foreclosure_charges_pct'));
-    expect(colNames, contains('min_prepay_minor'));
+    final loanColNames = loanCols.map((c) => c.data['name'] as String).toSet();
+    expect(loanColNames, contains('upfront_charges_minor'));
+    expect(loanColNames, contains('upfront_gst_minor'));
+    expect(loanColNames, contains('foreclosure_charges_pct'));
+    expect(loanColNames, contains('min_prepay_minor'));
+
+    // Verify v12 goals columns exist
+    final goalCols = await upgraded
+        .customSelect('PRAGMA table_info(goals)')
+        .get();
+    final goalColNames = goalCols.map((c) => c.data['name'] as String).toSet();
+    expect(goalColNames, contains('expected_return_pct'));
+    expect(goalColNames, contains('inflation_pct'));
+    expect(goalColNames, contains('planned_monthly_minor'));
+    expect(goalColNames, contains('is_paused'));
+    expect(goalColNames, contains('priority'));
+    expect(goalColNames, contains('achieved_at'));
+    expect(goalColNames, contains('linked_asset_id'));
+
+    // Verify v12 profiles columns exist
+    final profileCols = await upgraded
+        .customSelect('PRAGMA table_info(profiles)')
+        .get();
+    final profileColNames = profileCols.map((c) => c.data['name'] as String).toSet();
+    expect(profileColNames, contains('nickname'));
+    expect(profileColNames, contains('tagline'));
+    expect(profileColNames, contains('dob'));
+    expect(profileColNames, contains('occupation'));
+    expect(profileColNames, contains('city'));
+    expect(profileColNames, contains('phone'));
+    expect(profileColNames, contains('email'));
+    expect(profileColNames, contains('updated_at'));
+
+    // Verify assets table exists
+    final tables = await upgraded
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'assets'")
+        .get();
+    expect(tables, hasLength(1));
 
     final version = await upgraded
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data['user_version'], 11);
+    expect(version.data['user_version'], 12);
   });
 }

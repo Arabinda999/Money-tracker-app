@@ -46,7 +46,7 @@ class BudgetsScreen extends ConsumerWidget {
             return _EmptyBudgets(d: d);
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
               _StatusCard(d: d),
               const SizedBox(height: 12),
@@ -96,7 +96,7 @@ class _EmptyBudgets extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
         const SizedBox(height: 12),
         Text(

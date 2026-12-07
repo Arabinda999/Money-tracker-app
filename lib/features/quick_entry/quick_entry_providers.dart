@@ -6,7 +6,6 @@ import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
-import '../settings/theme_controller.dart' show prefsProvider;
 import 'merchant_learning_store.dart';
 
 /// Accounts shown in the quick-entry account picker.

@@ -4,27 +4,19 @@ Personal finance app for Arabinda — **offline-first, private, fast**. Android 
 
 > Adding an expense must take under 5 seconds and 3 taps. Everything else is secondary.
 
-## Status — Phase 9 ✅ + Phase 4 feature packs
+## Status — v1.2.0 (Wealth Hub + Profile) ✅
 
 Ships an offline-first M3 app with 3-tap quick entry, transactions and undo, monthly and
 envelope budgets, loans and credit-card statements/bills, reminders with Android
-notifications (Mark paid / Snooze / Open), and Reports: swipeable calendar months with a
-spending heat-map, yearly chart, category/merchant/highlight breakdowns, full-text report
-search and PDF/CSV export via the share sheet. Multi-account, demo-data mode, profile
-salary-day month windows, privacy mode, Light/Dark/AMOLED theming with 6 accents.
+notifications (Mark paid / Snooze / Open), Reports with spending heat-map, PDF/CSV export,
+Gold Tracker, and **Wealth Hub** (Overview, Holdings, Net Worth, Goals).
 
-**Phase 9** adds PIN + biometric app lock with auto-lock and screenshot blocking,
-encrypted backup/restore (.ambackup), CSV import, English/Hindi/Odia (beta) localization,
-final launcher icon and splash screen.
+**v1.2.0 Features**:
+- **Wealth Hub**: Extended Assets hub with 4 tabs (Overview, Holdings, Net Worth, Goals), live auto-calculated net worth, asset management (FD, RD, Mutual Funds, Stocks, Real Estate, EPF, PPF, Gold, Cash, Bank), goal tracking with inflation adjustment, SIP/monthly gap calculations, and "How is this calculated?" info sheets.
+- **Profile Page**: Rich money profile with salary-day month window, risk appetite, emergency fund targets, avatar photo picker with circular cropping, streaks, badges, and English/Hindi/Odia localization.
+- **Tested Calc Library**: Integer-paise financial calculation engine (`lib/core/calc/`) covering FD, RD, PPF, SIP/lumpsum, EMI/PMT, NPER, RATE, CAGR, XIRR, IRR, GST, and Inflation with zero external math dependencies.
 
-**Phase 4 feature packs** add UPI/bank SMS capture (review queue, background receiver,
-sender allow-list), net-worth tracking, split bills, recurring-bill detection, a tax-saver
-dashboard (80C/80D/24b), a home-screen widget, GST invoice scanning (ML Kit OCR + line
-items), on-device PDF statement import with password support, and reusable **import
-presets**: built-in bank layouts (HDFC/ICICI/SBI/Axis/Kotak/RBL/Federal) plus a CSV
-column-mapping editor that saves custom presets.
-
-Analyzer clean, **527 tests green**.
+Analyzer clean, **746 tests green**.
 
 Roadmap, schema, build guide and the reminder test checklist live in [`docs/`](docs/).
 

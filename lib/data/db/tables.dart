@@ -299,6 +299,22 @@ class Goals extends Table {
   IntColumn get status =>
       intEnum<GoalStatus>().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
+
+  /// Expected annual return used to plan the required monthly contribution.
+  RealColumn get expectedReturnPct => real().withDefault(const Constant(0))();
+  /// Inflation used to gross up the target.
+  RealColumn get inflationPct => real().withDefault(const Constant(6))();
+  /// What the user currently puts aside each month (for status/ETA).
+  IntColumn get plannedMonthlyMinor =>
+      integer().withDefault(const Constant(0))();
+  BoolColumn get isPaused => boolean().withDefault(const Constant(false))();
+  IntColumn get priority => integer().withDefault(const Constant(0))();
+  TextColumn get achievedAt => text().nullable()();
+
+  /// Optional asset whose value funds this goal — excluded from net worth to
+  /// avoid counting the same money twice.
+  IntColumn get linkedAssetId => integer().nullable().references(Assets, #id)();
+
   IntColumn get createdAt => integer()();
 }
 
@@ -393,6 +409,52 @@ class GoldHoldings extends Table {
   IntColumn get updatedAt => integer()();
 }
 
+/// Generic asset row for the Wealth Hub: one table covers every non-gold
+/// holding (FD/RD, stocks, mutual funds, small savings, property, vehicles,
+/// crypto, insurance, money lent, cash/bank). Type-specific fields are
+/// nullable so a single form can serve every category.
+class Assets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get type => intEnum<AssetType>()();
+
+  /// Cost / principal put in.
+  IntColumn get investedMinor => integer().withDefault(const Constant(0))();
+  /// What it is worth today (auto-suggested from the calc preview).
+  IntColumn get currentValueMinor => integer().withDefault(const Constant(0))();
+
+  TextColumn get startDateKey => text()();
+  TextColumn get maturityDateKey => text().nullable()();
+
+  /// Deposit / expected return rate (% p.a.).
+  RealColumn get annualRatePct => real().withDefault(const Constant(0))();
+  IntColumn get compounding =>
+      intEnum<DepositCompounding>().withDefault(const Constant(1))();
+  IntColumn get payout =>
+      intEnum<DepositPayout>().withDefault(const Constant(0))();
+  /// RD monthly instalment (minor units).
+  IntColumn get monthlyInstallmentMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get tenureMonths => integer().nullable()();
+
+  /// Units for market-linked assets (shares, MF units, crypto).
+  RealColumn get units => real().nullable()();
+
+  TextColumn get notes => text().nullable()();
+  TextColumn get photoPath => text().nullable()();
+  IntColumn get accountId => integer().nullable().references(Accounts, #id)();
+
+  BoolColumn get reminderEnabled =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get includeInNetWorth =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
 /// Generic key-value prefs (things that live with the data, not the device).
 class Prefs extends Table {
   TextColumn get key => text()();
@@ -412,5 +474,30 @@ class Profiles extends Table {
   /// Day the financial month starts (salary day), 1–31.
   IntColumn get incomeDay => integer().withDefault(const Constant(1))();
   TextColumn get currency => text().withLength(min: 3, max: 3)();
+
+  // ---- Profile page fields (all optional, local-only) ----
+  TextColumn get nickname => text().nullable()();
+  TextColumn get tagline => text().nullable()();
+  TextColumn get dob => text().nullable()();
+  TextColumn get occupation => text().nullable()();
+  TextColumn get city => text().nullable()();
+  /// Stored locally only; never uploaded anywhere.
+  TextColumn get phone => text().nullable()();
+  TextColumn get email => text().nullable()();
+
+  IntColumn get riskProfile =>
+      intEnum<RiskProfile>().withDefault(const Constant(1))();
+  IntColumn get emergencyFundMonths =>
+      integer().withDefault(const Constant(6))();
+  /// Share of income the user wants to save, in percent.
+  IntColumn get savingsTargetPct => integer().withDefault(const Constant(20))();
+  IntColumn get dependents => integer().withDefault(const Constant(0))();
+  BoolColumn get businessMode => boolean().withDefault(const Constant(false))();
+
+  /// Avatar fallback when no photo: emoji + a palette colour index.
+  TextColumn get avatarEmoji => text().nullable()();
+  IntColumn get avatarColorValue => integer().nullable()();
+
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().nullable()();
 }
