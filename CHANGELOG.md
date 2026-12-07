@@ -2,6 +2,12 @@
 
 All notable changes to arabinda_money will be documented in this file.
 
+## v1.2.0
+
+- **Wealth Hub + Profile**: Complete Wealth Hub implementation with 4 tabs (Overview, Holdings, Net Worth, Goals), tested `lib/core/calc/` math library (EMI, FD, RD, PPF, SIP/lumpsum, CAGR, XIRR, inflation, GST), auto-calculated Net Worth with preset filters & trend charts, 3-step Goal creation wizard with live inflation & return math, interactive "How is this calculated?" formula sheets, and expanded Profile screen (Hero avatar transition, photo picker/crop, money profile, streaks & badges, language switcher).
+- **Five Phone-Visible Fixes**: Gold summary 22K/24K rate pill & purity chip, Home compact header with single-line ellipsized rows, quick-action tools row ShaderMask right-edge fade with 96dp bottom padding, AppShell FAB auto-hide on scroll down, and Safe-to-Spend inclusive days-left formula.
+- **Database Schema v12**: Generic Assets table supporting all wealth asset types, extended Goals table (inflation/return/planned/paused/linked assets), and Profiles table extension for money profile settings.
+
 ## v1.1.0
 
 - **Loan Charges (processing fee, insurance, APR/IRR)**: Added `processingFeeMinor`, `insuranceMinor`, `otherChargesMinor`, `chargesIncludeGst` columns to Loans table (schema v11). New `LoanCostSummary` with total cost, total interest, total charges, APR (nominal & XIRR), and effective flat rate. `LoanEditorSheet` has collapsible Charges section with live EMI/APR preview. `LoanDetailScreen` Cost Summary card. 27 unit tests for math + repository.

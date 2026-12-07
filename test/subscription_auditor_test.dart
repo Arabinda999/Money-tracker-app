@@ -82,10 +82,10 @@ void main() {
         kind: TxKind.expense,
         frequency: frequency,
         interval: interval,
-        firstDate: sourceTransactions.first.dateKey != 0
+        firstDate: sourceTransactions.first.dateKey.isNotEmpty
             ? AppDateKeys.parse(sourceTransactions.first.dateKey)
             : DateTime.now().subtract(const Duration(days: 120)),
-        lastDate: sourceTransactions.last.dateKey != 0
+        lastDate: sourceTransactions.last.dateKey.isNotEmpty
             ? AppDateKeys.parse(sourceTransactions.last.dateKey)
             : DateTime.now(),
         occurrenceCount: sourceTransactions.length,

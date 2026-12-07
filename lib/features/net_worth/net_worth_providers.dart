@@ -10,7 +10,6 @@ import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/services/net_worth_service.dart';
 import '../gold/gold_providers.dart';
-import '../settings/theme_controller.dart';
 
 /// Live, newest-first net-worth snapshots.
 final netWorthSnapshotsProvider = StreamProvider<List<NetWorthSnapshot>>(

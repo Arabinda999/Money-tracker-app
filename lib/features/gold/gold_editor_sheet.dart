@@ -164,8 +164,9 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
                         final grams = double.tryParse(v);
-                        if (grams == null || grams <= 0)
+                        if (grams == null || grams <= 0) {
                           return 'Enter valid weight';
+                        }
                         return null;
                       },
                     ),
@@ -184,8 +185,9 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
                         final price = double.tryParse(v);
-                        if (price == null || price <= 0)
+                        if (price == null || price <= 0) {
                           return 'Enter valid price';
+                        }
                         return null;
                       },
                     ),
