@@ -95,4 +95,10 @@ class Money {
 
   static int fromDouble(double rupees) => (rupees * paisePerRupee).round();
   static double toDouble(int minor) => minor / paisePerRupee;
+
+  /// Convert paise to a human-readable rupee string (e.g. 125000 -> "1,25,000").
+  static String paiseToRupeesString(int minor) => inr(minor, withSymbol: false);
+
+  /// Parse a rupee string to paise (e.g. "1,25,000" -> 12500000).
+  static int rupeesStringToPaise(String raw) => parse(raw);
 }
