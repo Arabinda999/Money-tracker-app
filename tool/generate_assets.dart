@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'dart:math';
 import 'package:image/image.dart' as img;
 
@@ -8,20 +8,20 @@ void main() {
   final iconFile = File('assets/icon/app_icon.png');
   iconFile.parent.createSync(recursive: true);
   iconFile.writeAsBytesSync(img.encodePng(icon));
-  print('Generated app icon: ${iconFile.path}');
+  stdout.writeln('Generated app icon: ${iconFile.path}');
 
   // Generate adaptive icon foreground (432x432 for safe zone)
   final foreground = generateIcon(432);
   final foregroundFile = File('assets/icon/app_icon_foreground.png');
   foregroundFile.writeAsBytesSync(img.encodePng(foreground));
-  print('Generated adaptive icon foreground: ${foregroundFile.path}');
+  stdout.writeln('Generated adaptive icon foreground: ${foregroundFile.path}');
 
   // Generate splash screen (1080x1920)
   final splash = generateSplash(1080, 1920);
   final splashFile = File('assets/splash/splash_screen.png');
   splashFile.parent.createSync(recursive: true);
   splashFile.writeAsBytesSync(img.encodePng(splash));
-  print('Generated splash screen: ${splashFile.path}');
+  stdout.writeln('Generated splash screen: ${splashFile.path}');
 }
 
 img.Image generateIcon(int size) {
@@ -38,13 +38,13 @@ img.Image generateIcon(int size) {
     }
   }
   
-  // Draw ₹ symbol (using a simple geometric representation)
+  // Draw â‚¹ symbol (using a simple geometric representation)
   final centerX = size ~/ 2;
   final centerY = size ~/ 2;
   final symbolSize = size ~/ 2;
   
-  // Draw the ₹ symbol as a path
-  // ₹ = R with two horizontal lines through it
+  // Draw the â‚¹ symbol as a path
+  // â‚¹ = R with two horizontal lines through it
   final strokeWidth = (size / 25).ceil();
   final white = img.ColorRgb8(255, 255, 255);
   
@@ -90,7 +90,7 @@ img.Image generateSplash(int width, int height) {
     }
   }
   
-  // Draw ₹ symbol in center
+  // Draw â‚¹ symbol in center
   final centerX = width ~/ 2;
   final centerY = height ~/ 2 - 100;
   final symbolSize = 200;
