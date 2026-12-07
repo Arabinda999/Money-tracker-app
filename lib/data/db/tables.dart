@@ -499,4 +499,5 @@ class Profiles extends Table {
   IntColumn get avatarColorValue => integer().nullable()();
 
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().nullable()();
 }

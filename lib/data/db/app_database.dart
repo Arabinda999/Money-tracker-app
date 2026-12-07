@@ -143,6 +143,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(profiles, profiles.businessMode);
         await m.addColumn(profiles, profiles.avatarEmoji);
         await m.addColumn(profiles, profiles.avatarColorValue);
+        await m.addColumn(profiles, profiles.updatedAt);
       }
     },
     beforeOpen: (_) async {

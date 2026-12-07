@@ -241,6 +241,17 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -264,6 +275,7 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     avatarEmoji,
     avatarColorValue,
     createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -418,6 +430,12 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -513,6 +531,10 @@ class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      ),
     );
   }
 
@@ -555,6 +577,7 @@ class Profile extends DataClass implements Insertable<Profile> {
   final String? avatarEmoji;
   final int? avatarColorValue;
   final int createdAt;
+  final int? updatedAt;
   const Profile({
     required this.id,
     required this.name,
@@ -577,6 +600,7 @@ class Profile extends DataClass implements Insertable<Profile> {
     this.avatarEmoji,
     this.avatarColorValue,
     required this.createdAt,
+    this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -626,6 +650,9 @@ class Profile extends DataClass implements Insertable<Profile> {
       map['avatar_color_value'] = Variable<int>(avatarColorValue);
     }
     map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<int>(updatedAt);
+    }
     return map;
   }
 
@@ -668,6 +695,9 @@ class Profile extends DataClass implements Insertable<Profile> {
           ? const Value.absent()
           : Value(avatarColorValue),
       createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
     );
   }
 
@@ -702,6 +732,7 @@ class Profile extends DataClass implements Insertable<Profile> {
       avatarEmoji: serializer.fromJson<String?>(json['avatarEmoji']),
       avatarColorValue: serializer.fromJson<int?>(json['avatarColorValue']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int?>(json['updatedAt']),
     );
   }
   @override
@@ -731,6 +762,7 @@ class Profile extends DataClass implements Insertable<Profile> {
       'avatarEmoji': serializer.toJson<String?>(avatarEmoji),
       'avatarColorValue': serializer.toJson<int?>(avatarColorValue),
       'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int?>(updatedAt),
     };
   }
 
@@ -756,6 +788,7 @@ class Profile extends DataClass implements Insertable<Profile> {
     Value<String?> avatarEmoji = const Value.absent(),
     Value<int?> avatarColorValue = const Value.absent(),
     int? createdAt,
+    Value<int?> updatedAt = const Value.absent(),
   }) => Profile(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -780,6 +813,7 @@ class Profile extends DataClass implements Insertable<Profile> {
         ? avatarColorValue.value
         : this.avatarColorValue,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   Profile copyWithCompanion(ProfilesCompanion data) {
     return Profile(
@@ -822,6 +856,7 @@ class Profile extends DataClass implements Insertable<Profile> {
           ? data.avatarColorValue.value
           : this.avatarColorValue,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
@@ -848,7 +883,8 @@ class Profile extends DataClass implements Insertable<Profile> {
           ..write('businessMode: $businessMode, ')
           ..write('avatarEmoji: $avatarEmoji, ')
           ..write('avatarColorValue: $avatarColorValue, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -876,6 +912,7 @@ class Profile extends DataClass implements Insertable<Profile> {
     avatarEmoji,
     avatarColorValue,
     createdAt,
+    updatedAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -901,7 +938,8 @@ class Profile extends DataClass implements Insertable<Profile> {
           other.businessMode == this.businessMode &&
           other.avatarEmoji == this.avatarEmoji &&
           other.avatarColorValue == this.avatarColorValue &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
 class ProfilesCompanion extends UpdateCompanion<Profile> {
@@ -926,6 +964,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
   final Value<String?> avatarEmoji;
   final Value<int?> avatarColorValue;
   final Value<int> createdAt;
+  final Value<int?> updatedAt;
   const ProfilesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -948,6 +987,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     this.avatarEmoji = const Value.absent(),
     this.avatarColorValue = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
   });
   ProfilesCompanion.insert({
     this.id = const Value.absent(),
@@ -971,6 +1011,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     this.avatarEmoji = const Value.absent(),
     this.avatarColorValue = const Value.absent(),
     required int createdAt,
+    this.updatedAt = const Value.absent(),
   }) : name = Value(name),
        currency = Value(currency),
        createdAt = Value(createdAt);
@@ -996,6 +1037,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Expression<String>? avatarEmoji,
     Expression<int>? avatarColorValue,
     Expression<int>? createdAt,
+    Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1021,6 +1063,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
       if (avatarEmoji != null) 'avatar_emoji': avatarEmoji,
       if (avatarColorValue != null) 'avatar_color_value': avatarColorValue,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
@@ -1046,6 +1089,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     Value<String?>? avatarEmoji,
     Value<int?>? avatarColorValue,
     Value<int>? createdAt,
+    Value<int?>? updatedAt,
   }) {
     return ProfilesCompanion(
       id: id ?? this.id,
@@ -1069,6 +1113,7 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
       avatarEmoji: avatarEmoji ?? this.avatarEmoji,
       avatarColorValue: avatarColorValue ?? this.avatarColorValue,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
@@ -1140,6 +1185,9 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
     return map;
   }
 
@@ -1166,7 +1214,8 @@ class ProfilesCompanion extends UpdateCompanion<Profile> {
           ..write('businessMode: $businessMode, ')
           ..write('avatarEmoji: $avatarEmoji, ')
           ..write('avatarColorValue: $avatarColorValue, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -16943,6 +16992,7 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       Value<String?> avatarEmoji,
       Value<int?> avatarColorValue,
       required int createdAt,
+      Value<int?> updatedAt,
     });
 typedef $$ProfilesTableUpdateCompanionBuilder =
     ProfilesCompanion Function({
@@ -16967,6 +17017,7 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<String?> avatarEmoji,
       Value<int?> avatarColorValue,
       Value<int> createdAt,
+      Value<int?> updatedAt,
     });
 
 class $$ProfilesTableFilterComposer
@@ -17081,6 +17132,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -17198,6 +17254,11 @@ class $$ProfilesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfilesTableAnnotationComposer
@@ -17290,6 +17351,9 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$ProfilesTableTableManager
@@ -17341,6 +17405,7 @@ class $$ProfilesTableTableManager
                 Value<String?> avatarEmoji = const Value.absent(),
                 Value<int?> avatarColorValue = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
                 name: name,
@@ -17363,6 +17428,7 @@ class $$ProfilesTableTableManager
                 avatarEmoji: avatarEmoji,
                 avatarColorValue: avatarColorValue,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
@@ -17387,6 +17453,7 @@ class $$ProfilesTableTableManager
                 Value<String?> avatarEmoji = const Value.absent(),
                 Value<int?> avatarColorValue = const Value.absent(),
                 required int createdAt,
+                Value<int?> updatedAt = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
                 name: name,
@@ -17409,6 +17476,7 @@ class $$ProfilesTableTableManager
                 avatarEmoji: avatarEmoji,
                 avatarColorValue: avatarColorValue,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
