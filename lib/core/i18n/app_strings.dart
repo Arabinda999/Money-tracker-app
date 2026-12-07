@@ -42,6 +42,10 @@ class AppStrings {
 
   String _t(String key) => _table[key] ?? _english[key] ?? key;
 
+  /// Public lookup for surfaces that build labels from a key (the transaction
+  /// period list, for example). Falls back to English, then the key itself.
+  String text(String key) => _t(key);
+
   /// Static getter to retrieve the localized AppStrings instance.
   static AppStrings of(BuildContext context) =>
       Localizations.of<AppStrings>(context, AppStrings) ?? AppStrings('en');
@@ -92,21 +96,26 @@ class AppStrings {
   String get greetingNight => _t('greetingNight');
   String get recurringDetectionTitle => _t('recurringDetectionTitle');
   String get recurringDetectionEmptyTitle => _t('recurringDetectionEmptyTitle');
-  String get recurringDetectionEmptySubtitle => _t('recurringDetectionEmptySubtitle');
+  String get recurringDetectionEmptySubtitle =>
+      _t('recurringDetectionEmptySubtitle');
   String get recurringDetectionScanNow => _t('recurringDetectionScanNow');
   String get recurringDetectionError => _t('recurringDetectionError');
-  String get recurringDetectionCreateReminder => _t('recurringDetectionCreateReminder');
-  String get recurringDetectionNextOccurrences => _t('recurringDetectionNextOccurrences');
+  String get recurringDetectionCreateReminder =>
+      _t('recurringDetectionCreateReminder');
+  String get recurringDetectionNextOccurrences =>
+      _t('recurringDetectionNextOccurrences');
   String get dismiss => _t('dismiss');
   String get retry => _t('retry');
   String get refresh => _t('refresh');
 
   // Subscription audit
   String get subscriptionAuditTitle => _t('subscriptionAuditTitle');
-  String get subscriptionAuditSummaryTitle => _t('subscriptionAuditSummaryTitle');
+  String get subscriptionAuditSummaryTitle =>
+      _t('subscriptionAuditSummaryTitle');
   String subscriptionAuditSummarySubtitle(int count) =>
       _format(_t('subscriptionAuditSummarySubtitle'), {'count': '$count'});
-  String get subscriptionAuditMonthlyTotal => _t('subscriptionAuditMonthlyTotal');
+  String get subscriptionAuditMonthlyTotal =>
+      _t('subscriptionAuditMonthlyTotal');
   String get subscriptionAuditActiveCount => _t('subscriptionAuditActiveCount');
   String subscriptionAuditAlertsFound(int count) =>
       _format(_t('subscriptionAuditAlertsFound'), {'count': '$count'});
@@ -120,7 +129,8 @@ class AppStrings {
   String subscriptionAuditDetectedOn(String date) =>
       _format(_t('subscriptionAuditDetectedOn'), {'date': date});
   String get subscriptionAuditEmptyTitle => _t('subscriptionAuditEmptyTitle');
-  String get subscriptionAuditEmptySubtitle => _t('subscriptionAuditEmptySubtitle');
+  String get subscriptionAuditEmptySubtitle =>
+      _t('subscriptionAuditEmptySubtitle');
   String get subscriptionAuditScanNow => _t('subscriptionAuditScanNow');
   String get subscriptionAuditError => _t('subscriptionAuditError');
 
@@ -223,7 +233,8 @@ const _english = <String, String>{
   'subscriptionAuditSummarySubtitle': '{count} active subscriptions',
   'subscriptionAuditMonthlyTotal': 'Monthly total',
   'subscriptionAuditActiveCount': 'Active',
-  'subscriptionAuditAlertsFound': '{count} price hike{count == 1 ? "" : "s"} detected',
+  'subscriptionAuditAlertsFound':
+      '{count} price hike{count == 1 ? "" : "s"} detected',
   'subscriptionAuditPriceHikes': 'Price hikes ({count})',
   'subscriptionAuditAllSubscriptions': 'All subscriptions ({count})',
   'subscriptionAuditNextCharge': 'Next charge',
@@ -334,7 +345,8 @@ const _english = <String, String>{
   // Profile
   'profileTitle': 'Profile',
   'unsavedChanges': 'Unsaved changes',
-  'unsavedChangesBody': 'You have unsaved changes. Are you sure you want to leave?',
+  'unsavedChangesBody':
+      'You have unsaved changes. Are you sure you want to leave?',
   'stay': 'Stay',
   'leaveAnyway': 'Leave anyway',
   'saveChanges': 'Save changes',
@@ -389,13 +401,44 @@ const _english = <String, String>{
   'backupLocal': 'Backup to local file',
   'deleteAllData': 'Delete all data',
   'deleteAllDataConfirm': 'Delete all data?',
-  'deleteAllDataBody': 'Permanently erase everything on this device. This cannot be undone.',
+  'deleteAllDataBody':
+      'Permanently erase everything on this device. This cannot be undone.',
   // Gold summary
   'goldSummaryTitle': 'Gold summary',
   'goldPurity': 'Purity',
   'goldRate': '24K rate',
   'goldUpdated': 'updated {date}',
   'goldReturn': 'Return',
+  // Transactions filter bar
+  'all': 'All',
+  'entry': 'entry',
+  'entries': 'entries',
+  'accounts': 'Accounts',
+  'allAccounts': 'All accounts',
+  'txFilters': 'Filter entries',
+  'clearFilters': 'Clear filters',
+  'customRangeHint': 'Pick a start and end date',
+  'noEntriesFor': 'No entries for',
+  'showAllTime': 'Show all time',
+  'entriesInAllTime': 'entries in all time',
+  'latestEntry': 'latest',
+  'nothingHereYet': 'Nothing here yet',
+  'nothingHereYetMessage':
+      'Every entry you make shows up in this list — newest first.',
+  'periodToday': 'Today',
+  'periodYesterday': 'Yesterday',
+  'periodThisWeek': 'This week',
+  'periodLastWeek': 'Last week',
+  'periodLast7Days': 'Last 7 days',
+  'periodLast30Days': 'Last 30 days',
+  'periodThisMonth': 'This month',
+  'periodLastMonth': 'Last month',
+  'periodThisQuarter': 'This quarter',
+  'periodCurrentFy': 'Current FY (Apr–Mar)',
+  'periodLastFy': 'Last FY',
+  'periodThisYear': 'This year',
+  'periodAllTime': 'All time',
+  'periodCustom': 'Custom range',
 };
 
 const _hindi = <String, String>{
@@ -554,7 +597,8 @@ const _hindi = <String, String>{
   // Profile
   'profileTitle': 'प्रोफाइल',
   'unsavedChanges': 'अनसेव्ड बदलाव',
-  'unsavedChangesBody': 'आपके पास अनसेव्ड बदलाव हैं। क्या आप वाकई छोड़ना चाहते हैं?',
+  'unsavedChangesBody':
+      'आपके पास अनसेव्ड बदलाव हैं। क्या आप वाकई छोड़ना चाहते हैं?',
   'stay': 'रहें',
   'leaveAnyway': 'वैसे भी छोड़ें',
   'saveChanges': 'बदलाव सहेजें',
@@ -609,7 +653,8 @@ const _hindi = <String, String>{
   'backupLocal': 'लोकल फाइल पर बैकअप करें',
   'deleteAllData': 'सभी डेटा हटाएँ',
   'deleteAllDataConfirm': 'सभी डेटा हटाएँ?',
-  'deleteAllDataBody': 'इस डिवाइस पर सब कुछ स्थायी रूप से मिटा दें। इसे पूर्ववत नहीं किया जा सकता।',
+  'deleteAllDataBody':
+      'इस डिवाइस पर सब कुछ स्थायी रूप से मिटा दें। इसे पूर्ववत नहीं किया जा सकता।',
   'deleteEverything': 'सब कुछ हटाएँ',
   // Gold summary
   'goldSummaryTitle': 'सोना सारांश',
@@ -617,6 +662,35 @@ const _hindi = <String, String>{
   'goldRate': '24K दर',
   'goldUpdated': '{date} को अपडेट किया गया',
   'goldReturn': 'रिटर्न',
+  // Transactions filter bar
+  'all': 'सभी',
+  'entry': 'एंट्री',
+  'entries': 'एंट्रियाँ',
+  'accounts': 'खाते',
+  'allAccounts': 'सभी खाते',
+  'txFilters': 'एंट्रियाँ फ़िल्टर करें',
+  'clearFilters': 'फ़िल्टर हटाएँ',
+  'customRangeHint': 'शुरू और अंत की तारीख चुनें',
+  'noEntriesFor': 'कोई एंट्री नहीं:',
+  'showAllTime': 'सारा समय दिखाएँ',
+  'entriesInAllTime': 'एंट्रियाँ कुल इतिहास में',
+  'latestEntry': 'नवीनतम',
+  'nothingHereYet': 'अभी यहाँ कुछ नहीं है',
+  'nothingHereYetMessage': 'आपकी हर एंट्री इस सूची में दिखेगी — सबसे नई पहले।',
+  'periodToday': 'आज',
+  'periodYesterday': 'कल',
+  'periodThisWeek': 'इस हफ़्ते',
+  'periodLastWeek': 'पिछले हफ़्ते',
+  'periodLast7Days': 'पिछले 7 दिन',
+  'periodLast30Days': 'पिछले 30 दिन',
+  'periodThisMonth': 'इस महीने',
+  'periodLastMonth': 'पिछले महीने',
+  'periodThisQuarter': 'इस तिमाही',
+  'periodCurrentFy': 'मौजूदा वित्त वर्ष (अप्रैल–मार्च)',
+  'periodLastFy': 'पिछला वित्त वर्ष',
+  'periodThisYear': 'इस साल',
+  'periodAllTime': 'सारा समय',
+  'periodCustom': 'कस्टम अवधि',
 };
 
 const _odia = <String, String>{
@@ -775,7 +849,8 @@ const _odia = <String, String>{
   // Profile
   'profileTitle': 'ପ୍ରୋଫାଇଲ',
   'unsavedChanges': 'ଅସେଭ୍ ବଦଳାବ',
-  'unsavedChangesBody': 'ଆପଣଙ୍କର ଅସେଭ୍ ବଦଳାବ ଅଛି। କି ଆପଣ ନିଶ୍ଚିତ ଛାଡିବାକୁ ଚାହୁଁଛନ୍ତି?',
+  'unsavedChangesBody':
+      'ଆପଣଙ୍କର ଅସେଭ୍ ବଦଳାବ ଅଛି। କି ଆପଣ ନିଶ୍ଚିତ ଛାଡିବାକୁ ଚାହୁଁଛନ୍ତି?',
   'stay': 'ରହନ୍ତୁ',
   'leaveAnyway': 'ଯଦିଓ ଛାଡିବା',
   'saveChanges': 'ବଦଳାବ ସେଭ୍ କରନ୍ତୁ',
@@ -830,7 +905,8 @@ const _odia = <String, String>{
   'backupLocal': 'ଲୋକାଲ ଫାଇଲରେ ବ୍ୟାକଅପ କରନ୍ତୁ',
   'deleteAllData': 'ସବୁ ଡେଟା ମୁସିବା',
   'deleteAllDataConfirm': 'ସବୁ ଡେଟା ମୁସିବା?',
-  'deleteAllDataBody': 'ଏହି ଡିଭାଇସରେ ସବୁକିଛି ସ୍ଥାୟୀଭାବରେ ମେଟାଇଦିବ। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ।',
+  'deleteAllDataBody':
+      'ଏହି ଡିଭାଇସରେ ସବୁକିଛି ସ୍ଥାୟୀଭାବରେ ମେଟାଇଦିବ। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ।',
   'deleteEverything': 'ସବୁକିଛି ମୁସିବା',
   // Gold summary
   'goldSummaryTitle': 'ସୋନା ସାରାଂଶ',
@@ -838,4 +914,34 @@ const _odia = <String, String>{
   'goldRate': '24K ହାର',
   'goldUpdated': '{date} ରେ ଅପଡେଟ ହୋଇଛି',
   'goldReturn': 'ପ୍ରତିଫଳ',
+  // Transactions filter bar
+  'all': 'ସମସ୍ତ',
+  'entry': 'ଏଣ୍ଟ୍ରି',
+  'entries': 'ଏଣ୍ଟ୍ରି',
+  'accounts': 'ଖାତା',
+  'allAccounts': 'ସମସ୍ତ ଖାତା',
+  'txFilters': 'ଏଣ୍ଟ୍ରି ଫିଲ୍ଟର କରନ୍ତୁ',
+  'clearFilters': 'ଫିଲ୍ଟର ହଟାନ୍ତୁ',
+  'customRangeHint': 'ଆରମ୍ଭ ଓ ଶେଷ ତାରିଖ ବାଛନ୍ତୁ',
+  'noEntriesFor': 'କୋଣସି ଏଣ୍ଟ୍ରି ନାହିଁ:',
+  'showAllTime': 'ସମସ୍ତ ସମୟ ଦେଖାନ୍ତୁ',
+  'entriesInAllTime': 'ଏଣ୍ଟ୍ରି ସମସ୍ତ ସମୟରେ',
+  'latestEntry': 'ସର୍ବଶେଷ',
+  'nothingHereYet': 'ଏଠାରେ କିଛି ନାହିଁ',
+  'nothingHereYetMessage':
+      'ଆପଣ କରିଥିବା ପ୍ରତ୍ୟେକ ଏଣ୍ଟ୍ରି ଏହି ତାଲିକାରେ ଦେଖାଯିବ — ସର୍ବନୂତନ ପ୍ରଥମେ।',
+  'periodToday': 'ଆଜି',
+  'periodYesterday': 'ଗତକାଲି',
+  'periodThisWeek': 'ଏହି ସପ୍ତାହ',
+  'periodLastWeek': 'ଗତ ସପ୍ତାହ',
+  'periodLast7Days': 'ଗତ 7 ଦିନ',
+  'periodLast30Days': 'ଗତ 30 ଦିନ',
+  'periodThisMonth': 'ଏହି ମାସ',
+  'periodLastMonth': 'ଗତ ମାସ',
+  'periodThisQuarter': 'ଏହି ତ୍ରୈମାସ',
+  'periodCurrentFy': 'ଚାଲୁ ଆର୍ଥିକ ବର୍ଷ (ଏପ୍ରିଲ–ମାର୍ଚ୍ଚ)',
+  'periodLastFy': 'ଗତ ଆର୍ଥିକ ବର୍ଷ',
+  'periodThisYear': 'ଏହି ବର୍ଷ',
+  'periodAllTime': 'ସମସ୍ତ ସମୟ',
+  'periodCustom': 'କଷ୍ଟମ ଅବଧି',
 };

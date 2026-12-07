@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -144,6 +144,19 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(profiles, profiles.avatarEmoji);
         await m.addColumn(profiles, profiles.avatarColorValue);
         await m.addColumn(profiles, profiles.updatedAt);
+      }
+      if (from < 13) {
+        // Filter-bar audit: some rows written by older importers carried a
+        // non-ISO date_key, which made them invisible to range queries even
+        // though they were present. Rebuild the key from the (always valid)
+        // epoch timestamp. Additive repair — no row is deleted.
+        await customStatement(
+          "UPDATE transactions "
+          "SET date_key = strftime('%Y-%m-%d', occurred_at / 1000, "
+          "'unixepoch', 'localtime') "
+          "WHERE date_key IS NULL OR date_key NOT GLOB "
+          "'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'",
+        );
       }
     },
     beforeOpen: (_) async {

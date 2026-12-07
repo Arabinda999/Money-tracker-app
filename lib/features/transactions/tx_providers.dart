@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/formatting/app_date.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
+import 'tx_period.dart';
 
-/// Time-window filter for the transactions list.
-enum TxPeriod { thisMonth, lastMonth, week, all, custom }
+export 'tx_period.dart';
 
 /// Structured filters applied in SQL.
 class TxFilters {
@@ -23,6 +22,12 @@ class TxFilters {
     this.customEnd,
   });
 
+  bool get isActive =>
+      kind != null ||
+      accountIds.isNotEmpty ||
+      period != TxPeriod.thisMonth ||
+      customStart != null;
+
   TxFilters copyWith({
     Object? kind = _unset,
     TxPeriod? period,
@@ -34,7 +39,9 @@ class TxFilters {
       kind: kind == _unset ? this.kind : kind as TxKind?,
       period: period ?? this.period,
       accountIds: accountIds ?? this.accountIds,
-      customStart: customStart == _unset ? this.customStart : customStart as DateTime?,
+      customStart: customStart == _unset
+          ? this.customStart
+          : customStart as DateTime?,
       customEnd: customEnd == _unset ? this.customEnd : customEnd as DateTime?,
     );
   }
@@ -55,9 +62,17 @@ class TxFiltersController extends Notifier<TxFilters> {
 
   void setPeriod(TxPeriod period, {DateTime? start, DateTime? end}) {
     if (period == TxPeriod.custom) {
-      state = state.copyWith(period: period, customStart: start, customEnd: end);
+      state = state.copyWith(
+        period: period,
+        customStart: start,
+        customEnd: end,
+      );
     } else {
-      state = state.copyWith(period: period, customStart: null, customEnd: null);
+      state = state.copyWith(
+        period: period,
+        customStart: null,
+        customEnd: null,
+      );
     }
     _resetPage();
   }
@@ -75,8 +90,9 @@ class TxFiltersController extends Notifier<TxFilters> {
   }
 }
 
-final txFiltersProvider =
-    NotifierProvider<TxFiltersController, TxFilters>(TxFiltersController.new);
+final txFiltersProvider = NotifierProvider<TxFiltersController, TxFilters>(
+  TxFiltersController.new,
+);
 
 /// Free-text search, applied in SQL so results are honest across the whole
 /// filtered set — not just the rows that happen to be loaded.
@@ -89,15 +105,17 @@ class TxQueryController extends Notifier<String> {
   }
 }
 
-final txQueryProvider =
-    NotifierProvider<TxQueryController, String>(TxQueryController.new);
+final txQueryProvider = NotifierProvider<TxQueryController, String>(
+  TxQueryController.new,
+);
 
 /// How many pages (of [txPageSize]) are currently requested. Starts at 1.
 ///
 /// "Load more" grows this, and the query re-reads the first `page * size`
 /// rows so earlier pages stay on screen (append, never replace).
-final txPageProvider =
-    NotifierProvider<TxPageController, int>(TxPageController.new);
+final txPageProvider = NotifierProvider<TxPageController, int>(
+  TxPageController.new,
+);
 
 class TxPageController extends Notifier<int> {
   static const pageSize = 50;
@@ -110,41 +128,37 @@ class TxPageController extends Notifier<int> {
   void reset() => state = 1;
 }
 
+/// The resolved civil-date window for the current period.
+///
+/// Resolved in one place so the list, the totals and the header can never
+/// disagree about what "This month" means.
+final txDateRangeProvider = Provider<TxDateRange>((ref) {
+  final f = ref.watch(txFiltersProvider);
+  return resolveTxPeriod(
+    f.period,
+    DateTime.now(),
+    customStart: f.customStart,
+    customEnd: f.customEnd,
+  );
+});
+
+/// True when the database itself is empty (ignores every filter).
+final txDatabaseAuditProvider = FutureProvider<TxAudit>((ref) {
+  return ref.watch(transactionRepoProvider).audit();
+});
+
 /// Reactive, filtered transaction list (paginated, cumulative).
 final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
   final f = ref.watch(txFiltersProvider);
   final query = ref.watch(txQueryProvider);
   final page = ref.watch(txPageProvider);
-  final now = DateTime.now();
-  String? startKey;
-  String? endKey;
-  switch (f.period) {
-    case TxPeriod.thisMonth:
-    case TxPeriod.lastMonth:
-      final startDay = ref.watch(profileProvider).value?.incomeDay ?? 1;
-      final current = MonthWindow.fromCustomStart(startDay, now);
-      if (f.period == TxPeriod.thisMonth) {
-        startKey = current.startKey;
-        endKey = current.endKey;
-      } else {
-        final last = MonthWindow(AppDate.addMonths(current.start, -1), current.start);
-        startKey = last.startKey;
-        endKey = last.endKey;
-      }
-    case TxPeriod.week:
-      final week = MonthWindow.week(now);
-      startKey = week.startKey;
-      endKey = week.endKey;
-    case TxPeriod.all:
-      break;
-    case TxPeriod.custom:
-      if (f.customStart != null) startKey = AppDate.dateKey(f.customStart!);
-      if (f.customEnd != null) endKey = AppDate.dateKey(f.customEnd!);
-  }
-  return ref.watch(transactionRepoProvider).watchFilteredPaged(
+  final range = ref.watch(txDateRangeProvider);
+  return ref
+      .watch(transactionRepoProvider)
+      .watchFilteredPaged(
         kind: f.kind,
-        startKey: startKey,
-        endKey: endKey,
+        startKey: range.startKey,
+        endKey: range.endKey,
         accountIds: f.accountIds,
         query: query,
         limit: page * TxPageController.pageSize,
@@ -157,36 +171,30 @@ final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
 final txTotalCountProvider = FutureProvider<int>((ref) async {
   final f = ref.watch(txFiltersProvider);
   final query = ref.watch(txQueryProvider);
-  final now = DateTime.now();
-  String? startKey;
-  String? endKey;
-  switch (f.period) {
-    case TxPeriod.thisMonth:
-    case TxPeriod.lastMonth:
-      final startDay = ref.watch(profileProvider).value?.incomeDay ?? 1;
-      final current = MonthWindow.fromCustomStart(startDay, now);
-      if (f.period == TxPeriod.thisMonth) {
-        startKey = current.startKey;
-        endKey = current.endKey;
-      } else {
-        final last = MonthWindow(AppDate.addMonths(current.start, -1), current.start);
-        startKey = last.startKey;
-        endKey = last.endKey;
-      }
-    case TxPeriod.week:
-      final week = MonthWindow.week(now);
-      startKey = week.startKey;
-      endKey = week.endKey;
-    case TxPeriod.all:
-      break;
-    case TxPeriod.custom:
-      if (f.customStart != null) startKey = AppDate.dateKey(f.customStart!);
-      if (f.customEnd != null) endKey = AppDate.dateKey(f.customEnd!);
-  }
-  return ref.watch(transactionRepoProvider).countFiltered(
+  final range = ref.watch(txDateRangeProvider);
+  return ref
+      .watch(transactionRepoProvider)
+      .countFiltered(
         kind: f.kind,
-        startKey: startKey,
-        endKey: endKey,
+        startKey: range.startKey,
+        endKey: range.endKey,
+        accountIds: f.accountIds,
+        query: query,
+      );
+});
+
+/// Count + income + expense for the whole active window (not just the loaded
+/// page). This is what the filter summary under the period control shows.
+final txSummaryProvider = FutureProvider<TxTotals>((ref) async {
+  final f = ref.watch(txFiltersProvider);
+  final query = ref.watch(txQueryProvider);
+  final range = ref.watch(txDateRangeProvider);
+  return ref
+      .watch(transactionRepoProvider)
+      .totalsFiltered(
+        kind: f.kind,
+        startKey: range.startKey,
+        endKey: range.endKey,
         accountIds: f.accountIds,
         query: query,
       );

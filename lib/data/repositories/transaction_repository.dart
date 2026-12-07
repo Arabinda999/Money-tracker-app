@@ -31,6 +31,37 @@ class CategorySpend {
   const CategorySpend(this.category, this.totalMinor);
 }
 
+/// Whole-window totals for the active filters (not just the loaded page).
+class TxTotals {
+  final int count;
+  final int incomeMinor;
+  final int expenseMinor;
+  const TxTotals({
+    required this.count,
+    required this.incomeMinor,
+    required this.expenseMinor,
+  });
+
+  static const empty = TxTotals(count: 0, incomeMinor: 0, expenseMinor: 0);
+}
+
+/// Diagnostic snapshot of the table, used by the honest empty state:
+/// "you have 42 entries in all time, none in this filter".
+class TxAudit {
+  final int totalRows;
+  final int activeRows;
+  final String? earliestKey;
+  final String? latestKey;
+  const TxAudit({
+    required this.totalRows,
+    required this.activeRows,
+    this.earliestKey,
+    this.latestKey,
+  });
+
+  bool get databaseIsEmpty => totalRows == 0;
+}
+
 class TransactionRepository {
   final AppDatabase db;
   TransactionRepository(this.db);
@@ -61,9 +92,9 @@ class TransactionRepository {
 
   /// Copy of a row with a fresh timestamp — "duplicate" swipe action.
   Future<int> duplicate(int id) async {
-    final row = await (db.select(db.transactions)
-          ..where((t) => t.id.equals(id)))
-        .getSingle();
+    final row = await (db.select(
+      db.transactions,
+    )..where((t) => t.id.equals(id))).getSingle();
     final now = DateTime.now();
     final clone = TransactionsCompanion.insert(
       kind: row.kind,
@@ -92,23 +123,31 @@ class TransactionRepository {
 
   JoinedSelectStatement _joinStatement() {
     final q = db.select(db.transactions).join([
-      leftOuterJoin(db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
-      leftOuterJoin(db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+      leftOuterJoin(
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
+      leftOuterJoin(
+        db.accounts,
+        db.accounts.id.equalsExp(db.transactions.accountId),
+      ),
     ]);
     q.where(db.transactions.deletedAt.isNull());
     return q;
   }
 
   TxWithRefs _mapRow(TypedResult row) => TxWithRefs(
-        row.readTable(db.transactions),
-        row.readTableOrNull(db.categories),
-        row.readTableOrNull(db.accounts),
-      );
+    row.readTable(db.transactions),
+    row.readTableOrNull(db.categories),
+    row.readTableOrNull(db.accounts),
+  );
 
   Stream<List<TxWithRefs>> watchRecent(int limit) {
     final q = _joinStatement();
-    q.orderBy([OrderingTerm.desc(db.transactions.occurredAt),
-        OrderingTerm.desc(db.transactions.id)]);
+    q.orderBy([
+      OrderingTerm.desc(db.transactions.occurredAt),
+      OrderingTerm.desc(db.transactions.id),
+    ]);
     q.limit(limit);
     return q.map(_mapRow).watch();
   }
@@ -123,8 +162,14 @@ class TransactionRepository {
     int limit = 600,
   }) {
     final q = db.select(db.transactions).join([
-      leftOuterJoin(db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
-      leftOuterJoin(db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+      leftOuterJoin(
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
+      leftOuterJoin(
+        db.accounts,
+        db.accounts.id.equalsExp(db.transactions.accountId),
+      ),
     ]);
     Expression<bool> where = db.transactions.deletedAt.isNull();
     if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
@@ -138,15 +183,19 @@ class TransactionRepository {
       where = where & db.transactions.accountId.isIn(accountIds.toList());
     }
     q.where(where);
-    q.orderBy([OrderingTerm.desc(db.transactions.occurredAt),
-        OrderingTerm.desc(db.transactions.id)]);
+    q.orderBy([
+      OrderingTerm.desc(db.transactions.occurredAt),
+      OrderingTerm.desc(db.transactions.id),
+    ]);
     q.limit(limit);
     return q
-        .map((row) => TxWithRefs(
-              row.readTable(db.transactions),
-              row.readTableOrNull(db.categories),
-              row.readTableOrNull(db.accounts),
-            ))
+        .map(
+          (row) => TxWithRefs(
+            row.readTable(db.transactions),
+            row.readTableOrNull(db.categories),
+            row.readTableOrNull(db.accounts),
+          ),
+        )
         .watch();
   }
 
@@ -178,7 +227,9 @@ class TransactionRepository {
     final total = db.transactions.amountMinor.sum();
     final q = db.select(db.transactions).join([
       leftOuterJoin(
-          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
     ]);
     q.addColumns([total]);
     q.where(_expenseWindow(startKey, endKey));
@@ -201,7 +252,8 @@ class TransactionRepository {
     q.groupBy([db.transactions.dateKey]);
     final rows = await q.get();
     return {
-      for (final r in rows) ?r.read(db.transactions.dateKey): r.read(total) ?? 0,
+      for (final r in rows)
+        ?r.read(db.transactions.dateKey): r.read(total) ?? 0,
     };
   }
 
@@ -224,8 +276,10 @@ class TransactionRepository {
     int limit = 20000,
   }) {
     final q = _joinStatement()
-      ..where(db.transactions.dateKey.isBiggerOrEqualValue(startKey) &
-          db.transactions.dateKey.isSmallerThanValue(endKey))
+      ..where(
+        db.transactions.dateKey.isBiggerOrEqualValue(startKey) &
+            db.transactions.dateKey.isSmallerThanValue(endKey),
+      )
       ..orderBy([
         OrderingTerm.desc(db.transactions.occurredAt),
         OrderingTerm.desc(db.transactions.id),
@@ -250,7 +304,10 @@ class TransactionRepository {
     final last = db.transactions.occurredAt.max();
     final q = db.selectOnly(db.transactions)
       ..addColumns([db.transactions.categoryId, count, last]);
-    q.where(db.transactions.deletedAt.isNull() & db.transactions.categoryId.isNotNull());
+    q.where(
+      db.transactions.deletedAt.isNull() &
+          db.transactions.categoryId.isNotNull(),
+    );
     q.groupBy([db.transactions.categoryId]);
     final rows = await q.get();
     final out = <int, CategoryUsage>{};
@@ -265,10 +322,12 @@ class TransactionRepository {
   /// (note, categoryId) pairs for habit-based smart suggestion.
   Future<List<(String, int)>> recentNoteCategoryPairs() async {
     final q = db.select(db.transactions)
-      ..where((t) =>
-          t.deletedAt.isNull() &
-          t.note.isNotNull() &
-          t.categoryId.isNotNull())
+      ..where(
+        (t) =>
+            t.deletedAt.isNull() &
+            t.note.isNotNull() &
+            t.categoryId.isNotNull(),
+      )
       ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])
       ..limit(200);
     final rows = await q.get();
@@ -307,9 +366,13 @@ class TransactionRepository {
   }) async {
     final q = db.select(db.transactions).join([
       leftOuterJoin(
-          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
       leftOuterJoin(
-          db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+        db.accounts,
+        db.accounts.id.equalsExp(db.transactions.accountId),
+      ),
     ]);
     final countCol = db.transactions.id.count();
     q.addColumns([countCol]);
@@ -328,6 +391,82 @@ class TransactionRepository {
     q.where(where);
     final row = await q.getSingle();
     return row.read(countCol) ?? 0;
+  }
+
+  /// Count + income + expense over the *whole* matching set.
+  ///
+  /// Grouped by kind in SQL so a 20k-row range still costs one query and never
+  /// disagrees with the paginated list.
+  Future<TxTotals> totalsFiltered({
+    TxKind? kind,
+    String? startKey,
+    String? endKey,
+    Set<int> accountIds = const {},
+    String query = '',
+  }) async {
+    final q = db.select(db.transactions).join([
+      leftOuterJoin(
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
+      leftOuterJoin(
+        db.accounts,
+        db.accounts.id.equalsExp(db.transactions.accountId),
+      ),
+    ]);
+    final countCol = db.transactions.id.count();
+    final sumCol = db.transactions.amountMinor.sum();
+    q.addColumns([db.transactions.kind, countCol, sumCol]);
+    Expression<bool> where = db.transactions.deletedAt.isNull();
+    if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
+    if (startKey != null) {
+      where = where & db.transactions.dateKey.isBiggerOrEqualValue(startKey);
+    }
+    if (endKey != null) {
+      where = where & db.transactions.dateKey.isSmallerThanValue(endKey);
+    }
+    if (accountIds.isNotEmpty) {
+      where = where & db.transactions.accountId.isIn(accountIds.toList());
+    }
+    if (query.trim().isNotEmpty) where = where & _searchFilter(query);
+    q.where(where);
+    q.groupBy([db.transactions.kind]);
+
+    final rows = await q.get();
+    var count = 0;
+    var income = 0;
+    var expense = 0;
+    for (final r in rows) {
+      final k = r.read(db.transactions.kind);
+      count += r.read(countCol) ?? 0;
+      final sum = r.read(sumCol) ?? 0;
+      if (k == TxKind.income.index) income += sum;
+      if (k == TxKind.expense.index) expense += sum;
+    }
+    return TxTotals(count: count, incomeMinor: income, expenseMinor: expense);
+  }
+
+  /// Table-wide diagnostics for the empty state (does the database have data
+  /// at all, and what is the newest date key?).
+  Future<TxAudit> audit() async {
+    final countCol = db.transactions.id.count();
+    final minCol = db.transactions.dateKey.min();
+    final maxCol = db.transactions.dateKey.max();
+    final q = db.selectOnly(db.transactions)
+      ..addColumns([countCol, minCol, maxCol]);
+    final total = await q.getSingle();
+
+    final active = db.selectOnly(db.transactions)
+      ..addColumns([db.transactions.id.count()])
+      ..where(db.transactions.deletedAt.isNull());
+    final activeRow = await active.getSingle();
+
+    return TxAudit(
+      totalRows: total.read(countCol) ?? 0,
+      activeRows: activeRow.read(db.transactions.id.count()) ?? 0,
+      earliestKey: total.read(minCol),
+      latestKey: total.read(maxCol),
+    );
   }
 
   /// Case-insensitive search across note, merchant, category and account.
@@ -352,9 +491,13 @@ class TransactionRepository {
   }) {
     final q = db.select(db.transactions).join([
       leftOuterJoin(
-          db.categories, db.categories.id.equalsExp(db.transactions.categoryId)),
+        db.categories,
+        db.categories.id.equalsExp(db.transactions.categoryId),
+      ),
       leftOuterJoin(
-          db.accounts, db.accounts.id.equalsExp(db.transactions.accountId)),
+        db.accounts,
+        db.accounts.id.equalsExp(db.transactions.accountId),
+      ),
     ]);
     Expression<bool> where = db.transactions.deletedAt.isNull();
     if (kind != null) where = where & db.transactions.kind.equalsValue(kind);
@@ -369,15 +512,19 @@ class TransactionRepository {
     }
     if (query.trim().isNotEmpty) where = where & _searchFilter(query);
     q.where(where);
-    q.orderBy([OrderingTerm.desc(db.transactions.occurredAt),
-        OrderingTerm.desc(db.transactions.id)]);
+    q.orderBy([
+      OrderingTerm.desc(db.transactions.occurredAt),
+      OrderingTerm.desc(db.transactions.id),
+    ]);
     q.limit(limit, offset: offset);
     return q
-        .map((row) => TxWithRefs(
-              row.readTable(db.transactions),
-              row.readTableOrNull(db.categories),
-              row.readTableOrNull(db.accounts),
-            ))
+        .map(
+          (row) => TxWithRefs(
+            row.readTable(db.transactions),
+            row.readTableOrNull(db.categories),
+            row.readTableOrNull(db.accounts),
+          ),
+        )
         .watch();
   }
 }

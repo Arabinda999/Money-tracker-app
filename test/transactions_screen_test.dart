@@ -199,4 +199,162 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+      'filter chips: 40 dp pill, centred label, 48 dp tap target, no overflow '
+      'at 360 dp and 200% text', (tester) async {
+    await addMany(count: 3);
+
+    for (final scale in const [1.0, 2.0]) {
+      await pumpScreen(
+        tester,
+        size: const Size(360, 800),
+        textScale: scale,
+      );
+
+      final label = find.text('All');
+      expect(label, findsOneWidget);
+
+      final pill = find.ancestor(
+        of: label,
+        matching: find.byType(AnimatedContainer),
+      );
+      final tapArea = find.ancestor(
+        of: label,
+        matching: find.byType(GestureDetector),
+      );
+
+      final pillRect = tester.getRect(pill.first);
+      final labelRect = tester.getRect(label);
+      final tapRect = tester.getRect(tapArea.first);
+
+      expect(pillRect.height, moreOrLessEquals(40, epsilon: 0.5),
+          reason: 'pill must be 40 dp at ${scale}x');
+      expect((labelRect.center.dy - pillRect.center.dy).abs(),
+          lessThanOrEqualTo(1.0),
+          reason: 'label must be vertically centred at ${scale}x');
+      expect(tapRect.height, greaterThanOrEqualTo(48 - 0.5),
+          reason: 'tap target must be at least 48 dp at ${scale}x');
+
+      // The whole bar (search + chips + period control + summary) must fit
+      // without a RenderFlex overflow at 360 dp / 200% text.
+      expect(tester.takeException(), isNull);
+      await unmount(tester);
+    }
+  });
+
+  testWidgets('period control shows the range and opens every period option',
+      (tester) async {
+    await addMany(count: 3);
+    await pumpScreen(tester);
+
+    // Default is this month, with the concrete range spelled out.
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.textContaining('–'), findsWidgets);
+
+    await tester.tap(find.text('This month'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    for (final label in const [
+      'Today',
+      'Yesterday',
+      'This week',
+      'Last week',
+      'Last 7 days',
+      'Last 30 days',
+      'This quarter',
+      'Current FY (Apr–Mar)',
+      'Last FY',
+      'This year',
+      'All time',
+      'Custom range',
+    ]) {
+      expect(find.widgetWithText(ListTile, label), findsOneWidget,
+          reason: 'missing $label');
+    }
+
+    await tester.tap(find.text('Last 7 days').last);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Last 7 days'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('honest empty state when the whole database is empty',
+      (tester) async {
+    await pumpScreen(tester);
+
+    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.textContaining('No entries for'), findsNothing);
+
+    await unmount(tester);
+  });
+
+  testWidgets(
+      'empty month explains itself and "Show all time" reveals older entries',
+      (tester) async {
+    final cash = await idOfAccount(db, 'Cash');
+    final food = await idOfCategory(db, 'Food');
+    final old = DateTime.now().subtract(const Duration(days: 40));
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 45000,
+      accountId: cash,
+      categoryId: food,
+      note: 'older entry',
+      at: old,
+      dateKey: AppDate.dateKey(old),
+    );
+
+    await pumpScreen(tester);
+
+    expect(find.textContaining('No entries for This month'), findsOneWidget);
+    expect(find.text('Clear filters'), findsOneWidget);
+    expect(find.text('Show all time'), findsOneWidget);
+
+    await tester.tap(find.text('Show all time'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.textContaining('older entry'), findsOneWidget);
+    expect(find.textContaining('No entries for'), findsNothing);
+
+    await unmount(tester);
+  });
+
+  testWidgets('filter summary counts the whole window, not just one page',
+      (tester) async {
+    final cash = await idOfAccount(db, 'Cash');
+    final food = await idOfCategory(db, 'Food');
+    final salary = await idOfCategory(db, 'Salary');
+    final now = DateTime.now();
+    for (var i = 0; i < 3; i++) {
+      await addTx(
+        db,
+        kind: TxKind.expense,
+        amountMinor: 10000,
+        accountId: cash,
+        categoryId: food,
+        note: 'lunch $i',
+        at: now,
+      );
+    }
+    await addTx(
+      db,
+      kind: TxKind.income,
+      amountMinor: 5000000,
+      accountId: cash,
+      categoryId: salary,
+      note: 'salary',
+      at: now,
+    );
+
+    await pumpScreen(tester);
+
+    expect(find.text('4 entries'), findsOneWidget);
+    expect(find.textContaining('₹50,000'), findsWidgets);
+    expect(find.textContaining('₹300'), findsWidgets);
+
+    await unmount(tester);
+  });
 }

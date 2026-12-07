@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(12));
+    expect(testDb.schemaVersion, equals(13));
 
     testDb.close();
   });
 
-  test('database schema version is 12', () {
+  test('database schema version is 13', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(12));
+    expect(testDb.schemaVersion, equals(13));
 
     testDb.close();
   });
@@ -84,7 +84,7 @@ void main() {
     expect(colNames, contains('min_prepay_minor'));
   });
 
-  test('upgrading a v10 database adds loan charge columns and v12 schema (10 -> 12)',
+  test('upgrading a v10 database adds loan charge columns and v12 schema (10 -> 13)',
       () async {
     final dir = await Directory.systemTemp.createTemp('amb_migration_');
     final file = File('${dir.path}/v10.sqlite');
@@ -207,6 +207,39 @@ void main() {
     final version = await upgraded
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data['user_version'], 12);
+    expect(version.data['user_version'], 13);
+  });
+
+  test('v13 repairs malformed date keys from the epoch without deleting rows',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('amb_datekey_');
+    final file = File('${dir.path}/v12.sqlite');
+
+    final seed = AppDatabase(NativeDatabase(file));
+    await seed.customSelect('SELECT 1').get();
+    await seed.customStatement(
+      'INSERT INTO accounts (id, name, type, opening_balance_minor, emoji, '
+      'color_value, sort_order, is_archived, is_demo, created_at) '
+      "VALUES (1, 'Cash', 0, 0, '💵', 0, 0, 0, 0, 0)",
+    );
+    final epoch = DateTime(2026, 12, 7, 10).millisecondsSinceEpoch;
+    await seed.customStatement(
+      'INSERT INTO transactions (kind, amount_minor, account_id, date_key, '
+      'occurred_at, currency, fx_rate, is_demo, source, created_at, updated_at) '
+      "VALUES (0, 12345, 1, '07/12/2026', $epoch, 'INR', 1, 0, 0, $epoch, $epoch)",
+    );
+    await seed.customStatement('PRAGMA user_version = 12');
+    await seed.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await upgraded.close();
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+
+    final row = await upgraded
+        .customSelect('SELECT date_key FROM transactions')
+        .getSingle();
+    expect(row.data['date_key'], '2026-12-07');
   });
 }
