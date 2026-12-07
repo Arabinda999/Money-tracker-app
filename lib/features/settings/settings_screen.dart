@@ -14,6 +14,7 @@ import '../home_widget/home_widget_providers.dart';
 import '../home_widget/home_widget_service.dart';
 import '../import/csv_import_sheet.dart';
 import '../import/pdf_import_sheet.dart';
+import '../sync/sync_screen.dart';
 import '../bill_split/bill_split_screen.dart';
 import '../net_worth/net_worth_screen.dart';
 import '../recurring_detection/recurring_detection_screen.dart';
@@ -368,6 +369,19 @@ class SettingsScreen extends ConsumerWidget {
                     'Scan loan papers and receipts on this phone',
                   ),
                   onTap: () => showDocumentImportSheet(context, ref),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.sync_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: const Text('Backup & Sync'),
+                  subtitle: const Text(
+                    'Encrypted cloud sync, snapshots, recovery keys',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
+                  ),
                 ),
                 ListTile(
                   leading: Icon(

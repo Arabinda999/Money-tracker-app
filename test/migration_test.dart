@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(14));
+    expect(testDb.schemaVersion, equals(15));
 
     testDb.close();
   });
 
-  test('database schema version is 14', () {
+  test('database schema version is 15', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(14));
+    expect(testDb.schemaVersion, equals(15));
 
     testDb.close();
   });
@@ -83,7 +83,7 @@ void main() {
   });
 
   test(
-    'upgrading a v10 database adds loan charge columns and current schema (10 -> 14)',
+    'upgrading a v10 database adds loan charge columns and current schema (10 -> 15)',
     () async {
       final dir = await Directory.systemTemp.createTemp('amb_migration_');
       final file = File('${dir.path}/v10.sqlite');
@@ -213,7 +213,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 14);
+      expect(version.data['user_version'], 15);
     },
   );
 
@@ -296,6 +296,44 @@ void main() {
       expect(row.data['file_path'], '/old/receipt.jpg');
       expect(row.data['asset_id'], isNull);
       expect(row.data['byte_size'], 0);
+    },
+  );
+
+  test(
+    'v15 migration creates sync metadata, outbox, conflicts, devices, snapshots tables',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_sync_mig_');
+      final file = File('${dir.path}/v14.sqlite');
+
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      await seed.customStatement('PRAGMA user_version = 14');
+      await seed.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+
+      final tables = await upgraded
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'sync_%'",
+          )
+          .get();
+      final tableNames = tables.map((r) => r.data['name'] as String).toSet();
+
+      expect(
+        tableNames,
+        containsAll([
+          'sync_records',
+          'sync_outbox',
+          'sync_kv',
+          'sync_conflicts',
+          'sync_devices',
+          'sync_snapshots',
+        ]),
+      );
     },
   );
 }

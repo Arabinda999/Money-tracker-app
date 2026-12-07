@@ -2,6 +2,46 @@
 
 All notable changes to arabinda_money will be documented in this file.
 
+## v1.3.0 (2026-12-07)
+
+- **Optional End-to-End Encrypted Sync & Backup** (Item 3):
+  - Credential-free folder backend: pick any local/synced folder (Google Drive, OneDrive, Dropbox, Syncthing) via `FilePicker.pickDirectory()`.
+  - AES-256-GCM data encryption with Argon2id key derivation (memory=64MB, iterations=3, parallelism=4, 32-byte salt).
+  - User passphrase (min 8 chars) or 24-word recovery phrase (192-bit entropy, fixed 256-word list) to unwrap the data key.
+  - Android Keystore cache for biometric/PIN unlock after initial passphrase entry.
+  - Recovery phrase generated once at setup; never displayed again.
+  - Passphrase change re-wraps the data key (new salt + KDF params) and pushes updated vault to backend.
+- **Sync Engine**:
+  - UUIDv7 identifiers with microsecond timestamps for LWW ordering.
+  - Outbox capture with exponential backoff retry (1m→2m→4m→8m→15m max).
+  - Pull with per-entity cursors; idempotent apply via `synced_hash`.
+  - LWW merge by `updated_at_us`; conflicts stored for manual resolution.
+  - Schema v15 additive tables: `sync_records`, `sync_outbox`, `sync_kv`, `sync_conflicts`, `sync_devices`, `sync_snapshots`.
+- **Encrypted Database Snapshots** (Grandfather-Father-Son retention):
+  - `VACUUM INTO` → AES-256-GCM encryption → written to `snapshots/` folder.
+  - Daily (keep 7), Weekly/Monday (keep 4), Monthly/1st (keep 6), Manual (never auto-deleted).
+  - Restore from any snapshot; export/import encrypted snapshot files.
+- **Multi-Device Management**:
+  - Device registration with friendly names.
+  - Revoke device → pushes revocation; revoked device can no longer sync.
+  - Device list shows last seen, current device indicator.
+- **DPDP Act 2023 Compliance**:
+  - Sync is opt-in; app works fully offline by default.
+  - Privacy Policy link in setup; clear consent before first sync.
+  - Export all data (JSON + CSV) from Settings.
+  - Double-confirm deletion: "Delete Cloud Data" (keeps local) and "Delete Account" (requires typing "DELETE").
+- **Backup & Sync UI** (`SyncScreen`):
+  - Setup wizard: folder picker → passphrase → recovery phrase (confirm) → test unlock.
+  - Status chip: Not configured / Synced / Syncing / Error.
+  - Manual sync button with progress; last sync timestamp.
+  - Snapshot retention config (7/4/6) with live preview of next scheduled.
+  - Manual snapshot button; list with kind badges, size, date; restore/export/delete.
+  - Device management: list, revoke, current device badge.
+  - Security: change passphrase (re-wrap), view recovery phrase (after auth).
+  - Danger zone: Delete Cloud Data (double-confirm), Delete Account (type DELETE).
+- **Tests**: 4 recovery phrase, 6 sync crypto, 4 sync engine, 5 sync snapshot, 1 v15 migration = 20 new tests.
+- **Documentation**: `docs/SYNC_AND_SECURITY.md` (encryption model, data model, protocol, retention, backend, multi-device, DPDP).
+
 ## v1.2.0
 
 - **Wealth Hub + Profile**: Complete Wealth Hub implementation with 4 tabs (Overview, Holdings, Net Worth, Goals), tested `lib/core/calc/` math library (EMI, FD, RD, PPF, SIP/lumpsum, CAGR, XIRR, inflation, GST), auto-calculated Net Worth with preset filters & trend charts, 3-step Goal creation wizard with live inflation & return math, interactive "How is this calculated?" formula sheets, and expanded Profile screen (Hero avatar transition, photo picker/crop, money profile, streaks & badges, language switcher).

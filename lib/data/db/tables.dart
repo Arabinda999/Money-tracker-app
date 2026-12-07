@@ -514,3 +514,101 @@ class Profiles extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer().nullable()();
 }
+
+/// ---------------------------------------------------------------------------
+/// Sync / backup metadata (schema v15). These tables are additive and never
+/// replace the integer primary keys of the money tables.
+/// ---------------------------------------------------------------------------
+
+/// One row per synced entity record. The UUID is the portable identity; the
+/// local integer id stays local. `hash` is the current payload fingerprint and
+/// `syncedHash` is the last fingerprint both sides agreed on, which is how the
+/// engine detects local edits without touching every repository.
+class SyncRecords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entity => text()();
+  IntColumn get localId => integer()();
+  TextColumn get uuid => text()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get updatedAtUs => integer()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  TextColumn get deviceId => text()();
+  TextColumn get hash => text()();
+  TextColumn get syncedHash => text().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {entity, localId},
+    {uuid},
+  ];
+}
+
+/// Durable upload queue. Each row is one encrypted op; retries use exponential
+/// backoff and every op carries a UUIDv7 so a duplicate upload is harmless.
+class SyncOutbox extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get opId => text().unique()();
+  TextColumn get entity => text()();
+  TextColumn get recordUuid => text()();
+  TextColumn get payload => text()();
+  IntColumn get payloadVersion => integer()();
+  IntColumn get recordUpdatedAtUs => integer()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  IntColumn get nextAttemptAtMs => integer()();
+  IntColumn get createdAtMs => integer()();
+  TextColumn get lastError => text().nullable()();
+}
+
+/// Small key/value store for cursors, status and the last sync summary.
+class SyncKv extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+/// Conflicts are shown to the user instead of being silently overwritten.
+class SyncConflicts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entity => text()();
+  TextColumn get recordUuid => text()();
+  TextColumn get localPayload => text()();
+  TextColumn get remotePayload => text()();
+  TextColumn get remoteDevice => text()();
+  IntColumn get remoteVersion => integer()();
+  IntColumn get remoteUpdatedAtUs => integer()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get createdAtMs => integer()();
+}
+
+/// Devices that have appeared in the sync stream. Revoking a device stops its
+/// ops from being applied and deletes its remote log.
+class SyncDevices extends Table {
+  TextColumn get deviceId => text()();
+  TextColumn get name => text()();
+  TextColumn get platform => text()();
+  IntColumn get lastSeenAtMs => integer()();
+  BoolColumn get isThisDevice => boolean().withDefault(const Constant(false))();
+  BoolColumn get revoked => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {deviceId};
+}
+
+/// Encrypted snapshot catalogue. Files live outside the database, sealed with
+/// the same vault data key; this table only stores metadata and integrity.
+class SyncSnapshots extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => text()(); // daily | weekly | monthly | manual
+  TextColumn get fileName => text()();
+  TextColumn get aad => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get byteSize => integer()();
+  TextColumn get sha256 => text()();
+  IntColumn get schemaVersion => integer()();
+  IntColumn get formatVersion => integer()();
+  IntColumn get transactionCount => integer().withDefault(const Constant(0))();
+  TextColumn get label => text().nullable()();
+}

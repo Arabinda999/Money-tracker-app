@@ -21,6 +21,11 @@ class SettingsStore {
   static const _kSmsBackgroundCapture = 'sms_background_capture';
   static const _kDismissedRecurringPatterns = 'dismissed_recurring_patterns_v1';
   static const _kDocAiConsent = 'doc_ai_consent';
+  static const _kSyncEnabled = 'sync_enabled';
+  static const _kSyncFolder = 'sync_folder';
+  static const _kSyncDeviceId = 'sync_device_id';
+  static const _kSyncDeviceName = 'sync_device_name';
+  static const _kSyncConsentAt = 'sync_consent_at';
 
   bool get onboarded => sp.getBool(_kOnboarded) ?? false;
   Future<void> setOnboarded(bool v) => sp.setBool(_kOnboarded, v);
@@ -61,6 +66,27 @@ class SettingsStore {
   /// configured with an assist endpoint.
   bool get docAiConsent => sp.getBool(_kDocAiConsent) ?? false;
   Future<void> setDocAiConsent(bool v) => sp.setBool(_kDocAiConsent, v);
+
+  bool get syncEnabled => sp.getBool(_kSyncEnabled) ?? false;
+  Future<void> setSyncEnabled(bool v) => sp.setBool(_kSyncEnabled, v);
+
+  String? get syncFolder => sp.getString(_kSyncFolder);
+  Future<void> setSyncFolder(String? v) async {
+    if (v == null) {
+      await sp.remove(_kSyncFolder);
+    } else {
+      await sp.setString(_kSyncFolder, v);
+    }
+  }
+
+  String? get syncDeviceId => sp.getString(_kSyncDeviceId);
+  Future<void> setSyncDeviceId(String v) => sp.setString(_kSyncDeviceId, v);
+
+  String? get syncDeviceName => sp.getString(_kSyncDeviceName);
+  Future<void> setSyncDeviceName(String v) => sp.setString(_kSyncDeviceName, v);
+
+  int? get syncConsentAt => sp.getInt(_kSyncConsentAt);
+  Future<void> setSyncConsentAt(int v) => sp.setInt(_kSyncConsentAt, v);
 
   /// Dismissed recurring patterns - stored as JSON array of pattern keys.
   /// Pattern key format: "merchant|categoryId|amountMinor|frequency|interval"

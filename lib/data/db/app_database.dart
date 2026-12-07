@@ -55,13 +55,19 @@ QueryExecutor openConnection() {
     NetWorthSnapshots,
     GoldHoldings,
     Prefs,
+    SyncRecords,
+    SyncOutbox,
+    SyncKv,
+    SyncConflicts,
+    SyncDevices,
+    SyncSnapshots,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -181,6 +187,16 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(attachments, attachments.byteSize);
         }
       }
+      if (from < 15) {
+        // Optional encrypted sync/backup: additive metadata tables only. The
+        // money tables keep their integer primary keys and lose no data.
+        await m.createTable(syncRecords);
+        await m.createTable(syncOutbox);
+        await m.createTable(syncKv);
+        await m.createTable(syncConflicts);
+        await m.createTable(syncDevices);
+        await m.createTable(syncSnapshots);
+      }
     },
     beforeOpen: (_) async {
       // Runs on drift's background isolate — SQL statements only, never
@@ -218,6 +234,12 @@ class AppDatabase extends _$AppDatabase {
       b.deleteAll(tags);
       b.deleteAll(profiles);
       b.deleteAll(prefs);
+      b.deleteAll(syncConflicts);
+      b.deleteAll(syncOutbox);
+      b.deleteAll(syncRecords);
+      b.deleteAll(syncDevices);
+      b.deleteAll(syncKv);
+      b.deleteAll(syncSnapshots);
     });
   }
 }
