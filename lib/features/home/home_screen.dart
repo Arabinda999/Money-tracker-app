@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/snack.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/app_database.dart' show Profile, Reminder;
@@ -13,6 +14,7 @@ import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
 import '../../domain/models/reminder_math.dart';
 import '../../domain/services/greeting.dart';
+import '../profile/profile_page.dart';
 import '../settings/settings_screen.dart';
 import '../settings/theme_controller.dart';
 import '../quick_entry/quick_entry_sheet.dart';
@@ -129,7 +131,18 @@ class _Header extends ConsumerWidget {
     // third line or squeezes the avatar / actions.
     return Row(
       children: [
-        _Avatar(name: displayName, size: 44),
+        GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+          ),
+          // ProfileAvatar renders the Hero itself (heroTag), so don't wrap it.
+          child: ProfileAvatar(
+            profile: profile,
+            fallbackName: displayName,
+            size: 44,
+            heroTag: 'profile-avatar',
+          ),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -177,36 +190,6 @@ class _Header extends ConsumerWidget {
           icon: const Icon(Icons.settings_outlined),
         ),
       ],
-    );
-  }
-}
-
-/// Circular initials avatar, reused on Home and Profile.
-class _Avatar extends StatelessWidget {
-  final String name;
-  final double size;
-  const _Avatar({required this.name, this.size = 44});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final initial = name.trim().isEmpty ? 'A' : name.trim()[0].toUpperCase();
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        initial,
-        style: TextStyle(
-          fontSize: size * 0.43,
-          fontWeight: FontWeight.w800,
-          color: scheme.onPrimaryContainer,
-        ),
-      ),
     );
   }
 }

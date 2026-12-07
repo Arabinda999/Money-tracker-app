@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/prefs/settings_store.dart';
+import '../../data/providers.dart' show prefsProvider;
 
-final prefsProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Overridden in main()');
-});
+export '../../data/providers.dart' show prefsProvider;
 
 final settingsStoreProvider = Provider<SettingsStore>(
   (ref) => SettingsStore(ref.watch(prefsProvider)),
@@ -21,6 +19,8 @@ class ThemeSettings {
   final bool privacyMode;
   final bool smsAutoScan;
   final bool smsBackgroundCapture;
+  final String languageCode;
+  final bool appLockEnabled;
   const ThemeSettings({
     required this.mode,
     required this.amoled,
@@ -28,6 +28,8 @@ class ThemeSettings {
     required this.privacyMode,
     required this.smsAutoScan,
     required this.smsBackgroundCapture,
+    required this.languageCode,
+    required this.appLockEnabled,
   });
 
   static ThemeSettings fromStore(SettingsStore s) {
@@ -43,6 +45,8 @@ class ThemeSettings {
       privacyMode: s.privacyMode,
       smsAutoScan: s.smsAutoScan,
       smsBackgroundCapture: s.smsBackgroundCapture,
+      languageCode: s.languageCode,
+      appLockEnabled: s.lockEnabled,
     );
   }
 }
@@ -64,6 +68,8 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: state.privacyMode,
       smsAutoScan: state.smsAutoScan,
       smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setThemeModeName(switch (mode) {
       ThemeMode.light => 'light',
@@ -80,6 +86,8 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: state.privacyMode,
       smsAutoScan: state.smsAutoScan,
       smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setAmoled(v);
   }
@@ -92,6 +100,8 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: state.privacyMode,
       smsAutoScan: state.smsAutoScan,
       smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setAccentIndex(index);
   }
@@ -104,6 +114,8 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: v,
       smsAutoScan: state.smsAutoScan,
       smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setPrivacyMode(v);
   }
@@ -116,6 +128,8 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: state.privacyMode,
       smsAutoScan: v,
       smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setSmsAutoScan(v);
   }
@@ -128,7 +142,23 @@ class ThemeController extends Notifier<ThemeSettings> {
       privacyMode: state.privacyMode,
       smsAutoScan: state.smsAutoScan,
       smsBackgroundCapture: v,
+      languageCode: state.languageCode,
+      appLockEnabled: state.appLockEnabled,
     );
     await _store.setSmsBackgroundCapture(v);
+  }
+
+  Future<void> setLanguage(String code) async {
+    await _store.setLanguageCode(code);
+    state = ThemeSettings(
+      mode: state.mode,
+      amoled: state.amoled,
+      accentIndex: state.accentIndex,
+      privacyMode: state.privacyMode,
+      smsAutoScan: state.smsAutoScan,
+      smsBackgroundCapture: state.smsBackgroundCapture,
+      languageCode: code,
+      appLockEnabled: state.appLockEnabled,
+    );
   }
 }
