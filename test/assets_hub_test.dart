@@ -40,6 +40,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
+  /// The asset sheet contains continuously animating decorations in some
+  /// states, so advancing a bounded number of frames is more reliable (and
+  /// much faster) than pumpAndSettle.
+  Future<void> settle(WidgetTester tester, [int frames = 6]) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Finder labeledField(String label) => find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.labelText == label,
+      );
+
   testWidgets('four hub tabs are present and switch', (tester) async {
     await pump(tester);
     expect(find.text('Overview'), findsOneWidget);
@@ -61,50 +74,32 @@ void main() {
   testWidgets('add a fixed deposit with the live calc preview', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Holdings'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await settle(tester);
 
     await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle(const Duration(milliseconds: 1500));
-    expect(find.text('Add asset'), findsWidgets);
+    await settle(tester, 12);
+    expect(find.byType(AssetEditorSheet), findsOneWidget);
     expect(find.text('Fixed Deposit'), findsWidgets);
 
-    // Fixed Deposit is the default type; do not tap the chip, because the type
-    // selector scrolls and a stray tap can dismiss the modal sheet.
-
-    // Use widgetWithText to find text fields by their label
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AssetEditorSheet),
-        matching: find.widgetWithText(TextField, 'Name'),
-      ),
-      'SBI FD',
+    // The type list scrolls; Fixed Deposit is the default, so no chip tap is
+    // needed. The form fields live in a lazy ListView, so scroll them into
+    // existence before typing.
+    final nameField = labeledField('Name');
+    await tester.dragUntilVisible(
+      nameField,
+      find.byType(ListView).last,
+      const Offset(0, -80),
     );
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AssetEditorSheet),
-        matching: find.widgetWithText(TextField, 'Invested'),
-      ),
-      '100000',
-    );
-    await tester.pumpAndSettle(const Duration(milliseconds: 3000));
+    await settle(tester);
+    await tester.enterText(nameField, 'SBI FD');
+    await tester.enterText(labeledField('Invested'), '100000');
+    await settle(tester);
 
-    // The live calculator shows the maturity for 12 months at 7% - check helper text first
+    // The live calculator shows the maturity for 12 months at 7%.
     expect(find.textContaining('Calc:'), findsOneWidget);
 
-    // Enter current value in the "Current value" field
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AssetEditorSheet),
-        matching: find.widgetWithText(TextField, 'Current value'),
-      ),
-      '107000',
-    );
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
-
-    // Find and tap the "Add asset" button directly (it should be at the bottom of the sheet)
-    final addButton = find.byType(FilledButton).last;
-    await tester.ensureVisible(addButton);
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    await tester.enterText(labeledField('Current value'), '107000');
+    await settle(tester);
 
     // The modal bottom sheet absorbs hit tests in tests, so drive the state
     // directly — this mirrors what tapping "Add asset" does on a phone.
@@ -112,9 +107,9 @@ void main() {
       find.byType(AssetEditorSheet),
     );
     await state.testSave();
-    await tester.pumpAndSettle(const Duration(milliseconds: 600));
+    await settle(tester, 10);
 
-    // Verify the asset was added by checking the database
+    // Verify the asset was added by checking the database.
     final rows = await db.select(db.assets).get();
     expect(rows, hasLength(1));
     expect(rows.single.name, 'SBI FD');

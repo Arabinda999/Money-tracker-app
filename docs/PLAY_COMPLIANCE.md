@@ -82,7 +82,8 @@ call-log permissions.
 
 ## Store listing requirements
 
-- [ ] Privacy policy URL is live and returns HTTP 200.
+- [x] Privacy policy URL is live and returns HTTP 200:
+      <https://arabinda999.github.io/Money-tracker-app/privacy-policy.html>
 - [ ] Data safety form matches this document.
 - [ ] App access: no login required.
 - [ ] Ads: declare "No ads".

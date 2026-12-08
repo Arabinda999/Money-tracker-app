@@ -68,8 +68,9 @@ shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
 
 ## Privacy
 
-- Policy: [`site/privacy-policy.html`](site/privacy-policy.html) (static site in
-  `site/`, ready for GitHub Pages).
+- Live policy: <https://arabinda999.github.io/Money-tracker-app/privacy-policy.html>
+- Source: [`site/privacy-policy.html`](site/privacy-policy.html) (static site in
+  `site/`, published from the `gh-pages` branch).
 - The policy is written from the source: SQLCipher, AES-256-GCM + Argon2id,
   ML Kit on-device OCR, platform speech recognition, no ads/analytics.
 - Legal placeholders (name, address, support email) must be filled before
