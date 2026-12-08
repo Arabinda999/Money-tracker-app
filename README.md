@@ -46,3 +46,8 @@ Or configure Pages to use a dedicated branch/folder in the repository settings.
 After deploying, verify the live URL returns HTTP 200 and that
 `/privacy-policy.html` loads, then paste that URL into the Play Console
 **App content → Privacy policy** field.
+
+Live URL (verified 9 Dec 2026):
+
+- <https://arabinda999.github.io/Money-tracker-app/>
+- <https://arabinda999.github.io/Money-tracker-app/privacy-policy.html>
