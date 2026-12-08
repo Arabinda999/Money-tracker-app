@@ -2,8 +2,8 @@
 library;
 
 import 'package:drift/drift.dart';
-import 'package:arabinda_money/data/db/app_database.dart' as db;
-import 'package:arabinda_money/domain/models/gold_holding.dart';
+import 'package:dhan_diary/data/db/app_database.dart' as db;
+import 'package:dhan_diary/domain/models/gold_holding.dart';
 
 class GoldRepository {
   GoldRepository(this._db);

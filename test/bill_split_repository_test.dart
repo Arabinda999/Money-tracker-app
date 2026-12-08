@@ -2,9 +2,9 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/repositories/bill_split_repository.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/repositories/bill_split_repository.dart';
 
 /// Integration-style tests for [BillSplitRepository].
 void main() {

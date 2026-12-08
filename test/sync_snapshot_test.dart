@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabinda_money/features/sync/snapshot_retention.dart';
+import 'package:dhan_diary/features/sync/snapshot_retention.dart';
 
 void main() {
   test('SnapshotKind parse and label', () {

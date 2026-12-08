@@ -142,7 +142,7 @@ class SyncVault {
       throw const SyncCryptoException('This sync vault is damaged.');
     }
     if (json['format'] != format) {
-      throw const SyncCryptoException('This is not an Arabinda sync vault.');
+      throw const SyncCryptoException('This is not a Dhan Diary sync vault.');
     }
     final v = json['version'];
     if (v is! int || v < 1) {

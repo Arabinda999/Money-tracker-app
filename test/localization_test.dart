@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/core/i18n/app_strings.dart';
-import 'package:arabinda_money/data/prefs/settings_store.dart';
-import 'package:arabinda_money/features/settings/language_controller.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
+import 'package:dhan_diary/core/i18n/app_strings.dart';
+import 'package:dhan_diary/data/prefs/settings_store.dart';
+import 'package:dhan_diary/features/settings/language_controller.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 Future<ProviderContainer> _containerWithLanguage(String code) async {
   SharedPreferences.setMockInitialValues({'language_code': code});

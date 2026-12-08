@@ -3,13 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/data/prefs/settings_store.dart';
-import 'package:arabinda_money/features/security/app_lock_overlay.dart';
-import 'package:arabinda_money/features/security/lock_screen.dart';
-import 'package:arabinda_money/features/security/pin_widgets.dart';
-import 'package:arabinda_money/features/security/security_controller.dart';
-import 'package:arabinda_money/features/security/security_store.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
+import 'package:dhan_diary/data/prefs/settings_store.dart';
+import 'package:dhan_diary/features/security/app_lock_overlay.dart';
+import 'package:dhan_diary/features/security/lock_screen.dart';
+import 'package:dhan_diary/features/security/pin_widgets.dart';
+import 'package:dhan_diary/features/security/security_controller.dart';
+import 'package:dhan_diary/features/security/security_store.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 class _FakeSecrets implements SecretStore {
   final Map<String, String> values = {};

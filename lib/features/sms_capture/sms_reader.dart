@@ -37,7 +37,7 @@ class SmsReadException implements Exception {
 ///
 /// Methods are virtual so tests can supply a fake without a platform channel.
 class SmsReader {
-  static const channel = MethodChannel('in.arabinda.money/sms');
+  static const channel = MethodChannel('com.dhandiary.app/sms');
 
   const SmsReader();
 

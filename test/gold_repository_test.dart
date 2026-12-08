@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart' show AppDatabase;
-import 'package:arabinda_money/data/repositories/gold_repository.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/gold_holding.dart';
+import 'package:dhan_diary/data/db/app_database.dart' show AppDatabase;
+import 'package:dhan_diary/data/repositories/gold_repository.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/gold_holding.dart';
 
 import 'db_helper.dart';
 

@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/db/db.dart';
-import 'package:arabinda_money/data/repositories/recurring_detection_service.dart';
-import 'package:arabinda_money/data/repositories/transaction_repository.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/subscription_audit/subscription_audit_screen.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
-import 'package:arabinda_money/features/recurring_detection/recurring_detection_providers.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/data/repositories/recurring_detection_service.dart';
+import 'package:dhan_diary/data/repositories/transaction_repository.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/subscription_audit/subscription_audit_screen.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/recurring_detection/recurring_detection_providers.dart';
 
 import 'db_helper.dart';
 

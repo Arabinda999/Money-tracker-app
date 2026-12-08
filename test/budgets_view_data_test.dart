@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/domain/models/budget_status.dart';
-import 'package:arabinda_money/features/budgets/budgets_providers.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/domain/models/budget_status.dart';
+import 'package:dhan_diary/features/budgets/budgets_providers.dart';
 
 /// Sprint 3 Item 4: headline math must match the rows (effective limits) and
 /// must not count spend that no envelope covers.

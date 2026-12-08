@@ -3,17 +3,17 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/core/formatting/money.dart';
-import 'package:arabinda_money/core/theme/app_theme.dart';
-import 'package:arabinda_money/core/widgets/amount_text.dart';
-import 'package:arabinda_money/core/widgets/common.dart';
-import 'package:arabinda_money/core/widgets/snack.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/gold_holding.dart';
-import 'package:arabinda_money/features/gold/gold_editor_sheet.dart';
-import 'package:arabinda_money/features/gold/gold_providers.dart';
-import 'package:arabinda_money/features/gold/gold_rate_service.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/formatting/money.dart';
+import 'package:dhan_diary/core/theme/app_theme.dart';
+import 'package:dhan_diary/core/widgets/amount_text.dart';
+import 'package:dhan_diary/core/widgets/common.dart';
+import 'package:dhan_diary/core/widgets/snack.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/gold_holding.dart';
+import 'package:dhan_diary/features/gold/gold_editor_sheet.dart';
+import 'package:dhan_diary/features/gold/gold_providers.dart';
+import 'package:dhan_diary/features/gold/gold_rate_service.dart';
 
 /// Main Gold Tracker screen
 class GoldScreen extends ConsumerWidget {

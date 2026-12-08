@@ -62,7 +62,7 @@ Future<void> main() async {
             prefsProvider.overrideWithValue(sp),
             reminderSchedulerProvider.overrideWithValue(scheduler),
           ],
-          child: const ArabindaMoneyApp(),
+          child: const DhanDiaryApp(),
         ),
       );
     },

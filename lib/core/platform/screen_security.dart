@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 /// Native FLAG_SECURE bridge. Prevents screenshots and hides app content from
 /// the Android recents thumbnail when enabled.
 class ScreenSecurityService {
-  static const _channel = MethodChannel('in.arabinda.money/screen_security');
+  static const _channel = MethodChannel('com.dhandiary.app/screen_security');
 
   Future<void> setSecure(bool enabled) async {
     try {

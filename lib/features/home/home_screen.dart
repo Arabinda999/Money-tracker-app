@@ -122,7 +122,7 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final t = ref.watch(themeControllerProvider);
-    final name = profile?.name ?? 'Arabinda';
+    final name = profile?.name ?? '';
     final greeting = timeGreeting(now.hour);
     final displayName = name.trim().isEmpty ? 'there' : name.trim();
 

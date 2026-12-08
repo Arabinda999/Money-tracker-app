@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import 'package:arabinda_money/features/import/pdf_text_extractor.dart';
+import 'package:dhan_diary/features/import/pdf_text_extractor.dart';
 
 void _ensureBinding() {
   TestWidgetsFlutterBinding.ensureInitialized();

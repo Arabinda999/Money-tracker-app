@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/theme/app_theme.dart';
+import 'package:dhan_diary/core/theme/app_theme.dart';
 
 /// WCAG 2.1 relative luminance.
 double _luminance(Color color) {

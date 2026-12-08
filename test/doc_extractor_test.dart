@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/doc_import/doc_extractor.dart';
-import 'package:arabinda_money/features/doc_import/doc_models.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:dhan_diary/features/doc_import/doc_extractor.dart';
+import 'package:dhan_diary/features/doc_import/doc_models.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
 
 /// Synthetic documents only. Nothing here comes from a real person.
 void main() {

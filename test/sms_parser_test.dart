@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/sms_capture/sms_parser.dart';
-import 'package:arabinda_money/features/sms_capture/sms_reader.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/sms_capture/sms_parser.dart';
+import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
 
 SmsMessage _msg(
   String body, {

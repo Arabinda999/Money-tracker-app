@@ -322,7 +322,7 @@ class SecurityController extends Notifier<SecurityState> {
     if (!state.enabled || !state.biometricEnabled) return false;
     final ok = await ref
         .read(biometricServiceProvider)
-        .authenticate('Unlock Arabinda Money');
+        .authenticate('Unlock Dhan Diary');
     if (ok) {
       await _clearThrottle();
       state = state.copyWith(

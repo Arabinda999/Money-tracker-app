@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/i18n/app_strings.dart';
-import 'package:arabinda_money/core/theme/app_theme.dart';
-import 'package:arabinda_money/features/shell/app_shell.dart';
+import 'package:dhan_diary/core/i18n/app_strings.dart';
+import 'package:dhan_diary/core/theme/app_theme.dart';
+import 'package:dhan_diary/features/shell/app_shell.dart';
 
 /// Bug 2 regression: six destinations on a narrow phone used to wrap
 /// "Transactions" onto two lines. Labels are now short and compact, so every

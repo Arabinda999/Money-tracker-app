@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/import/csv_mapping_editor.dart';
-import 'package:arabinda_money/features/import/csv_mapping_presets.dart';
+import 'package:dhan_diary/features/import/csv_mapping_editor.dart';
+import 'package:dhan_diary/features/import/csv_mapping_presets.dart';
 
 CsvMappingPreset? lastSaved;
 CsvMappingPreset? lastReturned;

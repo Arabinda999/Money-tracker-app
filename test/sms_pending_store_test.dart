@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/sms_capture/sms_parser.dart';
-import 'package:arabinda_money/features/sms_capture/sms_pending_store.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/sms_capture/sms_parser.dart';
+import 'package:dhan_diary/features/sms_capture/sms_pending_store.dart';
 
 SmsCandidate _candidate(
   String id, {

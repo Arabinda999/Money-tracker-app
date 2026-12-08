@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/constants/tips.dart';
-import 'package:arabinda_money/domain/services/greeting.dart';
+import 'package:dhan_diary/core/constants/tips.dart';
+import 'package:dhan_diary/domain/services/greeting.dart';
 
 void main() {
   group('time-aware greeting', () {

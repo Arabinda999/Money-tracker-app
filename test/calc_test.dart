@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/calc/calc.dart';
+import 'package:dhan_diary/core/calc/calc.dart';
 
 /// Golden tests for the calculation library.
 ///

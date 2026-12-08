@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/db/db.dart';
-import 'package:arabinda_money/features/onboarding/bootstrap_provider.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/features/onboarding/bootstrap_provider.dart';
 
 import 'db_helper.dart';
 

@@ -57,12 +57,12 @@ abstract class WidgetBridge {
   Future<bool> requestPin();
 }
 
-/// Android-only bridge to `in.arabinda.money/widget`.
+/// Android-only bridge to `com.dhandiary.app/widget`.
 ///
 /// Failures are swallowed: a widget must never break the ledger or block a
 /// screen. Non-Android platforms simply no-op.
 class MethodChannelWidgetBridge implements WidgetBridge {
-  static const channel = MethodChannel('in.arabinda.money/widget');
+  static const channel = MethodChannel('com.dhandiary.app/widget');
 
   const MethodChannelWidgetBridge();
 

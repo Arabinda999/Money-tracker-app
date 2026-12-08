@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabinda_money/features/sync/sync_crypto.dart';
+import 'package:dhan_diary/features/sync/sync_crypto.dart';
 
 void main() {
   test('vault creation and unlock with passphrase', () async {

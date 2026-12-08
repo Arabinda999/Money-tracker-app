@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/voice_entry/voice_entry_service.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/voice_entry/voice_entry_service.dart';
 
 void main() {
   final service = VoiceEntryService();

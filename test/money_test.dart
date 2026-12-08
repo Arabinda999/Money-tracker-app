@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/formatting/money.dart';
+import 'package:dhan_diary/core/formatting/money.dart';
 
 void main() {
   group('Indian digit grouping', () {

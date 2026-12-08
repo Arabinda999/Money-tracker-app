@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/budget_status.dart';
+import 'package:dhan_diary/domain/models/budget_status.dart';
 
 /// Phase 4 budget math: rollover, usage fraction and health thresholds.
 void main() {

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/doc_import/attachment_store.dart';
+import 'package:dhan_diary/features/doc_import/attachment_store.dart';
 
 void main() {
   Uint8List key(int fill) => Uint8List.fromList(List.filled(32, fill));

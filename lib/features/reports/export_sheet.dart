@@ -72,7 +72,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(result.path, mimeType: result.mimeType)],
-          subject: 'Arabinda Money — ${result.title}',
+          subject: 'Dhan Diary — ${result.title}',
           text: '${result.title} · ${result.rangeLabel}\n'
               '${result.rowCount} ${result.rowCount == 1 ? 'transaction' : 'transactions'} · amounts in INR (₹)',
         ),

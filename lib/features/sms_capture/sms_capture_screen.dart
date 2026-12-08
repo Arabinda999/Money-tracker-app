@@ -445,7 +445,7 @@ class _PermissionView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Arabinda Money can read bank and UPI SMS to suggest transactions. '
+          'Dhan Diary can read bank and UPI SMS to suggest transactions. '
           'You review every message — nothing is added automatically.',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -485,7 +485,7 @@ class _PermissionView extends StatelessWidget {
             ),
             child: Text(
               '$error\n\nIf you blocked the permission earlier, enable SMS for '
-              'Arabinda Money in Android Settings → Apps → Permissions.',
+              'Dhan Diary in Android Settings → Apps → Permissions.',
               style: const TextStyle(
                 fontSize: 12.5,
                 color: AppColors.danger,

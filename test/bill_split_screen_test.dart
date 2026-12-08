@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/db/db.dart';
-import 'package:arabinda_money/data/repositories/bill_split_repository.dart';
-import 'package:arabinda_money/features/bill_split/bill_split_screen.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/data/repositories/bill_split_repository.dart';
+import 'package:dhan_diary/features/bill_split/bill_split_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 void main() {

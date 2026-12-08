@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/loan_math.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/loan_math.dart';
 
 /// Phase 5 loan maths: bank-style EMI rounding, amortization invariants,
 /// effective flat rate, and the prepayment what-if (both modes + charges).

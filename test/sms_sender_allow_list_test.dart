@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/features/sms_capture/sms_parser.dart';
-import 'package:arabinda_money/features/sms_capture/sms_reader.dart';
-import 'package:arabinda_money/features/sms_capture/sms_sender_allow_list.dart';
-import 'package:arabinda_money/features/sms_capture/sms_pending_store.dart';
-import 'package:arabinda_money/features/sms_capture/sms_processed_store.dart';
-import 'package:arabinda_money/features/sms_capture/sms_scan_service.dart';
+import 'package:dhan_diary/features/sms_capture/sms_parser.dart';
+import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
+import 'package:dhan_diary/features/sms_capture/sms_sender_allow_list.dart';
+import 'package:dhan_diary/features/sms_capture/sms_pending_store.dart';
+import 'package:dhan_diary/features/sms_capture/sms_processed_store.dart';
+import 'package:dhan_diary/features/sms_capture/sms_scan_service.dart';
 
 SmsMessage _msg(
   String body, {

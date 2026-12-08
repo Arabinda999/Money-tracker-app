@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabinda_money/features/sync/recovery_phrase.dart';
+import 'package:dhan_diary/features/sync/recovery_phrase.dart';
 
 void main() {
   test('generates valid 24-word recovery phrase', () {

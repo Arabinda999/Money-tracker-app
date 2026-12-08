@@ -2,10 +2,10 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:arabinda_money/data/db/db.dart';
-import 'package:arabinda_money/data/repositories/gold_repository.dart';
-import 'package:arabinda_money/domain/models/gold_holding.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
+import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/data/repositories/gold_repository.dart';
+import 'package:dhan_diary/domain/models/gold_holding.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 /// Shared Prefs keys for the user-set 24K gold rate.
 const kGoldRateCacheKey = 'gold_rate_cached';

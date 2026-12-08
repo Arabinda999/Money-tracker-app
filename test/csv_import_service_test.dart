@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/import/csv_import_service.dart';
-import 'package:arabinda_money/features/import/csv_mapping_presets.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/import/csv_import_service.dart';
+import 'package:dhan_diary/features/import/csv_mapping_presets.dart';
 
 import 'db_helper.dart';
 

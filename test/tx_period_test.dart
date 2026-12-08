@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/transactions/tx_period.dart';
+import 'package:dhan_diary/features/transactions/tx_period.dart';
 
 /// The filter bar's date maths is the part users notice when it is wrong:
 /// a month that silently drops the 1st, a week that starts on Sunday, or a

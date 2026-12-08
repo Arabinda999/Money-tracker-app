@@ -27,7 +27,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
-        android:label="Arabinda Money"
+        android:label="Dhan Diary"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"
@@ -59,7 +59,7 @@
         <receiver
             android:name=".MoneyWidgetProvider"
             android:exported="true"
-            android:label="Arabinda Money">
+            android:label="Dhan Diary">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -88,7 +88,7 @@
         <!-- Keep the notification icon through release resource shrinking:
              it is referenced from Dart by name, not from a layout. -->
         <meta-data
-            android:name="in.arabinda.notification_icon"
+            android:name="com.dhandiary.app.notification_icon"
             android:resource="@drawable/ic_notification" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/backup/backup_service.dart';
-import 'package:arabinda_money/features/backup/passphrase_strength.dart';
+import 'package:dhan_diary/features/backup/backup_service.dart';
+import 'package:dhan_diary/features/backup/passphrase_strength.dart';
 
 void main() {
   test('shares the minimum length with the backup service', () {

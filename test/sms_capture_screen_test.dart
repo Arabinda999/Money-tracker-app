@@ -3,15 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/db/db.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
-import 'package:arabinda_money/features/sms_capture/sms_capture_providers.dart';
-import 'package:arabinda_money/features/sms_capture/sms_capture_screen.dart';
-import 'package:arabinda_money/features/sms_capture/sms_parser.dart';
-import 'package:arabinda_money/features/sms_capture/sms_pending_store.dart';
-import 'package:arabinda_money/features/sms_capture/sms_reader.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/sms_capture/sms_capture_providers.dart';
+import 'package:dhan_diary/features/sms_capture/sms_capture_screen.dart';
+import 'package:dhan_diary/features/sms_capture/sms_parser.dart';
+import 'package:dhan_diary/features/sms_capture/sms_pending_store.dart';
+import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
 
 import 'db_helper.dart';
 

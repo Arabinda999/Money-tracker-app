@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/sms_capture/sms_sender.dart';
+import 'package:dhan_diary/features/sms_capture/sms_sender.dart';
 
 void main() {
   group('normalize', () {

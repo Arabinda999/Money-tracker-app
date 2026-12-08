@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/doc_import/doc_text.dart';
+import 'package:dhan_diary/features/doc_import/doc_text.dart';
 
 void main() {
   group('normalisation', () {

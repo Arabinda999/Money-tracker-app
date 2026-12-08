@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/features/gst_scanner/gst_invoice_parser.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:dhan_diary/features/gst_scanner/gst_invoice_parser.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
 
 void main() {
   group('GstInvoiceParser', () {

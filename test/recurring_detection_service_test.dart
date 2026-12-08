@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/data/repositories/recurring_detection_service.dart';
-import 'package:arabinda_money/data/repositories/transaction_repository.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/data/repositories/recurring_detection_service.dart';
+import 'package:dhan_diary/data/repositories/transaction_repository.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
 
 import 'db_helper.dart';
 

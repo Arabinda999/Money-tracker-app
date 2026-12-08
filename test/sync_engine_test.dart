@@ -1,10 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
-import 'package:arabinda_money/features/sync/sync_backend.dart';
-import 'package:arabinda_money/features/sync/sync_crypto.dart';
-import 'package:arabinda_money/features/sync/sync_engine.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
+import 'package:dhan_diary/features/sync/sync_backend.dart';
+import 'package:dhan_diary/features/sync/sync_crypto.dart';
+import 'package:dhan_diary/features/sync/sync_engine.dart';
 
 void main() {
   late AppDatabase db;

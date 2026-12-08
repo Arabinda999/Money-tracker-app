@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/domain/models/card_math.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/domain/models/card_math.dart';
 
 /// Phase 6: pure credit-card cycle maths — statement/due dates, cycle
 /// windows, minimum-due computation and utilization bands.

@@ -79,7 +79,7 @@ class ReportExportService {
       bytes = await buildPdfBytes(
         request: request,
         rows: rows,
-        profileName: profile?.name ?? 'Arabinda',
+        profileName: profile?.name ?? '',
         generatedAt: at,
       );
     }
@@ -301,9 +301,9 @@ class _PdfReport {
   Future<Uint8List> build() async {
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: regular, bold: bold),
-      title: 'Arabinda Money — ${_range.title}',
-      author: 'Arabinda Money',
-      creator: 'Arabinda Money (offline)',
+      title: 'Dhan Diary — ${_range.title}',
+      author: 'Dhan Diary',
+      creator: 'Dhan Diary (offline)',
     );
 
     doc.addPage(pw.MultiPage(

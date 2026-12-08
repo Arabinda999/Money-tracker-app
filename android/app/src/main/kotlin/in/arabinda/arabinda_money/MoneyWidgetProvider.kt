@@ -19,7 +19,7 @@ import kotlin.math.abs
  * Glanceable month summary on the Android home screen.
  *
  * Dart pushes a small JSON payload (month spend / income / savings + privacy
- * flag) over the `in.arabinda.money/widget` channel. This provider keeps the
+ * flag) over the `com.dhandiary.app/widget` channel. This provider keeps the
  * last snapshot in its own prefs and renders it in a RemoteViews layout.
  * Tapping the widget opens the app.
  */

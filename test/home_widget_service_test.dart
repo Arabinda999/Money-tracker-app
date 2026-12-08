@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/home_summary.dart';
-import 'package:arabinda_money/features/home_widget/home_widget_providers.dart';
-import 'package:arabinda_money/features/home_widget/home_widget_service.dart';
+import 'package:dhan_diary/domain/models/home_summary.dart';
+import 'package:dhan_diary/features/home_widget/home_widget_providers.dart';
+import 'package:dhan_diary/features/home_widget/home_widget_service.dart';
 
 class _FakeBridge implements WidgetBridge {
   @override

@@ -56,7 +56,7 @@ class BackupHeader {
   static BackupHeader parse(Uint8List file) {
     final newline = file.indexOf(0x0A);
     if (newline <= 0 || newline > 8192) {
-      throw const BackupException('This is not an Arabinda Money backup.');
+      throw const BackupException('This is not a Dhan Diary backup.');
     }
     final headerBytes = Uint8List.sublistView(file, 0, newline);
     final Map<String, dynamic> map;
@@ -69,7 +69,7 @@ class BackupHeader {
     }
 
     if (map['format'] != 'arabinda-money-backup') {
-      throw const BackupException('This is not an Arabinda Money backup.');
+      throw const BackupException('This is not a Dhan Diary backup.');
     }
     final version = map['version'];
     if (version is! int || version < 1) {

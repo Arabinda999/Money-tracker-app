@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arabinda_money/features/gold/gold_providers.dart';
-import 'package:arabinda_money/features/gold/gold_rate_service.dart';
-import 'package:arabinda_money/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/gold/gold_providers.dart';
+import 'package:dhan_diary/features/gold/gold_rate_service.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 Future<ProviderContainer> _container(SharedPreferences prefs) async {
   final container = ProviderContainer(

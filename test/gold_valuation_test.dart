@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/gold_holding.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/gold_holding.dart';
 
 GoldHolding _holding({
   GoldPurity purity = GoldPurity.k24,

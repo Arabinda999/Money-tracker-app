@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/data/repositories/repositories.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
+import 'package:dhan_diary/data/repositories/repositories.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
 
 import 'db_helper.dart';
 

@@ -4,7 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
 
-import 'package:arabinda_money/data/db/app_database.dart';
+import 'package:dhan_diary/data/db/app_database.dart';
 
 void main() {
   test('in-memory database works with SQLCipher setup', () {

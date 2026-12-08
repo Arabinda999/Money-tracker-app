@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/reminder_math.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/reminder_math.dart';
 
 DateTime dt(int y, int m, int d, [int h = 0, int min = 0]) =>
     DateTime(y, m, d, h, min);

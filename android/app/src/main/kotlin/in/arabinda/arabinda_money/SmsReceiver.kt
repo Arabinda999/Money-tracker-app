@@ -21,7 +21,7 @@ import org.json.JSONObject
 class SmsReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val PREFS_NAME = "in.arabinda.money.sms_queue"
+        private const val PREFS_NAME = "com.dhandiary.app.sms_queue"
         private const val KEY_MESSAGES = "pending_messages_json"
         private const val MAX_MESSAGES = 200
         private const val TAG = "ArabindaSmsReceiver"

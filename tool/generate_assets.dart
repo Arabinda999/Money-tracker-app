@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'dart:math';
 import 'package:image/image.dart' as img;
 
@@ -38,13 +38,13 @@ img.Image generateIcon(int size) {
     }
   }
   
-  // Draw â‚¹ symbol (using a simple geometric representation)
+  // Draw ₹ symbol (using a simple geometric representation)
   final centerX = size ~/ 2;
   final centerY = size ~/ 2;
   final symbolSize = size ~/ 2;
   
-  // Draw the â‚¹ symbol as a path
-  // â‚¹ = R with two horizontal lines through it
+  // Draw the ₹ symbol as a path
+  // ₹ = R with two horizontal lines through it
   final strokeWidth = (size / 25).ceil();
   final white = img.ColorRgb8(255, 255, 255);
   
@@ -90,7 +90,7 @@ img.Image generateSplash(int width, int height) {
     }
   }
   
-  // Draw â‚¹ symbol in center
+  // Draw ₹ symbol in center
   final centerX = width ~/ 2;
   final centerY = height ~/ 2 - 100;
   final symbolSize = 200;

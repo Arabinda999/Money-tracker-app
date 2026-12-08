@@ -12,8 +12,8 @@ import 'features/settings/language_controller.dart';
 import 'features/settings/theme_controller.dart';
 import 'features/shell/app_shell.dart';
 
-class ArabindaMoneyApp extends ConsumerWidget {
-  const ArabindaMoneyApp({super.key});
+class DhanDiaryApp extends ConsumerWidget {
+  const DhanDiaryApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

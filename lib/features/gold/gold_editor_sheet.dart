@@ -3,14 +3,14 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:arabinda_money/core/formatting/app_date.dart';
-import 'package:arabinda_money/core/theme/app_theme.dart';
-import 'package:arabinda_money/core/widgets/amount_text.dart';
-import 'package:arabinda_money/core/widgets/snack.dart';
-import 'package:arabinda_money/data/providers.dart';
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/models/gold_holding.dart';
-import 'package:arabinda_money/features/gold/gold_providers.dart';
+import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/theme/app_theme.dart';
+import 'package:dhan_diary/core/widgets/amount_text.dart';
+import 'package:dhan_diary/core/widgets/snack.dart';
+import 'package:dhan_diary/data/providers.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/gold_holding.dart';
+import 'package:dhan_diary/features/gold/gold_providers.dart';
 
 /// Bottom sheet for adding/editing gold holdings
 class GoldEditorSheet extends ConsumerStatefulWidget {

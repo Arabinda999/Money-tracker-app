@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arabinda_money/domain/models/enums.dart';
-import 'package:arabinda_money/domain/services/natural_query.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/services/natural_query.dart';
 
 void main() {
   // Sunday 15 March 2026 — a stable anchor for all relative dates.

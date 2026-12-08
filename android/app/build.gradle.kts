@@ -27,7 +27,7 @@ val hasReleaseSigning = listOf(
 ).all { !it.isNullOrBlank() }
 
 android {
-    namespace = "in.arabinda.arabinda_money"
+    namespace = "com.dhandiary.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -40,7 +40,7 @@ android {
 
     defaultConfig {
         // Unique Application ID for Play Store / distribution
-        applicationId = "in.arabinda.moneytracker"
+        applicationId = "com.dhandiary.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -13,9 +13,9 @@ import io.flutter.plugin.common.MethodChannel
 
 /// FlutterFragmentActivity is required by local_auth's BiometricPrompt.
 class MainActivity : FlutterFragmentActivity() {
-    private val screenSecurityChannel = "in.arabinda.money/screen_security"
-    private val smsChannel = "in.arabinda.money/sms"
-    private val widgetChannel = "in.arabinda.money/widget"
+    private val screenSecurityChannel = "com.dhandiary.app/screen_security"
+    private val smsChannel = "com.dhandiary.app/sms"
+    private val widgetChannel = "com.dhandiary.app/widget"
     private val smsPermissionRequestCode = 4310
     private val receiveSmsPermissionRequestCode = 4311
 
@@ -232,7 +232,7 @@ class MainActivity : FlutterFragmentActivity() {
     /// Only the known fields are copied so a malformed or foreign entry can
     /// never leak a `JSONObject.NULL` (or an unexpected type) into the channel.
     private fun readPendingMessages(result: MethodChannel.Result) {
-        val prefs = getSharedPreferences("in.arabinda.money.sms_queue", MODE_PRIVATE)
+        val prefs = getSharedPreferences("com.dhandiary.app.sms_queue", MODE_PRIVATE)
         val json = prefs.getString("pending_messages_json", "[]") ?: "[]"
         try {
             val array = org.json.JSONArray(json)
@@ -259,7 +259,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     /// Clears the native SMS queue.
     private fun clearPendingMessages(result: MethodChannel.Result) {
-        val prefs = getSharedPreferences("in.arabinda.money.sms_queue", MODE_PRIVATE)
+        val prefs = getSharedPreferences("com.dhandiary.app.sms_queue", MODE_PRIVATE)
         prefs.edit().remove("pending_messages_json").apply()
         result.success(true)
     }
