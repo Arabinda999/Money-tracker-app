@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Dhan Diary</title>
+  <meta name="description" content="Dhan Diary privacy policy: what is stored on your phone, what optionally leaves it, and how to delete it." />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Crect width='1000' height='1000' rx='220' fill='%234f46e5'/%3E%3Cg fill='white'%3E%3Crect x='180' y='800' width='650' height='44' rx='22'/%3E%3Crect x='232' y='606' width='112' height='174' rx='28'/%3E%3Crect x='432' y='512' width='112' height='268' rx='28'/%3E%3Crect x='632' y='470' width='112' height='310' rx='28'/%3E%3Cpath d='M586 486 L688 292 L790 486 Z'/%3E%3C/g%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="nav">
+      <a class="brand" href="index.html" aria-label="Dhan Diary home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 1000 1000" fill="none"><g fill="#fff"><rect x="180" y="800" width="650" height="44" rx="22" opacity=".7"/><rect x="232" y="606" width="112" height="174" rx="28"/><rect x="432" y="512" width="112" height="268" rx="28"/><rect x="632" y="470" width="112" height="310" rx="28"/><path d="M586 486 L688 292 L790 486 Z"/></g></svg>
+        </span>
+        Dhan Diary
+      </a>
+      <nav class="links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="privacy-policy.html" aria-current="page">Privacy</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">☾</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="policy">
+      <h1>Privacy Policy for Dhan Diary</h1>
+      <p>
+        Dhan Diary is a personal finance app for Android. This policy explains,
+        in plain language, what information the app handles, where it is stored,
+        when it can leave your phone, and how you can delete it.
+      </p>
+
+      <div class="meta">
+        <span><strong>Effective date:</strong> 8 December 2026</span>
+        <span><strong>Last updated:</strong> 8 December 2026</span>
+        <span><strong>Applies to:</strong> Dhan Diary for Android</span>
+      </div>
+
+      <div class="notice">
+        <strong>Short version:</strong> Dhan Diary has no developer-operated
+        servers and no ads or analytics. Your records live in an encrypted
+        database on your phone. Optional backups and folder sync are encrypted
+        on the device before they are written. The Google Play build does not
+        request SMS permissions; the direct-download build offers optional,
+        opt-in SMS import that stays on the device.
+      </div>
+
+      <nav class="toc" aria-label="Contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#collect">Information collected</a></li>
+          <li><a href="#financial">Financial transaction information</a></li>
+          <li><a href="#sms">SMS access and processing</a></li>
+          <li><a href="#imports">Manual and shared imports</a></li>
+          <li><a href="#local">Local storage</a></li>
+          <li><a href="#cloud">Sync and backup</a></li>
+          <li><a href="#sdk">Third-party SDKs</a></li>
+          <li><a href="#ads">Advertising and analytics</a></li>
+          <li><a href="#sharing">Sharing and disclosure</a></li>
+          <li><a href="#retention">Data retention</a></li>
+          <li><a href="#deletion">Data deletion</a></li>
+          <li><a href="#security">Security practices</a></li>
+          <li><a href="#children">Children's privacy</a></li>
+          <li><a href="#consent">Consent and permissions</a></li>
+          <li><a href="#rights">Your rights</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="collect">1. Information collected</h2>
+      <p>
+        Dhan Diary is designed to collect as little as possible. The app does not
+        require you to create an account, and it does not ask for your email,
+        phone number, contacts or precise location.
+      </p>
+      <p>Information you enter or import into the app may include:</p>
+      <ul>
+        <li>Transactions you add manually (amount, date, category, account, note).</li>
+        <li>Accounts, budgets, loans, cards, assets, goals and reminders.</li>
+        <li>A display name and optional profile photo that you choose to add.</li>
+        <li>Documents you import (for example a loan letter or a gold bill) and the text extracted from them.</li>
+        <li>Settings such as theme, language, app lock and sync preferences.</li>
+      </ul>
+      <p>
+        The developer does not receive any of this information. It is stored in
+        the app's private storage on your device.
+      </p>
+
+      <h2 id="financial">2. Financial transaction information</h2>
+      <p>
+        Amounts are stored as integer paise. Transactions, loan payments,
+        prepayments, asset transactions and goal contributions are stored as
+        ledger events; balances and net worth are calculated on the device.
+      </p>
+      <p>
+        Dhan Diary is a personal record-keeping tool. It does not connect to your
+        bank, does not initiate payments, and does not offer loans, credit or
+        investment advice.
+      </p>
+
+      <h2 id="sms">3. SMS access and processing</h2>
+      <p>
+        SMS handling differs by build. This distinction is deliberate and is
+        reflected in each build's permissions and store listing.
+      </p>
+      <table>
+        <caption class="sr-only" style="position:absolute;left:-9999px">SMS behaviour by build</caption>
+        <thead>
+          <tr><th scope="col">Build</th><th scope="col">SMS permissions</th><th scope="col">How transactions are imported</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Google Play build</strong></td>
+            <td>None. The app does not declare <code>READ_SMS</code>, <code>RECEIVE_SMS</code>, <code>RECEIVE_MMS</code> or <code>SEND_SMS</code>.</td>
+            <td>You paste a message, or share one to Dhan Diary from your messaging app.</td>
+          </tr>
+          <tr>
+            <td><strong>Direct / sideload build</strong></td>
+            <td><code>READ_SMS</code> and <code>RECEIVE_SMS</code>, requested at runtime only.</td>
+            <td>Optional inbox scan and background capture, or paste/share.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        In the sideload build, SMS access is opt-in. The app explains why it wants
+        access before asking, and you can decline and still use every other
+        feature. Messages are read locally, parsed by an on-device parser, and
+        turned into draft transactions. A draft is never saved automatically.
+        Raw message bodies are kept in a local queue only so you can review them;
+        they are never sent to the developer or any third party. You can
+        dismiss drafts, revoke the permission in Android Settings, and turn SMS
+        import off in the app.
+      </p>
+      <p>
+        The app ignores one-time passwords (OTPs), failed or reversed payments,
+        and promotional messages. It does not use Android accessibility services
+        to extract messages.
+      </p>
+
+      <h2 id="imports">4. Manual and shared transaction imports</h2>
+      <p>
+        You can add transactions manually, paste a bank or UPI message, share text
+        to the app from another app, or import a supported file (for example CSV).
+        With each method you choose the exact content that is imported. Imported
+        text is parsed on the device and shown on a review screen before saving.
+        The app does not upload the source text.
+      </p>
+
+      <h2 id="local">5. Local storage</h2>
+      <p>The app stores data in these places on your phone:</p>
+      <ul>
+        <li><strong>Database:</strong> a SQLite database encrypted with SQLCipher, in the app's private storage.</li>
+        <li><strong>Preferences:</strong> settings such as theme, language, SMS preferences and sync settings.</li>
+        <li><strong>Files:</strong> your profile photo and documents you chose to keep, in the app's private documents folder.</li>
+        <li><strong>Keys:</strong> backup/sync key material is protected by the Android Keystore and, when you enable app lock, by your device biometric/PIN.</li>
+        <li><strong>SMS queue (sideload build only):</strong> a small, capped local queue of raw messages awaiting your review.</li>
+      </ul>
+      <p>
+        Android's automatic cloud backup is disabled for the app
+        (<code>allowBackup="false"</code>), so the encrypted database and key
+        material are not copied into a device-wide cloud backup.
+      </p>
+      <p>
+        Imported documents and your profile photo are not currently included in
+        the encrypted backup file or folder sync. Keep your own copy of any
+        document you need to retain.
+      </p>
+
+      <h2 id="cloud">6. Sync and backup (optional)</h2>
+      <p>
+        Dhan Diary does not operate a cloud service and does not receive your data
+        on a developer server. Two optional features can copy data off the device:
+      </p>
+      <ul>
+        <li>
+          <strong>Encrypted backup file:</strong> you export a file protected with
+          a passphrase you choose (AES-256-GCM). Where you save it is up to you.
+        </li>
+        <li>
+          <strong>Folder sync:</strong> you choose a folder on the phone, an SD
+          card, or a folder that another app keeps in sync (for example a Google
+          Drive folder). Dhan Diary writes encrypted blobs to that folder. The
+          developer never sees the folder or its contents.
+        </li>
+      </ul>
+      <p>
+        Encryption happens on the device. The backup/sync passphrase is not sent
+        anywhere and is not recoverable by the developer. If you forget the
+        passphrase and have not saved the recovery key, the encrypted copy cannot
+        be opened. If you choose a third-party cloud folder, that provider's own
+        terms and privacy policy also apply to the storage you selected.
+      </p>
+
+      <h2 id="sdk">7. Third-party SDKs and on-device services</h2>
+      <p>
+        Dhan Diary does not include advertising, analytics, crash-reporting or
+        social-login SDKs. Some device features rely on components supplied by
+        Google or your device manufacturer:
+      </p>
+      <ul>
+        <li>
+          <strong>ML Kit text recognition (OCR):</strong> used for document import.
+          The recognition model runs on the device. Dhan Diary does not upload
+          your document images. Google's ML Kit terms may allow the SDK to collect
+          limited operational/diagnostic information; see Google's ML Kit privacy
+          documentation for details.
+        </li>
+        <li>
+          <strong>Android speech recognition:</strong> used only when you choose
+          voice entry. Depending on your device and language settings, Android may
+          process speech using an on-device model or a Google cloud service. Audio
+          is handled by the platform, not stored by Dhan Diary.
+        </li>
+        <li>
+          <strong>System photo picker / camera:</strong> used only when you choose
+          to add an image. Dhan Diary receives only the item you select.
+        </li>
+        <li>
+          <strong>Notifications:</strong> scheduled locally on your device.
+        </li>
+      </ul>
+      <p>
+        The app has no developer-operated backend, so there is no server-side
+        account, advertising profile or analytics identifier.
+      </p>
+
+      <h2 id="ads">8. Advertising and analytics</h2>
+      <p>
+        Dhan Diary shows no ads and contains no advertising SDK. It contains no
+        third-party analytics or tracking SDK, and it does not use an advertising
+        ID. The developer does not receive usage statistics from the app.
+      </p>
+
+      <h2 id="sharing">9. Data sharing and disclosure</h2>
+      <p>
+        The developer does not sell, rent or share your personal information. Data
+        can leave your device only when you actively choose an export, a backup
+        destination, a share action, or a third-party feature described above.
+        Because backups and sync are encrypted on the device, a storage provider
+        sees only ciphertext.
+      </p>
+      <p>
+        The app may disclose information if required by applicable law, but it
+        holds no server-side copy of your records to disclose.
+      </p>
+
+      <h2 id="retention">10. Data retention</h2>
+      <p>
+        Data stays on your device until you delete it, clear the app's storage, or
+        uninstall the app. Encrypted backups and sync blobs stay in the location
+        you chose until you delete them there (or use the app's delete-cloud-data
+        action, which removes the encrypted sync blobs from the configured sync
+        folder).
+      </p>
+
+      <h2 id="deletion">11. Data deletion</h2>
+      <p>You are in control of deletion:</p>
+      <ul>
+        <li>Delete individual transactions and other records inside the app.</li>
+        <li>Dismiss SMS drafts; turn off SMS import; revoke SMS permission in Android Settings.</li>
+        <li>Use the app's data deletion / delete-cloud-data actions to remove local records and encrypted sync blobs.</li>
+        <li>Clear the app's storage or uninstall the app to remove everything it kept on the device.</li>
+        <li>Delete any encrypted backup file you exported from wherever you saved it.</li>
+      </ul>
+      <p>
+        Deletion is immediate for data on your device. The developer cannot delete
+        data it never received. If you use a third-party cloud folder, delete the
+        blobs there as well.
+      </p>
+
+      <h2 id="security">12. Security practices</h2>
+      <ul>
+        <li>The local database is encrypted with SQLCipher.</li>
+        <li>Backups and sync payloads use AES-256-GCM with a key derived from your passphrase using Argon2id and a random salt.</li>
+        <li>A one-time recovery key can unlock the encrypted copy if you forget the passphrase.</li>
+        <li>Key material is protected by the Android Keystore; optional app lock uses your device biometrics or PIN.</li>
+        <li>Automatic Android cloud backup is disabled so device-bound keys are not restored into a broken state.</li>
+        <li>No secrets (keystores, API keys, service accounts) are shipped in the app or committed to the public repository.</li>
+      </ul>
+      <p>
+        No method of storage is perfectly secure. Protect your device with a screen
+        lock, keep your recovery key somewhere safe, and use a strong, unique
+        passphrase.
+      </p>
+
+      <h2 id="children">13. Children's privacy</h2>
+      <p>
+        Dhan Diary is intended for adults (18+) managing their own finances. It is
+        not directed at children and the developer does not knowingly collect
+        personal information from children. Because the developer receives no
+        personal data, there is no server-side children's data to delete.
+      </p>
+
+      <h2 id="consent">14. Consent and permissions</h2>
+      <p>
+        Permissions are requested only when a feature needs them, and you can
+        decline without losing unrelated functionality:
+      </p>
+      <table>
+        <thead><tr><th scope="col">Permission</th><th scope="col">When it is used</th><th scope="col">Optional?</th></tr></thead>
+        <tbody>
+          <tr><td>Notifications</td><td>Reminders and due-date alerts</td><td>Yes</td></tr>
+          <tr><td>Exact alarms / boot completed</td><td>Deliver reminders on time and re-schedule after reboot</td><td>Yes; the app falls back gracefully</td></tr>
+          <tr><td>Camera / photo picker</td><td>Scan or choose a document to import</td><td>Yes</td></tr>
+          <tr><td>Microphone</td><td>Voice entry</td><td>Yes</td></tr>
+          <tr><td>Biometrics</td><td>App lock</td><td>Yes</td></tr>
+          <tr><td>Internet / network state</td><td>Optional features that need a network; core app is offline</td><td>Core features work offline</td></tr>
+          <tr><td>Bluetooth</td><td>Declared by the speech component for compatible headsets</td><td>Yes</td></tr>
+          <tr><td>SMS (sideload build only)</td><td>Optional inbox import</td><td>Yes; absent from the Play build</td></tr>
+        </tbody>
+      </table>
+      <p>
+        This policy is written to reflect the principles of India's Digital
+        Personal Data Protection Act, 2023: consent, purpose limitation, data
+        minimisation and erasure. This is a statement of practice, not a claim of
+        certification or formal audit.
+      </p>
+
+      <h2 id="rights">15. Your rights</h2>
+      <p>
+        You can access, correct, export and delete your data directly in the app.
+        Because the developer holds no copy of your records, requests to the
+        developer are limited to questions about the app itself. If you are in a
+        jurisdiction with additional rights, contact us and we will explain what
+        we can and cannot do given the on-device design.
+      </p>
+
+      <h2 id="contact">16. Contact</h2>
+      <p>
+        Questions about this policy or the app? Use the
+        <a href="contact.html">contact page</a> or open an issue at
+        <a href="https://github.com/Arabinda999/Money-tracker-app/issues">github.com/Arabinda999/Money-tracker-app/issues</a>.
+      </p>
+      <p>
+        Developer / data controller:
+        <span class="placeholder">[DEVELOPER LEGAL NAME]</span><br />
+        Address: <span class="placeholder">[REGISTERED ADDRESS]</span><br />
+        Email: <span class="placeholder">[SUPPORT EMAIL]</span>
+      </p>
+      <p class="meta" style="border:0;padding:0;margin-top:12px">
+        <span>These placeholders must be completed before publishing to Google Play.</span>
+      </p>
+
+      <h2 id="changes">Changes to this policy</h2>
+      <p>
+        We may update this policy when the app changes. The effective date at the
+        top will change, and material changes will be described in the app's
+        release notes. Continuing to use the app after an update means you accept
+        the revised policy.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site">
+    <div class="foot">
+      <div>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 1000 1000" fill="none"><g fill="#fff"><rect x="180" y="800" width="650" height="44" rx="22" opacity=".7"/><rect x="232" y="606" width="112" height="174" rx="28"/><rect x="432" y="512" width="112" height="268" rx="28"/><rect x="632" y="470" width="112" height="310" rx="28"/><path d="M586 486 L688 292 L790 486 Z"/></g></svg>
+          </span>
+          Dhan Diary
+        </div>
+        <p style="margin:10px 0 0">Last updated: 8 December 2026</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="contact.html">Contact</a>
+        <a href="https://github.com/Arabinda999/Money-tracker-app">Source</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
