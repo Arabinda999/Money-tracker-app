@@ -527,7 +527,7 @@ class SettingsScreen extends ConsumerWidget {
       snack(
         pinned
             ? 'Confirm on your home screen to add the widget'
-            : "Open your launcher's widget picker to add Arabinda Money",
+            : "Open your launcher's widget picker to add Dhan Diary",
       ),
     );
   }

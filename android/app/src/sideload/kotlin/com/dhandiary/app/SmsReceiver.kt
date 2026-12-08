@@ -1,4 +1,4 @@
-package `in`.arabinda.arabinda_money
+package com.dhandiary.app
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -24,7 +24,7 @@ class SmsReceiver : BroadcastReceiver() {
         private const val PREFS_NAME = "com.dhandiary.app.sms_queue"
         private const val KEY_MESSAGES = "pending_messages_json"
         private const val MAX_MESSAGES = 200
-        private const val TAG = "ArabindaSmsReceiver"
+        private const val TAG = "DhanDiarySmsReceiver"
     }
 
     override fun onReceive(context: Context, intent: Intent) {

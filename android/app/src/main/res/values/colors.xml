@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1A1A2E</color>
+    <color name="ic_launcher_background">#312E81</color>
     <!-- Home-screen widget (day mode). -->
     <color name="widget_bg">#FFF6F3FC</color>
     <color name="widget_text">#FF1B1B1F</color>

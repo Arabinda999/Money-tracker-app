@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,18 +13,70 @@ import 'features/security/app_lock_overlay.dart';
 import 'features/settings/language_controller.dart';
 import 'features/settings/theme_controller.dart';
 import 'features/shell/app_shell.dart';
+import 'features/sms_capture/share_intake.dart';
+import 'features/sms_capture/transaction_text_import.dart';
 
-class DhanDiaryApp extends ConsumerWidget {
+class DhanDiaryApp extends ConsumerStatefulWidget {
   const DhanDiaryApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DhanDiaryApp> createState() => _DhanDiaryAppState();
+}
+
+class _DhanDiaryAppState extends ConsumerState<DhanDiaryApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<String>? _shareSub;
+  bool _importOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Share-to-app works in both flavors and needs no SMS permission.
+    ShareIntake.init();
+    _shareSub = ShareIntake.incoming.listen(_handleSharedText);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeInitialShare());
+  }
+
+  @override
+  void dispose() {
+    _shareSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _consumeInitialShare() async {
+    final text = await ShareIntake.consumeInitial();
+    if (text != null) await _handleSharedText(text);
+  }
+
+  Future<void> _handleSharedText(String text) async {
+    if (_importOpen) return;
+    // Only offer the import once the app has a working local database and
+    // onboarding is done. Otherwise the user can paste later from SMS capture.
+    final onboarded = ref.read(bootstrapProvider).asData?.value ?? false;
+    if (!onboarded) return;
+    final context = _navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    _importOpen = true;
+    try {
+      final candidate =
+          await showTransactionTextImport(context, initialText: text);
+      if (candidate != null && context.mounted) {
+        await addCandidateViaQuickEntry(context, candidate);
+      }
+    } finally {
+      _importOpen = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = ref.watch(themeControllerProvider);
     final language = ref.watch(languageControllerProvider);
     final seed =
         accentOptions[t.accentIndex.clamp(0, accentOptions.length - 1)].color;
     return MaterialApp(
-      title: 'Arabinda Money',
+      title: 'Dhan Diary',
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(seed),
       darkTheme: AppTheme.dark(seed, amoled: t.amoled),
@@ -143,21 +197,18 @@ class _BrandSplash extends StatelessWidget {
               height: 84,
               decoration: BoxDecoration(
                 color: scheme.primaryContainer,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(24),
               ),
               alignment: Alignment.center,
-              child: Text(
-                '₹',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onPrimaryContainer,
-                ),
+              child: Icon(
+                Icons.insights_rounded,
+                size: 44,
+                color: scheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              'Arabinda Money',
+              'Dhan Diary',
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),

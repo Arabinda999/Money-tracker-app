@@ -1,6 +1,31 @@
 # Changelog
 
-All notable changes to arabinda_money will be documented in this file.
+All notable changes to Dhan Diary will be documented in this file.
+
+## v1.1.0 (2026-12-08)
+
+Public launch as **Dhan Diary** (`com.dhandiary.app`), with an honest
+Play/sideload split.
+
+- **Branding**: new “Ascending Ledger” mark, adaptive + monochrome launcher
+  icons, Android 12+ splash, white notification icon, 512×512 Play icon,
+  1024×500 feature graphic. Generated deterministically by `tool/gen_branding.dart`.
+- **Two flavors**:
+  - `play` — no SMS permissions at all (`tools:node="remove"`), imports through
+    paste, Android share, CSV and manual entry.
+  - `sideload` — optional `READ_SMS`/`RECEIVE_SMS` inbox capture; separate
+    application ID so it can coexist with the Play install.
+- **Paste / share import**: new review sheet parses one message on-device,
+  ignores OTPs, failed payments and promotions, then hands off to Quick Entry.
+- **Share intent**: `ACTION_SEND` (`text/plain`) to the app, plus a native
+  `share` MethodChannel for initial and warm intents.
+- **Runtime capability check**: the SMS screen switches to paste/share when the
+  build declares no inbox permission.
+- **Target API 36** (compileSdk 36, targetSdk 36, minSdk 24).
+- **Release hardening**: fail-closed signing guard, expanded `.gitignore`,
+  `release/SIGNING.md`, `docs/PLAY_COMPLIANCE.md`, `docs/LAUNCH_CHECKLIST.md`.
+- **Website**: static privacy policy, landing page and contact page in `site/`.
+- **Tests**: paste/share import tests; full suite green.
 
 ## v1.3.0 (2026-12-07)
 

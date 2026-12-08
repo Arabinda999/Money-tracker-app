@@ -174,7 +174,7 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
 }
 
 const _english = <String, String>{
-  'appName': 'Arabinda Money',
+  'appName': 'Dhan Diary',
   'quickAddTooltip': 'Quick add (3 taps, long-press for voice)',
   'navHome': 'Home',
   'navTransactions': 'History',

@@ -677,9 +677,9 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
           title: 'Notifications are off',
           message:
               'Reminders will not alert you. Allow notifications for '
-              'Arabinda Money.'
+              'Dhan Diary.'
               '${_triedNotifications ? ' If no prompt appeared, open Settings → '
-                        'Apps → Arabinda Money → Notifications and allow them.' : ''}',
+                        'Apps → Dhan Diary → Notifications and allow them.' : ''}',
           actionLabel: _busy ? null : 'Enable',
           onAction: _busy ? null : _enableNotifications,
         ),
@@ -694,7 +694,7 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
               'Android may delay reminders by minutes. Allow "Alarms & '
               'reminders" for this app.'
               '${_triedExact ? ' Android 14+ may not show a dialog: open '
-                        'Settings → Apps → Arabinda Money → Alarms & reminders, then '
+                        'Settings → Apps → Dhan Diary → Alarms & reminders, then '
                         'return here.' : ''}',
           actionLabel: _busy ? null : 'Allow',
           onAction: _busy ? null : _enableExact,
@@ -792,7 +792,7 @@ void _showReliabilityGuide(BuildContext context) {
             ),
             const SizedBox(height: 8),
             Text(
-              'Arabinda Money schedules alarms on your phone — no internet or '
+              'Dhan Diary schedules alarms on your phone — no internet or '
               'account involved. Android can still delay them when battery '
               'saving is aggressive.',
               style: TextStyle(
@@ -806,7 +806,7 @@ void _showReliabilityGuide(BuildContext context) {
               icon: Icons.notifications_active_outlined,
               title: 'Allow notifications',
               body:
-                  'Android 13+: Settings → Apps → Arabinda Money → Notifications → Allow.',
+                  'Android 13+: Settings → Apps → Dhan Diary → Notifications → Allow.',
             ),
             const _TipLine(
               icon: Icons.alarm_on_outlined,
@@ -818,7 +818,7 @@ void _showReliabilityGuide(BuildContext context) {
               icon: Icons.battery_saver_outlined,
               title: 'Battery: unrestricted',
               body:
-                  'Settings → Apps → Arabinda Money → Battery → Unrestricted (or Don\'t optimize).',
+                  'Settings → Apps → Dhan Diary → Battery → Unrestricted (or Don\'t optimize).',
             ),
             const SizedBox(height: 8),
             Text(
@@ -835,14 +835,14 @@ void _showReliabilityGuide(BuildContext context) {
               title: 'Xiaomi / Redmi / POCO',
               body:
                   'Security → Autostart → allow. Battery saver → No restrictions. '
-                  'Lock Arabinda Money in the recent-apps screen.',
+                  'Lock Dhan Diary in the recent-apps screen.',
             ),
             const _TipLine(
               icon: Icons.phone_android_outlined,
               title: 'Samsung',
               body:
                   'Battery → Background usage limits → Never sleeping apps → add '
-                  'Arabinda Money.',
+                  'Dhan Diary.',
             ),
             const _TipLine(
               icon: Icons.phone_android_outlined,

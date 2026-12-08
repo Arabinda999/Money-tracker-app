@@ -30,13 +30,41 @@ android/.gradle/
 android/gradle.properties
 android/gradlew
 android/gradlew.bat
+
+# Signing material — never commit these
+android/key.properties
 android/*.keystore
 android/*.jks
-android/key.properties
+android/**/*.keystore
+android/**/*.jks
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pepk
+key.properties
+upload-keystore.jks
+*.pem
+
+# Service accounts, API keys and other secrets
+service-account*.json
+*-service-account.json
+google-services.json
+**/secrets/**
+**/secret/**
+.env
+.env.*
+*.env
+!*.env.example
+*.secret
+config/secrets.dart
 
 # Coverage
 coverage/
 *.lcov
+
+# Release artifacts (attach to GitHub Releases / upload to Play)
+dist/
 
 # Pub cache
 .pub-cache/

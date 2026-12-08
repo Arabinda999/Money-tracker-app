@@ -28,7 +28,9 @@ val hasReleaseSigning = listOf(
 
 android {
     namespace = "com.dhandiary.app"
-    compileSdk = flutter.compileSdkVersion
+    // Google Play requires API 36+ for new apps and updates (Dec 2026).
+    // Pinned explicitly so a Flutter SDK bump can never silently lower it.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -41,12 +43,35 @@ android {
     defaultConfig {
         // Unique Application ID for Play Store / distribution
         applicationId = "com.dhandiary.app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Two distribution channels share one codebase:
+    //  - play     : Play Store build. No SMS permissions at all (paste/share only).
+    //  - sideload : GitHub / direct APK build. Keeps opt-in SMS inbox capture.
+    // The merged manifests are deliberately different (see src/play + src/sideload).
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            applicationId = "com.dhandiary.app"
+            resValue("string", "app_name", "Dhan Diary")
+            manifestPlaceholders["appLabel"] = "Dhan Diary"
+        }
+        create("sideload") {
+            dimension = "distribution"
+            applicationId = "com.dhandiary.app.sideload"
+            resValue("string", "app_name", "Dhan Diary Sideload")
+            manifestPlaceholders["appLabel"] = "Dhan Diary Sideload"
+        }
+    }
+
+    buildFeatures {
+        // Per-flavor app label (Dhan Diary vs Dhan Diary Sideload).
+        resValues = true
     }
 
     signingConfigs {

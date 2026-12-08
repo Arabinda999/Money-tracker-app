@@ -71,7 +71,7 @@ void main() {
         expect(t.save, isNot(equals(AppStrings('en').save)));
         expect(t.welcomeBack, isNot(equals(AppStrings('en').welcomeBack)));
         // appName is intentionally untranslated; it must fall back, not crash.
-        expect(t.appName, 'Arabinda Money');
+        expect(t.appName, 'Dhan Diary');
       }
     });
   });

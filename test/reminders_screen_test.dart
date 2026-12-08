@@ -298,7 +298,7 @@ void main() {
 
       expect(scheduler.exactRequests, 1);
       expect(
-        find.textContaining('Settings → Apps → Arabinda Money'),
+        find.textContaining('Settings → Apps → Dhan Diary'),
         findsOneWidget,
       );
 

@@ -68,9 +68,8 @@ void main() {
     expect(find.text('Add asset'), findsWidgets);
     expect(find.text('Fixed Deposit'), findsWidgets);
 
-    // Ensure Fixed Deposit type is selected (should be default)
-    await tester.tap(find.text('Fixed Deposit'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    // Fixed Deposit is the default type; do not tap the chip, because the type
+    // selector scrolls and a stray tap can dismiss the modal sheet.
 
     // Use widgetWithText to find text fields by their label
     await tester.enterText(

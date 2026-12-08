@@ -19,7 +19,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _page = PageController();
-  final _name = TextEditingController(text: 'Arabinda');
+  final _name = TextEditingController();
   final _income = TextEditingController();
   int _step = 0;
   int _incomeDay = 1;
@@ -222,7 +222,7 @@ class _WhoStep extends StatelessWidget {
         TextField(
           controller: name,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Arabinda'),
+          decoration: const InputDecoration(hintText: 'Your name'),
         ),
         const SizedBox(height: 20),
         Text('Currency', style: Theme.of(context).textTheme.titleSmall),

@@ -1,4 +1,4 @@
-/// Money handling for Arabinda Money.
+/// Money handling for Dhan Diary.
 ///
 /// Every amount in the app is stored as an **integer minor unit** (paise for
 /// INR). Never store money as double. Formatting is done here so the Indian

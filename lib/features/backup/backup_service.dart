@@ -77,7 +77,7 @@ class BackupHeader {
     }
     if (version > kBackupFormatVersion) {
       throw const BackupException(
-        'This backup was made by a newer version of Arabinda Money.',
+        'This backup was made by a newer version of Dhan Diary.',
       );
     }
     if (map['kdf'] != 'PBKDF2-HMAC-SHA256' || map['cipher'] != 'AES-256-GCM') {
@@ -231,7 +231,7 @@ class BackupService {
     final header = BackupHeader.parse(file);
     if (header.schemaVersion > db.schemaVersion) {
       throw const BackupException(
-        'This backup was made by a newer version of Arabinda Money. '
+        'This backup was made by a newer version of Dhan Diary. '
         'Update the app first.',
       );
     }

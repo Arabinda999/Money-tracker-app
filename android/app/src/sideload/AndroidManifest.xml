@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sideload flavor (GitHub / direct APK distribution).
+
+  Only this flavor declares SMS access. Both permissions are requested at
+  runtime, only after the user opens SMS capture and reads the explanation.
+  The receiver stores raw messages in a local queue for the user to review;
+  nothing is ever sent off the device.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+
+    <application>
+        <!-- Background SMS capture (opt-in). The receiver is protected by
+             BROADCAST_SMS and only handles SMS_RECEIVED. -->
+        <receiver
+            android:name=".SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

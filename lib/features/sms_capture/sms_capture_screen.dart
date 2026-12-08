@@ -15,6 +15,7 @@ import 'sms_parser.dart' show SmsCandidate;
 import 'sms_reader.dart';
 import 'sms_sender.dart';
 import 'sms_sender_allow_list.dart';
+import 'transaction_text_import.dart';
 
 /// Review queue for transactions found in bank / UPI SMS.
 ///
@@ -36,6 +37,9 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   bool _requesting = false;
   bool _supported = true;
   bool _hasPermission = false;
+  /// False in the Play Store flavor, which ships without SMS permissions.
+  /// The screen then offers paste/share import instead of a dead prompt.
+  bool _inboxAvailable = true;
   String? _error;
   int _days = 30;
   List<SmsCandidate> _candidates = const [];
@@ -68,6 +72,18 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       });
     }
 
+    // The Play build declares no SMS permissions at all, so inbox scanning is
+    // impossible by policy. Show the paste/share import instead.
+    final inboxAvailable = await reader.hasInboxCapability();
+    if (!mounted) return;
+    if (!inboxAvailable) {
+      setState(() {
+        _inboxAvailable = false;
+        _booting = false;
+      });
+      return;
+    }
+
     final granted = await reader.hasPermission();
     if (!mounted) return;
     setState(() => _hasPermission = granted);
@@ -76,6 +92,11 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       return;
     }
     await _scan();
+  }
+
+  Future<void> _paste() async {
+    final candidate = await showTransactionTextImport(context);
+    if (candidate != null) await _add(candidate);
   }
 
   Future<void> _requestAccess() async {
@@ -201,7 +222,13 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       appBar: AppBar(
         title: const Text('SMS capture'),
         actions: [
-          if (_supported && _hasPermission) ...[
+          if (_supported)
+            IconButton(
+              tooltip: 'Paste a payment message',
+              onPressed: _paste,
+              icon: const Icon(Icons.content_paste_go_rounded),
+            ),
+          if (_supported && _inboxAvailable && _hasPermission) ...[
             PopupMenuButton<int>(
               tooltip: 'Scan window',
               initialValue: _days,
@@ -258,11 +285,29 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
             'SMS capture reads the phone inbox, so it is available on Android phones only.',
       );
     }
+    if (!_inboxAvailable) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: [
+          _PasteOnlyCard(onPaste: _paste),
+          if (_candidates.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            for (final candidate in _candidates)
+              _CandidateCard(
+                candidate: candidate,
+                onAdd: () => _add(candidate),
+                onDismiss: () => _dismiss(candidate),
+              ),
+          ],
+        ],
+      );
+    }
     if (!_hasPermission && _candidates.isEmpty) {
       return _PermissionView(
         requesting: _requesting,
         error: _error,
         onAllow: _requestAccess,
+        onPaste: _paste,
       );
     }
     if (_error != null && _candidates.isEmpty) {
@@ -285,10 +330,20 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
         emoji: '✅',
         title: 'All caught up',
         message: 'No new bank or UPI payment messages in the last $_days days.',
-        action: OutlinedButton.icon(
-          onPressed: _scan,
-          icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Scan again'),
+        action: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _scan,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Scan again'),
+            ),
+            TextButton.icon(
+              onPressed: _paste,
+              icon: const Icon(Icons.content_paste_go_rounded),
+              label: const Text('Paste a message instead'),
+            ),
+          ],
         ),
       );
     }
@@ -308,6 +363,79 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
               onDismiss: () => _dismiss(candidate),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shown in the Play Store flavor: no inbox permission exists, so the user
+/// brings in a message by pasting or sharing it.
+class _PasteOnlyCard extends StatelessWidget {
+  final Future<void> Function() onPaste;
+  const _PasteOnlyCard({required this.onPaste});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.content_paste_go_rounded,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Import a payment message',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Copy a bank or UPI message, then paste it here — or share it '
+              'from Messages or WhatsApp straight to Dhan Diary. The app reads '
+              'only the message you choose, parses it on this phone, and asks '
+              'you to confirm before saving.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: onPaste,
+              icon: const Icon(Icons.content_paste_go_rounded),
+              label: const Text('Paste a message'),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'No SMS permission is requested in this build.',
+              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -411,10 +539,12 @@ class _PermissionView extends StatelessWidget {
   final bool requesting;
   final String? error;
   final Future<void> Function() onAllow;
+  final Future<void> Function() onPaste;
   const _PermissionView({
     required this.requesting,
     required this.error,
     required this.onAllow,
+    required this.onPaste,
   });
 
   @override
@@ -511,6 +641,12 @@ class _PermissionView extends StatelessWidget {
           'You can revoke access at any time in Android settings.',
           textAlign: TextAlign.center,
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5),
+        ),
+        const SizedBox(height: 16),
+        TextButton.icon(
+          onPressed: onPaste,
+          icon: const Icon(Icons.content_paste_go_rounded),
+          label: const Text('Paste a message instead'),
         ),
       ],
     );

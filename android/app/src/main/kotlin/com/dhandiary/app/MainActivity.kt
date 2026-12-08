@@ -1,8 +1,9 @@
-package `in`.arabinda.arabinda_money
+package com.dhandiary.app
 
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Telephony
@@ -16,11 +17,44 @@ class MainActivity : FlutterFragmentActivity() {
     private val screenSecurityChannel = "com.dhandiary.app/screen_security"
     private val smsChannel = "com.dhandiary.app/sms"
     private val widgetChannel = "com.dhandiary.app/widget"
+    private val shareChannelName = "com.dhandiary.app/share"
     private val smsPermissionRequestCode = 4310
     private val receiveSmsPermissionRequestCode = 4311
 
     private var pendingSmsPermissionResult: MethodChannel.Result? = null
     private var pendingReceiveSmsPermissionResult: MethodChannel.Result? = null
+    private var shareChannel: MethodChannel? = null
+
+    /// Text shared into the app while it was not running. Consumed once by
+    /// the Dart side (`getSharedText`), then cleared so it is never replayed.
+    private var pendingSharedText: String? = null
+
+    /// True only when this build actually declares READ_SMS + RECEIVE_SMS.
+    /// The Play flavor declares neither, so the UI hides inbox scanning and
+    /// offers paste / share import instead.
+    private fun hasInboxCapability(): Boolean {
+        return try {
+            val info = packageManager.getPackageInfo(
+                packageName,
+                android.content.pm.PackageManager.GET_PERMISSIONS
+            )
+            val requested = info.requestedPermissions?.toSet() ?: emptySet()
+            requested.contains(Manifest.permission.READ_SMS) &&
+                requested.contains(Manifest.permission.RECEIVE_SMS)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /// ACTION_SEND text/plain only. Returns null for any other intent.
+    private fun sharedTextFrom(intent: Intent?): String? {
+        if (intent == null) return null
+        if (intent.action != Intent.ACTION_SEND) return null
+        val type = intent.type ?: return null
+        if (!type.startsWith("text/")) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+        return if (text.isNullOrEmpty()) null else text
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -47,6 +81,7 @@ class MainActivity : FlutterFragmentActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasPermission" -> result.success(hasSmsPermission())
+                "hasInboxCapability" -> result.success(hasInboxCapability())
                 "requestPermission" -> requestSmsPermission(result)
                 "hasReceivePermission" -> result.success(hasReceiveSmsPermission())
                 "requestReceivePermission" -> requestReceiveSmsPermission(result)
@@ -88,6 +123,31 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Share-to-app: a bank/UPI text shared from another app. No SMS
+        // permission is involved; the user chose exactly what to share.
+        pendingSharedText = sharedTextFrom(intent) ?: pendingSharedText
+        shareChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            shareChannelName
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getSharedText" -> {
+                        result.success(pendingSharedText)
+                        pendingSharedText = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val text = sharedTextFrom(intent) ?: return
+        pendingSharedText = text
+        shareChannel?.invokeMethod("onSharedText", text)
     }
 
     /// Opens the launcher's "pin widget" prompt on Android 8+.

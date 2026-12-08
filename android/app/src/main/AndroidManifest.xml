@@ -7,17 +7,10 @@
     <!-- App lock biometrics (Phase 9). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
-    <!-- Optional UPI / bank SMS capture (Phase 4). Read-only access to the
-         inbox so payment texts can become draft transactions. The app never
-         sends, modifies or uploads messages. Requested at runtime only when
-         the user opens SMS capture. -->
-    <uses-permission android:name="android.permission.READ_SMS" />
-    <!-- Background SMS auto-capture (opt-in). RECEIVE_SMS lets a
-         BroadcastReceiver capture incoming SMS even when the app is not
-         running. The receiver stores raw messages in a local queue; the
-         user still reviews every draft before anything is saved.
-         This is a restricted permission on Play Store (Google approval needed). -->
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- SMS permissions are NOT declared here. They live only in the
+         `sideload` source set (src/sideload/AndroidManifest.xml). The Play
+         build is therefore free of restricted SMS permissions; users import
+         transactions by pasting or sharing a message instead. -->
     <!-- Voice entry v2: speech recognition requires microphone and internet
          (Android may use cloud fallback). Offline works when language pack is installed. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -27,7 +20,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
-        android:label="Dhan Diary"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"
@@ -53,13 +46,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Share a bank/UPI text from Messages, WhatsApp or email into
+                 the app. Works in both flavors and needs no SMS permission. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
         </activity>
         <!-- Glanceable month summary (home-screen widget). Dart pushes a
              JSON snapshot; the provider renders the last known values. -->
         <receiver
             android:name=".MoneyWidgetProvider"
             android:exported="true"
-            android:label="Dhan Diary">
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -95,16 +95,8 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Background SMS capture receiver (opt-in). Exported so the system
-             can deliver SMS_RECEIVED broadcasts. Permission protects it. -->
-        <receiver
-            android:name=".SmsReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter android:priority="999">
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
+        <!-- The background SMS receiver is declared only in the sideload
+             source set, next to the permissions it needs. -->
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

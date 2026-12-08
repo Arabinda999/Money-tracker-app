@@ -1,7 +1,7 @@
 /// Timezone-safe date helpers.
 ///
 /// Dates are stored in the DB as ISO keys "yyyy-MM-dd" (device-local, IST for
-/// Arabinda) plus epoch-millisecond timestamps. String keys make day grouping
+/// The app) plus epoch-millisecond timestamps. String keys make day grouping
 /// and range queries trivial and DST-safe.
 library;
 

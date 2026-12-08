@@ -51,7 +51,7 @@ Future<void> _pickAndRestore(BuildContext context) async {
   final List<PlatformFile> files;
   try {
     files = await FilePicker.pickFiles(
-      dialogTitle: 'Choose an Arabinda Money backup',
+      dialogTitle: 'Choose an Dhan Diary backup',
     );
   } catch (e) {
     if (context.mounted) {

@@ -319,7 +319,7 @@ class _PdfReport {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              'Made offline with Arabinda Money · amounts in INR (₹)',
+              'Made offline with Dhan Diary · amounts in INR (₹)',
               style: pw.TextStyle(font: regular, fontSize: 7, color: _muted),
             ),
             pw.Text(
@@ -369,7 +369,7 @@ class _PdfReport {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'Arabinda Money',
+                  'Dhan Diary',
                   style: pw.TextStyle(
                       font: bold,
                       fontSize: 15,

@@ -1,4 +1,6 @@
-package `in`.arabinda.arabinda_money
+package com.dhandiary.app
+
+import com.dhandiary.app.R
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

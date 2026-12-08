@@ -55,6 +55,27 @@ class SmsReader {
     }
   }
 
+  /// Whether this *build* declares the SMS inbox permissions at all.
+  ///
+  /// The Play Store flavor deliberately ships without READ_SMS/RECEIVE_SMS,
+  /// so inbox scanning is impossible there. In that case the screen offers
+  /// paste and share import instead of a permission prompt the user could
+  /// never grant. Unknown/fake platforms default to true so widget tests and
+  /// older sideload builds keep scanning.
+  Future<bool> hasInboxCapability() async {
+    if (!isSupported) return false;
+    // Widget tests have no platform channel; treat the build as capable so
+    // the existing inbox tests keep exercising the permission flow.
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return true;
+    try {
+      return await channel.invokeMethod<bool>('hasInboxCapability') ?? true;
+    } on PlatformException {
+      return true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
+
   /// Shows the Android runtime permission dialog. Returns whether access was
   /// granted.
   Future<bool> requestPermission() async {

@@ -1,83 +1,115 @@
-# Arabinda Money 💸
+# Dhan Diary 💸
 
-Personal finance app for Arabinda — **offline-first, private, fast**. Android (Flutter).
+Private, offline-first personal finance for Android (Flutter).
 
 > Adding an expense must take under 5 seconds and 3 taps. Everything else is secondary.
 
-## Status — v1.3.0 (Encrypted Sync & Backup) ✅
+Dhan Diary tracks spending, budgets, loans, cards, assets and goals, and keeps
+your records on your phone. No account, no ads, no analytics, no developer
+server.
 
-Ships an offline-first M3 app with 3-tap quick entry, transactions and undo, monthly and
-envelope budgets, loans and credit-card statements/bills, reminders with Android
-notifications (Mark paid / Snooze / Open), Reports with spending heat-map, PDF/CSV export,
-Gold Tracker, **Wealth Hub** (Overview, Holdings, Net Worth, Goals), and **Encrypted Sync & Backup**.
+## Two builds, honestly separated
 
-**v1.3.0 Features** (Item 3):
-- **Optional End-to-End Encrypted Sync**: Credential-free folder backend (Google Drive, OneDrive, Dropbox, Syncthing, local folder). Works fully offline by default.
-- **AES-256-GCM + Argon2id**: Data encryption key wrapped by user passphrase (min 8 chars) or 24-word recovery phrase. Android Keystore cache for biometric unlock.
-- **Recovery Phrase**: 24-word BIP39-style phrase (192 bits) for disaster recovery — never shown again after setup.
-- **Daily/Weekly/Monthly Snapshots**: Encrypted SQLite VACUUM INTO snapshots with grandfather-father-son retention (7 daily, 4 weekly, 6 monthly; manual never auto-deleted).
-- **Multi-Device Sync**: Device registration, revocation, conflict detection (LWW + manual), passphrase change with automatic re-wrap.
-- **DPDP Act 2023 Compliant**: Opt-in consent, privacy policy, data export (JSON/CSV), double-confirm cloud data/account deletion.
+| Build | Package | SMS access | Distribution |
+| --- | --- | --- | --- |
+| **Play** | `com.dhandiary.app` | **None** | Google Play |
+| **Sideload** | `com.dhandiary.app.sideload` | Optional, opt-in `READ_SMS` + `RECEIVE_SMS` | GitHub Releases / direct APK |
 
-**v1.2.0 Features**:
-- **Wealth Hub**: Extended Assets hub with 4 tabs (Overview, Holdings, Net Worth, Goals), live auto-calculated net worth, asset management (FD, RD, Mutual Funds, Stocks, Real Estate, EPF, PPF, Gold, Cash, Bank), goal tracking with inflation adjustment, SIP/monthly gap calculations, and "How is this calculated?" info sheets.
-- **Profile Page**: Rich money profile with salary-day month window, risk appetite, emergency fund targets, avatar photo picker with circular cropping, streaks, badges, and English/Hindi/Odia localization.
-- **Tested Calc Library**: Integer-paise financial calculation engine (`lib/core/calc/`) covering FD, RD, PPF, SIP/lumpsum, EMI/PMT, NPER, RATE, CAGR, XIRR, IRR, GST, and Inflation with zero external math dependencies.
+The Play build imports payment messages by **paste**, **Android share**,
+**CSV**, or **manual entry**. The sideload build adds an optional on-device SMS
+inbox scan. Both parse on the phone and ask for confirmation before saving.
+See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 
-**v1.1.0 Features** (Item 1 + 2):
-- **Transactions Filter Bar**: 3-row layout (Period | Account | Category | Type | Search), sticky search, 40dp pill chips, zero clipping at 360dp.
-- **On-Device OCR Import**: ML Kit text recognition (camera/gallery) + PDF text extraction, pure-Dart parser for loan sanction letters and asset purchase receipts, schema v14.
+## Features
 
-Analyzer clean, **770+ tests green** (4 migration, 4 sync crypto, 4 sync engine, 4 sync snapshot, 4 recovery phrase).
-
-Roadmap, schema, build guide, sync architecture, and the reminder test checklist live in [`docs/`](docs/).
+- **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
+- **Loans & EMIs**: amortisation, prepayments, reminders, EMI cross-check.
+- **Credit cards**: statements, bills, payment tracking.
+- **Reminders** with Android notifications (Mark paid / Snooze / Open).
+- **Reports**: spending heat-map, PDF/CSV export.
+- **Gold tracker** and **Wealth Hub** (overview, holdings, net worth, goals).
+- **Document import**: on-device ML Kit OCR for loan letters and receipts.
+- **Payment-message import**: paste, share, or (sideload) inbox scan.
+- **Encrypted sync & backup**: credential-free folder backend, AES-256-GCM,
+  Argon2id, 24-word recovery phrase, encrypted snapshots.
+- **Privacy**: SQLCipher database, `allowBackup="false"`, optional biometric
+  app lock.
 
 ## Quick start
+
 ```powershell
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter run                     # on an emulator or USB-connected phone
+flutter run --flavor sideload        # or: flutter run --flavor play
 ```
+
+> A flavor must be specified. `flutter run` without `--flavor` is not supported
+> by this project.
+
+## Build & release
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+
+flutter analyze
+flutter test
+
+# Google Play
+flutter build appbundle --release --flavor play
+flutter build apk       --release --flavor play
+
+# Direct download
+flutter build apk       --release --flavor sideload
+```
+
+Release signing is mandatory: if `android/key.properties` (or the `RELEASE_*`
+environment variables) are missing, release builds fail on purpose rather than
+shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
+
+## Privacy
+
+- Policy: [`site/privacy-policy.html`](site/privacy-policy.html) (static site in
+  `site/`, ready for GitHub Pages).
+- The policy is written from the source: SQLCipher, AES-256-GCM + Argon2id,
+  ML Kit on-device OCR, platform speech recognition, no ads/analytics.
+- Legal placeholders (name, address, support email) must be filled before
+  publishing.
 
 ## Tech
+
 | Layer | Choice |
-|---|---|
-| UI | Flutter Material 3, Riverpod 3 state management |
-| Data | Drift (SQLite), int-paise money, ISO dateKeys (IST-safe) |
+| --- | --- |
+| UI | Flutter Material 3, Riverpod 3 |
+| Data | Drift (SQLite) + SQLCipher, integer-paise money, IST-safe date keys |
 | Architecture | feature-first clean architecture, repository pattern |
-| Tests | `flutter test` — money math, month windows, summary logic, sync crypto |
+| Tests | `flutter test` — money math, month windows, SMS parsing, sync crypto |
 
 ## Project layout
+
 ```
 lib/
-  core/          formatting (money/dates), theme, shared widgets, constants
+  core/          formatting (money/dates), theme, shared widgets
   data/          drift schema + repositories + prefs
-  domain/        pure models & services (unit-testable)
+  domain/        pure models & services
   features/      onboarding, shell, home, quick_entry, transactions,
                  budgets, loans, reports, settings, import, sms_capture,
                  net_worth, bill_split, tax_saver, recurring_detection,
                  gst_scanner, home_widget, reminders, sync
+site/            static privacy/landing site
+branding/        generated icons, feature graphic, social card
+release/         signing documentation
+docs/            compliance, build, schema and launch docs
 ```
 
-## Sync Architecture
-See [`docs/SYNC_AND_SECURITY.md`](docs/SYNC_AND_SECURITY.md) for:
-- Encryption model (Argon2id → KEK → DEK → AES-256-GCM per blob)
-- Data model (sync_records, sync_outbox, sync_kv, sync_conflicts, sync_devices, sync_snapshots)
-- Sync protocol (push/pull, LWW merge, conflict resolution)
-- Snapshot retention (7/4/6 + manual)
-- Folder backend (credential-free)
-- Multi-device management
-- DPDP Act 2023 compliance
+## Documentation
 
-## Build & Release
-```powershell
-# Bump version in pubspec.yaml (e.g., 1.3.0+8)
-flutter clean
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-flutter analyze
-flutter test
-flutter build apk --split-per-abi --release
-flutter build appbundle --release
-```
-Keystore: `android/app/upload-keystore.jks` (storePassword=android, keyAlias=upload)
+- [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md) — SMS policy, data safety, permissions.
+- [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) — release checklist.
+- [`release/SIGNING.md`](release/SIGNING.md) — keystore and Play App Signing.
+- [`docs/SYNC_AND_SECURITY.md`](docs/SYNC_AND_SECURITY.md) — encryption model and protocol.
+- [`docs/BUILD_AND_INSTALL.md`](docs/BUILD_AND_INSTALL.md) — detailed build notes.
+- [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) — schema reference.
+
+## License
+
+Source is published for transparency. See the repository for license terms.
