@@ -26,6 +26,7 @@ class QuickEntryPrefill {
   final String? note;
   final DateTime? date;
   final DataSource? source;
+  final int? suggestedCategoryId;
 
   const QuickEntryPrefill({
     required this.amountMinor,
@@ -33,6 +34,7 @@ class QuickEntryPrefill {
     this.note,
     this.date,
     this.source,
+    this.suggestedCategoryId,
   });
 }
 
@@ -159,6 +161,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
       _noteController.text = p.note ?? '';
       if (p.date != null) {
         _date = p.date!;
+      }
+      if (p.suggestedCategoryId != null) {
+        _categoryId = p.suggestedCategoryId;
       }
       _currentStep = _amountMinor > 0 ? 1 : 0; // Skip amount step if prefilled
     } else if (widget.editing != null) {

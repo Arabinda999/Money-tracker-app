@@ -7,6 +7,7 @@ import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
 import '../../domain/models/enums.dart';
+import '../quick_entry/quick_entry_providers.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import '../settings/theme_controller.dart';
 import 'sms_capture_providers.dart';
@@ -144,6 +145,19 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   }
 
   Future<void> _add(SmsCandidate candidate) async {
+    // Learn from corrections: reuse the existing merchant-learning store so
+    // the next draft from the same merchant is auto-categorized.
+    int? suggested;
+    if (candidate.merchant != null) {
+      final learned = ref.read(merchantLearningProvider).read();
+      final key = candidate.merchant!.toLowerCase();
+      final counts = learned[key];
+      if (counts != null && counts.isNotEmpty) {
+        suggested = counts.entries
+            .reduce((a, b) => a.value >= b.value ? a : b)
+            .key;
+      }
+    }
     await QuickEntrySheet.show(
       context,
       prefill: QuickEntryPrefill(
@@ -152,6 +166,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
         note: candidate.note,
         date: candidate.receivedAt,
         source: DataSource.sms,
+        suggestedCategoryId: suggested,
       ),
       onSaved: () async {
         await ref.read(smsScanServiceProvider).markHandled(candidate.messageId);
