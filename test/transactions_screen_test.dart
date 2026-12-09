@@ -357,4 +357,36 @@ void main() {
 
     await unmount(tester);
   });
+
+  testWidgets('period summary updates after a transaction is saved',
+      (tester) async {
+    // Regression: the count/totals used to be one-shot futures, so the header
+    // kept saying "0 entries" and "Nothing here yet" after the first save
+    // until the screen was rebuilt from scratch.
+    await pumpScreen(tester);
+    expect(find.text('0 entries'), findsOneWidget);
+    expect(find.text('Nothing here yet'), findsOneWidget);
+
+    final cash = await idOfAccount(db, 'Cash');
+    final food = await idOfCategory(db, 'Food');
+    final now = DateTime.now();
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 45000,
+      accountId: cash,
+      categoryId: food,
+      note: 'saved while mounted',
+      at: now,
+      dateKey: AppDate.dateKey(now),
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('1 entry'), findsOneWidget);
+    expect(find.text('0 entries'), findsNothing);
+    expect(find.text('Nothing here yet'), findsNothing);
+    expect(find.textContaining('saved while mounted'), findsOneWidget);
+
+    await unmount(tester);
+  });
 }

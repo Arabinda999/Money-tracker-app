@@ -144,6 +144,9 @@ final txDateRangeProvider = Provider<TxDateRange>((ref) {
 
 /// True when the database itself is empty (ignores every filter).
 final txDatabaseAuditProvider = FutureProvider<TxAudit>((ref) {
+  // Depend on the live list so the empty/!empty state flips after the first
+  // save. A one-shot future would keep saying "Nothing here yet".
+  ref.watch(txListProvider);
   return ref.watch(transactionRepoProvider).audit();
 });
 
@@ -169,6 +172,9 @@ final txListProvider = StreamProvider<List<TxWithRefs>>((ref) {
 /// Total count of transactions matching the current filters + search (no
 /// pagination) — drives the honest "Showing X of Y" paging summary.
 final txTotalCountProvider = FutureProvider<int>((ref) async {
+  // Recompute whenever the list stream emits; otherwise the count is cached
+  // from first build and never reflects a later save or delete.
+  ref.watch(txListProvider);
   final f = ref.watch(txFiltersProvider);
   final query = ref.watch(txQueryProvider);
   final range = ref.watch(txDateRangeProvider);
@@ -186,6 +192,10 @@ final txTotalCountProvider = FutureProvider<int>((ref) async {
 /// Count + income + expense for the whole active window (not just the loaded
 /// page). This is what the filter summary under the period control shows.
 final txSummaryProvider = FutureProvider<TxTotals>((ref) async {
+  // The period header and its totals must follow mutations. Watching the
+  // paginated stream is the cheapest reliable change signal (it already
+  // listens to transactions, categories and accounts).
+  ref.watch(txListProvider);
   final f = ref.watch(txFiltersProvider);
   final query = ref.watch(txQueryProvider);
   final range = ref.watch(txDateRangeProvider);
