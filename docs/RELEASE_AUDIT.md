@@ -89,7 +89,7 @@ SHA-256: `676234b01d676ffc75c7416aec8391e70dca1c1193e7a7f5763da001e21f02f9`
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Privacy policy live at a public URL | PASS | `https://arabinda999.github.io/Money-tracker-app/privacy-policy.html` returned HTTP 200 (19 KB); GitHub Pages status `built`. |
-| Policy placeholders replaced | BLOCKED | `[DEVELOPER LEGAL NAME]`, `[REGISTERED ADDRESS]`, `[SUPPORT EMAIL]` still need real legal values. |
+| Policy placeholders replaced | PASS | Filled with real values (Arabinda Garnayak, Angul Odisha India, arabinda.aiworld@gmail.com) and deployed to GitHub Pages. |
 | Policy matches shipped behaviour and dependencies | PASS | Corrected this pass: database is now described as **not encrypted at rest** (the old SQLCipher claims were false); backup KDF corrected to PBKDF2-HMAC-SHA256; sync KDF is Argon2id; ML Kit and platform speech disclosed. |
 | Data safety form matches the code | BLOCKED | The form has not been submitted in Play Console. `docs/PLAY_COMPLIANCE.md` is the source of truth to copy from. |
 | No ads/analytics/tracking SDKs | PASS | No matches in `pubspec.yaml`; no such SDK in the merged manifest. |
@@ -160,9 +160,9 @@ security limitation, not a Play-policy violation.
 
 ## Summary
 
-- **PASS:** 51
+- **PASS:** 52
 - **FAIL:** 1 (universal APK size; Play AAB splits are not measured)
-- **BLOCKED:** 14 (legal placeholders, real upload key/Play App Signing, Play Console forms/content)
+- **BLOCKED:** 13 (real upload key/Play App Signing, Play Console forms/content)
 - **NOT TESTED:** 16 (manual core flows, API 24/36, physical device, notifications, backup/sync, performance, themed/notification visuals)
 
 ## Remaining blockers before Play submission
