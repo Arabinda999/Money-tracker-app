@@ -38,17 +38,17 @@
 
       <div class="meta">
         <span><strong>Effective date:</strong> 8 December 2026</span>
-        <span><strong>Last updated:</strong> 8 December 2026</span>
+        <span><strong>Last updated:</strong> 9 December 2026</span>
         <span><strong>Applies to:</strong> Dhan Diary for Android</span>
       </div>
 
       <div class="notice">
         <strong>Short version:</strong> Dhan Diary has no developer-operated
-        servers and no ads or analytics. Your records live in an encrypted
-        database on your phone. Optional backups and folder sync are encrypted
-        on the device before they are written. The Google Play build does not
-        request SMS permissions; the direct-download build offers optional,
-        opt-in SMS import that stays on the device.
+        servers and no ads or analytics. Your records live in a database inside
+        the app's private storage on your phone. Optional backups and folder sync
+        are encrypted on the device before they are written. The Google Play
+        build does not request SMS permissions; the direct-download build offers
+        optional, opt-in SMS import that stays on the device.
       </div>
 
       <nav class="toc" aria-label="Contents">
@@ -155,7 +155,7 @@
       <h2 id="local">5. Local storage</h2>
       <p>The app stores data in these places on your phone:</p>
       <ul>
-        <li><strong>Database:</strong> a SQLite database encrypted with SQLCipher, in the app's private storage.</li>
+        <li><strong>Database:</strong> a SQLite database in the app's private storage. It is <strong>not encrypted at rest</strong>; Android's app sandbox and your device lock protect it. Use the optional encrypted backup export if you need an encrypted copy.</li>
         <li><strong>Preferences:</strong> settings such as theme, language, SMS preferences and sync settings.</li>
         <li><strong>Files:</strong> your profile photo and documents you chose to keep, in the app's private documents folder.</li>
         <li><strong>Keys:</strong> backup/sync key material is protected by the Android Keystore and, when you enable app lock, by your device biometric/PIN.</li>
@@ -163,8 +163,8 @@
       </ul>
       <p>
         Android's automatic cloud backup is disabled for the app
-        (<code>allowBackup="false"</code>), so the encrypted database and key
-        material are not copied into a device-wide cloud backup.
+        (<code>allowBackup="false"</code>), so the database and key material are
+        not copied into a device-wide cloud backup.
       </p>
       <p>
         Imported documents and your profile photo are not currently included in
@@ -276,8 +276,8 @@
 
       <h2 id="security">12. Security practices</h2>
       <ul>
-        <li>The local database is encrypted with SQLCipher.</li>
-        <li>Backups and sync payloads use AES-256-GCM with a key derived from your passphrase using Argon2id and a random salt.</li>
+        <li>The local database is stored in the app's private storage and protected by Android's app sandbox and your device lock. It is <strong>not encrypted at rest</strong>.</li>
+        <li>Exported backup files use AES-256-GCM with a key derived from your passphrase using PBKDF2-HMAC-SHA256 and a random salt. Folder-sync payloads use AES-256-GCM with Argon2id.</li>
         <li>A one-time recovery key can unlock the encrypted copy if you forget the passphrase.</li>
         <li>Key material is protected by the Android Keystore; optional app lock uses your device biometrics or PIN.</li>
         <li>Automatic Android cloud backup is disabled so device-bound keys are not restored into a broken state.</li>
@@ -366,7 +366,7 @@
           </span>
           Dhan Diary
         </div>
-        <p style="margin:10px 0 0">Last updated: 8 December 2026</p>
+        <p style="margin:10px 0 0">Last updated: 9 December 2026</p>
       </div>
       <nav aria-label="Footer">
         <a href="index.html">Home</a>
