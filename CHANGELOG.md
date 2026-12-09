@@ -2,10 +2,11 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
-## v1.1.0 (2026-12-08)
+## v1.4.0 (2026-12-09)
 
 Public launch as **Dhan Diary** (`com.dhandiary.app`), with an honest
-Play/sideload split.
+Play/sideload split. Version numbers continue from the pre-rebrand 1.3.x line
+so tags stay unique; the Play listing itself is a first upload.
 
 - **Branding**: new “Ascending Ledger” mark, adaptive + monochrome launcher
   icons, Android 12+ splash, white notification icon, 512×512 Play icon,
@@ -20,12 +21,20 @@ Play/sideload split.
 - **Share intent**: `ACTION_SEND` (`text/plain`) to the app, plus a native
   `share` MethodChannel for initial and warm intents.
 - **Runtime capability check**: the SMS screen switches to paste/share when the
-  build declares no inbox permission.
+  build declares no inbox permission. The home shortcut and Settings relabel to
+  “Import SMS” and hide scan controls in the Play build.
+- **Privacy accuracy**: removed false SQLCipher claims — the local database is
+  documented as not encrypted at rest. Backup KDF (PBKDF2-HMAC-SHA256) and sync
+  KDF (Argon2id) are now stated separately. Added an in-app privacy-policy link.
+- **16 KB page sizes**: replaced the 4 KB-aligned JitPack `JP2ForAndroid`
+  `libopenjpeg.so` with the maintained Maven Central `jp2-android:1.0.5`
+  build, so all 64-bit native libraries are 16 KB aligned.
 - **Target API 36** (compileSdk 36, targetSdk 36, minSdk 24).
 - **Release hardening**: fail-closed signing guard, expanded `.gitignore`,
   `release/SIGNING.md`, `docs/PLAY_COMPLIANCE.md`, `docs/LAUNCH_CHECKLIST.md`.
 - **Website**: static privacy policy, landing page and contact page in `site/`.
-- **Tests**: paste/share import tests; full suite green.
+- **Tests**: 832 tests passing, including paste/share import and app-version
+  sync.
 
 ## v1.3.0 (2026-12-07)
 

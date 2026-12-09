@@ -31,9 +31,10 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 - **Document import**: on-device ML Kit OCR for loan letters and receipts.
 - **Payment-message import**: paste, share, or (sideload) inbox scan.
 - **Encrypted sync & backup**: credential-free folder backend, AES-256-GCM,
-  Argon2id, 24-word recovery phrase, encrypted snapshots.
-- **Privacy**: SQLCipher database, `allowBackup="false"`, optional biometric
-  app lock.
+  Argon2id for sync, PBKDF2 for backup files, 24-word recovery phrase,
+  encrypted snapshots.
+- **Privacy**: local SQLite database in app-private storage (not encrypted at
+  rest), `allowBackup="false"`, optional biometric app lock.
 
 ## Quick start
 
@@ -71,7 +72,8 @@ shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
 - Live policy: <https://arabinda999.github.io/Money-tracker-app/privacy-policy.html>
 - Source: [`site/privacy-policy.html`](site/privacy-policy.html) (static site in
   `site/`, published from the `gh-pages` branch).
-- The policy is written from the source: SQLCipher, AES-256-GCM + Argon2id,
+- The policy is written from the source: plaintext-at-rest SQLite inside the
+  app sandbox, AES-256-GCM backup files (PBKDF2) and sync payloads (Argon2id),
   ML Kit on-device OCR, platform speech recognition, no ads/analytics.
 - Legal placeholders (name, address, support email) must be filled before
   publishing.
@@ -81,7 +83,7 @@ shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
 | Layer | Choice |
 | --- | --- |
 | UI | Flutter Material 3, Riverpod 3 |
-| Data | Drift (SQLite) + SQLCipher, integer-paise money, IST-safe date keys |
+| Data | Drift (SQLite) in app-private storage, integer-paise money, IST-safe date keys |
 | Architecture | feature-first clean architecture, repository pattern |
 | Tests | `flutter test` — money math, month windows, SMS parsing, sync crypto |
 

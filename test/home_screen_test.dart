@@ -12,8 +12,26 @@ import 'package:dhan_diary/features/budgets/budgets_screen.dart';
 import 'package:dhan_diary/features/home/home_screen.dart';
 import 'package:dhan_diary/features/quick_entry/quick_entry_sheet.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/sms_capture/sms_capture_providers.dart';
+import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
 
 import 'db_helper.dart';
+
+/// Simulates the Play build: the flavor declares no SMS permissions.
+class _NoInboxReader extends SmsReader {
+  const _NoInboxReader();
+
+  @override
+  Future<bool> hasInboxCapability() async => false;
+}
+
+/// Simulates the sideload build on a test host that is not Android.
+class _InboxReader extends SmsReader {
+  const _InboxReader();
+
+  @override
+  Future<bool> hasInboxCapability() async => true;
+}
 
 /// Sprint 3 Item 2: Home "Safe to spend" hero + Tools row.
 void main() {
@@ -57,7 +75,11 @@ void main() {
         rollover: false,
       );
 
-  Future<void> pumpHome(WidgetTester tester, {double textScale = 1.0}) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    double textScale = 1.0,
+    bool inboxCapable = true,
+  }) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1.0;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -71,6 +93,9 @@ void main() {
         overrides: [
           dbProvider.overrideWithValue(db),
           prefsProvider.overrideWithValue(prefs),
+          smsReaderProvider.overrideWithValue(
+            inboxCapable ? const _InboxReader() : const _NoInboxReader(),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.light(const Color(0xFF5B63F3)),
@@ -108,6 +133,17 @@ void main() {
     expect(find.text('Add income'), findsOneWidget);
     expect(find.text('Scan SMS'), findsOneWidget);
     expect(find.text('Budgets'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('Play build labels the SMS tool as import, not scan',
+      (tester) async {
+    await pumpHome(tester, inboxCapable: false);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('Import SMS'), findsOneWidget);
+    expect(find.text('Scan SMS'), findsNothing);
 
     await unmount(tester);
   });

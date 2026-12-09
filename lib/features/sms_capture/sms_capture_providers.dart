@@ -10,6 +10,12 @@ import 'sms_sender_allow_list.dart';
 /// Android inbox bridge. Overridden in tests with a fake reader.
 final smsReaderProvider = Provider<SmsReader>((ref) => const SmsReader());
 
+/// Whether this build declares SMS inbox permissions at all. Used by the home
+/// shortcut to say "Scan SMS" (sideload) or "Import SMS" (Play) honestly.
+final smsInboxCapabilityProvider = FutureProvider<bool>((ref) async {
+  return ref.watch(smsReaderProvider).hasInboxCapability();
+});
+
 /// Device-local set of SMS ids already handled by the user.
 final smsProcessedStoreProvider = Provider<SmsProcessedStore>(
   (ref) => SmsProcessedStore(ref.watch(prefsProvider)),

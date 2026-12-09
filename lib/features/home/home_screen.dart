@@ -24,6 +24,7 @@ import '../dashboard/dashboard_section.dart';
 import '../reminders/reminder_ui.dart';
 import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
+import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
 import 'home_providers.dart';
@@ -631,13 +632,16 @@ class _MiniStat extends StatelessWidget {
 }
 
 /// Quick-action tool buttons row (below the hero).
-class _ToolsRow extends StatelessWidget {
+class _ToolsRow extends ConsumerWidget {
   const _ToolsRow();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
+    // The Play build has no SMS permission, so the same sheet is a paste
+    // importer. Label it honestly instead of offering a scan that cannot run.
+    final importOnly = ref.watch(smsInboxCapabilityProvider).asData?.value == false;
 
     final tools = [
       _ToolItem(
@@ -659,8 +663,10 @@ class _ToolsRow extends StatelessWidget {
         ),
       ),
       _ToolItem(
-        label: 'Scan SMS',
-        icon: Icons.sms_outlined,
+        label: importOnly ? 'Import SMS' : 'Scan SMS',
+        icon: importOnly
+            ? Icons.content_paste_go_rounded
+            : Icons.sms_outlined,
         color: palette.warning,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen()),

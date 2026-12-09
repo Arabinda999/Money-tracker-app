@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_info.dart';
 import '../../core/formatting/money.dart';
+import '../../core/platform/app_links.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/db.dart';
@@ -38,6 +40,9 @@ class SettingsScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider).value;
     final demoActive = ref.watch(demoActiveProvider).value ?? false;
     final smsDraftCount = ref.watch(smsAutoScanProvider).asData?.value ?? 0;
+    // Play has no SMS permission: show an importer, not scan controls.
+    final importOnly =
+        ref.watch(smsInboxCapabilityProvider).asData?.value == false;
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -160,6 +165,19 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const AppLockListTile(),
                 const BlockScreenshotsTile(),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.policy_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: const Text('Privacy policy'),
+                  subtitle: const Text(
+                    'What is stored, what leaves your phone, and how to delete it',
+                  ),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => _openPrivacyPolicy(context),
+                ),
               ],
             ),
           ),
@@ -217,10 +235,17 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.sms_outlined, color: scheme.primary),
-                  title: const Text('SMS capture'),
-                  subtitle: const Text(
-                    'Turn bank & UPI texts into drafts — on-device',
+                  leading: Icon(
+                    importOnly
+                        ? Icons.content_paste_go_rounded
+                        : Icons.sms_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(importOnly ? 'SMS import' : 'SMS capture'),
+                  subtitle: Text(
+                    importOnly
+                        ? 'Paste a bank or UPI text, or share it to Dhan Diary'
+                        : 'Turn bank & UPI texts into drafts — on-device',
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -280,54 +305,56 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SwitchListTile(
-                  secondary: Icon(
-                    Icons.smartphone_outlined,
-                    color: scheme.primary,
-                  ),
-                  title: const Text('Auto-scan on app open'),
-                  subtitle: const Text(
-                    'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.',
-                  ),
-                  value: t.smsAutoScan,
-                  onChanged: (v) => ref
-                      .read(themeControllerProvider.notifier)
-                      .setSmsAutoScan(v),
-                ),
-                SwitchListTile(
-                  secondary: Icon(
-                    Icons.auto_mode_outlined,
-                    color: scheme.primary,
-                  ),
-                  title: const Text('Background SMS capture'),
-                  subtitle: const Text(
-                    'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.',
-                  ),
-                  value: t.smsBackgroundCapture,
-                  onChanged: (v) async {
-                    if (v) {
-                      // Request RECEIVE_SMS permission before enabling.
-                      final reader = ref.read(smsReaderProvider);
-                      final granted = await reader.requestReceivePermission();
-                      if (!granted) {
-                        // Never enable background capture without access.
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'RECEIVE_SMS permission is required for background capture',
-                              ),
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                    }
-                    ref
+                if (!importOnly) ...[
+                  SwitchListTile(
+                    secondary: Icon(
+                      Icons.smartphone_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: const Text('Auto-scan on app open'),
+                    subtitle: const Text(
+                      'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.',
+                    ),
+                    value: t.smsAutoScan,
+                    onChanged: (v) => ref
                         .read(themeControllerProvider.notifier)
-                        .setSmsBackgroundCapture(v);
-                  },
-                ),
+                        .setSmsAutoScan(v),
+                  ),
+                  SwitchListTile(
+                    secondary: Icon(
+                      Icons.auto_mode_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: const Text('Background SMS capture'),
+                    subtitle: const Text(
+                      'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.',
+                    ),
+                    value: t.smsBackgroundCapture,
+                    onChanged: (v) async {
+                      if (v) {
+                        // Request RECEIVE_SMS permission before enabling.
+                        final reader = ref.read(smsReaderProvider);
+                        final granted = await reader.requestReceivePermission();
+                        if (!granted) {
+                          // Never enable background capture without access.
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'RECEIVE_SMS permission is required for background capture',
+                                ),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                      }
+                      ref
+                          .read(themeControllerProvider.notifier)
+                          .setSmsBackgroundCapture(v);
+                    },
+                  ),
+                ],
               ],
             ),
           ),
@@ -436,12 +463,12 @@ class SettingsScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dhan Diary 1.0.0',
+                    '$appDisplayName $appVersion',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Offline-first. Private by design: no ads, no tracking, no data ever leaves this phone. Stored locally in an encrypted-ready database.',
+                    'Offline-first. No ads, no tracking. Records stay in this app\'s private storage unless you choose to export or sync them. Encrypted backups are available.',
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontSize: 12.5,
@@ -507,6 +534,17 @@ class SettingsScreen extends ConsumerWidget {
 
   /// Seeds the widget with the latest month snapshot, then asks the launcher
   /// to pin it. Launchers without pin support get a hint instead of a failure.
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await AppLinks.openExternal(privacyPolicyUrl);
+    if (!opened) {
+      showSnack(
+        messenger,
+        snack('Could not open a browser. Visit $privacyPolicyUrl'),
+      );
+    }
+  }
+
   Future<void> _pinWidget(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final service = ref.read(homeWidgetServiceProvider);

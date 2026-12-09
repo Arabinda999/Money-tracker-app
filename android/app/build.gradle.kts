@@ -130,8 +130,18 @@ gradle.taskGraph.whenReady {
     }
 }
 
+// flutter_pdf_text pulls the old JitPack JP2ForAndroid 1.0.4, whose
+// libopenjpeg.so is only 4 KB aligned. Google Play requires 16 KB native
+// alignment for apps targeting Android 15+. Replace it with the maintained
+// Maven Central build, which is aligned to 16 KB and exposes the same
+// com.gemalto.jp2 classes that PdfBox uses at runtime.
+configurations.configureEach {
+    exclude(group = "com.github.Tgo1014", module = "JP2ForAndroid")
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("io.github.michaldvorak-gemalto:jp2-android:1.0.5")
 }
 
 flutter {

@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Telephony
 import android.view.WindowManager
@@ -17,6 +18,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val screenSecurityChannel = "com.dhandiary.app/screen_security"
     private val smsChannel = "com.dhandiary.app/sms"
     private val widgetChannel = "com.dhandiary.app/widget"
+    private val linksChannel = "com.dhandiary.app/links"
     private val shareChannelName = "com.dhandiary.app/share"
     private val smsPermissionRequestCode = 4310
     private val receiveSmsPermissionRequestCode = 4311
@@ -120,6 +122,31 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "isSupported" -> result.success(true)
                 "requestPin" -> result.success(requestWidgetPin())
+                else -> result.notImplemented()
+            }
+        }
+        // Open the published privacy policy (or any future https link) in the
+        // user's browser. Only http(s) is accepted: no file:// or intent://.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            linksChannel
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "openUrl" -> {
+                    val url = call.arguments as? String
+                    if (url.isNullOrBlank() ||
+                        (!url.startsWith("https://") && !url.startsWith("http://"))
+                    ) {
+                        result.error("bad_url", "Only http(s) URLs are allowed", null)
+                    } else {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("no_handler", e.message, null)
+                        }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

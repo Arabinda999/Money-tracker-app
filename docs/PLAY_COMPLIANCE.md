@@ -28,7 +28,9 @@ How the Play build imports transactions without SMS access:
    confirmed entries.
 
 All parsing is on-device. Nothing is saved until the user confirms in Quick
-Entry.
+Entry. The Play build labels the shortcut “Import SMS” and hides the auto-scan
+and background-capture switches; the sideload build shows “Scan SMS” and the
+opt-in controls. The Settings entry also links to the live privacy policy.
 
 ### Verify the merged manifest
 
@@ -80,6 +82,28 @@ From `aapt2 dump permissions` on the Play APK:
 Justify each in the Play Console permissions declaration; none are SMS or
 call-log permissions.
 
+## 16 KB page-size support (Android 15+ devices)
+
+Google Play requires every native library in an app targeting Android 15+ to be
+aligned for 16 KB memory pages. `flutter_pdf_text` transitively pulled
+`com.github.Tgo1014:JP2ForAndroid:1.0.4` from JitPack, whose `libopenjpeg.so`
+was only 4 KB aligned (`0x1000`). That AAR is excluded in
+`android/app/build.gradle.kts` and replaced with the maintained Maven Central
+build `io.github.michaldvorak-gemalto:jp2-android:1.0.5`, which exposes the
+same `com.gemalto.jp2` classes and ships 16 KB-aligned libraries (`0x4000`).
+
+Verify after any dependency change:
+
+```powershell
+# Every LOAD segment of every lib*.so must be aligned to 0x4000 or larger.
+$re = "$env:LOCALAPPDATA\Android\sdk\ndk\28.2.13676358\toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-readelf.exe"
+Get-ChildItem lib\<abi>\*.so | ForEach-Object {
+  & $re -l $_.FullName | Select-String "^\s+LOAD"
+}
+```
+
+Last checked: all `lib*.so` in both ABIs are `0x4000` or `0x10000` aligned.
+
 ## Store listing requirements
 
 - [x] Privacy policy URL is live and returns HTTP 200:
@@ -97,8 +121,10 @@ call-log permissions.
 ## Privacy policy must reflect
 
 - No developer backend, no ads, no analytics.
-- Encrypted local database (SQLCipher).
-- Encrypted backup/sync (AES-256-GCM + Argon2id).
+- Local SQLite database in the app's private storage (not encrypted at rest);
+  an encrypted `.ambackup` export is available.
+- Encrypted backup (AES-256-GCM + PBKDF2-HMAC-SHA256) and folder sync
+  (AES-256-GCM + Argon2id).
 - SMS behaviour split by build.
 - ML Kit on-device OCR and platform speech recognition.
 - Deletion paths.
