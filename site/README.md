@@ -14,11 +14,10 @@ No build step, no dependencies, no tracking, no external fonts or CDNs.
 
 ## Before publishing
 
-1. Replace the legal placeholders in `privacy-policy.html` §16 and
-   `contact.html`:
-   - `[DEVELOPER LEGAL NAME]`
-   - `[REGISTERED ADDRESS]`
-   - `[SUPPORT EMAIL]`
+1. ✅ Legal placeholders filled in `privacy-policy.html` §16 and `contact.html`:
+   - **Developer legal name**: Arabinda Garnayak
+   - **Registered address**: Angul, Odisha, 759117, India
+   - **Support email**: arabinda.aiworld@gmail.com
 2. Confirm the effective date is correct.
 3. Confirm the policy still matches the shipped code. Re-check it whenever a
    dependency that touches data is added or removed.
