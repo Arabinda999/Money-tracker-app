@@ -17,6 +17,7 @@ import 'repositories/gold_repository.dart';
 import '../domain/services/net_worth_service.dart';
 import '../features/import/bank_layout_presets.dart';
 import '../features/import/csv_mapping_presets.dart';
+import '../features/doc_import/doc_learning.dart';
 /// SharedPreferences as a Provider so synchronous watchers can read it.
 /// Overridden in main.dart with the actual instance; in tests via db_helper.dart.
 final prefsProvider = Provider<SharedPreferences>((ref) {
@@ -74,6 +75,11 @@ final bankLayoutPresetStoreProvider = Provider<BankLayoutPresetStore>((ref) {
 /// CSV mapping preset store for CSV imports.
 final csvMappingPresetStoreProvider = Provider<CsvMappingPresetStore>((ref) {
   return CsvMappingPresetStore(ref.watch(prefsProvider));
+});
+
+/// Document extraction learning store (user corrections on review screen).
+final docLearningStoreProvider = Provider<DocLearningStore>((ref) {
+  return DocLearningStore(ref.watch(prefsProvider));
 });
 
 final profileProvider = StreamProvider<Profile?>(

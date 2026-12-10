@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import 'doc_models.dart';
 import 'doc_text.dart';
 
-/// What the review screen returns. The caller persists it only after the user
-/// taps the confirm button — nothing is auto-created.
+/// Outcome of the document review screen.
 class ReviewOutcome {
   final ExtractionResult result;
   final LoanDraft? loan;
@@ -15,890 +16,935 @@ class ReviewOutcome {
 
   const ReviewOutcome({
     required this.result,
-    required this.keepCopy,
     this.loan,
     this.asset,
+    this.keepCopy = false,
   });
 }
 
-enum _FieldKind {
-  text,
-  money,
-  percent,
-  integer,
-  date,
-  loanType,
-  rateKind,
-  assetType,
-  masked,
+/// Confidence tier for grouping fields in the review screen.
+enum ConfidenceTier {
+  high,    // >= 0.85 - "Looks good"
+  medium,  // 0.60 - 0.85 - "Please verify"
+  low,     // < 0.60 - "Needs your check"
 }
 
-class _FieldSpec {
+extension ConfidenceTierX on ConfidenceTier {
+  Color get color {
+    switch (this) {
+      case ConfidenceTier.high:
+        return AppColors.success;
+      case ConfidenceTier.medium:
+        return Color(0xFF8A5A00);
+      case ConfidenceTier.low:
+        return AppColors.danger;
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case ConfidenceTier.high:
+        return 'Looks good';
+      case ConfidenceTier.medium:
+        return 'Please verify';
+      case ConfidenceTier.low:
+        return 'Needs your check';
+    }
+  }
+}
+
+/// Convenience: map a confidence score to a tier.
+ConfidenceTier tierForConfidence(double confidence) {
+  if (confidence >= 0.85) return ConfidenceTier.high;
+  if (confidence >= 0.60) return ConfidenceTier.medium;
+  return ConfidenceTier.low;
+}
+
+/// A field entry shown on the review screen, with all its candidates.
+class _ReviewField {
   final String key;
   final String label;
-  final _FieldKind kind;
-  final String? initialText;
-  final DateTime? initialDate;
-  final bool required;
+  final ExtractedValue value;
+  final ConfidenceTier tier;
+  final List<FieldCandidate> allCandidates;
+  final bool isRequired;
 
-  const _FieldSpec({
+  const _ReviewField({
     required this.key,
     required this.label,
-    required this.kind,
-    this.initialText,
-    this.initialDate,
-    this.required = false,
+    required this.value,
+    required this.tier,
+    required this.allCandidates,
+    this.isRequired = false,
   });
+
+  String get displayValue => value.display;
+  double get confidence => value.confidence;
+  bool get hasSource => value.hasSource;
+  String get snippetText => value.snippet?.text ?? '';
+  int get snippetPage => value.snippet?.pageNumber ?? 1;
 }
 
-/// Shows the extracted values with their evidence, lets the user correct
-/// anything, and only then returns a confirmed draft.
-class DocumentReviewScreen extends StatefulWidget {
+class DocumentReviewScreen extends ConsumerStatefulWidget {
   final ExtractionResult result;
-  final bool initialKeepCopy;
   final bool keepCopyAllowed;
 
   const DocumentReviewScreen({
     super.key,
     required this.result,
-    this.initialKeepCopy = false,
     this.keepCopyAllowed = true,
   });
 
   static Future<ReviewOutcome?> show(
     BuildContext context, {
     required ExtractionResult result,
-    bool initialKeepCopy = false,
     bool keepCopyAllowed = true,
   }) {
-    return Navigator.of(context).push<ReviewOutcome>(
-      MaterialPageRoute(
-        builder: (_) => DocumentReviewScreen(
-          result: result,
-          initialKeepCopy: initialKeepCopy,
-          keepCopyAllowed: keepCopyAllowed,
-        ),
+    return showModalBottomSheet<ReviewOutcome>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: AppPalette.of(context).success,
+      builder: (_) => DocumentReviewScreen(
+        result: result,
+        keepCopyAllowed: keepCopyAllowed,
       ),
     );
   }
 
   @override
-  State<DocumentReviewScreen> createState() => _DocumentReviewScreenState();
+  ConsumerState<DocumentReviewScreen> createState() => _DocumentReviewScreenState();
 }
 
-class _DocumentReviewScreenState extends State<DocumentReviewScreen> {
-  late final List<_FieldSpec> _specs;
-  final Map<String, TextEditingController> _ctrl = {};
-  final Map<String, DateTime?> _dates = {};
-  final Map<String, String?> _enums = {};
-  late bool _keepCopy;
-  String? _error;
-
-  bool get _isLoan => widget.result.target == DocTarget.loan;
+class _DocumentReviewScreenState extends ConsumerState<DocumentReviewScreen> {
+  late Map<String, ExtractedValue> _fieldValues;
+  late Map<String, List<FieldCandidate>> _fieldCandidates;
+  late Map<String, String> _editedValues; // key -> user edited display
+  bool _keepCopy = true;
 
   @override
   void initState() {
     super.initState();
-    _keepCopy = widget.initialKeepCopy && widget.keepCopyAllowed;
-    _specs = _isLoan ? _loanSpecs() : _assetSpecs();
-    for (final spec in _specs) {
-      if (spec.kind == _FieldKind.date) {
-        _dates[spec.key] = spec.initialDate;
-      } else if (spec.kind == _FieldKind.loanType ||
-          spec.kind == _FieldKind.rateKind ||
-          spec.kind == _FieldKind.assetType) {
-        _enums[spec.key] = spec.initialText;
-      } else {
-        _ctrl[spec.key] = TextEditingController(text: spec.initialText ?? '');
+    _fieldValues = Map<String, ExtractedValue>.from(widget.result.fields);
+    _fieldCandidates = {};
+    _editedValues = {};
+
+    // Build candidates map from extractor + learned preferences
+    for (final entry in _fieldValues.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      final candidates = <FieldCandidate>[];
+
+      // Add extractor candidates
+      candidates.addAll(value.candidates);
+
+      // Add current value as a candidate if not already present
+      if (!candidates.any((c) => c.display == value.display)) {
+        candidates.insert(
+          0,
+          FieldCandidate(
+            display: value.display,
+            confidence: value.confidence,
+            snippet: value.snippet,
+            reason: value.derived ? 'Derived from other fields' : 'Extracted from document',
+          ),
+        );
       }
+
+      _fieldCandidates[key] = candidates;
     }
   }
 
-  @override
-  void dispose() {
-    for (final c in _ctrl.values) {
-      c.dispose();
-    }
-    super.dispose();
+  ConfidenceTier _tierForKey(String key) {
+    final value = _fieldValues[key];
+    if (value == null) return ConfidenceTier.low;
+    return tierForConfidence(value.confidence);
   }
 
-  // -------------------------------------------------------------------------
-  // specs
-  // -------------------------------------------------------------------------
+  List<_ReviewField> _fieldsForTier(ConfidenceTier tier) {
+    final fields = <_ReviewField>[];
+    for (final entry in _fieldValues.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      if (_tierForKey(key) != tier) continue;
 
-  List<_FieldSpec> _loanSpecs() {
-    final d = widget.result.loan ?? const LoanDraft();
-    return [
-      _FieldSpec(
-        key: DocFields.lender,
-        label: 'Lender',
-        kind: _FieldKind.text,
-        initialText: d.lender,
-        required: true,
-      ),
-      _FieldSpec(
-        key: DocFields.loanType,
-        label: 'Loan type',
-        kind: _FieldKind.loanType,
-        initialText: (d.type ?? LoanType.other).name,
-      ),
-      _FieldSpec(
-        key: DocFields.principal,
-        label: 'Loan amount',
-        kind: _FieldKind.money,
-        initialText: d.principalMinor == null
-            ? null
-            : formatRupees(d.principalMinor!),
-        required: true,
-      ),
-      _FieldSpec(
-        key: DocFields.annualRate,
-        label: 'Interest rate (p.a.)',
-        kind: _FieldKind.percent,
-        initialText: d.annualRatePct?.toStringAsFixed(2),
-      ),
-      _FieldSpec(
-        key: DocFields.rateKind,
-        label: 'Rate type',
-        kind: _FieldKind.rateKind,
-        initialText: (d.rateKind ?? RateKind.reducing).name,
-      ),
-      _FieldSpec(
-        key: DocFields.tenure,
-        label: 'Tenure (months)',
-        kind: _FieldKind.integer,
-        initialText: d.tenureMonths?.toString(),
-        required: true,
-      ),
-      _FieldSpec(
-        key: DocFields.emi,
-        label: 'EMI',
-        kind: _FieldKind.money,
-        initialText: d.emiMinor == null ? null : formatRupees(d.emiMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.startDate,
-        label: 'Sanction / start date',
-        kind: _FieldKind.date,
-        initialDate: d.startDate ?? DateTime.now(),
-      ),
-      _FieldSpec(
-        key: DocFields.dueDay,
-        label: 'EMI due day',
-        kind: _FieldKind.integer,
-        initialText: (d.dueDay ?? d.startDate?.day ?? DateTime.now().day)
-            .toString(),
-      ),
-      _FieldSpec(
-        key: DocFields.processingFee,
-        label: 'Processing fee',
-        kind: _FieldKind.money,
-        initialText: d.processingFeeMinor == null
-            ? null
-            : formatRupees(d.processingFeeMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.gst,
-        label: 'GST on charges',
-        kind: _FieldKind.money,
-        initialText: d.gstMinor == null ? null : formatRupees(d.gstMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.insurance,
-        label: 'Insurance / credit shield',
-        kind: _FieldKind.money,
-        initialText: d.insuranceMinor == null
-            ? null
-            : formatRupees(d.insuranceMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.foreclosure,
-        label: 'Foreclosure / prepayment %',
-        kind: _FieldKind.percent,
-        initialText: d.foreclosurePct?.toStringAsFixed(2),
-      ),
-      _FieldSpec(
-        key: DocFields.minPrepay,
-        label: 'Minimum prepayment',
-        kind: _FieldKind.money,
-        initialText: d.minPrepayMinor == null
-            ? null
-            : formatRupees(d.minPrepayMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.repaymentMode,
-        label: 'Repayment mode',
-        kind: _FieldKind.text,
-        initialText: d.repaymentMode,
-      ),
-      _FieldSpec(
-        key: DocFields.borrower,
-        label: 'Borrower name',
-        kind: _FieldKind.text,
-        initialText: d.borrowerName,
-      ),
-      _FieldSpec(
-        key: DocFields.accountLast4,
-        label: 'Loan account (last 4 only)',
-        kind: _FieldKind.masked,
-        initialText: d.accountLast4,
-      ),
-    ];
-  }
+      final candidates = _fieldCandidates[key] ?? [];
+      final learned = ref.read(docLearningStoreProvider).learnedFor(widget.result.kind, key);
+      final allCandidates = <FieldCandidate>[...candidates];
 
-  List<_FieldSpec> _assetSpecs() {
-    final d = widget.result.asset ?? const AssetDraft();
-    return [
-      _FieldSpec(
-        key: DocFields.assetName,
-        label: 'Asset name',
-        kind: _FieldKind.text,
-        initialText: d.name,
-        required: true,
-      ),
-      _FieldSpec(
-        key: DocFields.assetType,
-        label: 'Asset type',
-        kind: _FieldKind.assetType,
-        initialText: (d.type ?? AssetType.fixedDeposit).name,
-      ),
-      _FieldSpec(
-        key: DocFields.institution,
-        label: 'Bank / institution',
-        kind: _FieldKind.text,
-        initialText: d.institution,
-      ),
-      _FieldSpec(
-        key: DocFields.invested,
-        label: 'Amount invested / deposited',
-        kind: _FieldKind.money,
-        initialText: d.investedMinor == null
-            ? null
-            : formatRupees(d.investedMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.currentValue,
-        label: 'Maturity / current value',
-        kind: _FieldKind.money,
-        initialText: d.currentValueMinor == null
-            ? null
-            : formatRupees(d.currentValueMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.annualRate,
-        label: 'Interest / return rate (p.a.)',
-        kind: _FieldKind.percent,
-        initialText: d.annualRatePct?.toStringAsFixed(2),
-      ),
-      _FieldSpec(
-        key: DocFields.tenure,
-        label: 'Tenure (months)',
-        kind: _FieldKind.integer,
-        initialText: d.tenureMonths?.toString(),
-      ),
-      _FieldSpec(
-        key: DocFields.monthly,
-        label: 'Monthly instalment / premium',
-        kind: _FieldKind.money,
-        initialText: d.monthlyInstallmentMinor == null
-            ? null
-            : formatRupees(d.monthlyInstallmentMinor!),
-      ),
-      _FieldSpec(
-        key: DocFields.units,
-        label: 'Units / quantity',
-        kind: _FieldKind.percent,
-        initialText: d.units?.toString(),
-      ),
-      _FieldSpec(
-        key: DocFields.startDate,
-        label: 'Start / purchase date',
-        kind: _FieldKind.date,
-        initialDate: d.startDate ?? DateTime.now(),
-      ),
-      _FieldSpec(
-        key: DocFields.maturity,
-        label: 'Maturity date',
-        kind: _FieldKind.date,
-        initialDate: d.maturityDate,
-      ),
-      _FieldSpec(
-        key: DocFields.purity,
-        label: 'Purity / hallmark',
-        kind: _FieldKind.text,
-        initialText: d.purity,
-      ),
-      _FieldSpec(
-        key: DocFields.grams,
-        label: 'Weight (grams)',
-        kind: _FieldKind.percent,
-        initialText: d.grams?.toStringAsFixed(2),
-      ),
-    ];
-  }
-
-  // -------------------------------------------------------------------------
-  // confirm
-  // -------------------------------------------------------------------------
-
-  String _text(String key) => _ctrl[key]?.text.trim() ?? '';
-
-  int? _money(String key) => parseIndianMoneyMinor(_text(key));
-
-  double? _double(String key) {
-    final raw = _text(key).replaceAll('%', '').trim();
-    return raw.isEmpty ? null : double.tryParse(raw);
-  }
-
-  int? _int(String key) {
-    final raw = _text(key).trim();
-    return raw.isEmpty ? null : int.tryParse(raw);
-  }
-
-  void _confirm() {
-    if (_isLoan) {
-      final lender = _text(DocFields.lender);
-      final principal = _money(DocFields.principal);
-      final tenure = _int(DocFields.tenure);
-      if (lender.isEmpty) {
-        setState(() => _error = 'Enter the lender name.');
-        return;
+      // Add learned values as candidates with high confidence
+      for (final learnedValue in learned) {
+        if (!allCandidates.any((c) => c.display == learnedValue)) {
+          allCandidates.add(FieldCandidate(
+            display: learnedValue,
+            confidence: 0.95,
+            reason: 'Learned from your previous corrections',
+          ));
+        }
       }
-      if ((principal ?? 0) <= 0) {
-        setState(() => _error = 'Enter the loan amount.');
-        return;
-      }
-      if ((tenure ?? 0) <= 0) {
-        setState(() => _error = 'Enter the tenure in months.');
-        return;
-      }
-      final original = widget.result.loan ?? const LoanDraft();
-      final draft = original.copyWith(
-        lender: lender,
-        type: LoanType.values.firstWhere(
-          (t) => t.name == _enums[DocFields.loanType],
-          orElse: () => LoanType.other,
-        ),
-        principalMinor: principal,
-        annualRatePct: _double(DocFields.annualRate) ?? 0,
-        rateKind: RateKind.values.firstWhere(
-          (t) => t.name == _enums[DocFields.rateKind],
-          orElse: () => RateKind.reducing,
-        ),
-        tenureMonths: tenure,
-        emiMinor: _money(DocFields.emi),
-        startDate: _dates[DocFields.startDate] ?? DateTime.now(),
-        dueDay: (_int(DocFields.dueDay) ?? 1).clamp(1, 31),
-        processingFeeMinor: _money(DocFields.processingFee),
-        gstMinor: _money(DocFields.gst),
-        insuranceMinor: _money(DocFields.insurance),
-        foreclosurePct: _double(DocFields.foreclosure),
-        minPrepayMinor: _money(DocFields.minPrepay),
-        repaymentMode: _text(DocFields.repaymentMode).isEmpty
-            ? null
-            : _text(DocFields.repaymentMode),
-        borrowerName: _text(DocFields.borrower).isEmpty
-            ? null
-            : _text(DocFields.borrower),
-      );
-      Navigator.of(context).pop(
-        ReviewOutcome(result: widget.result, loan: draft, keepCopy: _keepCopy),
-      );
-      return;
-    }
 
-    final name = _text(DocFields.assetName);
-    final invested = _money(DocFields.invested);
-    final current = _money(DocFields.currentValue);
-    if (name.isEmpty) {
-      setState(() => _error = 'Enter a name for this asset.');
-      return;
+      fields.add(_ReviewField(
+        key: key,
+        label: _labelForKey(key),
+        value: value,
+        tier: tier,
+        allCandidates: allCandidates,
+        isRequired: _isRequired(key),
+      ));
     }
-    if ((invested ?? 0) <= 0 && (current ?? 0) <= 0) {
-      setState(
-        () => _error = 'Enter the amount invested or its current value.',
-      );
-      return;
-    }
-    final original = widget.result.asset ?? const AssetDraft();
-    final draft = original.copyWith(
-      name: name,
-      type: AssetType.values.firstWhere(
-        (t) => t.name == _enums[DocFields.assetType],
-        orElse: () => AssetType.fixedDeposit,
-      ),
-      institution: _text(DocFields.institution).isEmpty
-          ? null
-          : _text(DocFields.institution),
-      investedMinor: invested ?? 0,
-      currentValueMinor: current,
-      annualRatePct: _double(DocFields.annualRate) ?? 0,
-      tenureMonths: _int(DocFields.tenure),
-      monthlyInstallmentMinor: _money(DocFields.monthly) ?? 0,
-      units: _double(DocFields.units),
-      startDate: _dates[DocFields.startDate] ?? DateTime.now(),
-      maturityDate: _dates[DocFields.maturity],
-      purity: _text(DocFields.purity).isEmpty ? null : _text(DocFields.purity),
-      grams: _double(DocFields.grams),
+    // Sort: required first, then by confidence descending
+    fields.sort((a, b) {
+      if (a.isRequired != b.isRequired) return a.isRequired ? -1 : 1;
+      return b.confidence.compareTo(a.confidence);
+    });
+    return fields;
+  }
+
+  bool _isRequired(String key) {
+    const coreLoan = {
+      DocFields.lender,
+      DocFields.principal,
+      DocFields.annualRate,
+      DocFields.tenure,
+      DocFields.emi,
+    };
+    const coreAsset = {
+      DocFields.assetName,
+      DocFields.assetType,
+      DocFields.invested,
+    };
+    return coreLoan.contains(key) || coreAsset.contains(key);
+  }
+
+  String _labelForKey(String key) {
+    const labels = {
+      DocFields.lender: 'Lender',
+      DocFields.loanType: 'Loan type',
+      DocFields.accountLast4: 'Account (last 4)',
+      DocFields.principal: 'Principal',
+      DocFields.outstanding: 'Outstanding',
+      DocFields.annualRate: 'Annual rate',
+      DocFields.rateKind: 'Rate kind',
+      DocFields.tenure: 'Tenure (months)',
+      DocFields.emi: 'EMI',
+      DocFields.startDate: 'Start date',
+      DocFields.dueDay: 'Due day',
+      DocFields.processingFee: 'Processing fee',
+      DocFields.gst: 'GST',
+      DocFields.insurance: 'Insurance',
+      DocFields.foreclosure: 'Foreclosure %',
+      DocFields.minPrepay: 'Min prepayment',
+      DocFields.repaymentMode: 'Repayment mode',
+      DocFields.borrower: 'Borrower',
+      DocFields.assetName: 'Asset name',
+      DocFields.assetType: 'Asset type',
+      DocFields.institution: 'Institution',
+      DocFields.invested: 'Invested amount',
+      DocFields.currentValue: 'Current value',
+      DocFields.maturity: 'Maturity',
+      DocFields.monthly: 'Monthly installment',
+      DocFields.units: 'Units',
+      DocFields.purity: 'Purity',
+      DocFields.grams: 'Grams',
+      DocFields.notes: 'Notes',
+    };
+    return labels[key] ?? key;
+  }
+
+  void _onFieldTap(_ReviewField field) {
+    _showFieldBottomSheet(field);
+  }
+
+  void _showFieldBottomSheet(_ReviewField field) {
+    final TextEditingController controller = TextEditingController(
+      text: _editedValues[field.key] ?? field.displayValue,
     );
-    Navigator.of(context).pop(
-      ReviewOutcome(result: widget.result, asset: draft, keepCopy: _keepCopy),
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppPalette.of(context).success,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    field.label,
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: field.tier.color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: field.tier.color),
+                  ),
+                  child: Text(
+                    field.tier.label,
+                    style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
+                          color: field.tier.color,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (field.hasSource) ...[
+              Text(
+                'Source (page ${field.snippetPage}):',
+                style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
+                      color: AppPalette.of(context).success,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(ctx).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppPalette.of(context).success),
+                ),
+                child: Text(
+                  field.snippetText,
+                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                        fontFamily: 'monospace',
+                      ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            Text(
+              'Candidates:',
+              style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            ...field.allCandidates.map((candidate) => _CandidateTile(
+                  candidate: candidate,
+                  isSelected: (_editedValues[field.key] ?? field.displayValue) == candidate.display,
+                  onTap: () {
+                    _editedValues[field.key] = candidate.display;
+                    _fieldValues[field.key] = field.value.copyWith(
+                      display: candidate.display,
+                      confidence: candidate.confidence,
+                      snippet: candidate.snippet ?? field.value.snippet,
+                    );
+                    setState(() {});
+                    Navigator.of(ctx).pop();
+                  },
+                )),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                labelText: 'Or type a custom value',
+                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(ctx).colorScheme.surface,
+              ),
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) {
+                  _editedValues[field.key] = value.trim();
+                  _fieldValues[field.key] = field.value.copyWith(
+                    display: value.trim(),
+                    confidence: 0.9, // User-entered = high confidence
+                  );
+                  setState(() {});
+                  Navigator.of(ctx).pop();
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
     );
   }
 
-  // -------------------------------------------------------------------------
-  // build
-  // -------------------------------------------------------------------------
+  Future<void> _onConfirm() async {
+    // Build LoanDraft or AssetDraft from final field values
+    LoanDraft? loan;
+    AssetDraft? asset;
+
+    if (widget.result.target == DocTarget.loan) {
+      loan = _buildLoanDraft();
+    } else {
+      asset = _buildAssetDraft();
+    }
+
+    // Record learning for all edited fields
+    final learningStore = ref.read(docLearningStoreProvider);
+    for (final entry in _editedValues.entries) {
+      await learningStore.record(widget.result.kind, entry.key, entry.value);
+    }
+
+    // Return outcome
+    if (mounted) {
+      Navigator.of(context).pop(ReviewOutcome(
+        result: widget.result.copyWith(fields: _fieldValues),
+        loan: loan,
+        asset: asset,
+        keepCopy: _keepCopy && widget.keepCopyAllowed,
+      ));
+    }
+  }
+
+  LoanDraft _buildLoanDraft() {
+    int? parseMinor(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parseIndianMoneyMinor(v);
+    }
+
+    double? parseRate(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parsePercent(v);
+    }
+
+    int? parseInt(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return int.tryParse(v.replaceAll(RegExp(r'[^0-9]'), ''));
+    }
+
+    DateTime? parseDate(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parseIndianDate(v);
+    }
+
+    return LoanDraft(
+      lender: _fieldValues[DocFields.lender]?.display,
+      type: _parseLoanType(_fieldValues[DocFields.loanType]?.display),
+      accountLast4: _fieldValues[DocFields.accountLast4]?.display,
+      principalMinor: parseMinor(DocFields.principal),
+      outstandingMinor: parseMinor(DocFields.outstanding),
+      annualRatePct: parseRate(DocFields.annualRate),
+      rateKind: _parseRateKind(_fieldValues[DocFields.rateKind]?.display),
+      tenureMonths: parseInt(DocFields.tenure),
+      emiMinor: parseMinor(DocFields.emi),
+      startDate: parseDate(DocFields.startDate),
+      dueDay: parseInt(DocFields.dueDay),
+      processingFeeMinor: parseMinor(DocFields.processingFee),
+      gstMinor: parseMinor(DocFields.gst),
+      insuranceMinor: parseMinor(DocFields.insurance),
+      foreclosurePct: parseRate(DocFields.foreclosure),
+      minPrepayMinor: parseMinor(DocFields.minPrepay),
+      repaymentMode: _fieldValues[DocFields.repaymentMode]?.display,
+      borrowerName: _fieldValues[DocFields.borrower]?.display,
+      notes: _fieldValues[DocFields.notes]?.display,
+    );
+  }
+
+  AssetDraft _buildAssetDraft() {
+    int? parseMinor(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parseIndianMoneyMinor(v);
+    }
+
+    double? parseRate(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parsePercent(v);
+    }
+
+    int? parseInt(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return int.tryParse(v.replaceAll(RegExp(r'[^0-9]'), ''));
+    }
+
+    double? parseDouble(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return double.tryParse(v.replaceAll(RegExp(r'[^0-9.]'), ''));
+    }
+
+    DateTime? parseDate(String key) {
+      final v = _fieldValues[key]?.display;
+      if (v == null) return null;
+      return parseIndianDate(v);
+    }
+
+    return AssetDraft(
+      name: _fieldValues[DocFields.assetName]?.display,
+      type: _parseAssetType(_fieldValues[DocFields.assetType]?.display),
+      institution: _fieldValues[DocFields.institution]?.display,
+      investedMinor: parseMinor(DocFields.invested),
+      currentValueMinor: parseMinor(DocFields.currentValue),
+      annualRatePct: parseRate(DocFields.annualRate),
+      compounding: null, // Not extracted from docs
+      payout: null,
+      monthlyInstallmentMinor: parseMinor(DocFields.monthly),
+      tenureMonths: parseInt(DocFields.tenure),
+      units: parseDouble(DocFields.units),
+      startDate: parseDate(DocFields.startDate),
+      maturityDate: parseDate(DocFields.maturity),
+      notes: _fieldValues[DocFields.notes]?.display,
+      purity: _fieldValues[DocFields.purity]?.display,
+      grams: parseDouble(DocFields.grams),
+    );
+  }
+
+  LoanType? _parseLoanType(String? display) {
+    if (display == null) return null;
+    final lower = display.toLowerCase();
+    if (lower.contains('home')) return LoanType.home;
+    if (lower.contains('personal')) return LoanType.personal;
+    if (lower.contains('vehicle') || lower.contains('car') || lower.contains('bike')) {
+      return LoanType.vehicle;
+    }
+    if (lower.contains('education') || lower.contains('student')) return LoanType.education;
+    if (lower.contains('gold')) return LoanType.gold;
+    if (lower.contains('friend')) return LoanType.friend;
+    return LoanType.other;
+  }
+
+  RateKind? _parseRateKind(String? display) {
+    if (display == null) return null;
+    final lower = display.toLowerCase();
+    if (lower.contains('flat')) return RateKind.flat;
+    if (lower.contains('reducing') || lower.contains('diminishing')) return RateKind.reducing;
+    return null;
+  }
+
+  AssetType _parseAssetType(String? display) {
+    if (display == null) return AssetType.other;
+    final lower = display.toLowerCase();
+    if (lower.contains('fd') || lower.contains('fixed deposit') || lower.contains('term deposit')) {
+      return AssetType.fixedDeposit;
+    }
+    if (lower.contains('rd') || lower.contains('recurring deposit')) {
+      return AssetType.recurringDeposit;
+    }
+    if (lower.contains('ppf') || lower.contains('public provident')) {
+      return AssetType.ppf;
+    }
+    if (lower.contains('mutual fund') || lower.contains('mf') || lower.contains('sip')) {
+      return AssetType.mutualFund;
+    }
+    if (lower.contains('stock') || lower.contains('demat') || lower.contains('share')) {
+      return AssetType.stocks;
+    }
+    if (lower.contains('gold') || lower.contains('jewell') || lower.contains('silver')) {
+      return AssetType.goldSilver;
+    }
+    if (lower.contains('sgb') || lower.contains('sovereign gold')) {
+      return AssetType.sgb;
+    }
+    if (lower.contains('insurance') || lower.contains('policy') || lower.contains('lic')) {
+      return AssetType.insurance;
+    }
+    return AssetType.other;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
-    final result = widget.result;
+    final highFields = _fieldsForTier(ConfidenceTier.high);
+    final mediumFields = _fieldsForTier(ConfidenceTier.medium);
+    final lowFields = _fieldsForTier(ConfidenceTier.low);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Review & confirm'),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          tooltip: 'Cancel',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+        left: 16,
+        right: 16,
+        top: 8,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Review extracted fields',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+              if (widget.keepCopyAllowed)
+                Row(
+                  children: [
+                    Text('Keep encrypted copy', style: Theme.of(context).textTheme.bodyMedium),
+                    Switch(
+                      value: _keepCopy,
+                      onChanged: (v) => setState(() => _keepCopy = v),
+                      activeThumbColor: AppPalette.of(context).success,
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Warnings
+          if (widget.result.warnings.isNotEmpty) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Color(0xFFF5C451),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Color(0xFF8A5A00)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _HeaderCard(result: result),
-                  if (result.scriptUnsupported) ...[
-                    const SizedBox(height: 12),
-                    _Notice(
-                      icon: Icons.translate_rounded,
-                      title: 'Odia text is not supported on-device',
-                      message:
-                          'ML Kit can read English and Hindi (Devanagari) only. '
-                          'Please type Odia values manually — nothing is uploaded.',
-                      color: palette.warning,
+                  Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: Color(0xFF8A5A00), size: 20),
+                      const SizedBox(width: 8),
+                      Text('Warnings', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Color(0xFF8A5A00))),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ...widget.result.warnings.map((w) => Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(w, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Color(0xFF6B4B00))),
+                      )),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          // Fields grouped by confidence
+          if (highFields.isNotEmpty) _ConfidenceSection(tier: ConfidenceTier.high, fields: highFields, onTap: _onFieldTap),
+          if (mediumFields.isNotEmpty) _ConfidenceSection(tier: ConfidenceTier.medium, fields: mediumFields, onTap: _onFieldTap),
+          if (lowFields.isNotEmpty) _ConfidenceSection(tier: ConfidenceTier.low, fields: lowFields, onTap: _onFieldTap),
+          const SizedBox(height: 16),
+          // Action buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _onConfirm,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppPalette.of(context).success,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Confirm & Save'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+/// Section for a confidence tier.
+class _ConfidenceSection extends StatelessWidget {
+  final ConfidenceTier tier;
+  final List<_ReviewField> fields;
+  final void Function(_ReviewField) onTap;
+
+  const _ConfidenceSection({
+    required this.tier,
+    required this.fields,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section header
+        Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: tier.color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              tier.label,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: tier.color,
+                  ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: tier.color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${fields.length}',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: tier.color,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                  if (result.warnings.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    _Notice(
-                      icon: Icons.info_outline_rounded,
-                      title: 'Please check these',
-                      message: result.warnings.join('\n'),
-                      color: scheme.primary,
-                    ),
-                  ],
-                  if (result.redactions.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    _Notice(
-                      icon: Icons.shield_outlined,
-                      title: 'Sensitive numbers were masked',
-                      message:
-                          '${result.redactions.toSet().join(', ')}. Only the '
-                          'last four digits are kept.',
-                      color: palette.success,
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  Text(
-                    'Extracted details',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Fields
+        ...fields.map((field) => _FieldTile(field: field, isEdited: false, onTap: () => onTap(field))),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+/// Individual field tile.
+class _FieldTile extends StatelessWidget {
+  final _ReviewField field;
+  final bool isEdited;
+  final VoidCallback onTap;
+
+  const _FieldTile({required this.field, required this.isEdited, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: field.tier.color.withValues(alpha: 0.5),
+            width: field.isRequired ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            // Confidence indicator bar
+            Container(
+              width: 4,
+              height: 40,
+              decoration: BoxDecoration(
+                color: field.tier.color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Field info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          field.label,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (field.isRequired)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppPalette.of(context).success.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Required',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppPalette.of(context).success,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Tap any value to correct it. The confidence is how sure '
-                    'the scanner is, not a guarantee.',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
+                    field.displayValue,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  for (final spec in _specs) _field(spec),
-                  if (widget.keepCopyAllowed) ...[
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      value: _keepCopy,
-                      onChanged: (v) => setState(() => _keepCopy = v),
-                      title: const Text('Keep an encrypted copy'),
-                      subtitle: const Text(
-                        'Off by default. When on, the original is encrypted '
-                        'on this phone and included in your backup. It is '
-                        'never uploaded unencrypted.',
-                      ),
-                    ),
-                  ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: palette.danger,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  const SizedBox(height: 4),
+                  _EditedBadge(isEdited: isEdited),
+                  if (field.hasSource) ...[
+                    Row(
+                      children: [
+                        Icon(Icons.remove_red_eye, size: 12, color: AppPalette.of(context).success),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Source: "${field.snippetText.length > 50 ? field.snippetText.substring(0, 50) : field.snippetText}..." (p${field.snippetPage})',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppPalette.of(context).success,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton.icon(
-                  onPressed: _confirm,
-                  icon: Icon(
-                    _isLoan
-                        ? Icons.account_balance_rounded
-                        : Icons.savings_rounded,
-                  ),
-                  label: Text(_isLoan ? 'Create loan' : 'Add asset'),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _field(_FieldSpec spec) {
-    final scheme = Theme.of(context).colorScheme;
-    final extracted = widget.result.fields[spec.key];
-    final confidence = extracted?.confidence;
-    final snippet = extracted?.snippet;
-
-    Widget input;
-    switch (spec.kind) {
-      case _FieldKind.date:
-        final date = _dates[spec.key];
-        input = OutlinedButton.icon(
-          onPressed: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: date ?? DateTime.now(),
-              firstDate: DateTime(1990),
-              lastDate: DateTime(2100),
-              helpText: spec.label,
-            );
-            if (picked != null) setState(() => _dates[spec.key] = picked);
-          },
-          icon: const Icon(Icons.calendar_today_rounded, size: 18),
-          label: Text(
-            date == null
-                ? 'Choose date'
-                : '${date.day.toString().padLeft(2, '0')}/'
-                      '${date.month.toString().padLeft(2, '0')}/${date.year}',
-          ),
-        );
-      case _FieldKind.loanType:
-        input = DropdownButtonFormField<String>(
-          initialValue: _enums[spec.key],
-          decoration: const InputDecoration(isDense: true),
-          items: [
-            for (final t in LoanType.values)
-              DropdownMenuItem(value: t.name, child: Text(_loanTypeLabel(t))),
-          ],
-          onChanged: (v) => setState(() => _enums[spec.key] = v),
-        );
-      case _FieldKind.rateKind:
-        input = DropdownButtonFormField<String>(
-          initialValue: _enums[spec.key],
-          decoration: const InputDecoration(isDense: true),
-          items: const [
-            DropdownMenuItem(
-              value: 'reducing',
-              child: Text('Reducing balance'),
-            ),
-            DropdownMenuItem(value: 'flat', child: Text('Flat rate')),
-          ],
-          onChanged: (v) => setState(() => _enums[spec.key] = v),
-        );
-      case _FieldKind.assetType:
-        input = DropdownButtonFormField<String>(
-          initialValue: _enums[spec.key],
-          decoration: const InputDecoration(isDense: true),
-          items: [
-            for (final t in AssetType.values)
-              DropdownMenuItem(value: t.name, child: Text(_assetTypeLabel(t))),
-          ],
-          onChanged: (v) => setState(() => _enums[spec.key] = v),
-        );
-      case _FieldKind.masked:
-        input = TextFormField(
-          initialValue: spec.initialText == null
-              ? ''
-              : 'XXXX${spec.initialText}',
-          readOnly: true,
-          decoration: const InputDecoration(
-            isDense: true,
-            helperText: 'Full account numbers are never stored or uploaded.',
-          ),
-        );
-      case _FieldKind.money:
-        input = TextFormField(
-          controller: _ctrl[spec.key],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(isDense: true, prefixText: '₹ '),
-        );
-      case _FieldKind.percent:
-        input = TextFormField(
-          controller: _ctrl[spec.key],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(isDense: true),
-        );
-      case _FieldKind.integer:
-        input = TextFormField(
-          controller: _ctrl[spec.key],
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(isDense: true),
-        );
-      case _FieldKind.text:
-        input = TextFormField(
-          controller: _ctrl[spec.key],
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(isDense: true),
-        );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  spec.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              if (confidence != null) _ConfidenceChip(confidence: confidence),
-              if (snippet != null)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'Show source text',
-                  icon: const Icon(Icons.text_snippet_outlined, size: 18),
-                  onPressed: () => _showSnippet(spec.label, snippet),
-                ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          input,
-        ],
-      ),
-    );
-  }
-
-  void _showSnippet(String label, SourceSnippet snippet) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Text(
-              'Line ${snippet.line}',
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: SelectableText(
-                snippet.text,
-                style: const TextStyle(fontFamily: 'monospace', height: 1.4),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _loanTypeLabel(LoanType t) => switch (t) {
-    LoanType.home => 'Home loan',
-    LoanType.personal => 'Personal loan',
-    LoanType.vehicle => 'Vehicle loan',
-    LoanType.education => 'Education loan',
-    LoanType.gold => 'Gold loan',
-    LoanType.friend => 'Friends & family',
-    LoanType.other => 'Other',
-  };
-
-  String _assetTypeLabel(AssetType t) => switch (t) {
-    AssetType.goldSilver => 'Gold / silver',
-    AssetType.fixedDeposit => 'Fixed deposit',
-    AssetType.recurringDeposit => 'Recurring deposit',
-    AssetType.stocks => 'Stocks',
-    AssetType.mutualFund => 'Mutual fund',
-    AssetType.ppf => 'PPF',
-    AssetType.epf => 'EPF',
-    AssetType.nps => 'NPS',
-    AssetType.ssy => 'Sukanya Samriddhi',
-    AssetType.nsc => 'NSC',
-    AssetType.kvp => 'Kisan Vikas Patra',
-    AssetType.postOffice => 'Post office',
-    AssetType.bonds => 'Bonds',
-    AssetType.sgb => 'Sovereign Gold Bond',
-    AssetType.realEstate => 'Real estate',
-    AssetType.vehicle => 'Vehicle',
-    AssetType.crypto => 'Crypto',
-    AssetType.insurance => 'Insurance',
-    AssetType.moneyLent => 'Money lent',
-    AssetType.cashBank => 'Cash / bank',
-    AssetType.other => 'Other',
-  };
-}
-
-class _HeaderCard extends StatelessWidget {
-  final ExtractionResult result;
-  const _HeaderCard({required this.result});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final percent = (result.confidence * 100).round();
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.document_scanner_outlined, color: scheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // Chevron + confidence %
+            Column(
               children: [
                 Text(
-                  result.kind.label,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${result.fields.length} fields read · $percent% overall '
-                  'confidence',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
+                  '${(field.confidence * 100).round()}%',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: field.tier.color,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+                const SizedBox(height: 4),
+                Icon(
+                  Icons.chevron_right,
+                  color: AppPalette.of(context).success,
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _Notice extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
-  final Color color;
+/// Edited value indicator badge.
+class _EditedBadge extends StatelessWidget {
+  final bool isEdited;
 
-  const _Notice({
-    required this.icon,
-    required this.title,
-    required this.message,
-    required this.color,
+  const _EditedBadge({required this.isEdited});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isEdited ? AppPalette.of(context).success : Theme.of(context).dividerColor;
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        isEdited ? 'edited' : '',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: color,
+          fontStyle: FontStyle.italic,
+        ),
+      ),
+    );
+  }
+}
+
+/// Candidate tile in bottom sheet.
+class _CandidateTile extends StatelessWidget {
+  final FieldCandidate candidate;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _CandidateTile({
+    required this.candidate,
+    required this.isSelected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: color),
-                ),
-                const SizedBox(height: 3),
-                Text(message, style: const TextStyle(height: 1.4)),
-              ],
-            ),
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? AppPalette.of(context).success : Theme.of(context).dividerColor,
+            width: isSelected ? 2 : 1,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConfidenceChip extends StatelessWidget {
-  final double confidence;
-  const _ConfidenceChip({required this.confidence});
-
-  @override
-  Widget build(BuildContext context) {
-    final pct = (confidence * 100).round();
-    final scheme = Theme.of(context).colorScheme;
-    final color = confidence >= 0.85
-        ? Colors.green
-        : confidence >= 0.6
-        ? Colors.orange
-        : scheme.error;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        '$pct%',
-        style: TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
-          color: color,
+        ),
+        child: Row(
+          children: [
+            if (isSelected)
+              Icon(Icons.check_circle, color: AppPalette.of(context).success, size: 20)
+            else
+              const SizedBox(width: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    candidate.display,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (candidate.reason.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      candidate.reason,
+                      style: theme.textTheme.labelSmall?.copyWith(color: AppPalette.of(context).success),
+                    ),
+                  ],
+                  if (candidate.snippet != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Page ${candidate.snippet!.pageNumber}: "${candidate.snippet!.text.length > 40 ? candidate.snippet!.text.substring(0, 40) : candidate.snippet!.text}..."',
+                      style: theme.textTheme.labelSmall?.copyWith(color: AppPalette.of(context).success),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Text(
+              '${(candidate.confidence * 100).round()}%',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: AppPalette.of(context).success,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );

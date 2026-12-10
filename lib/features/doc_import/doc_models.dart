@@ -134,6 +134,22 @@ class ExtractedValue {
   });
 
   bool get hasSource => snippet != null;
+
+  ExtractedValue copyWith({
+    String? display,
+    double? confidence,
+    SourceSnippet? snippet,
+    bool? derived,
+    List<FieldCandidate>? candidates,
+  }) {
+    return ExtractedValue(
+      display: display ?? this.display,
+      confidence: confidence ?? this.confidence,
+      snippet: snippet ?? this.snippet,
+      derived: derived ?? this.derived,
+      candidates: candidates ?? this.candidates,
+    );
+  }
 }
 
 /// Field keys shared by the extractor, the review screen and the tests.
@@ -399,4 +415,26 @@ class ExtractionResult {
     redactions: redactions,
     scriptUnsupported: scriptUnsupported,
   );
+
+  ExtractionResult copyWith({
+    DocKind? kind,
+    String? rawText,
+    Map<String, ExtractedValue>? fields,
+    LoanDraft? loan,
+    AssetDraft? asset,
+    List<String>? warnings,
+    List<String>? redactions,
+    bool? scriptUnsupported,
+  }) {
+    return ExtractionResult(
+      kind: kind ?? this.kind,
+      rawText: rawText ?? this.rawText,
+      fields: fields ?? this.fields,
+      loan: loan ?? this.loan,
+      asset: asset ?? this.asset,
+      warnings: warnings ?? this.warnings,
+      redactions: redactions ?? this.redactions,
+      scriptUnsupported: scriptUnsupported ?? this.scriptUnsupported,
+    );
+  }
 }
