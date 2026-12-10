@@ -70,11 +70,44 @@ extension DocKindX on DocKind {
 class SourceSnippet {
   final String text;
   final int line;
+  final int pageNumber;
 
-  const SourceSnippet({required this.text, required this.line});
+  const SourceSnippet({
+    required this.text,
+    required this.line,
+    this.pageNumber = 1,
+  });
 
   @override
   String toString() => text;
+
+  SourceSnippet copyWith({
+    String? text,
+    int? line,
+    int? pageNumber,
+  }) {
+    return SourceSnippet(
+      text: text ?? this.text,
+      line: line ?? this.line,
+      pageNumber: pageNumber ?? this.pageNumber,
+    );
+  }
+}
+
+/// Alternative candidate value for a field found during extraction.
+@immutable
+class FieldCandidate {
+  final String display;
+  final double confidence;
+  final SourceSnippet? snippet;
+  final String reason;
+
+  const FieldCandidate({
+    required this.display,
+    required this.confidence,
+    this.snippet,
+    this.reason = '',
+  });
 }
 
 /// One extracted value with its confidence and provenance.
@@ -89,11 +122,15 @@ class ExtractedValue {
   /// rather than read off the page.
   final bool derived;
 
+  /// Alternative candidates considered during extraction.
+  final List<FieldCandidate> candidates;
+
   const ExtractedValue({
     required this.display,
     required this.confidence,
     this.snippet,
     this.derived = false,
+    this.candidates = const [],
   });
 
   bool get hasSource => snippet != null;

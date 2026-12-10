@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -15,6 +16,7 @@ import 'doc_extractor.dart';
 import 'doc_models.dart';
 import 'doc_ocr_service.dart';
 import 'doc_review_screen.dart';
+import 'image_quality_checker.dart';
 
 /// The confirmed result of a scan. Persistence is the caller's job; the flow
 /// never writes a loan or an asset by itself.
@@ -32,18 +34,20 @@ class DocumentImportOutcome {
   });
 }
 
-/// Opens the privacy-first scan flow: pick a photo/PDF, read it on-device,
-/// review every field, then hand a confirmed draft back.
+/// Opens the privacy-first scan flow: pick photos/PDF/paste text, read on-device,
+/// review every field, then hand back a confirmed draft.
 class DocumentScanSheet extends ConsumerStatefulWidget {
   final DocTarget target;
   final Future<void> Function(DocumentImportOutcome outcome) onConfirmed;
   final bool keepCopyAllowed;
+  final String? initialPastedText;
 
   const DocumentScanSheet({
     super.key,
     required this.target,
     required this.onConfirmed,
     this.keepCopyAllowed = true,
+    this.initialPastedText,
   });
 
   static Future<void> show(
@@ -51,6 +55,7 @@ class DocumentScanSheet extends ConsumerStatefulWidget {
     required DocTarget target,
     required Future<void> Function(DocumentImportOutcome outcome) onConfirmed,
     bool keepCopyAllowed = true,
+    String? initialPastedText,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -61,6 +66,7 @@ class DocumentScanSheet extends ConsumerStatefulWidget {
         target: target,
         onConfirmed: onConfirmed,
         keepCopyAllowed: keepCopyAllowed,
+        initialPastedText: initialPastedText,
       ),
     );
   }
@@ -69,7 +75,14 @@ class DocumentScanSheet extends ConsumerStatefulWidget {
   ConsumerState<DocumentScanSheet> createState() => _DocumentScanSheetState();
 }
 
-enum _Source { camera, gallery, pdf }
+enum _Source { camera, gallery, pdf, paste }
+
+class _PageItem {
+  final XFile file;
+  final ImageQualityReport quality;
+
+  _PageItem({required this.file, required this.quality});
+}
 
 class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
   ScanCancellation _cancel = ScanCancellation();
@@ -78,15 +91,30 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
   double? _progressValue;
   String? _error;
 
-  List<XFile> _images = const [];
+  final List<_PageItem> _stagedPages = [];
   Uint8List? _pdfBytes;
   String? _pdfName;
   bool _passwordRequired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialPastedText != null && widget.initialPastedText!.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _extractAndReview([OcrPageText(text: widget.initialPastedText!, script: 'pasted', pageNumber: 1)]);
+      });
+    }
+  }
 
   Future<void> _pick(_Source source) async {
     _cancel = ScanCancellation();
     setState(() => _error = null);
     try {
+      if (source == _Source.paste) {
+        await _showPasteDialog();
+        return;
+      }
+
       if (source == _Source.pdf) {
         final files = await FilePicker.pickFiles(
           dialogTitle: 'Choose a loan or asset document',
@@ -112,7 +140,11 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
           imageQuality: 90,
         );
         if (file == null) return;
-        await _scanImages([file]);
+        final bytes = await file.readAsBytes();
+        final quality = ImageQualityChecker.analyzeBytes(bytes);
+        setState(() {
+          _stagedPages.add(_PageItem(file: file, quality: quality));
+        });
       } else {
         final files = await picker.pickMultiImage(
           maxWidth: 2400,
@@ -120,7 +152,12 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
           imageQuality: 90,
         );
         if (files.isEmpty) return;
-        await _scanImages(files);
+        for (final f in files) {
+          final bytes = await f.readAsBytes();
+          final quality = ImageQualityChecker.analyzeBytes(bytes);
+          _stagedPages.add(_PageItem(file: f, quality: quality));
+        }
+        setState(() {});
       }
     } on DocumentScanException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -131,22 +168,63 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
     }
   }
 
-  Future<void> _scanImages(List<XFile> files) async {
+  Future<void> _showPasteDialog() async {
+    final clipData = await Clipboard.getData(Clipboard.kTextPlain);
+    final initialText = clipData?.text ?? '';
+    if (!mounted) return;
+
+    final textCtrl = TextEditingController(text: initialText);
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Paste document text'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: TextField(
+            controller: textCtrl,
+            maxLines: 8,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'Paste the letter/statement text from email or WhatsApp…',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(textCtrl.text),
+            child: const Text('Extract'),
+          ),
+        ],
+      ),
+    );
+    textCtrl.dispose();
+
+    if (text != null && text.trim().isNotEmpty) {
+      await _extractAndReview([OcrPageText(text: text.trim(), script: 'pasted', pageNumber: 1)]);
+    }
+  }
+
+  Future<void> _startScanningStagedPages() async {
+    if (_stagedPages.isEmpty) return;
     setState(() {
       _scanning = true;
       _error = null;
       _passwordRequired = false;
-      _images = files;
       _pdfBytes = null;
       _pdfName = null;
-      _progress = 'Reading the document…';
+      _progress = 'Reading the pages…';
       _progressValue = null;
     });
     try {
       final pages = await ref
           .read(documentOcrServiceProvider)
           .recognizeImages(
-            files,
+            _stagedPages.map((p) => p.file).toList(),
             cancellation: _cancel,
             onProgress: (p) {
               if (mounted) {
@@ -157,7 +235,7 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
               }
             },
           );
-      await _extractAndReview(pages.map((p) => p.text).join('\n\n'));
+      await _extractAndReview(pages);
     } on DocumentScanException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (e) {
@@ -176,10 +254,10 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
       _scanning = true;
       _error = null;
       _passwordRequired = false;
-      _images = const [];
+      _stagedPages.clear();
       _pdfBytes = bytes;
       _pdfName = name;
-      _progress = 'Reading PDF text…';
+      _progress = 'Reading PDF document…';
       _progressValue = null;
     });
     try {
@@ -198,7 +276,7 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
               }
             },
           );
-      await _extractAndReview(pages.map((p) => p.text).join('\n\n'));
+      await _extractAndReview(pages);
     } on DocumentScanException catch (e) {
       if (mounted) {
         setState(() {
@@ -213,19 +291,15 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
     }
   }
 
-  Future<void> _extractAndReview(String text) async {
+  Future<void> _extractAndReview(List<OcrPageText> pages) async {
     if (!mounted) return;
     setState(() {
-      _progress = 'Finding the important fields…';
+      _progress = 'Finding loan fields…';
       _progressValue = null;
     });
-    // Pure CPU work - keep the UI thread free.
-    var result = await compute(_extractDocument, text);
+    var result = await compute(_extractDocument, pages);
     if (!mounted) return;
 
-    // Optional assist: never on by default, only with an explicit consent and
-    // only when the build has an endpoint configured. The local result is
-    // always kept if the assist is declined or fails.
     final assist = ref.read(docAiAssistProvider);
     if (assist.isConfigured) {
       final store = ref.read(settingsStoreProvider);
@@ -238,7 +312,7 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
         }
       }
       if (consented) {
-        setState(() => _progress = 'Double-checking the fields.');
+        setState(() => _progress = 'Double-checking fields…');
         final refined = await assist.refine(result, consented: true);
         if (refined != null) result = refined;
         if (!mounted) return;
@@ -258,8 +332,8 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
     if (outcome.keepCopy) {
       try {
         final store = ref.read(attachmentStoreProvider);
-        if (_images.isNotEmpty) {
-          final file = _images.first;
+        if (_stagedPages.isNotEmpty) {
+          final file = _stagedPages.first.file;
           attachment = await store.store(
             await file.readAsBytes(),
             mimeType: 'image/jpeg',
@@ -275,7 +349,7 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('The encrypted copy was not saved: $e')),
+            SnackBar(content: Text('Encrypted copy not saved: $e')),
           );
         }
       }
@@ -299,10 +373,9 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
       builder: (ctx) => AlertDialog(
         title: const Text('Use optional AI assist?'),
         content: const Text(
-          'The text of this document — with PAN, Aadhaar, card numbers, CVVs '
-          'and full account numbers already masked — will be sent once to the '
-          'configured helper to improve the transcription. The document image '
-          'is never sent. You can turn this off any time in Settings.',
+          'The document text (with PAN, Aadhaar, account numbers masked) '
+          'will be sent once to your configured backend to improve extraction accuracy. '
+          'The raw image is never sent. You can disable this anytime in Settings.',
         ),
         actions: [
           TextButton(
@@ -380,7 +453,7 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
               value: _progressValue,
               onCancel: () {
                 _cancel.cancel();
-                setState(() => _error = 'Scan cancelled. Nothing was saved.');
+                setState(() => _error = 'Scan cancelled.');
               },
             )
           : Column(
@@ -397,20 +470,19 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                     Expanded(
                       child: Text(
                         widget.target == DocTarget.loan
-                            ? 'Scan a loan document'
-                            : 'Scan an asset document',
+                            ? 'Scan loan sanction letter'
+                            : 'Scan asset document',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                              fontWeight: FontWeight.w800,
+                            ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'The photo or PDF is read entirely on this phone. Nothing '
-                  'is uploaded, and PAN, Aadhaar, CVVs and full account '
-                  'numbers are masked before anything is kept.',
+                  'Processed 100% on this phone. PAN, Aadhaar, account numbers '
+                  'are masked automatically.',
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     height: 1.4,
@@ -418,6 +490,118 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                // Multi-page staging tray if images are picked
+                if (_stagedPages.isNotEmpty) ...[
+                  Text(
+                    'Document Pages (${_stagedPages.length})',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 120,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _stagedPages.length + 1,
+                      itemBuilder: (ctx, idx) {
+                        if (idx == _stagedPages.length) {
+                          return Container(
+                            width: 90,
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: scheme.outlineVariant),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: InkWell(
+                              onTap: () => _pick(_Source.camera),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.add_a_photo_outlined, color: scheme.primary),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Add page',
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        final item = _stagedPages[idx];
+                        final q = item.quality;
+
+                        return Container(
+                          width: 90,
+                          margin: const EdgeInsets.only(right: 8),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.file(
+                                  File(item.file.path),
+                                  width: 90,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _stagedPages.removeAt(idx);
+                                    });
+                                  },
+                                  child: Container(
+                                    decoration: const BoxDecoration(
+                                      color: Colors.black54,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    padding: const EdgeInsets.all(4),
+                                    child: const Icon(Icons.close, size: 14, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                              if (q.hasIssues)
+                                Positioned(
+                                  bottom: 4,
+                                  left: 4,
+                                  right: 4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: palette.warning.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      q.isBlurry ? 'Blurry' : (q.hasGlare ? 'Glare' : 'Quality issue'),
+                                      style: const TextStyle(fontSize: 9, color: Colors.black, fontWeight: FontWeight.bold),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _startScanningStagedPages,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text('Read ${_stagedPages.length} ${_stagedPages.length == 1 ? "page" : "pages"}'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
                 if (!supported)
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -426,31 +610,37 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'On-device OCR is available on Android and iOS. On this '
-                      'platform you can still add the details manually.',
+                      'On-device OCR is available on Android and iOS.',
                       style: TextStyle(color: palette.warning, height: 1.4),
                     ),
                   )
-                else ...[
+                else if (_stagedPages.isEmpty) ...[
                   _SourceTile(
                     icon: Icons.photo_camera_outlined,
-                    title: 'Take a photo',
-                    subtitle: 'One page, held flat in good light',
+                    title: 'Take a photo / scan page',
+                    subtitle: 'Capture sanction letter page with camera',
                     onTap: () => _pick(_Source.camera),
                   ),
                   _SourceTile(
                     icon: Icons.photo_library_outlined,
-                    title: 'Choose photos',
-                    subtitle: 'Select one or more pages from the gallery',
+                    title: 'Choose photo pages',
+                    subtitle: 'Select multi-page images from gallery',
                     onTap: () => _pick(_Source.gallery),
                   ),
                   _SourceTile(
                     icon: Icons.picture_as_pdf_outlined,
-                    title: 'Choose a PDF',
-                    subtitle: 'Reads the text layer; no upload',
+                    title: 'Choose PDF document',
+                    subtitle: 'Scanned or digital PDF sanction letter',
                     onTap: () => _pick(_Source.pdf),
                   ),
+                  _SourceTile(
+                    icon: Icons.paste_outlined,
+                    title: 'Paste document text',
+                    subtitle: 'Paste copied text from email or WhatsApp',
+                    onTap: () => _pick(_Source.paste),
+                  ),
                 ],
+
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Container(
@@ -541,7 +731,7 @@ class _ScanningView extends StatelessWidget {
         Text(progress, textAlign: TextAlign.center),
         const SizedBox(height: 6),
         Text(
-          'On-device · nothing is uploaded',
+          'On-device · strictly private',
           style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -555,6 +745,5 @@ class _ScanningView extends StatelessWidget {
   }
 }
 
-/// Top-level for `compute`, so the extractor runs off the UI isolate.
-ExtractionResult _extractDocument(String text) =>
-    const DocumentExtractor().extract(text);
+ExtractionResult _extractDocument(List<OcrPageText> pages) =>
+    const DocumentExtractor().extract(pages);

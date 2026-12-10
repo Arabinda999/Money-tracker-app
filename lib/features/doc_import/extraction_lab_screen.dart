@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'doc_extractor.dart';
 import 'doc_models.dart';
+import 'doc_ocr_service.dart';
 
 /// Debug-only screen (kDebugMode) to inspect OCR output, geometric bounding
 /// boxes, candidate list per field with scores, final choices and decision reasons.
@@ -56,7 +57,7 @@ class _ExtractionLabScreenState extends State<ExtractionLabScreen> {
     final text = _textCtrl.text;
     if (text.trim().isEmpty) return;
     setState(() {
-      _result = const DocumentExtractor().extract(text);
+      _result = const DocumentExtractor().extract([OcrPageText(text: text, script: 'debug', pageNumber: 1)]);
     });
   }
 

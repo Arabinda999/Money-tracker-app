@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'doc_extractor.dart';
 import 'doc_models.dart';
+import 'doc_ocr_service.dart';
 import 'doc_text.dart';
 
 /// Optional, off-by-default AI assist.
@@ -51,7 +52,9 @@ class DocAiAssist {
       if (extra == null || extra.trim().length < 20) return null;
       // The backend only supplies a cleaner transcription; all field rules,
       // validation and EMI cross-checks still run locally.
-      return const DocumentExtractor().extract('${local.rawText}\n$extra');
+      return const DocumentExtractor().extract([
+        OcrPageText(text: '${local.rawText}\n$extra', script: 'ai', pageNumber: 1),
+      ]);
     } catch (_) {
       return null;
     }

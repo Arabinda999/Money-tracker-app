@@ -1,12 +1,47 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:ui';
 
 import 'package:dhan_diary/features/doc_import/doc_extractor.dart';
 import 'package:dhan_diary/features/doc_import/doc_models.dart';
+import 'package:dhan_diary/features/doc_import/doc_ocr_service.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 
 /// Synthetic documents only. Nothing here comes from a real person.
 void main() {
   const extractor = DocumentExtractor();
+
+  // Helper to create OcrPageText with mock geometry for each line
+  OcrPageText pageWithGeometry(String text, {int page = 1}) {
+    final lines = text.split('\n');
+    final blocks = <OcrBlock>[];
+    var y = 100.0;
+    for (final lineText in lines) {
+      if (lineText.trim().isEmpty) {
+        y += 30;
+        continue;
+      }
+      final line = OcrLine(
+        text: lineText,
+        boundingBox: Rect.fromLTWH(100, y, lineText.length * 10.0 + 50, 24),
+        confidence: 0.95,
+      );
+      blocks.add(OcrBlock(
+        text: lineText,
+        lines: [line],
+        boundingBox: Rect.fromLTWH(100, y, lineText.length * 10.0 + 50, 24),
+      ));
+      y += 30;
+    }
+    return OcrPageText(
+      text: text,
+      blocks: blocks,
+      script: 'test',
+      pageNumber: page,
+    );
+  }
+
+  ExtractionResult extract(String text) =>
+      extractor.extract([pageWithGeometry(text)]);
 
   group('loan sanction letters', () {
     const hdfc = '''
@@ -29,7 +64,7 @@ PAN: ABCDE1234F
 ''';
 
     test('reads every core field and masks the account number', () {
-      final r = extractor.extract(hdfc);
+      final r = extract(hdfc);
       expect(r.kind, DocKind.loanSanction);
       expect(r.target, DocTarget.loan);
       expect(r.scriptUnsupported, isFalse);
@@ -59,7 +94,7 @@ PAN: ABCDE1234F
     });
 
     test('per-field confidence is high and every value has a source line', () {
-      final r = extractor.extract(hdfc);
+      final r = extract(hdfc);
       final principal = r.fields[DocFields.principal]!;
       expect(principal.confidence, greaterThanOrEqualTo(0.8));
       expect(principal.snippet!.text, contains('Sanctioned Amount'));
@@ -70,7 +105,7 @@ PAN: ABCDE1234F
 
     test('an EMI that does not match the terms raises a warning', () {
       final wrong = hdfc.replaceFirst('₹11,249', '₹12,000');
-      final r = extractor.extract(wrong);
+      final r = extract(wrong);
       expect(r.warnings.join(' '), contains('standard EMI'));
       expect(r.fields[DocFields.emi]!.confidence, lessThan(0.9));
     });
@@ -85,7 +120,7 @@ Tenure: 20 years
 EMI: 38,000
 Sanction Date: 01/04/2026
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.loan!.lender, 'State Bank of India');
       expect(r.loan!.type, LoanType.home);
       expect(r.loan!.tenureMonths, 240);
@@ -105,7 +140,7 @@ Flat Rate: 14% p.a.
 Tenure: 24 months
 EMI Amount: 10,667
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.loan!.rateKind, RateKind.flat);
       expect(r.loan!.lender, 'Bajaj Finserv');
       // Flat EMI: P/24 + P*14%*2/12/24 = 8333 + 1167 = 9500? The exact
@@ -128,7 +163,7 @@ Making Charges: 8,000
 Total Amount: 1,05,000
 Date: 07/12/2026
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.goldBill);
       expect(r.asset!.type, AssetType.goldSilver);
       expect(r.asset!.investedMinor, 10500000);
@@ -145,7 +180,7 @@ Quantity: 10 grams
 Issue Date: 15/09/2025
 Coupon Rate: 2.5%
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.sovereignGoldBond);
       expect(r.asset!.type, AssetType.sgb);
       expect(r.asset!.investedMinor, 7250000); // ₹72,500
@@ -164,7 +199,7 @@ Deposit Date: 10/06/2025
 Maturity Date: 10/06/2027
 Maturity Amount: 2,31,000
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.fixedDeposit);
       expect(r.asset!.type, AssetType.fixedDeposit);
       expect(r.asset!.name, 'HDFC FD');
@@ -184,7 +219,7 @@ Interest Rate: 7.1%
 Tenure: 15 years
 Start Date: 01/04/2020
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.ppf);
       expect(r.asset!.type, AssetType.ppf);
       expect(r.asset!.investedMinor, 15000000);
@@ -199,7 +234,7 @@ Premium Amount: 25,000
 Policy Start Date: 01/01/2024
 Maturity Date: 01/01/2044
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.insurance);
       expect(r.asset!.type, AssetType.insurance);
       expect(r.asset!.investedMinor, 2500000);
@@ -216,7 +251,7 @@ Total Due: ₹12,345
 Minimum Due: ₹620
 Payment Due Date: 15/12/2026
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.kind, DocKind.cardStatement);
       expect(r.asset!.type, AssetType.other);
       expect(r.rawText, isNot(contains('4111')));
@@ -227,14 +262,14 @@ Payment Due Date: 15/12/2026
 
   group('unsupported / empty input', () {
     test('an empty scan is honest and returns no draft fields', () {
-      final r = extractor.extract('   ');
+      final r = extract('   ');
       expect(r.kind, DocKind.unknown);
       expect(r.fields, isEmpty);
       expect(r.hasAnything, isFalse);
     });
 
     test('Odia script is flagged as unsupported', () {
-      final r = extractor.extract('ଏହା ଏକ ଓଡ଼ିଆ ଋଣ ଦଲିଲ ଅଟେ');
+      final r = extract('ଏହା ଏକ ଓଡ଼ିଆ ଋଣ ଦଲିଲ ଅଟେ');
       expect(r.scriptUnsupported, isTrue);
     });
 
@@ -245,7 +280,7 @@ Loan Amount: 1,00,000
 Rate of Interest: 95%
 Tenure: 12 months
 ''';
-      final r = extractor.extract(text);
+      final r = extract(text);
       expect(r.loan!.annualRatePct, isNull);
       expect(r.warnings.join(' '), contains('implausible'));
     });
