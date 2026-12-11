@@ -20,7 +20,8 @@ class DocumentExtractor {
     'icici': 'ICICI',
     'state bank of india': 'State Bank of India',
     'sbi': 'State Bank of India',
-    'axis': 'Axis Bank',
+    'axis bank': 'Axis',
+    'axis': 'Axis',
     'kotak': 'Kotak Mahindra',
     'bajaj finserv': 'Bajaj Finserv',
     'bajaj finance': 'Bajaj Finance',
@@ -51,6 +52,8 @@ class DocumentExtractor {
     'hsbc': 'HSBC',
     'standard chartered': 'Standard Chartered',
     'dbs': 'DBS Bank',
+    'dcb': 'DCB Bank',
+    'dcb bank': 'DCB Bank',
   };
 
   /// Extracts structured data from OCR output.
@@ -89,8 +92,12 @@ class DocumentExtractor {
 
   DocKind _detectKind(String text) {
     final lower = text.toLowerCase();
-    int score(List<String> words) =>
-        words.where((w) => lower.contains(w)).length;
+    int score(List<String> words) => words.where((w) {
+          // Guard against short-token false positives such as "folio" inside
+          // "portfolio".
+          if (w == 'folio') return RegExp(r'\bfolio\b').hasMatch(lower);
+          return lower.contains(w);
+        }).length;
 
     final scores = <DocKind, int>{
       DocKind.sovereignGoldBond: score([
@@ -217,11 +224,76 @@ class DocumentExtractor {
     }
 
     // Simple fields using geometry-aware KV search
-    void extractKV(String key, List<String> labels, {double base = 0.82, bool isMoney = false}) {
+    void extractKV(String key, List<String> labels, {double base = 0.82, bool isMoney = false, bool isRate = false, bool isTenure = false, bool isDueDay = false, bool isDate = false}) {
       final hit = _findKV(allLines, labels);
       if (hit != null) {
+        String displayValue = hit.value;
+        
+        // Clean value based on field type
+        if (isMoney) {
+          // Extract first Indian money amount from value
+          final moneyMatch = RegExp(r'(?:rs\.?|inr|₹|rupees?)\s*[\d,]+\.?\d*|\d{1,3}(?:,\d{2,3})+\.?\d*').firstMatch(displayValue);
+          if (moneyMatch != null) {
+            displayValue = moneyMatch.group(0)!;
+          }
+        } else if (isRate) {
+          // Extract first percentage from value
+          final rateMatch = RegExp(r'(\d{1,2}(?:\.\d{1,4})?)\s*%').firstMatch(displayValue);
+          if (rateMatch != null) {
+            displayValue = '${rateMatch.group(1)}%';
+          }
+        } else if (isTenure) {
+          // Extract number with optional months/years - parse to months for display
+          final tenureMatch = RegExp(r'(\d{1,3})\s*(?:months?|years?|yrs?)').firstMatch(displayValue.toLowerCase());
+          String fullMatch = displayValue;
+          int? parsedMonths;
+          if (tenureMatch != null) {
+            fullMatch = tenureMatch.group(0)!;
+            parsedMonths = parseTenureMonths(fullMatch);
+            displayValue = parsedMonths?.toString() ?? tenureMatch.group(1)!;
+          } else {
+            // Just the first number - treat as months
+            final numMatch = RegExp(r'\b(\d{1,3})\b').firstMatch(displayValue);
+            if (numMatch != null) {
+              displayValue = numMatch.group(1)!;
+              parsedMonths = int.tryParse(displayValue);
+            }
+          }
+          // Store fullMatch in snippet for parsing
+          final updatedHit = _KVHit(fullMatch, hit.exact, hit.snippet);
+          fields[key] = ExtractedValue(
+            display: displayValue,
+            confidence: updatedHit.exact ? base : base - 0.1,
+            snippet: updatedHit.snippet,
+          );
+        } else if (isDueDay) {
+          final dateMatch = RegExp(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})').firstMatch(displayValue);
+          if (dateMatch != null) {
+            displayValue = dateMatch.group(1)!;
+          } else {
+            final dayVal = parseDueDay(displayValue);
+            if (dayVal != null) {
+              displayValue = dayVal.toString();
+            } else {
+              return;
+            }
+          }
+        } else if (isDate) {
+          // Extract date for display
+          final dt = firstDateIn(displayValue);
+          if (dt != null) {
+            displayValue = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
+          } else {
+            // Fallback: try to find any date pattern
+            final dateMatch = RegExp(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})').firstMatch(displayValue);
+            if (dateMatch != null) {
+              displayValue = dateMatch.group(0)!;
+            }
+          }
+        }
+        
         fields[key] = ExtractedValue(
-          display: hit.value,
+          display: displayValue,
           confidence: hit.exact ? base : base - 0.1,
           snippet: hit.snippet,
         );
@@ -230,21 +302,33 @@ class DocumentExtractor {
 
     extractKV(DocFields.principal, ['loan amount', 'sanctioned amount', 'sanction amount', 'disbursed amount', 'principal amount'], isMoney: true);
     extractKV(DocFields.outstanding, ['outstanding balance', 'principal outstanding', 'outstanding principal', 'balance outstanding', 'closing balance'], isMoney: true);
-    extractKV(DocFields.emi, ['emi amount', 'emi', 'monthly instalment', 'monthly installment'], isMoney: true);
-    extractKV(DocFields.annualRate, ['rate of interest', 'interest rate', 'annual interest rate', 'roi', 'interest']);
-    extractKV(DocFields.tenure, ['loan tenure', 'repayment period', 'tenure', 'loan period']);
-    extractKV(DocFields.startDate, ['sanction date', 'date of sanction', 'disbursement date', 'loan start date', 'start date']);
-    extractKV(DocFields.dueDay, ['emi due date', 'due date', 'repayment date', 'due day']);
+    extractKV(DocFields.emi, ['emi amount', 'emi', 'monthly instalment', 'monthly installment', 'installment amount', 'instalment amount'], isMoney: true);
+    extractKV(DocFields.annualRate, ['rate of interest', 'interest rate', 'annual interest rate', 'roi', 'flat rate', 'rate', 'interest'], isRate: true);
+    extractKV(
+        DocFields.tenure,
+        [
+          'loan tenure',
+          'repayment period',
+          'tenure / total instl.',
+          'tenure / total installment',
+          'tenure',
+          'loan period',
+        ],
+        isTenure: true);
+    extractKV(DocFields.startDate, ['sanction date', 'date of sanction', 'disbursement date', 'loan start date', 'start date', 'date of commencement', 'commencement date', 'date'], isDate: true);
+    extractKV(DocFields.dueDay, ['date of commencement', 'commencement date', 'emi due date', 'due date', 'repayment date', 'due day'], isDueDay: true);
     extractKV(DocFields.processingFee, ['processing fee', 'processing charges', 'upfront fee'], isMoney: true);
     extractKV(DocFields.gst, ['gst on charges', 'gst amount', 'gst'], isMoney: true);
     extractKV(DocFields.insurance, ['insurance premium', 'insurance charges', 'credit shield'], isMoney: true);
-    extractKV(DocFields.foreclosure, ['foreclosure charges', 'foreclosure charge', 'prepayment penalty']);
-    extractKV(DocFields.minPrepay, ['minimum prepayment', 'minimum part payment'], isMoney: true);
+    extractKV(DocFields.foreclosure, ['foreclosure charges', 'foreclosure charge', 'prepayment penalty', 'foreclosure'], isRate: true);
+    extractKV(DocFields.minPrepay, ['minimum prepayment', 'minimum part payment', 'min part payment', 'minimum part-payment', 'min prepayment'], isMoney: true);
 
     final principal = _money(fields[DocFields.principal]?.display);
     final outstanding = _money(fields[DocFields.outstanding]?.display);
     final emi = _money(fields[DocFields.emi]?.display);
     final rateText = fields[DocFields.annualRate]?.display;
+    // The tenure field is normalized to whole months at extraction time, so
+    // parse the display value rather than the raw source line.
     final tenureText = fields[DocFields.tenure]?.display;
     final startText = fields[DocFields.startDate]?.display;
 
@@ -266,7 +350,7 @@ class DocumentExtractor {
       if (months >= 1 && months <= 600) {
         tenure = months;
         fields[DocFields.tenure] = ExtractedValue(
-          display: '$months months',
+          display: '$months',
           confidence: 0.55,
           derived: true,
         );
@@ -274,9 +358,16 @@ class DocumentExtractor {
       }
     }
 
-    final rateKind = fullText.toLowerCase().contains('flat rate') ? RateKind.flat : RateKind.reducing;
+    // Track if rate was explicitly found (not derived)
+    final bool hasExplicitRate = fields[DocFields.annualRate] != null;
+    final lowerText = fullText.toLowerCase();
+    final mentionsFlat = lowerText.contains('flat rate') || lowerText.contains('flat interest');
+    final mentionsReducing =
+        lowerText.contains('reducing') || lowerText.contains('diminishing');
+    final rateKind = mentionsFlat ? RateKind.flat : RateKind.reducing;
 
-    // Joint solver (P, r, n, EMI) - may derive missing rate/tenure
+    // Joint solver (P, r, n, EMI) - fills in a missing rate or tenure from
+    // the other three values. Derived values are clearly marked as such.
     _solveJointConsistency(fields, principal, rate, tenure, emi, rateKind, warnings);
     // Re-read possibly-derived values for the draft
     rate ??= fields[DocFields.annualRate] != null
@@ -289,6 +380,35 @@ class DocumentExtractor {
     // Borrower & Account
     final borrower = _detectBorrowerGeometry(allLines);
     final accountLast4 = _detectAccountLast4(fullText);
+
+    // Add detected fields to the fields map for review screen
+    if (borrower != null) {
+      fields[DocFields.borrower] = ExtractedValue(display: borrower, confidence: 0.8);
+    }
+    if (accountLast4 != null) {
+      fields[DocFields.accountLast4] = ExtractedValue(display: accountLast4, confidence: 0.85);
+    }
+    // loanType
+    final loanType = _detectLoanType(fullText);
+    if (loanType != LoanType.other) {
+      fields[DocFields.loanType] = ExtractedValue(display: loanType.name, confidence: 0.75);
+    }
+    // rateKind: only when explicitly stated, or for loan types where the
+    // reducing/flat distinction is material and the rate was explicit.
+    final rateKindRelevant = mentionsFlat ||
+        mentionsReducing ||
+        loanType == LoanType.personal ||
+        loanType == LoanType.home ||
+        loanType == LoanType.vehicle;
+    if (hasExplicitRate && rateKindRelevant) {
+      fields[DocFields.rateKind] =
+          ExtractedValue(display: rateKind.name, confidence: 0.8);
+    }
+    // repaymentMode
+    final repaymentMode = _repaymentMode(fullText);
+    if (repaymentMode != null) {
+      fields[DocFields.repaymentMode] = ExtractedValue(display: repaymentMode, confidence: 0.75);
+    }
 
     final notes = <String>[
       if (accountLast4 != null) 'Loan account ending $accountLast4',
@@ -359,7 +479,7 @@ class DocumentExtractor {
       if (solvedTenure > 0 && solvedTenure < 600) {
         final months = solvedTenure.round();
         fields[DocFields.tenure] = ExtractedValue(
-          display: '$months months',
+          display: '$months',
           confidence: 0.6,
           derived: true,
         );
@@ -438,19 +558,50 @@ class DocumentExtractor {
       warnings.add('Card statements are saved for reference only; individual purchases are not tracked as loans.');
     }
 
-    String? read(String key, List<String> labels, {double base = 0.8}) {
+    String? read(String key, List<String> labels, {double base = 0.8, bool isTenure = false}) {
       final hit = _findLabelSimple(lines, labels);
       if (hit == null) return null;
+      String displayValue = hit.value;
+      String fullMatch = hit.value;
+      
+      if (isTenure) {
+        // Parse to months so "15 years" becomes 180, matching the loan path.
+        final tenureMatch = RegExp(r'(\d{1,3})\s*(?:months?|years?|yrs?)').firstMatch(hit.value.toLowerCase());
+        if (tenureMatch != null) {
+          fullMatch = tenureMatch.group(0)!;
+          displayValue = parseTenureMonths(fullMatch)?.toString() ?? tenureMatch.group(1)!;
+        } else {
+          // Just the first number - treat as months
+          final numMatch = RegExp(r'\b(\d{1,3})\b').firstMatch(hit.value);
+          if (numMatch != null) displayValue = numMatch.group(1)!;
+        }
+      }
+      
       fields[key] = ExtractedValue(
-        display: hit.value,
+        display: displayValue,
         confidence: hit.exact ? base : base - 0.12,
-        snippet: hit.snippet,
+        snippet: SourceSnippet(text: fullMatch, line: hit.snippet.line),
       );
       return hit.value;
     }
 
+    /// Replaces a field's display text while keeping its confidence/snippet.
+    void setDisplay(String key, String display) {
+      final existing = fields[key];
+      if (existing == null) return;
+      fields[key] = existing.copyWith(display: display);
+    }
+
     final institution = _detectInstitution(text);
     if (institution != null) fields[DocFields.institution] = institution;
+
+    // Asset type - always set based on kind
+    final assetType = _detectAssetType(text, kind);
+    // Enum names are camelCase; show the human label for the gold bucket.
+    final assetTypeLabel =
+        assetType == AssetType.goldSilver ? 'Gold' : assetType.name;
+    fields[DocFields.assetType] =
+        ExtractedValue(display: assetTypeLabel, confidence: 0.85);
 
     final name = read(DocFields.assetName, ['asset name', 'scheme name', 'fund name', 'fd name', 'policy name']);
     // Fallback asset names / special cases
@@ -460,7 +611,9 @@ class DocumentExtractor {
       if (kind == DocKind.goldBill) {
         for (final l in lines) {
           if (l.contains('Gold') && l.length < 40 && !l.toLowerCase().contains('bill')) {
-            assetName = l.trim();
+            assetName = l
+                .trim()
+                .replaceFirst(RegExp(r'^\d{1,2}\s*K\s+', caseSensitive: false), '');
             break;
           }
         }
@@ -471,13 +624,34 @@ class DocumentExtractor {
         assetName = '$instName FD';
       }
       if (kind == DocKind.sovereignGoldBond) assetName = 'Sovereign Gold Bond';
-      if (kind == DocKind.ppf) assetName = 'Public Provident Fund';
-      if (kind == DocKind.insurance) assetName = 'Insurance Policy';
+      if (kind == DocKind.ppf) assetName = 'PPF Account';
+      if (kind == DocKind.insurance) {
+        assetName = institution?.display == 'LIC' ? 'LIC Policy' : 'Insurance Policy';
+      }
+      if (kind == DocKind.mutualFund) {
+        // Prefer the "Scheme: <name>" line; drop trailing plan/variant text.
+        for (final l in lines) {
+          if (l.toLowerCase().contains('scheme')) {
+            final after = l.contains(':') ? l.split(':').skip(1).join(':').trim() : '';
+            if (after.isNotEmpty) {
+              assetName = after.split(RegExp(r'\s+-\s+')).first.trim();
+              break;
+            }
+          }
+        }
+        assetName ??= 'Mutual Fund';
+      }
+      if (kind == DocKind.equity) assetName = 'Stock Portfolio';
+      if (kind == DocKind.cardStatement) {
+        final instName = institution?.display;
+        assetName = instName == null ? 'Credit Card' : '$instName Credit Card';
+      }
     }
+    if (assetName != null) fields[DocFields.assetName] = ExtractedValue(display: assetName, confidence: 0.8);
 
-    final investedRaw = read(DocFields.invested, ['amount invested', 'principal amount', 'deposit amount', 'sum assured', 'total amount', 'issue price']);
+    final investedRaw = read(DocFields.invested, ['amount invested', 'principal amount', 'deposit amount', 'sum assured', 'total amount', 'issue price', 'investment', 'invested']);
     int? invested = _money(investedRaw);
-    int? currentValue = _money(read(DocFields.currentValue, ['current value', 'maturity value', 'maturity amount', 'nav', 'sum assured']));
+    int? currentValue = _money(read(DocFields.currentValue, ['current value', 'maturity value', 'maturity amount', 'nav', 'sum assured', 'current', 'portfolio value', 'total value']));
 
     // Special handling for insurance: Sum Assured is current value, Premium is invested
     if (kind == DocKind.insurance) {
@@ -496,15 +670,29 @@ class DocumentExtractor {
         invested = (issuePrice * qty).round();
       }
     }
+    // Keep the reviewable display values in sync with the resolved amounts.
+    if (invested != null) setDisplay(DocFields.invested, '₹${formatRupees(invested)}');
+    if (currentValue != null) {
+      setDisplay(DocFields.currentValue, '₹${formatRupees(currentValue)}');
+    }
+
     final rateText = read(DocFields.annualRate, ['interest rate', 'roi', 'return', 'coupon rate']);
     final rate = rateText == null ? null : parsePercent(rateText);
-    final tenureText = read(DocFields.tenure, ['tenure', 'term', 'maturity period']);
+    if (rate != null) {
+      setDisplay(DocFields.annualRate,
+          '${rate % 1 == 0 ? rate.toInt() : rate}%');
+    }
+    final tenureText = read(DocFields.tenure, ['tenure', 'term', 'maturity period'], isTenure: true);
     final tenure = tenureText == null ? null : parseTenureMonths(tenureText);
+    if (tenure != null) setDisplay(DocFields.tenure, '$tenure');
 
-    final startText = read(DocFields.startDate, ['start date', 'investment date', 'purchase date', 'opening date', 'issue date', 'deposit date']);
-    final maturityText = read(DocFields.maturity, ['maturity date', 'maturity', 'due date']);
+    final startText = read(DocFields.startDate, ['start date', 'investment date', 'purchase date', 'opening date', 'issue date', 'deposit date', 'since']);
+    // A card's "payment due date" is not the asset maturity date.
+    final maturityText = kind == DocKind.cardStatement
+        ? null
+        : read(DocFields.maturity, ['maturity date', 'maturity', 'due date']);
     final purityText = read(DocFields.purity, ['purity', 'hallmark', 'fineness']);
-    final unitsText = read(DocFields.units, ['units', 'quantity', 'units allotted']);
+    final unitsText = read(DocFields.units, ['units', 'quantity', 'units allotted', 'grams']);
     final monthlyText = read(DocFields.monthly, ['monthly deposit', 'sip amount', 'monthly premium']);
 
     final gramsText = read(DocFields.grams, ['gross weight', 'net weight', 'weight']);
@@ -512,9 +700,17 @@ class DocumentExtractor {
     if (gramsText != null) {
       final cleaned = gramsText.replaceAll(RegExp(r'[^0-9.]'), '');
       grams = double.tryParse(cleaned);
+      if (grams != null) {
+        setDisplay(DocFields.grams,
+            grams % 1 == 0 ? grams.toInt().toString() : grams.toString());
+      }
     }
 
     final units = unitsText == null ? null : double.tryParse(unitsText.replaceAll(RegExp(r'[^0-9.]'), ''));
+    if (units != null) {
+      setDisplay(DocFields.units,
+          units % 1 == 0 ? units.toInt().toString() : units.toString());
+    }
 
     return _DraftResult(
       asset: AssetDraft(
@@ -551,9 +747,6 @@ class DocumentExtractor {
 
         // 1. Check same line - look for separator at or near the label end in ORIGINAL text
         final labelEnd = idx + label.length;
-        String after = line.text.substring(labelEnd).trim();
-        
-        // Also check original case text for separator
         final originalAfter = line.text.substring(labelEnd).trim();
         
         // Check for separator (colon, #, -, etc) right after label
@@ -598,7 +791,8 @@ class DocumentExtractor {
 
   String? _detectBorrowerGeometry(List<_GeometryLine> lines) {
     // Try "Borrower Name: X", "Borrower: X", "Applicant Name: X", etc.
-    final hit = _findKV(lines, ['borrower name', 'borrower', 'applicant name', 'applicant', 'customer name']);
+    // More specific labels first (student name before applicant)
+    final hit = _findKV(lines, ['borrower name', 'borrower', 'student name', 'student', 'applicant name', 'applicant', 'customer name', 'customer']);
     if (hit != null && hit.value.length > 2 && hit.value.length < 60) {
       // Clean up if value still contains "Name:" prefix (e.g. matched "borrower" leaving "Name: X")
       var v = hit.value.trim();
@@ -610,7 +804,7 @@ class DocumentExtractor {
       return v;
     }
     
-    // Fallback: search simple text for borrower pattern
+    // Fallback 1: search simple text for borrower pattern
     for (final line in lines) {
       final lower = line.text.toLowerCase();
       if (lower.contains('borrower') || lower.contains('applicant')) {
@@ -621,6 +815,15 @@ class DocumentExtractor {
             return candidate;
           }
         }
+      }
+    }
+    
+    // Fallback 2: look for "Mr/Mrs/Ms/Miss <Name>" pattern in first few lines (addressee block)
+    final mrMrsPattern = RegExp(r'^(mr|mrs|ms|miss)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}', caseSensitive: false);
+    for (final line in lines.take(15)) {
+      final match = mrMrsPattern.firstMatch(line.text.trim());
+      if (match != null) {
+        return match.group(0)!.replaceFirst(RegExp(r'^(mr|mrs|ms|miss)\s+', caseSensitive: false), '').trim();
       }
     }
     return null;
@@ -639,26 +842,51 @@ class DocumentExtractor {
 
   ExtractedValue? _detectLender(String text) {
     final lower = text.toLowerCase();
-    for (final entry in _lenders.entries) {
-      if (lower.contains(entry.key)) return ExtractedValue(display: entry.value, confidence: 0.95);
+    // Sort keys by length descending to match longer names first (e.g., "dcb bank" before "rbl")
+    final sortedKeys = _lenders.keys.toList()..sort((a, b) => b.length.compareTo(a.length));
+    for (final key in sortedKeys) {
+      if (lower.contains(key)) {
+        return ExtractedValue(display: _lenders[key]!, confidence: 0.95);
+      }
     }
     return null;
   }
 
   ExtractedValue? _detectInstitution(String text) {
     final lower = text.toLowerCase();
-    for (final entry in _lenders.entries) {
-      if (lower.contains(entry.key)) return ExtractedValue(display: entry.value, confidence: 0.9);
+    // Non-bank institutions that appear on asset documents.
+    const assetInstitutions = <String, String>{
+      'zerodha': 'Zerodha',
+      'groww': 'Groww',
+      'upstox': 'Upstox',
+      'angel one': 'Angel One',
+      'lic': 'LIC',
+    };
+    for (final entry in assetInstitutions.entries) {
+      final key = entry.key;
+      // Short tokens like "lic" need word boundaries ("policy" contains "lic").
+      final matched = key.length <= 3
+          ? RegExp('\\b${RegExp.escape(key)}\\b').hasMatch(lower)
+          : lower.contains(key);
+      if (matched) return ExtractedValue(display: entry.value, confidence: 0.9);
+    }
+    final sorted = _lenders.entries.toList()
+      ..sort((a, b) => b.key.length.compareTo(a.key.length));
+    for (final entry in sorted) {
+      if (lower.contains(entry.key)) {
+        return ExtractedValue(display: entry.value, confidence: 0.9);
+      }
     }
     return null;
   }
 
   LoanType _detectLoanType(String text) {
     final lower = text.toLowerCase();
-    if (lower.contains('home') || lower.contains('housing')) return LoanType.home;
+    if (lower.contains('home') || lower.contains('housing') || lower.contains('mortgage')) return LoanType.home;
     if (lower.contains('personal')) return LoanType.personal;
     if (lower.contains('vehicle') || lower.contains('car')) return LoanType.vehicle;
     if (lower.contains('gold')) return LoanType.gold;
+    if (lower.contains('education') || lower.contains('student')) return LoanType.education;
     return LoanType.other;
   }
 
@@ -669,7 +897,11 @@ class DocumentExtractor {
     if (kind == DocKind.sovereignGoldBond || lower.contains('sovereign gold bond') || lower.contains('sgb')) return AssetType.sgb;
     if (kind == DocKind.goldBill || lower.contains('gold') || lower.contains('purity') || lower.contains('necklace')) return AssetType.goldSilver;
     if (kind == DocKind.ppf || lower.contains('public provident fund') || lower.contains('ppf')) return AssetType.ppf;
-    if (kind == DocKind.mutualFund || lower.contains('mutual fund') || lower.contains('folio')) return AssetType.mutualFund;
+    if (kind == DocKind.mutualFund ||
+        lower.contains('mutual fund') ||
+        RegExp(r'\bfolio\b').hasMatch(lower)) {
+      return AssetType.mutualFund;
+    }
     if (kind == DocKind.equity || lower.contains('demat') || lower.contains('shares')) return AssetType.stocks;
     if (kind == DocKind.insurance || lower.contains('insurance') || lower.contains('policy')) return AssetType.insurance;
     return AssetType.other;
@@ -686,8 +918,9 @@ class DocumentExtractor {
   String? _detectAccountLast4(String text) {
     // Handle masked accounts like XXXXXXXX4321 and normal numbers
     // Also matches redacted form "A/c XXXX6789"
+    // And alphanumeric account numbers like "DRBLGHZ00667300"
     final patterns = [
-      RegExp(r'(?:a/c|account|acct)\s*(?:no\.?|number)?\s*[:#-]?\s*[Xx0-9\*]*([0-9]{4})\b', caseSensitive: false),
+      RegExp(r'(?:a/c|account|acct)\s*(?:no\.?|number)?\s*[:#-]?\s*[A-Za-z0-9Xx\*]*([0-9]{4})\b', caseSensitive: false),
       RegExp(r'loan\s*a/c\s*[:#-]?\s*[Xx\*]*([0-9]{4})\b', caseSensitive: false),
       RegExp(r'[Xx\*]{4,}\s*([0-9]{4})\b'),
       RegExp(r'account ending\s*([0-9]{4})\b', caseSensitive: false),

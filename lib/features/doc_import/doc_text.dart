@@ -303,9 +303,9 @@ double? parsePercent(String raw) {
   return value;
 }
 
-/// Parses tenure in months from "20 years", "240 months", "5 yrs", "18 mo".
+/// Parses tenure in months from "20 years", "240 months", "5 yrs", "18 mo", "240".
 int? parseTenureMonths(String raw) {
-  final text = raw.toLowerCase();
+  final text = raw.toLowerCase().trim();
   final years = RegExp(
     r'(\d{1,2}(?:\.\d+)?)\s*(?:years?|yrs?|y)\b',
   ).firstMatch(text);
@@ -315,6 +315,9 @@ int? parseTenureMonths(String raw) {
   }
   final months = RegExp(r'(\d{1,3})\s*(?:months?|mos?|m)\b').firstMatch(text);
   if (months != null) return int.tryParse(months.group(1)!);
+  // Fallback: bare number (treat as months)
+  final bare = RegExp(r'^(\d{1,3})$').firstMatch(text);
+  if (bare != null) return int.tryParse(bare.group(1)!);
   return null;
 }
 

@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:dhan_diary/features/doc_import/doc_extractor.dart';
 import 'package:dhan_diary/features/doc_import/doc_models.dart';
 import 'package:dhan_diary/features/doc_import/doc_ocr_service.dart';
-import 'package:dhan_diary/domain/models/enums.dart';
 
 /// Synthetic Corpus Accuracy Gate (Step 4)
 ///
@@ -26,7 +25,7 @@ class _CorpusEntry {
   final DocTarget expectedTarget;
   final Map<String, String> expectedFields; // key -> expected display value
   final List<String> shouldNotContain; // fields that should NOT be extracted
-  final bool scriptUnsupportedExpected;
+  final bool scriptUnsupportedExpected = false;
 
   const _CorpusEntry({
     required this.name,
@@ -35,7 +34,6 @@ class _CorpusEntry {
     required this.expectedTarget,
     required this.expectedFields,
     this.shouldNotContain = const [],
-    this.scriptUnsupportedExpected = false,
   });
 }
 
@@ -143,12 +141,13 @@ Sanction Date: 01/04/2026
         DocFields.loanType: 'Home',
         DocFields.accountLast4: '4321',
         DocFields.principal: '₹45,00,000',
+        // The rate is not printed; it is derived from P, n and EMI.
+        DocFields.annualRate: '8.1%',
         DocFields.tenure: '240',
         DocFields.emi: '₹38,000',
         DocFields.startDate: '01/04/2026',
       },
       shouldNotContain: [
-        DocFields.annualRate,
         DocFields.rateKind,
         DocFields.dueDay,
         DocFields.processingFee,
