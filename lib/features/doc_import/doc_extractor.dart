@@ -16,6 +16,8 @@ class DocumentExtractor {
   const DocumentExtractor();
 
   static const _lenders = <String, String>{
+    'hdfc credila': 'HDFC Credila',
+    'credila': 'HDFC Credila',
     'hdfc': 'HDFC',
     'icici': 'ICICI',
     'state bank of india': 'State Bank of India',
@@ -207,11 +209,17 @@ class DocumentExtractor {
     final fields = <String, ExtractedValue>{};
     final allLines = <_GeometryLine>[];
     for (final p in pages) {
+      final pageLines = <_GeometryLine>[];
       for (final b in p.blocks) {
         for (final l in b.lines) {
-          allLines.add(_GeometryLine(l.text, l.boundingBox, p.pageNumber));
+          pageLines.add(_GeometryLine(l.text, l.boundingBox, p.pageNumber));
         }
       }
+      // Pasted text and PDF text layers arrive without OCR geometry. Synthesize
+      // one line per row so label/value search still works, instead of silently
+      // returning an empty form.
+      if (pageLines.isEmpty) pageLines.addAll(_linesFromText(p));
+      allLines.addAll(pageLines);
     }
 
     // Lender
@@ -231,16 +239,30 @@ class DocumentExtractor {
         
         // Clean value based on field type
         if (isMoney) {
-          // Extract first Indian money amount from value
+          // Extract the first Indian money amount from the value, but only when
+          // the value actually looks like an amount. "3) PERSONAL CIBIL SCORE"
+          // starts with a number yet is a label, not money.
           final moneyMatch = RegExp(r'(?:rs\.?|inr|₹|rupees?)\s*[\d,]+\.?\d*|\d{1,3}(?:,\d{2,3})+\.?\d*').firstMatch(displayValue);
+          final plain = RegExp(
+            r'^(?:rs\.?|inr|₹)?\s*\d[\d,]*(?:\.\d{1,2})?\s*(?:lakhs?|lacs?|lacks?|crore|cr|k|thousand)?\s*(?:/-)?$',
+            caseSensitive: false,
+          );
           if (moneyMatch != null) {
             displayValue = moneyMatch.group(0)!;
+          } else if (plain.hasMatch(displayValue.trim())) {
+            displayValue = displayValue.trim();
+          } else {
+            return;
           }
         } else if (isRate) {
           // Extract first percentage from value
           final rateMatch = RegExp(r'(\d{1,2}(?:\.\d{1,4})?)\s*%').firstMatch(displayValue);
           if (rateMatch != null) {
             displayValue = '${rateMatch.group(1)}%';
+          } else {
+            final parsed = parsePercent(displayValue);
+            if (parsed == null) return;
+            displayValue = '${parsed % 1 == 0 ? parsed.toInt() : parsed}%';
           }
         } else if (isTenure) {
           // Extract number with optional months/years - parse to months for display
@@ -259,6 +281,7 @@ class DocumentExtractor {
               parsedMonths = int.tryParse(displayValue);
             }
           }
+          if (parsedMonths == null || parsedMonths < 1 || parsedMonths > 600) return;
           // Store fullMatch in snippet for parsing
           final updatedHit = _KVHit(fullMatch, hit.exact, hit.snippet);
           fields[key] = ExtractedValue(
@@ -279,17 +302,11 @@ class DocumentExtractor {
             }
           }
         } else if (isDate) {
-          // Extract date for display
+          // Extract date for display; a non-date (a name, a gender label) means
+          // the label match was spurious.
           final dt = firstDateIn(displayValue);
-          if (dt != null) {
-            displayValue = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
-          } else {
-            // Fallback: try to find any date pattern
-            final dateMatch = RegExp(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})').firstMatch(displayValue);
-            if (dateMatch != null) {
-              displayValue = dateMatch.group(0)!;
-            }
-          }
+          if (dt == null) return;
+          displayValue = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
         }
         
         fields[key] = ExtractedValue(
@@ -300,7 +317,7 @@ class DocumentExtractor {
       }
     }
 
-    extractKV(DocFields.principal, ['loan amount', 'sanctioned amount', 'sanction amount', 'disbursed amount', 'principal amount'], isMoney: true);
+    extractKV(DocFields.principal, ['required loan amount', 'loan requirement', 'requirement', 'requirment', 'loan amount', 'sanctioned amount', 'sanction amount', 'disbursed amount', 'principal amount'], isMoney: true);
     extractKV(DocFields.outstanding, ['outstanding balance', 'principal outstanding', 'outstanding principal', 'balance outstanding', 'closing balance'], isMoney: true);
     extractKV(DocFields.emi, ['emi amount', 'emi', 'monthly instalment', 'monthly installment', 'installment amount', 'instalment amount'], isMoney: true);
     extractKV(DocFields.annualRate, ['rate of interest', 'interest rate', 'annual interest rate', 'roi', 'flat rate', 'rate', 'interest'], isRate: true);
@@ -325,7 +342,7 @@ class DocumentExtractor {
 
     final principal = _money(fields[DocFields.principal]?.display);
     final outstanding = _money(fields[DocFields.outstanding]?.display);
-    final emi = _money(fields[DocFields.emi]?.display);
+    var emi = _money(fields[DocFields.emi]?.display);
     final rateText = fields[DocFields.annualRate]?.display;
     // The tenure field is normalized to whole months at extraction time, so
     // parse the display value rather than the raw source line.
@@ -341,6 +358,43 @@ class DocumentExtractor {
       warnings.add('The printed interest rate looked implausible and was ignored.');
       rate = null;
       fields.remove(DocFields.annualRate);
+    }
+
+    // A repayment schedule's first installment often carries part-month
+    // interest, so it is higher than the amount that repeats every month.
+    final hasSchedule = RegExp(
+      r'repayment schedule|instl\.?\s*#|\binstallment\b',
+    ).hasMatch(fullText.toLowerCase());
+    if (hasSchedule) {
+      final recurring = _recurringAmount(fullText);
+      if (recurring != null &&
+          emi != null &&
+          recurring != emi &&
+          recurring > emi * 0.5 &&
+          recurring < emi * 2) {
+        final emiField = fields[DocFields.emi];
+        final regular = formatRupees(recurring);
+        fields[DocFields.emi] = ExtractedValue(
+          display: regular,
+          confidence: 0.9,
+          snippet: emiField?.snippet,
+          candidates: [
+            if (emiField != null)
+              FieldCandidate(
+                display: emiField.display,
+                confidence: emiField.confidence,
+                snippet: emiField.snippet,
+                reason: 'Printed installment amount (first period)',
+              ),
+            ...?emiField?.candidates,
+          ],
+        );
+        warnings.add(
+          'The schedule\'s regular installment is ₹$regular. The amount printed '
+          'as the installment includes the first part-month period.',
+        );
+        emi = recurring;
+      }
     }
 
     // Cross-check: tenure from dates
@@ -404,9 +458,41 @@ class DocumentExtractor {
       fields[DocFields.rateKind] =
           ExtractedValue(display: rateKind.name, confidence: 0.8);
     }
+    // An application form / lead sheet states what was *requested*, not what a
+    // lender approved. Say so instead of passing the request off as a sanction.
+    final looksLikeApplication =
+        RegExp(r'application\s+form').hasMatch(lowerText) ||
+            RegExp(r'detail\s+sheet').hasMatch(lowerText);
+    if (looksLikeApplication) {
+      warnings.add(
+        'This looks like a loan application or profile sheet, not a sanction '
+        'letter. Amounts are the ones applied for — check every value before saving.',
+      );
+      final principalField = fields[DocFields.principal];
+      if (principalField != null) {
+        fields[DocFields.principal] = ExtractedValue(
+          display: principalField.display,
+          confidence: math.min(principalField.confidence, 0.6),
+          snippet: principalField.snippet,
+          derived: principalField.derived,
+          candidates: principalField.candidates,
+        );
+      }
+      final noLoanTerms = fields[DocFields.principal] == null &&
+          fields[DocFields.annualRate] == null &&
+          fields[DocFields.tenure] == null &&
+          fields[DocFields.emi] == null;
+      if (noLoanTerms) {
+        warnings.add(
+          'No loan terms were found on this sheet. Enter the sanctioned amount, '
+          'interest rate and tenure yourself.',
+        );
+      }
+    }
+
     // repaymentMode
     final repaymentMode = _repaymentMode(fullText);
-    if (repaymentMode != null) {
+    if (repaymentMode != null && !looksLikeApplication) {
       fields[DocFields.repaymentMode] = ExtractedValue(display: repaymentMode, confidence: 0.75);
     }
 
@@ -434,7 +520,7 @@ class DocumentExtractor {
         insuranceMinor: _money(fields[DocFields.insurance]?.display),
         foreclosurePct: fields[DocFields.foreclosure] != null ? parsePercent(fields[DocFields.foreclosure]!.display) : null,
         minPrepayMinor: _money(fields[DocFields.minPrepay]?.display),
-        repaymentMode: _repaymentMode(fullText),
+        repaymentMode: fields[DocFields.repaymentMode]?.display,
         borrowerName: borrower,
         notes: notes.isEmpty ? null : notes,
       ),
@@ -737,12 +823,14 @@ class DocumentExtractor {
   // Geometry Helpers
   // -------------------------------------------------------------------------
 
-  _KVHit? _findKV(List<_GeometryLine> lines, List<String> labels) {
+  _KVHit? _findKV(List<_GeometryLine> lines, List<String> labels, {bool Function(String)? accept}) {
+    bool ok(String value) => accept == null || accept(value.trim());
+
     for (final label in labels) {
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
         final lower = line.text.toLowerCase();
-        final idx = lower.indexOf(label);
+        final idx = _labelIndex(lower, label);
         if (idx == -1) continue;
 
         // 1. Check same line - look for separator at or near the label end in ORIGINAL text
@@ -752,14 +840,15 @@ class DocumentExtractor {
         // Check for separator (colon, #, -, etc) right after label
         final sepMatch = RegExp(r'^[:#\-\s]+(.+)$').firstMatch(originalAfter);
         if (sepMatch != null && sepMatch.group(1)!.trim().isNotEmpty) {
-          return _KVHit(sepMatch.group(1)!.trim(), true, _snippet(line));
+          final value = sepMatch.group(1)!.trim();
+          if (ok(value)) return _KVHit(value, true, _snippet(line));
         }
 
         // If no separator but text directly follows (e.g. "Borrower Name Ramesh"), 
         // check if it looks like a value
         if (originalAfter.isNotEmpty && originalAfter.length < 60 && !RegExp(r'^[a-z\s]+$', caseSensitive: false).hasMatch(originalAfter)) {
           // Has numbers or mixed case - likely a value
-          return _KVHit(originalAfter, true, _snippet(line));
+          if (ok(originalAfter)) return _KVHit(originalAfter, true, _snippet(line));
         }
 
         // 2. Check line below (label \n value)
@@ -767,7 +856,7 @@ class DocumentExtractor {
           final next = lines[i + 1];
           // Verify alignment: value should be below or indented
           if (next.box.top > line.box.bottom && (next.box.left >= line.box.left || (next.box.left - line.box.left).abs() < 50)) {
-            if (next.text.trim().isNotEmpty && next.text.length < 60) {
+            if (next.text.trim().isNotEmpty && next.text.length < 60 && ok(next.text)) {
               return _KVHit(next.text.trim(), true, _snippet(next));
             }
           }
@@ -780,8 +869,23 @@ class DocumentExtractor {
           final target = lines[j];
           if (target.page == line.page &&
               (target.box.center.dy - line.box.center.dy).abs() < 15 &&
-              target.box.left > line.box.right) {
+              target.box.left > line.box.right &&
+              ok(target.text)) {
             return _KVHit(target.text.trim(), true, _snippet(target));
+          }
+        }
+
+        // 4. Some forms print the value above its label. Only used when the
+        // caller supplies an acceptance test (names), so ordinary fields
+        // cannot pick up an unrelated line above them.
+        if (accept != null && i > 0) {
+          final previous = lines[i - 1];
+          if (line.box.top > previous.box.bottom &&
+              (previous.box.left - line.box.left).abs() < 200 &&
+              previous.text.trim().isNotEmpty &&
+              previous.text.length < 60 &&
+              ok(previous.text)) {
+            return _KVHit(previous.text.trim(), true, _snippet(previous));
           }
         }
       }
@@ -789,11 +893,48 @@ class DocumentExtractor {
     return null;
   }
 
+  /// Whole-word label lookup: prevents `emi` matching inside `academic` and
+  /// `date` matching inside `updated`.
+  static int _labelIndex(String lower, String label) {
+    final match = RegExp(
+      '(^|[^a-z0-9])${RegExp.escape(label)}(?![a-z0-9])',
+    ).firstMatch(lower);
+    if (match == null) return -1;
+    return match.start + (match.group(1) ?? '').length;
+  }
+
+  /// Builds line geometry for text that did not come from OCR (pasted text or
+  /// a PDF text layer). Rows are stacked top to bottom, matching reading order.
+  static List<_GeometryLine> _linesFromText(OcrPageText page) {
+    final lines = <_GeometryLine>[];
+    var y = 0.0;
+    for (final raw in page.text.split('\n')) {
+      final text = raw.trim();
+      if (text.isEmpty) {
+        y += 24;
+        continue;
+      }
+      lines.add(
+        _GeometryLine(
+          text,
+          Rect.fromLTWH(0, y, text.length * 8.0 + 20, 18),
+          page.pageNumber,
+        ),
+      );
+      y += 24;
+    }
+    return lines;
+  }
+
   String? _detectBorrowerGeometry(List<_GeometryLine> lines) {
     // Try "Borrower Name: X", "Borrower: X", "Applicant Name: X", etc.
     // More specific labels first (student name before applicant)
-    final hit = _findKV(lines, ['borrower name', 'borrower', 'student name', 'student', 'applicant name', 'applicant', 'customer name', 'customer']);
-    if (hit != null && hit.value.length > 2 && hit.value.length < 60) {
+    final hit = _findKV(
+      lines,
+      ['borrower name', 'borrower', 'student name', 'student', 'applicant name', 'applicant', 'customer name', 'customer'],
+      accept: _looksLikePersonName,
+    );
+    if (hit != null) {
       // Clean up if value still contains "Name:" prefix (e.g. matched "borrower" leaving "Name: X")
       var v = hit.value.trim();
       // Strip leading "Name:" or similar if present
@@ -811,9 +952,7 @@ class DocumentExtractor {
         final parts = line.text.split(RegExp(r'[:#-]'));
         if (parts.length > 1) {
           final candidate = parts.last.trim();
-          if (candidate.isNotEmpty && candidate.length > 2 && candidate.length < 60) {
-            return candidate;
-          }
+          if (_looksLikePersonName(candidate)) return candidate;
         }
       }
     }
@@ -829,6 +968,31 @@ class DocumentExtractor {
     return null;
   }
 
+  /// Person names never contain digits or field labels, and need at least two
+  /// words. This keeps "Date of Birth" values such as "27/07/2001" or "Male"
+  /// out of the borrower field when a form prints the value above its label.
+  static bool _looksLikePersonName(String value) {
+    final text = value.trim();
+    if (text.length < 3 || text.length > 60) return false;
+    if (RegExp(r'[0-9@#$%^&*_=+;:<>\[\]{}|/\\]').hasMatch(text)) return false;
+    final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.length < 2) return false;
+    final lower = text.toLowerCase();
+    const blocked = {
+      'name', 'date', 'birth', 'gender', 'male', 'female', 'married',
+      'unmarried', 'address', 'details', 'detail', 'sheet', 'account',
+      'number', 'email', 'mobile', 'pan', 'aadhaar', 'aadhar', 'student',
+      'applicant', 'borrower', 'customer', 'bank', 'branch', 'company',
+      'loan', 'track', 'education', 'qualification', 'marital', 'status',
+      'father', 'mother', 'spouse', 'reference', 'personal', 'cibil',
+      'score', 'occupation', 'designation', 'department', 'type', 'title',
+    };
+    for (final word in blocked) {
+      if (RegExp('\\b$word\\b').hasMatch(lower)) return false;
+    }
+    return true;
+  }
+
   DateTime? _findDateAfterGeometry(List<_GeometryLine> lines, List<String> labels) {
     final hit = _findKV(lines, labels);
     return hit != null ? firstDateIn(hit.value) : null;
@@ -842,14 +1006,50 @@ class DocumentExtractor {
 
   ExtractedValue? _detectLender(String text) {
     final lower = text.toLowerCase();
-    // Sort keys by length descending to match longer names first (e.g., "dcb bank" before "rbl")
-    final sortedKeys = _lenders.keys.toList()..sort((a, b) => b.length.compareTo(a.length));
-    for (final key in sortedKeys) {
-      if (lower.contains(key)) {
-        return ExtractedValue(display: _lenders[key]!, confidence: 0.95);
+    // Credila prints this tagline instead of a letterhead logo; the text layer
+    // often has no brand line, only the tagline.
+    if (lower.contains('we make scholars')) {
+      return const ExtractedValue(display: 'HDFC Credila', confidence: 0.9);
+    }
+
+    // "Bank details", "Account holder" and "Bank name" sections describe the
+    // applicant's own bank, not the lender.
+    final excluded = <List<int>>[];
+    for (final label in ['bank details', 'account details', 'bank name', 'account holder']) {
+      var at = lower.indexOf(label);
+      while (at >= 0) {
+        excluded.add([at, at + 240]);
+        at = lower.indexOf(label, at + label.length);
       }
     }
-    return null;
+    bool isExcluded(int at) => excluded.any((r) => at >= r[0] && at < r[1]);
+
+    int firstAllowed(String key) {
+      final re = RegExp('(^|[^a-z0-9])${RegExp.escape(key)}');
+      for (final match in re.allMatches(lower)) {
+        final at = match.start + (match.group(1) ?? '').length;
+        if (!isExcluded(at)) return at;
+      }
+      return -1;
+    }
+
+    // Prefer the name that appears first: the lender is in the letterhead,
+    // while disclaimers appear further down. At the same position the longer
+    // key wins ("dcb bank" over "dcb").
+    String? bestKey;
+    var bestAt = -1;
+    for (final entry in _lenders.entries) {
+      final at = firstAllowed(entry.key);
+      if (at < 0) continue;
+      if (bestKey == null ||
+          at < bestAt ||
+          (at == bestAt && entry.key.length > bestKey.length)) {
+        bestKey = entry.key;
+        bestAt = at;
+      }
+    }
+    if (bestKey == null) return null;
+    return ExtractedValue(display: _lenders[bestKey]!, confidence: 0.95);
   }
 
   ExtractedValue? _detectInstitution(String text) {
@@ -882,11 +1082,18 @@ class DocumentExtractor {
 
   LoanType _detectLoanType(String text) {
     final lower = text.toLowerCase();
-    if (lower.contains('home') || lower.contains('housing') || lower.contains('mortgage')) return LoanType.home;
-    if (lower.contains('personal')) return LoanType.personal;
-    if (lower.contains('vehicle') || lower.contains('car')) return LoanType.vehicle;
-    if (lower.contains('gold')) return LoanType.gold;
-    if (lower.contains('education') || lower.contains('student')) return LoanType.education;
+    if (RegExp(r'\b(home|housing)\s+loan\b').hasMatch(lower) ||
+        lower.contains('mortgage')) {
+      return LoanType.home;
+    }
+    if (RegExp(r'\bpersonal\s+loan\b').hasMatch(lower)) return LoanType.personal;
+    if (RegExp(r'\b(vehicle|car|auto)\s+loan\b').hasMatch(lower)) {
+      return LoanType.vehicle;
+    }
+    if (RegExp(r'\bgold\s+loan\b').hasMatch(lower)) return LoanType.gold;
+    if (RegExp(r'\beducation\s+loan\b').hasMatch(lower)) {
+      return LoanType.education;
+    }
     return LoanType.other;
   }
 
@@ -922,7 +1129,9 @@ class DocumentExtractor {
     final patterns = [
       RegExp(r'(?:a/c|account|acct)\s*(?:no\.?|number)?\s*[:#-]?\s*[A-Za-z0-9Xx\*]*([0-9]{4})\b', caseSensitive: false),
       RegExp(r'loan\s*a/c\s*[:#-]?\s*[Xx\*]*([0-9]{4})\b', caseSensitive: false),
-      RegExp(r'[Xx\*]{4,}\s*([0-9]{4})\b'),
+      // Masked numbers only count when an account label sits beside them;
+      // an Aadhaar or card mask must not become the loan's last-4.
+      RegExp(r'(?:a/c|account|acct)[^\n]{0,40}?[Xx\*]{4,}\s*([0-9]{4})\b', caseSensitive: false),
       RegExp(r'account ending\s*([0-9]{4})\b', caseSensitive: false),
     ];
     for (final p in patterns) {
@@ -933,6 +1142,26 @@ class DocumentExtractor {
   }
 
   int? _money(String? s) => s == null ? null : parseIndianMoneyMinor(s);
+
+  /// The amount that repeats in a repayment schedule (the regular installment),
+  /// ignoring one-off balances and fees. Requires at least three occurrences.
+  int? _recurringAmount(String text) {
+    final counts = <String, int>{};
+    for (final match in RegExp(r'\b\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?\b').allMatches(text)) {
+      final key = match.group(0)!;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    String? best;
+    var bestCount = 0;
+    counts.forEach((key, count) {
+      if (count > bestCount) {
+        best = key;
+        bestCount = count;
+      }
+    });
+    if (best == null || bestCount < 3) return null;
+    return _money(best);
+  }
 
   _LabelHit? _findLabelSimple(List<String> lines, List<String> labels) {
     for (final label in labels) {

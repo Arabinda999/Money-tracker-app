@@ -272,7 +272,7 @@ int? parseIndianMoneyMinor(String raw) {
   text = text.replaceAll(',', '').replaceAll(' ', '');
 
   final match = RegExp(
-    r'(-?\d+(?:\.\d{1,4})?)\s*(lakh|lac|lakhs|crore|cr|k|thousand)?',
+    r'(-?\d+(?:\.\d{1,4})?)\s*(lakh|lakhs|lac|lacs|lack|lacks|crore|cr|k|thousand)?',
   ).firstMatch(text);
   if (match == null) return null;
   final number = double.tryParse(match.group(1)!);
@@ -281,8 +281,11 @@ int? parseIndianMoneyMinor(String raw) {
   var multiplier = 1.0;
   switch (unit) {
     case 'lakh':
-    case 'lac':
     case 'lakhs':
+    case 'lac':
+    case 'lacs':
+    case 'lack':
+    case 'lacks':
       multiplier = 100000;
     case 'crore':
     case 'cr':

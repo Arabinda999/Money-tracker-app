@@ -260,6 +260,127 @@ Payment Due Date: 15/12/2026
     });
   });
 
+  group('text-only pages (PDF text layer or paste)', () {
+    test('extracts fields when OCR geometry is absent', () {
+      final r = extractor.extract([
+        const OcrPageText(
+          text: '''
+HDFC BANK LIMITED
+Personal Loan Sanction Letter
+Loan Account No: 50100123456789
+Borrower Name: Ramesh Kumar
+Sanctioned Amount: Rs. 5,00,000
+Rate of Interest: 12.5% p.a.
+Loan Tenure: 60 months
+EMI Amount: ₹11,249
+''',
+          script: 'pdf-text',
+          pageNumber: 1,
+        ),
+      ]);
+
+      expect(r.loan!.principalMinor, 50000000);
+      expect(r.loan!.annualRatePct, 12.5);
+      expect(r.loan!.tenureMonths, 60);
+      expect(r.loan!.emiMinor, 1124900);
+      expect(r.fields[DocFields.borrower]!.display, 'Ramesh Kumar');
+    });
+
+    test('an application form does not invent EMI, dates or GST', () {
+      final r = extractor.extract([
+        const OcrPageText(
+          text: '''
+Application Form For Education Loan
+Required Loan Amount: 77,00,000.00
+Loan Type: Unsecured
+Sourcing Channel: We Make Scholars
+Aryan M B
+Student Name
+27/07/2001
+Date Of Birth
+Male
+Gender
+Aadhaar/VID
+XXXXXXXX3716
+Academic Details
+Course Details
+Total EMI
+NA
+I/we hereby agree to pay GST at 18% on origination fees.
+''',
+          script: 'pdf-text',
+          pageNumber: 1,
+        ),
+      ]);
+
+      expect(r.loan!.lender, 'HDFC Credila');
+      expect(r.loan!.principalMinor, 770000000);
+      expect(r.loan!.type, LoanType.education);
+      expect(r.fields[DocFields.principal]!.confidence, lessThanOrEqualTo(0.6));
+      expect(r.fields[DocFields.borrower]!.display, 'Aryan M B');
+      expect(r.fields.containsKey(DocFields.emi), isFalse);
+      expect(r.fields.containsKey(DocFields.startDate), isFalse);
+      expect(r.fields.containsKey(DocFields.gst), isFalse);
+      expect(r.fields.containsKey(DocFields.accountLast4), isFalse);
+      expect(r.fields.containsKey(DocFields.repaymentMode), isFalse);
+      expect(r.warnings.join(' '), contains('application'));
+    });
+
+    test('a two-column profile sheet reports no loan terms instead of junk', () {
+      final r = extractor.extract([
+        const OcrPageText(
+          text: '''
+DETAIL SHEET
+1) NAME OF APPLICANT
+2) REQUIRMENT
+3) PERSONAL CIBIL SCORE
+4) FATHER NAME
+BANK DETAILS
+1) BANK NAME
+2) ACCOUNT NO.
+LOAN TRACK:
+1) BANK NAME
+LOAN AMOUNT
+LOAN TYPE
+SANCTION DATE
+CURRENT BALANCE
+EMI
+''',
+          script: 'pdf-text',
+          pageNumber: 1,
+        ),
+      ]);
+
+      expect(r.fields.containsKey(DocFields.emi), isFalse);
+      expect(r.fields.containsKey(DocFields.principal), isFalse);
+      expect(r.fields.containsKey(DocFields.accountLast4), isFalse);
+      expect(r.fields.containsKey(DocFields.borrower), isFalse);
+      expect(r.warnings.join(' '), contains('profile sheet'));
+    });
+
+    test('a schedule prefers the repeating installment over the first period', () {
+      const text = '''
+Personal Loan Sanction Letter
+Sanctioned Amount: Rs. 5,00,000
+Rate of Interest: 12.5% p.a.
+Loan Tenure: 60 months
+Installment amount Rs. 20,004.00
+Repayment Schedule
+1 04-03-2026 5,00,000.00 20,004.00 4,950.00 15,054.00
+2 04-04-2026 4,84,946.00 11,249.00 5,051.00 6,198.00
+3 04-05-2026 4,78,748.00 11,249.00 4,987.00 6,262.00
+4 04-06-2026 4,72,486.00 11,249.00 4,922.00 6,327.00
+''';
+      final r = extract(text);
+      expect(r.loan!.emiMinor, 1124900);
+      expect(
+        r.fields[DocFields.emi]!.candidates.first.display,
+        contains('20,004'),
+      );
+      expect(r.warnings.join(' '), contains('regular installment'));
+    });
+  });
+
   group('unsupported / empty input', () {
     test('an empty scan is honest and returns no draft fields', () {
       final r = extract('   ');
