@@ -2,6 +2,38 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v1.5.0 (2026-12-13)
+
+Accurate, honest document scanning. The scan pipeline was rebuilt around
+**quality-gated, multi-page input**, a layout-aware extractor and a review
+screen that shows confidence and source text for every value.
+
+- **Scan pipeline**: every image is checked for blur/exposure before OCR; a
+  staging tray accepts camera, gallery and multi-page PDFs; scanned PDFs are
+  rasterised at 300 DPI when there is no usable text layer; OCR runs in a
+  background isolate.
+- **PDF text layers**: subset-font PDFs produced by Word/Chrome are now
+  decoded through their ToUnicode CMap instead of being rejected as
+  "no selectable text". Password prompts, encrypted files and non-PDF input
+  are distinguished in the error message.
+- **Layout-aware extraction**: label/value matching uses word boundaries,
+  geometry and the printed value above the label when forms are laid out that
+  way. Pasted text and text-layer PDFs without OCR geometry are read in
+  reading order instead of returning an empty form.
+- **No invented fields**: a value is only kept when it really is money, a
+  date, a plausible tenure or a person name. Application forms and profile
+  sheets are detected and the "requested" amount is flagged low-confidence;
+  the applicant's own bank account is not mistaken for the loan's last-4.
+- **Repayment schedules**: when a schedule repeats a different installment
+  than the first one, the regular EMI is used (the first installment often
+  includes part-month interest) and both values remain selectable.
+- **Review screen**: values grouped by confidence, alternative candidates,
+  tap-to-see source line, and on-device learning that remembers the user's
+  corrections.
+- **Accuracy gate**: 14-document synthetic corpus, 116 fields, currently
+  116/116 (100%) against a hard 85% threshold.
+- **Tests**: 857 tests passing.
+
 ## v1.4.0 (2026-12-09)
 
 Public launch as **Dhan Diary** (`com.dhandiary.app`), with an honest

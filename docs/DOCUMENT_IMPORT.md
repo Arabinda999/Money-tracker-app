@@ -1,6 +1,6 @@
 # Document import (on-device OCR)
 
-> Status: v1.3.0. Photos and text PDFs are read **entirely on the phone**.
+> Status: v1.5.0. Photos and PDFs are read **entirely on the phone**.
 > Nothing is uploaded. Every field is reviewed before it is saved.
 
 ## What it does
@@ -8,15 +8,20 @@
 Open **Add loan → Scan the sanction letter** or **Add asset → Scan a receipt or
 statement**, or read the privacy explainer in **Settings › Document import**.
 
-1. Take a photo, pick one or more gallery pages, or choose a PDF.
-2. The phone reads the text (ML Kit for images, the PDF text layer for PDFs).
+1. Take photos, pick several gallery pages, or choose one or more PDFs. A
+   staging tray shows every page before OCR starts.
+2. Each page is checked for blur and exposure, then read on-device. Text-layer
+   PDFs are read directly (subset fonts are decoded through their ToUnicode
+   map); scanned PDFs are rasterised at 300 DPI and OCR'd.
 3. A rule-based extractor fills a draft: lender, loan type, masked account
    last-4, amounts, rate and rate type, tenure, EMI, dates, due day, charges,
    insurance, prepayment/penalty, repayment mode, borrower — or, for assets,
    the asset type, institution, invested/current value, rate, dates, units,
    grams and purity.
-4. **Review & confirm** shows every value with a confidence marker and the
-   source line it came from. Values can be edited or cleared.
+4. **Review & confirm** groups values by confidence, shows the source line for
+   each one, and offers alternative candidates (for example the printed first
+   installment versus the schedule's regular EMI). Values can be edited or
+   cleared; corrections are remembered on-device for the next scan.
 5. Only after **Use these details** does the normal loan/asset editor receive
    the draft. The user still taps **Save**. Nothing is created automatically.
 
@@ -63,18 +68,29 @@ Assets:
   says so rather than guessing.
 - If the rate is missing but principal, EMI and tenure are present, the rate is
   derived with the existing RATE solver and marked **derived**.
-- If the printed EMI differs from the recomputed EMI by more than ₹2, a warning
+- If the printed EMI differs from the recomputed EMI by more than ₹5, a warning
   is shown and the EMI confidence is lowered. Nothing is silently corrected.
-- A rate outside 0.5–30% p.a. is dropped with an "implausible" warning.
+- A rate outside 0–60% p.a. is dropped with an "implausible" warning.
+- When a repayment schedule repeats an installment that differs from the first
+  period, the regular installment is used and the printed first amount stays
+  available as a candidate.
+- A value is only accepted when it matches its type: money must look like an
+  amount, dates must parse as dates, tenures must be 1–600 months, and a
+  borrower must look like a person's name. Application forms are flagged and
+  their "requested" amount is saved at low confidence.
 - EMI is rounded to the rupee, matching `LoanMath`.
 
 ## OCR behaviour
 
 - Images are downscaled to ≤2400 px and read with ML Kit Latin + Devanagari.
-- Multi-page gallery/PDF input is joined page by page.
-- Text PDFs reuse `PdfTextExtractor`; password-protected PDFs prompt for the
-  password. A PDF with no text layer (pure scan) reports that honestly rather
-  than pretending it read the page.
+- Multi-page gallery/PDF input is joined page by page; each page keeps its own
+  line geometry so columns and key/value tables survive.
+- Text PDFs reuse `PdfTextExtractor`, including subset fonts that store glyph
+  IDs and need their ToUnicode CMap. Password-protected PDFs prompt for the
+  password. When no usable text layer exists, pages are rasterised at 300 DPI
+  and read by ML Kit rather than reported as unreadable.
+- Pasted text and text-layer pages without geometry are stacked in reading
+  order so label/value search still works.
 - Progress is shown with a cancel button; cancelling saves nothing.
 - Low-light/blurred photos produce a friendly "try again with more light"
   message instead of an empty form.
@@ -82,7 +98,10 @@ Assets:
 ## Known limits
 
 - Odia script OCR is not available; the UI tells the user.
-- Scanned (image-only) PDFs are not rasterised for OCR in this release.
+- Application forms, profile sheets and loan-track sheets state what was
+  requested, not what was sanctioned. They are recognised, the amount is
+  flagged low-confidence, and the review screen asks for the missing terms
+  instead of inventing them.
 - The optional AI helper is a build-time endpoint; the default transport is
   disabled, so the feature is inert without a configured backend.
 - Encrypted copies are device-bound (Keystore) and are intentionally excluded
@@ -97,7 +116,12 @@ Assets:
   numbers left intact), Odia detection.
 - `test/doc_extractor_test.dart` — synthetic HDFC/SBI/Bajaj sanction letters,
   gold bill, SGB, FD, PPF, LIC policy, card statement, EMI mismatch, rate
-  derivation, implausible rate, Odia refusal, empty input.
+  derivation, implausible rate, Odia refusal, empty input, text-only pages,
+  application forms and repayment schedules.
+- `test/doc_synthetic_accuracy_test.dart` — 14-document corpus, 116 fields,
+  field-level accuracy gate of 85% (currently 100%).
+- `test/pdf_text_extractor_test.dart` — Flate/uncompressed content streams,
+  subset-font ToUnicode decoding, blank pages, non-PDF input.
 - `test/attachment_cipher_test.dart` — AES-256-GCM round-trip, tamper/tag
   detection, wrong key, malformed/truncated blobs, key length.
 - `test/migration_test.dart` — v13 → v14 additive attachment columns retain
