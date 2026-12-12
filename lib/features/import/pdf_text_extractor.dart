@@ -80,11 +80,15 @@ class PdfTextExtractor {
 
   String _extractCustom(Uint8List bytes) {
     final latin = _latin(bytes);
+    final fontMaps = _fontMaps(latin, bytes);
     final buffer = StringBuffer();
     for (final stream in _streams(latin, bytes)) {
       final content = _latin(stream);
       if (!content.contains('BT')) continue;
-      final text = _extractText(content);
+      // Font binaries are also streams; only parse ones that actually paint
+      // text so their glyph tables cannot leak into the output.
+      if (!RegExp(r'\b(Tj|TJ)\b').hasMatch(content)) continue;
+      final text = _extractText(content, fontMaps);
       if (text.trim().isNotEmpty) {
         buffer
           ..write(text)
@@ -92,6 +96,167 @@ class PdfTextExtractor {
       }
     }
     return buffer.toString();
+  }
+
+  // ---------------------------------------------------------------------------
+  // ToUnicode CMaps
+  //
+  // Bank PDFs are usually produced from Word, which embeds subset fonts and
+  // writes glyph IDs (`<0102>`) instead of character codes. Those glyph IDs are
+  // meaningless without the font's ToUnicode CMap, so a perfectly readable
+  // letter looks like "no selectable text" and gets rejected. This resolves
+  // each font resource to its CMap and decodes the strings as they are shown.
+
+  Map<String, _FontCMap> _fontMaps(String latin, Uint8List bytes) {
+    // Most PDFs use plain WinAnsi strings; skip the full object scan for them.
+    if (!latin.contains('/ToUnicode')) return const {};
+    final objects = _objects(latin);
+    final byObject = <int, _FontCMap>{};
+
+    for (final entry in objects.entries) {
+      final header = entry.value;
+      if (!RegExp(r'/Type\s*/Font\b').hasMatch(header)) continue;
+      final toUnicode = RegExp(r'/ToUnicode\s+(\d+)\s+0\s+R').firstMatch(header);
+      if (toUnicode == null) continue;
+      final cmapText = _objectStreamText(latin, bytes, int.parse(toUnicode.group(1)!));
+      if (cmapText == null) continue;
+      final cmap = _parseCMap(cmapText);
+      if (!cmap.isEmpty) byObject[entry.key] = cmap;
+    }
+
+    if (byObject.isEmpty) return const {};
+
+    // Resource dictionaries map names such as /F1 to font object numbers.
+    // They are often indirect (`/Font 26 0 R`), so both forms are resolved.
+    final byName = <String, _FontCMap>{};
+    void addDictionary(String body) {
+      for (final ref in RegExp(r'/([A-Za-z0-9]+)\s+(\d+)\s+0\s+R').allMatches(body)) {
+        final cmap = byObject[int.parse(ref.group(2)!)];
+        if (cmap != null) byName[ref.group(1)!] = cmap;
+      }
+    }
+
+    for (final body in objects.values) {
+      for (final inline in RegExp(r'/Font\s*<<([\s\S]{0,6000}?)>>').allMatches(body)) {
+        addDictionary(inline.group(1)!);
+      }
+      for (final indirect in RegExp(r'/Font\s+(\d+)\s+0\s+R').allMatches(body)) {
+        final dictionary = objects[int.parse(indirect.group(1)!)];
+        if (dictionary != null) addDictionary(dictionary);
+      }
+    }
+    return byName;
+  }
+
+  /// Indexes indirect objects, keeping each dictionary head (stream payloads
+  /// are dropped, since binary font data can contain arbitrary bytes).
+  Map<int, String> _objects(String latin) {
+    final objects = <int, String>{};
+    for (final obj in RegExp(r'(\d+)\s+0\s+obj\b').allMatches(latin)) {
+      final end = latin.indexOf('endobj', obj.end);
+      if (end < 0) continue;
+      var body = latin.substring(obj.end, end);
+      final stream = body.indexOf('stream');
+      if (stream >= 0) body = body.substring(0, stream);
+      objects[int.parse(obj.group(1)!)] = body;
+    }
+    return objects;
+  }
+
+  String? _objectStreamText(String latin, Uint8List bytes, int id) {
+    final obj = RegExp('(?:^|[^0-9])$id\\s+0\\s+obj\\b').firstMatch(latin);
+    if (obj == null) return null;
+    final streamAt = latin.indexOf('stream', obj.end);
+    if (streamAt < 0) return null;
+    final dictionary = latin.substring(obj.end, streamAt);
+
+    var start = streamAt + 'stream'.length;
+    if (start < latin.length && latin[start] == '\r') start++;
+    if (start < latin.length && latin[start] == '\n') start++;
+    final end = latin.indexOf('endstream', start);
+    if (end < 0) return null;
+
+    var dataEnd = end;
+    if (dataEnd > start && latin[dataEnd - 1] == '\n') dataEnd--;
+    if (dataEnd > start && latin[dataEnd - 1] == '\r') dataEnd--;
+    if (dataEnd < start) return null;
+
+    final raw = Uint8List.sublistView(bytes, start, dataEnd);
+    if (dictionary.contains('/FlateDecode')) {
+      final inflated = _inflate(raw);
+      return inflated == null ? null : _latin(inflated);
+    }
+    return _latin(raw);
+  }
+
+  _FontCMap _parseCMap(String text) {
+    final chars = <int, String>{};
+    var codeBytes = 1;
+
+    final space = RegExp(r'begincodespacerange([\s\S]*?)endcodespacerange').firstMatch(text);
+    if (space != null) {
+      final range = RegExp(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>').firstMatch(space.group(1)!);
+      if (range != null) codeBytes = range.group(1)!.length ~/ 2;
+    }
+
+    for (final block in RegExp(r'beginbfchar([\s\S]*?)endbfchar').allMatches(text)) {
+      for (final pair in RegExp(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>').allMatches(block.group(1)!)) {
+        chars[int.parse(pair.group(1)!, radix: 16)] = _fromUtf16Hex(pair.group(2)!);
+      }
+    }
+
+    for (final block in RegExp(r'beginbfrange([\s\S]*?)endbfrange').allMatches(text)) {
+      final entry = RegExp(
+        r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([\s\S]*?)\])',
+      );
+      for (final range in entry.allMatches(block.group(1)!)) {
+        final low = int.parse(range.group(1)!, radix: 16);
+        final high = int.parse(range.group(2)!, radix: 16);
+        if (high < low || high - low > 0xFFFF) continue;
+
+        final single = range.group(3);
+        if (single != null) {
+          final base = _fromUtf16Hex(single);
+          for (var code = low; code <= high; code++) {
+            chars[code] = _incrementUtf16(base, code - low);
+          }
+        } else {
+          final list = RegExp(r'<([0-9A-Fa-f]+)>')
+              .allMatches(range.group(4)!)
+              .map((m) => _fromUtf16Hex(m.group(1)!))
+              .toList();
+          for (var code = low; code <= high; code++) {
+            final index = code - low;
+            if (index < list.length) chars[code] = list[index];
+          }
+        }
+      }
+    }
+
+    return _FontCMap(chars, codeBytes);
+  }
+
+  /// Decodes a CMap destination such as `0048` (UTF-16BE code units).
+  static String _fromUtf16Hex(String hex) {
+    var even = hex.length.isOdd ? '0$hex' : hex;
+    while (even.length % 4 != 0) {
+      even = '0$even';
+    }
+    final units = <int>[];
+    for (var i = 0; i + 3 < even.length; i += 4) {
+      units.add(int.parse(even.substring(i, i + 4), radix: 16));
+    }
+    if (units.isEmpty) return '';
+    if (units.length == 1) return String.fromCharCode(units.first);
+    return String.fromCharCodes(units);
+  }
+
+  /// `bfrange` maps consecutive codes by incrementing the last code unit.
+  static String _incrementUtf16(String base, int offset) {
+    if (base.isEmpty || offset == 0) return base;
+    final units = base.codeUnits.toList();
+    units[units.length - 1] += offset;
+    return String.fromCharCodes(units);
   }
 
   Iterable<Uint8List> _streams(String latin, Uint8List bytes) sync* {
@@ -147,7 +312,7 @@ class PdfTextExtractor {
     }
   }
 
-  String _extractText(String content) {
+  String _extractText(String content, Map<String, _FontCMap> fontMaps) {
     final sink = _TextSink();
     final operands = <Object>[];
 
@@ -192,9 +357,11 @@ class PdfTextExtractor {
 
       if (c == '/') {
         i++;
+        final start = i;
         while (i < content.length && !_isDelimiter(content[i])) {
           i++;
         }
+        operands.add(_ResourceName(content.substring(start, i)));
         continue;
       }
 
@@ -219,6 +386,9 @@ class PdfTextExtractor {
           sink.show(_lastString(operands));
         case 'TJ':
           _showArray(operands, sink);
+        case 'Tf':
+          final name = _lastName(operands);
+          sink.font = name == null ? null : fontMaps[name];
         case "'":
         case '"':
           sink.lineBreak();
@@ -263,6 +433,14 @@ class PdfTextExtractor {
       if (value is String) return value;
     }
     return '';
+  }
+
+  String? _lastName(List<Object> operands) {
+    for (var i = operands.length - 1; i >= 0; i--) {
+      final value = operands[i];
+      if (value is _ResourceName) return value.name;
+    }
+    return null;
   }
 
   double _numberAt(List<Object> operands, int fromEnd) {
@@ -526,6 +704,39 @@ class PdfTextExtractor {
 
 String _latin(Uint8List bytes) => latin1.decode(bytes, allowInvalid: true);
 
+class _ResourceName {
+  final String name;
+  const _ResourceName(this.name);
+}
+
+/// A font's glyph-ID→text map, plus the width of its character codes.
+class _FontCMap {
+  final Map<int, String> _chars;
+  final int codeBytes;
+
+  const _FontCMap(this._chars, this.codeBytes);
+
+  bool get isEmpty => _chars.isEmpty;
+
+  String decode(String raw) {
+    if (_chars.isEmpty) return raw;
+    final buffer = StringBuffer();
+    if (codeBytes >= 2) {
+      for (var i = 0; i + 1 < raw.length; i += 2) {
+        final code = (raw.codeUnitAt(i) << 8) | raw.codeUnitAt(i + 1);
+        final text = _chars[code];
+        if (text != null) buffer.write(text);
+      }
+    } else {
+      for (var i = 0; i < raw.length; i++) {
+        final text = _chars[raw.codeUnitAt(i)];
+        if (text != null) buffer.write(text);
+      }
+    }
+    return buffer.toString();
+  }
+}
+
 class _ArrayStart {
   const _ArrayStart();
 }
@@ -544,6 +755,9 @@ class _TextSink {
   double _currentY = 0;
   bool _hasLine = false;
   bool _lineHadText = false;
+
+  /// Font in effect for the current text object, resolved via ToUnicode.
+  _FontCMap? font;
 
   void position(double y) {
     if (!_hasLine || (y - _currentY).abs() > 2) {
@@ -570,7 +784,7 @@ class _TextSink {
   }
 
   void show(String raw) {
-    final text = PdfTextExtractor._decodePdfString(raw);
+    final text = font?.decode(raw) ?? PdfTextExtractor._decodePdfString(raw);
     if (text.isEmpty) return;
     _out.write(text);
     _lineHadText = true;

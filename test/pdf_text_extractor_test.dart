@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,70 @@ Future<Uint8List> _pdf(List<String> lines, {bool compress = true}) async {
     ),
   );
   return doc.save();
+}
+
+/// A hand-built PDF whose strings are glyph IDs, as Word/Chrome emit after
+/// subsetting a font. Only the ToUnicode CMap can turn them back into text.
+Uint8List _subsetFontPdf() {
+  const content = 'BT /F1 12 Tf 72 700 Td '
+      '<00010002000300040005001000110012001300050020002100220023> Tj ET';
+  const cmap = '''
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+1 begincodespacerange
+<0000> <FFFF>
+endcodespacerange
+1 beginbfchar
+<0001> <0048>
+<0002> <0044>
+<0003> <0046>
+<0004> <0043>
+<0005> <0020>
+<0010> <0042>
+<0011> <0041>
+<0012> <004E>
+<0013> <004B>
+endbfchar
+1 beginbfrange
+<0020> <0023> <0030>
+endbfrange
+endcmap
+end
+end''';
+
+  final pdf = StringBuffer()
+    ..writeln('%PDF-1.4')
+    ..writeln('1 0 obj')
+    ..writeln('<< /Type /Catalog /Pages 2 0 R >>')
+    ..writeln('endobj')
+    ..writeln('2 0 obj')
+    ..writeln('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')
+    ..writeln('endobj')
+    ..writeln('3 0 obj')
+    ..writeln('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+        '/Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>')
+    ..writeln('endobj')
+    ..writeln('5 0 obj')
+    ..writeln('<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+Carlito '
+        '/ToUnicode 7 0 R >>')
+    ..writeln('endobj')
+    ..writeln('6 0 obj')
+    ..writeln('<< /Length ${content.length} >>')
+    ..writeln('stream')
+    ..writeln(content)
+    ..writeln('endstream')
+    ..writeln('endobj')
+    ..writeln('7 0 obj')
+    ..writeln('<< /Length ${cmap.length} >>')
+    ..writeln('stream')
+    ..writeln(cmap)
+    ..writeln('endstream')
+    ..writeln('endobj')
+    ..writeln('trailer')
+    ..writeln('<< /Root 1 0 R >>')
+    ..writeln('%%EOF');
+  return Uint8List.fromList(latin1.encode(pdf.toString()));
 }
 
 void main() {
@@ -57,6 +122,13 @@ void main() {
 
       expect(text, contains('AMAZON'));
       expect(text, contains('1,299.00'));
+    });
+
+    test('decodes glyph IDs through a subset font ToUnicode CMap', () async {
+      _ensureBinding();
+      final text = await const PdfTextExtractor().extract(_subsetFontPdf());
+
+      expect(text, contains('HDFC BANK 0123'));
     });
 
     test('keeps each printed line on its own line', () async {
