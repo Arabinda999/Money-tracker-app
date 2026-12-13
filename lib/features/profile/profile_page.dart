@@ -14,6 +14,13 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../backup/backup_sheet.dart';
+import '../data/delete_all_data_service.dart';
+import '../import/csv_import_sheet.dart';
+import '../import/pdf_import_sheet.dart';
+import '../onboarding/bootstrap_provider.dart';
+import '../reminders/reminders_providers.dart';
+import '../reports/export_service.dart';
+import '../reports/export_sheet.dart';
 import '../security/security_settings.dart';
 import '../settings/theme_controller.dart';
 
@@ -177,10 +184,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     final profile = existing.copyWith(
       name: _nameCtrl.text.trim(),
-      nickname: Value(_nicknameCtrl.text.trim().isEmpty ? null : _nicknameCtrl.text.trim()),
-      tagline: Value(_taglineCtrl.text.trim().isEmpty ? null : _taglineCtrl.text.trim()),
-      monthlyIncomeMinor:
-          _incomeCtrl.text.isEmpty ? 0 : Money.rupeesStringToPaise(_incomeCtrl.text),
+      nickname: Value(
+        _nicknameCtrl.text.trim().isEmpty ? null : _nicknameCtrl.text.trim(),
+      ),
+      tagline: Value(
+        _taglineCtrl.text.trim().isEmpty ? null : _taglineCtrl.text.trim(),
+      ),
+      monthlyIncomeMinor: _incomeCtrl.text.isEmpty
+          ? 0
+          : Money.rupeesStringToPaise(_incomeCtrl.text),
       incomeDay: int.tryParse(_incomeDayCtrl.text) ?? 1,
       currency: _currencyCtrl.text.isEmpty ? 'INR' : _currencyCtrl.text,
       photoPath: Value(_photoPath),
@@ -237,11 +249,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         appBar: AppBar(
           title: const Text('Profile'),
           actions: [
-            if (_dirty)
-              TextButton(
-                onPressed: _save,
-                child: const Text('Save'),
-              ),
+            if (_dirty) TextButton(onPressed: _save, child: const Text('Save')),
           ],
         ),
         body: Form(
@@ -309,8 +317,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         hintText: '₹50,000',
                         prefixText: '₹ ',
                       ),
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       validator: (v) {
                         if (v != null && v.isNotEmpty) {
                           final parsed = double.tryParse(v.replaceAll(',', ''));
@@ -346,7 +355,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                initialValue: _currencyCtrl.text.isEmpty ? 'INR' : _currencyCtrl.text,
+                initialValue: _currencyCtrl.text.isEmpty
+                    ? 'INR'
+                    : _currencyCtrl.text,
                 decoration: const InputDecoration(labelText: 'Currency'),
                 items: [
                   const DropdownMenuItem(value: 'INR', child: Text('INR (₹)')),
@@ -364,10 +375,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 initialValue: _riskProfile,
                 decoration: const InputDecoration(labelText: 'Risk profile'),
                 items: RiskProfile.values
-                    .map((r) => DropdownMenuItem(
-                          value: r,
-                          child: Text(riskProfileLabel(r)),
-                        ))
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r,
+                        child: Text(riskProfileLabel(r)),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) {
@@ -503,7 +516,10 @@ class _AvatarSection extends StatelessWidget {
                       value: 'remove',
                       child: ListTile(
                         leading: Icon(Icons.delete_outline, color: Colors.red),
-                        title: Text('Remove photo', style: TextStyle(color: Colors.red)),
+                        title: Text(
+                          'Remove photo',
+                          style: TextStyle(color: Colors.red),
+                        ),
                       ),
                     ),
                 ],
@@ -525,9 +541,9 @@ class _AvatarSection extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             profile?.name ?? 'Your Name',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           if ((profile?.nickname ?? '').isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -678,8 +694,8 @@ class _InsightsSection extends ConsumerWidget {
                     healthScore >= 80
                         ? 'Excellent! You\'re on top of your finances.'
                         : healthScore >= 50
-                            ? 'Good progress — a few tweaks will boost your score.'
-                            : 'Set up your profile and start tracking to improve.',
+                        ? 'Good progress — a few tweaks will boost your score.'
+                        : 'Set up your profile and start tracking to improve.',
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
@@ -793,8 +809,8 @@ class _PreferencesSection extends ConsumerWidget {
           subtitle: t.languageCode == 'en'
               ? 'English'
               : t.languageCode == 'hi'
-                  ? 'हिन्दी'
-                  : 'ଓଡ଼ିଆ',
+              ? 'हिन्दी'
+              : 'ଓଡ଼ିଆ',
           onTap: () => _showLanguageSheet(context, ref),
         ),
         _PrefsTile(
@@ -803,8 +819,8 @@ class _PreferencesSection extends ConsumerWidget {
           subtitle: t.mode == ThemeMode.system
               ? 'System'
               : t.mode == ThemeMode.light
-                  ? 'Light'
-                  : 'Dark',
+              ? 'Light'
+              : 'Dark',
           onTap: () => _showThemeSheet(context, ref),
         ),
         _PrefsTile(
@@ -817,8 +833,9 @@ class _PreferencesSection extends ConsumerWidget {
           leading: Icons.privacy_tip_outlined,
           title: 'Privacy',
           subtitle: t.privacyMode ? 'Amounts hidden' : 'Amounts visible',
-          onTap: () =>
-              ref.read(themeControllerProvider.notifier).setPrivacy(!t.privacyMode),
+          onTap: () => ref
+              .read(themeControllerProvider.notifier)
+              .setPrivacy(!t.privacyMode),
         ),
         _PrefsTile(
           leading: Icons.notifications_outlined,
@@ -829,7 +846,7 @@ class _PreferencesSection extends ConsumerWidget {
         _PrefsTile(
           leading: Icons.backup_outlined,
           title: 'Backup & restore',
-          subtitle: 'Encrypted backup to cloud/local',
+          subtitle: 'Encrypted .ambackup file on this phone',
           onTap: () => showBackupSheet(context),
         ),
       ],
@@ -980,7 +997,11 @@ class _ThemeSettingsSheet extends ConsumerWidget {
                         shape: BoxShape.circle,
                       ),
                       child: t.accentIndex == i
-                          ? const Icon(Icons.check, color: Colors.white, size: 24)
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 24,
+                            )
                           : null,
                     ),
                   ),
@@ -1012,7 +1033,10 @@ class _PrefsTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
       leading: Icon(leading, color: scheme.primary, size: 24),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: TextStyle(color: scheme.onSurfaceVariant)),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      ),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );
@@ -1028,8 +1052,9 @@ class _DataActionsSection extends ConsumerWidget {
         _DataActionTile(
           leading: Icons.download_outlined,
           title: 'Export data',
-          subtitle: 'CSV / PDF / JSON export',
-          onTap: () => _showExportSheet(context),
+          subtitle: 'CSV / PDF statement',
+          onTap: () =>
+              showExportSheet(context, initialRange: ExportRangeKind.all),
         ),
         _DataActionTile(
           leading: Icons.upload_outlined,
@@ -1038,10 +1063,10 @@ class _DataActionsSection extends ConsumerWidget {
           onTap: () => _showImportSheet(context),
         ),
         _DataActionTile(
-          leading: Icons.cloud_upload_outlined,
+          leading: Icons.lock_outline,
           title: 'Backup now',
-          subtitle: 'Encrypted backup to Google Drive',
-          onTap: () => _showBackupSheet(context),
+          subtitle: 'Encrypted .ambackup file on this phone',
+          onTap: () => showBackupSheet(context),
         ),
         _DataActionTile(
           leading: Icons.delete_forever_outlined,
@@ -1054,62 +1079,33 @@ class _DataActionsSection extends ConsumerWidget {
     );
   }
 
-  void _showExportSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) => SafeArea(
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.table_chart),
-              title: const Text('Export CSV'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger CSV export
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.picture_as_pdf),
-              title: const Text('Export PDF'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger PDF export
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.code),
-              title: const Text('Export JSON (full backup)'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger JSON export
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showImportSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      builder: (_) => SafeArea(
-        child: Wrap(
+      useSafeArea: true,
+      showDragHandle: true,
+      sheetAnimationStyle: AppMotion.sheet(context),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
               leading: const Icon(Icons.table_chart),
               title: const Text('Import from CSV'),
+              subtitle: const Text('Spreadsheet / bank CSV export'),
               onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger CSV import
+                Navigator.pop(sheetContext);
+                showCsvImportSheet(context);
               },
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf),
               title: const Text('Import bank statement (PDF)'),
+              subtitle: const Text('Read on this phone — no upload'),
               onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger PDF import
+                Navigator.pop(sheetContext);
+                showPdfImportSheet(context);
               },
             ),
           ],
@@ -1118,65 +1114,51 @@ class _DataActionsSection extends ConsumerWidget {
     );
   }
 
-  void _showBackupSheet(BuildContext context) {
-    showModalBottomSheet(
+  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => SafeArea(
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.cloud),
-              title: const Text('Backup to Google Drive'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger backup
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.folder),
-              title: const Text('Backup to local file'),
-              onTap: () {
-                Navigator.pop(context);
-                // TODO: trigger local backup
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _confirmDeleteAll(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
+      animationStyle: AppMotion.dialog(context),
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Delete all data?'),
         content: const Text(
-          'This will permanently delete all your transactions, accounts, '
-          'goals, assets, reminders, and settings. This cannot be undone.',
+          'This permanently deletes every account, transaction, budget, loan, '
+          'goal, receipt, document and setting on this phone. It cannot be '
+          'undone. Create a backup first if you might need this data.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () async {
-              Navigator.pop(context);
-              // TODO: implement delete all data
-              // await ref.read(dbProvider).deleteAll();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('All data deleted')),
-                );
-              }
-            },
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete everything'),
           ),
         ],
       ),
     );
+    if (ok != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await ref.read(deleteAllDataServiceProvider).deleteEverything();
+      ref.invalidate(remindersProvider);
+      ref.invalidate(bootstrapProvider);
+      ref.invalidate(accountsOnceProvider);
+      ref.invalidate(themeControllerProvider);
+      navigator.popUntil((route) => route.isFirst);
+      showSnack(messenger, snack('All data deleted from this phone.'));
+    } catch (e) {
+      showSnack(
+        messenger,
+        snack(
+          'Could not delete everything: $e',
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    }
   }
 }
 
@@ -1201,8 +1183,14 @@ class _DataActionTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
       leading: Icon(leading, color: color, size: 24),
-      title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
-      subtitle: Text(subtitle, style: TextStyle(color: scheme.onSurfaceVariant)),
+      title: Text(
+        title,
+        style: TextStyle(fontWeight: FontWeight.w600, color: color),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      ),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );
@@ -1225,9 +1213,9 @@ class _EmojiPickerSheet extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Text(
               'Choose an emoji',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           const Divider(height: 1),
@@ -1245,7 +1233,9 @@ class _EmojiPickerSheet extends StatelessWidget {
                     height: 56,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected ? scheme.primaryContainer : scheme.surfaceContainerHighest,
+                      color: selected
+                          ? scheme.primaryContainer
+                          : scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: selected ? scheme.primary : Colors.transparent,
@@ -1285,9 +1275,9 @@ class _ColorPickerSheet extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Text(
               'Choose a colour',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           const Divider(height: 1),

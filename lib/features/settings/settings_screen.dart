@@ -6,10 +6,10 @@ import '../../core/formatting/money.dart';
 import '../../core/platform/app_links.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
-import '../../data/db/db.dart';
 import '../../data/providers.dart';
 import '../backup/backup_sheet.dart';
 import '../dashboard/dashboard_providers.dart';
+import '../data/delete_all_data_service.dart';
 import '../doc_import/doc_privacy_sheet.dart';
 import '../home/home_providers.dart';
 import '../home_widget/home_widget_providers.dart';
@@ -23,6 +23,7 @@ import '../recurring_detection/recurring_detection_screen.dart';
 import '../subscription_audit/subscription_audit_screen.dart';
 import '../tax_saver/tax_saver_screen.dart';
 import '../onboarding/bootstrap_provider.dart';
+import '../reminders/reminders_providers.dart';
 import '../reports/export_service.dart';
 import '../reports/export_sheet.dart';
 import '../security/security_settings.dart';
@@ -167,10 +168,7 @@ class SettingsScreen extends ConsumerWidget {
                 const BlockScreenshotsTile(),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(
-                    Icons.policy_outlined,
-                    color: scheme.primary,
-                  ),
+                  leading: Icon(Icons.policy_outlined, color: scheme.primary),
                   title: const Text('Privacy policy'),
                   subtitle: const Text(
                     'What is stored, what leaves your phone, and how to delete it',
@@ -398,10 +396,7 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => showDocumentImportSheet(context, ref),
                 ),
                 ListTile(
-                  leading: Icon(
-                    Icons.sync_outlined,
-                    color: scheme.primary,
-                  ),
+                  leading: Icon(Icons.sync_outlined, color: scheme.primary),
                   title: const Text('Backup & Sync'),
                   subtitle: const Text(
                     'Encrypted cloud sync, snapshots, recovery keys',
@@ -522,13 +517,25 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     if (ok == true) {
-      final db = ref.read(dbProvider);
-      await db.wipeAllData();
-      await ref.read(settingsStoreProvider).resetAll();
-      ref.invalidate(themeControllerProvider);
-      ref.invalidate(bootstrapProvider);
-      ref.invalidate(accountsOnceProvider);
-      if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      if (!context.mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(deleteAllDataServiceProvider).deleteEverything();
+        ref.invalidate(remindersProvider);
+        ref.invalidate(themeControllerProvider);
+        ref.invalidate(bootstrapProvider);
+        ref.invalidate(accountsOnceProvider);
+        if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+        showSnack(messenger, snack('All data deleted from this phone.'));
+      } catch (e) {
+        showSnack(
+          messenger,
+          snack(
+            'Could not delete everything: $e',
+            duration: const Duration(seconds: 6),
+          ),
+        );
+      }
     }
   }
 

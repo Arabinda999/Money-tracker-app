@@ -171,6 +171,16 @@ class AttachmentStore {
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 
+  /// Removes the per-device key. The next [store] call generates a fresh one.
+  /// Called by "Delete all my data" so no ciphertext can ever be reopened.
+  Future<void> clearKey() async {
+    try {
+      await secureStorage.delete(key: _keyName);
+    } catch (_) {
+      // A missing/inaccessible keychain entry is not an error here.
+    }
+  }
+
   static String _randomTag() {
     final rnd = Random.secure();
     return List<int>.generate(
