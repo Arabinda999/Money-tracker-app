@@ -1,0 +1,100 @@
+# Backup, restore and import
+
+Everything in this document happens **on the phone**. Dhan Diary does not
+upload the database, receipts, statements or backups anywhere, and there is no
+Google Drive, OAuth or cloud account in the current build.
+
+## Backup and restore
+
+Profile → Data → **Backup now**, or Profile → Preferences → **Backup & restore**.
+
+- **Create backup** writes a passphrase-locked `.ambackup` file through the
+  system file picker. Keep it wherever you keep important files.
+- **Restore backup** reads a `.ambackup` (or `.dhbackup`) file, shows the
+  backup date and row counts, then — only after the passphrase is verified and
+  the snapshot passes `PRAGMA integrity_check` — replaces the data on this
+  phone.
+- The app lock/PIN stays as it is. A restore does not change device settings.
+
+### What the file contains
+
+| Format | Contents |
+| --- | --- |
+| v2 (current) | SQLite database, encrypted receipt/document blobs, the attachment key, profile avatar, SHA-256 checksum |
+| v1 (legacy) | Raw SQLite database only, still restorable |
+
+Both formats use AES-256-GCM with a PBKDF2-HMAC-SHA256 key (120,000
+iterations). The JSON header is authenticated with an HMAC before any bytes are
+trusted, so a wrong passphrase or a tampered file is rejected without touching
+live data.
+
+### Safety copies
+
+- Before a restore, the current database is snapshotted to
+  `safety/pre-restore-*.sqlite` in app support storage (last 5 kept).
+- Before an import, the current database is snapshotted to
+  `safety/pre-import-*.sqlite` (last 3 kept).
+- Profile → Data → **Delete all data** removes the database, attachments,
+  attachment key, avatar, device settings, app-lock/sync secrets **and these
+  safety snapshots**. Backups you saved outside the app are yours and are not
+  touched.
+
+Cross-package restores (Play build ↔ sideload build) rewrite attachment paths to
+the current app-support directory, so receipts keep opening.
+
+## Import
+
+Profile → Data → **Import data**.
+
+### CSV
+
+- Reads UTF-8 (with or without BOM), UTF-16 LE/BE with a BOM, and falls back to
+  Latin-1 for older bank exports.
+- Auto-detects comma, tab, semicolon and pipe delimiters.
+- Auto-detects Date, Account, Amount, Note/Narration, Category, Type, DR/CR,
+  and **separate Debit/Credit amount columns**.
+- Built-in presets (HDFC, ICICI, SBI, Axis, Kotak, app export) and a custom
+  column mapper remain available; choosing **Auto-detect columns** is the
+  default.
+- The preview shows rows ready, duplicates skipped, rows rejected and any new
+  categories before anything is written.
+- A bare positive amount with no Type, DR/CR or debit/credit column is reported
+  as ambiguous instead of being guessed as income.
+
+### Bank statement PDF
+
+- Reads the PDF text layer on-device; password-protected statements are
+  supported. Image-only/scanned PDFs still need a CSV export from the bank.
+- The PDF plan goes through the same preview, duplicate detection, snapshot and
+  undo path as CSV.
+
+### Undo
+
+After an import, the confirmation snackbar and the result card offer **Undo**.
+Undo deletes exactly the transaction ids created by that run and removes
+categories that the run created and nothing else now uses.
+
+## Phone checklist (release APK)
+
+1. Install the release APK with the existing signing key and confirm the app
+   opens without a crash.
+2. Add an account and two transactions; attach one receipt.
+3. Create a backup to a folder you can browse; confirm the file appears.
+4. Restore that backup with a wrong passphrase → data is unchanged and an error
+   is shown.
+5. Restore with the correct passphrase → counts match, receipt still opens, and
+   `safety/pre-restore-*.sqlite` exists (debug/inspect via app-private storage).
+6. Import a bank CSV with separate Debit/Credit columns → preview shows the
+   right debit/credit split; import, then Undo → rows disappear.
+7. Import a semicolon or UTF-16 CSV → it opens without a manual conversion.
+8. Import a password-protected PDF → preview appears, then import and Undo.
+9. Profile → Data → Delete all data → onboarding appears, receipt no longer
+   opens, and no avatar/attachment/safety files remain.
+10. Re-run analyze/tests on the branch and archive the APK and test notes.
+
+## Known gaps
+
+- No Excel (`.xlsx`), JSON import/export or OCR of scanned PDFs yet.
+- Automatic/scheduled cloud backup is intentionally absent.
+- The live SQLite database itself is not encrypted at rest; backups,
+  attachments and secure-storage keys are.
