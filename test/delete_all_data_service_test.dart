@@ -62,6 +62,10 @@ void main() {
     await attachment.writeAsBytes([1, 2, 3]);
     final avatar = File('${root.path}/avatar_123.jpg');
     await avatar.writeAsBytes([9, 9, 9]);
+    final safety = Directory('${root.path}/safety');
+    await safety.create(recursive: true);
+    final snapshot = File('${safety.path}/pre-import-1.sqlite');
+    await snapshot.writeAsBytes([4, 5, 6]);
 
     final secrets = _MemorySecrets();
     final service = DeleteAllDataService(
@@ -70,6 +74,7 @@ void main() {
       settings: settings,
       secrets: secrets,
       documentsDirectory: () async => root,
+      supportDirectory: () async => root,
     );
 
     await service.deleteEverything();
@@ -78,6 +83,7 @@ void main() {
     expect(await db.select(db.accounts).get(), isEmpty);
     expect(await attachmentDir.exists(), isFalse);
     expect(await avatar.exists(), isFalse);
+    expect(await safety.exists(), isFalse);
     expect(settings.onboarded, isFalse);
     expect(settings.lockEnabled, isFalse);
     expect(secrets.values, isEmpty);

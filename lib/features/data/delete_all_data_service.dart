@@ -23,14 +23,19 @@ class DeleteAllDataService {
   final SecretStore secrets;
   final Future<Directory> Function() documentsDirectory;
 
+  /// Where the backup/import safety snapshots are kept.
+  final Future<Directory> Function() supportDirectory;
+
   DeleteAllDataService({
     required this.db,
     required this.attachments,
     required this.settings,
     required this.secrets,
     Future<Directory> Function()? documentsDirectory,
+    Future<Directory> Function()? supportDirectory,
   }) : documentsDirectory =
-           documentsDirectory ?? getApplicationDocumentsDirectory;
+           documentsDirectory ?? getApplicationDocumentsDirectory,
+       supportDirectory = supportDirectory ?? getApplicationSupportDirectory;
 
   /// Secrets created by the security, sync and attachment features.
   static const _secretKeys = [
@@ -61,6 +66,9 @@ class DeleteAllDataService {
     // Avatar images written by the profile page.
     await _deleteAvatarFiles();
 
+    // Unencrypted pre-restore / pre-import snapshots are data too.
+    await _deleteQuietly(Directory('${(await _supportDir()).path}/safety'));
+
     // App-lock PIN, sync vault key, throttle counters.
     for (final key in _secretKeys) {
       try {
@@ -69,6 +77,22 @@ class DeleteAllDataService {
         // Secure storage may be unavailable on some devices; the data is gone
         // either way, so never fail the whole operation for one key.
       }
+    }
+  }
+
+  Future<Directory> _supportDir() async {
+    try {
+      return await supportDirectory();
+    } catch (_) {
+      return Directory.systemTemp;
+    }
+  }
+
+  static Future<void> _deleteQuietly(Directory dir) async {
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (_) {
+      // A locked file must not stop the rest of the wipe.
     }
   }
 
