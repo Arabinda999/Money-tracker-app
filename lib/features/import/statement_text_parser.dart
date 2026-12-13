@@ -41,18 +41,50 @@ class StatementTextParser {
       r'^(\d{4})-(\d{1,2})-(\d{1,2})',
     ],
     creditKeywords: [
-      'cr', 'credit', 'deposit', 'deposited', 'received', 'refund',
-      'reversal', 'salary', 'interest', 'cashback', 'inward',
-      'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
+      'cr',
+      'credit',
+      'deposit',
+      'deposited',
+      'received',
+      'refund',
+      'reversal',
+      'salary',
+      'interest',
+      'cashback',
+      'inward',
+      'neft cr',
+      'imps cr',
+      'rtgs cr',
+      'upi cr',
     ],
     debitKeywords: [
-      'dr', 'debit', 'withdrawal', 'withdrawn', 'paid', 'payment',
-      'purchase', 'sent', 'emi', 'charge', 'fee', 'atm', 'pos',
-      'outward', 'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
+      'dr',
+      'debit',
+      'withdrawal',
+      'withdrawn',
+      'paid',
+      'payment',
+      'purchase',
+      'sent',
+      'emi',
+      'charge',
+      'fee',
+      'atm',
+      'pos',
+      'outward',
+      'neft dr',
+      'imps dr',
+      'rtgs dr',
+      'upi dr',
     ],
     skipKeywords: [
-      'opening balance', 'closing balance', 'brought forward',
-      'carried forward', 'statement period', 'page', 'account summary'
+      'opening balance',
+      'closing balance',
+      'brought forward',
+      'carried forward',
+      'statement period',
+      'page',
+      'account summary',
     ],
     narrationAfterAmount: true,
   );
@@ -96,10 +128,7 @@ class StatementTextParser {
 
     // Currency prefixes would otherwise hide the amount behind a period.
     rest = rest
-        .replaceAll(
-          RegExp(r'\b(?:rs\.?|inr)\s*', caseSensitive: false),
-          ' ',
-        )
+        .replaceAll(RegExp(r'\b(?:rs\.?|inr)\s*', caseSensitive: false), ' ')
         .replaceAll('₹', ' ')
         .replaceAll(RegExp(r'\s{2,}'), ' ')
         .trim();
@@ -137,7 +166,8 @@ class StatementTextParser {
         .substring(0, amountToken.start)
         .replaceAll(RegExp(r'[\s\-/|:]+$'), '')
         .trim();
-    if (!description.contains(RegExp(r'[A-Za-z]')) || preset.narrationAfterAmount) {
+    if (!description.contains(RegExp(r'[A-Za-z]')) ||
+        preset.narrationAfterAmount) {
       // Some banks print the narration after the amount columns.
       final tail = rest.substring(money.last.start + money.last.text.length);
       final newDescription = tail
@@ -229,9 +259,30 @@ class StatementTextParser {
     if (segments.isEmpty) return null;
 
     const noise = {
-      'upi', 'neft', 'imps', 'rtgs', 'pos', 'atm', 'ach', 'ecs', 'si',
-      'nach', 'txn', 'ref', 'transfer', 'payment', 'paid', 'sent',
-      'received', 'from', 'to', 'by', 'dr', 'cr', 'in', 'na',
+      'upi',
+      'neft',
+      'imps',
+      'rtgs',
+      'pos',
+      'atm',
+      'ach',
+      'ecs',
+      'si',
+      'nach',
+      'txn',
+      'ref',
+      'transfer',
+      'payment',
+      'paid',
+      'sent',
+      'received',
+      'from',
+      'to',
+      'by',
+      'dr',
+      'cr',
+      'in',
+      'na',
     };
 
     String? best;
@@ -263,9 +314,11 @@ class StatementTextParser {
     if (letters.isEmpty || letters != letters.toUpperCase()) return value;
     return value
         .split(' ')
-        .map((word) => word.isEmpty
-            ? word
-            : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+        )
         .join(' ');
   }
 
@@ -323,8 +376,18 @@ class StatementTextParser {
 
   static int? _monthNumber(String name) {
     const months = {
-      'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-      'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+      'jan': 1,
+      'feb': 2,
+      'mar': 3,
+      'apr': 4,
+      'may': 5,
+      'jun': 6,
+      'jul': 7,
+      'aug': 8,
+      'sep': 9,
+      'oct': 10,
+      'nov': 11,
+      'dec': 12,
     };
     final key = name.toLowerCase();
     return months[key.length >= 3 ? key.substring(0, 3) : key];
@@ -340,10 +403,7 @@ class StatementTextParser {
   static List<_MoneyToken> _moneyTokens(String text) {
     return [
       for (final match in _moneyPattern.allMatches(text))
-        _MoneyToken(
-          start: match.start,
-          text: match.group(0)!,
-        ),
+        _MoneyToken(start: match.start, text: match.group(0)!),
     ];
   }
 

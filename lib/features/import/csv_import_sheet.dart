@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -49,7 +48,8 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
         allowedExtensions: const ['csv'],
       );
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted)
+        setState(() => _error = 'Could not open the file picker: $e');
       return;
     }
     if (files.isEmpty || !mounted) return;
@@ -64,17 +64,27 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     }
     if (!mounted) return;
 
-    String text;
+    final String text;
     try {
-      text = utf8.decode(bytes);
-    } catch (_) {
+      text = CsvImportService.decodeBytes(bytes);
+    } catch (e) {
       if (mounted) {
         setState(() {
           _fileName = null;
           _source = null;
           _plan = null;
-          _error = 'That file is not UTF-8 text. Re-export the CSV and try '
-              'again.';
+          _error = 'Could not read that CSV: $e';
+        });
+      }
+      return;
+    }
+    if (text.trim().isEmpty) {
+      if (mounted) {
+        setState(() {
+          _fileName = null;
+          _source = null;
+          _plan = null;
+          _error = 'That file is empty.';
         });
       }
       return;
@@ -91,26 +101,23 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     await _buildPlan();
   }
 
-  Future<void> _buildPlan({String? presetKey}) async {
+  Future<void> _buildPlan() async {
     final source = _source;
     if (source == null) return;
     try {
       final presetStore = ref.read(csvMappingPresetStoreProvider);
-      final key = presetKey ?? _presetKey ?? 'app_standard';
-      final preset = presetStore.getByKey(key) ??
-          presetStore.getByKey('app_standard');
-      
-      final plan = await ref.read(csvImportServiceProvider).prepare(
-            source,
-            skipDuplicates: _skipDuplicates,
-            preset: preset,
-          );
+      final preset = _presetKey == null
+          ? null
+          : presetStore.getByKey(_presetKey!);
+
+      final plan = await ref
+          .read(csvImportServiceProvider)
+          .prepare(source, skipDuplicates: _skipDuplicates, preset: preset);
       if (!mounted) return;
       setState(() {
         _plan = plan;
         _busy = false;
         _error = null;
-        if (presetKey != null) _presetKey = presetKey;
       });
     } on CsvImportException catch (e) {
       if (!mounted) return;
@@ -136,7 +143,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
       _busy = true;
       _error = null;
     });
-    await _buildPlan(presetKey: presetKey);
+    await _buildPlan();
   }
 
   Future<void> _customiseColumns() async {
@@ -146,7 +153,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
       return;
     }
     final store = ref.read(csvMappingPresetStoreProvider);
-    final selected = store.getByKey(_presetKey ?? 'app_standard');
+    final selected = _presetKey == null ? null : store.getByKey(_presetKey!);
     final isCustom = selected != null && !selected.builtIn;
     final saved = await showCsvMappingEditor(
       context,
@@ -164,19 +171,21 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
         _busy = true;
         _error = null;
       });
-      await _buildPlan(presetKey: saved.key);
+      await _buildPlan();
       return;
     }
 
     // The editor can also delete the selected custom preset.
-    if (isCustom && store.getByKey(selected.key) == null) {
+    if (selected != null &&
+        !selected.builtIn &&
+        store.getByKey(selected.key) == null) {
       setState(() {
-        _presetKey = 'app_standard';
+        _presetKey = null;
         _plan = null;
         _busy = true;
         _error = null;
       });
-      await _buildPlan(presetKey: 'app_standard');
+      await _buildPlan();
     }
   }
 
@@ -211,6 +220,9 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
         snack(
           'Imported ${result.imported} transactions'
           '${result.createdCategories > 0 ? ' · ${result.createdCategories} new categories' : ''}.',
+          action: result.imported > 0
+              ? SnackBarAction(label: 'Undo', onPressed: _undo)
+              : null,
         ),
       );
     } on CsvImportException catch (e) {
@@ -228,6 +240,17 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     }
   }
 
+  Future<void> _undo() async {
+    final result = _result;
+    if (result == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final removed = await ref.read(csvImportServiceProvider).undo(result);
+    if (!mounted) return;
+    ref.invalidate(expenseCategoriesProvider);
+    setState(() => _result = null);
+    showSnack(messenger, snack('Removed $removed imported transactions.'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -235,11 +258,12 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     final result = _result;
     final presetStore = ref.watch(csvMappingPresetStoreProvider);
     final presets = presetStore.read();
-    final selectedPreset = presetStore.getByKey(_presetKey ?? 'app_standard');
+    final selectedPreset = _presetKey == null
+        ? null
+        : presetStore.getByKey(_presetKey!);
     final selectedIsCustom = selectedPreset != null && !selectedPreset.builtIn;
-    final activePresetKey = selectedPreset != null
-        ? (_presetKey ?? 'app_standard')
-        : 'app_standard';
+    const autoKey = '__auto__';
+    final activePresetKey = selectedPreset?.key ?? autoKey;
 
     return SafeArea(
       top: false,
@@ -259,9 +283,9 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Bring in transactions from a CSV file. The app reads the '
-                  'columns used by its own export — Date, Type, Category, '
-                  'Account, Amount (INR) — and copies nothing over the network.',
+                  'Bring in transactions from a CSV file. Columns are detected '
+                  'automatically (including separate debit/credit amounts) or '
+                  'you can pick a preset. Nothing is uploaded.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
@@ -307,6 +331,14 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                             height: 1.45,
                           ),
                         ),
+                        if (result.imported > 0)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _busy ? null : _undo,
+                              child: const Text('Undo import'),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -322,6 +354,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                         'Pick a preset that matches your CSV export format',
                   ),
                   items: [
+                    const DropdownMenuItem(
+                      value: autoKey,
+                      child: Text('Auto-detect columns'),
+                    ),
                     for (final preset in presets)
                       DropdownMenuItem(
                         value: preset.key,
@@ -331,7 +367,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                         ),
                       ),
                   ],
-                  onChanged: _busy ? null : _selectPreset,
+                  onChanged: _busy
+                      ? null
+                      : (value) =>
+                            _selectPreset(value == autoKey ? null : value),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -542,10 +581,7 @@ class _StatRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 12.5,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
             ),
           ),
           const SizedBox(width: 12),

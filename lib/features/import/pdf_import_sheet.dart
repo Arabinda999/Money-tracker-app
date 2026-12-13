@@ -58,7 +58,8 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
         allowedExtensions: const ['pdf'],
       );
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted)
+        setState(() => _error = 'Could not open the file picker: $e');
       return;
     }
     if (files.isEmpty || !mounted) return;
@@ -84,7 +85,11 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
     await _buildPlan();
   }
 
-  Future<void> _buildPlan({int? accountId, String? password, String? presetKey}) async {
+  Future<void> _buildPlan({
+    int? accountId,
+    String? password,
+    String? presetKey,
+  }) async {
     final bytes = _bytes;
     if (bytes == null) return;
     final accounts =
@@ -98,12 +103,14 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
       });
       return;
     }
-    
+
     final presetStore = ref.read(bankLayoutPresetStoreProvider);
     final preset = presetStore.getByKey(presetKey ?? _presetKey ?? 'generic');
-    
+
     try {
-      final plan = await ref.read(pdfImportServiceProvider).prepare(
+      final plan = await ref
+          .read(pdfImportServiceProvider)
+          .prepare(
             bytes,
             accountId: id,
             skipDuplicates: _skipDuplicates,
@@ -123,7 +130,11 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
       final provided = await _showPasswordDialog();
       if (provided != null && mounted) {
         setState(() => _busy = true);
-        await _buildPlan(accountId: accountId, password: provided, presetKey: presetKey);
+        await _buildPlan(
+          accountId: accountId,
+          password: provided,
+          presetKey: presetKey,
+        );
       } else {
         setState(() {
           _plan = null;
@@ -159,7 +170,9 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Please enter the PDF password to import this statement.'),
+            const Text(
+              'Please enter the PDF password to import this statement.',
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -239,6 +252,9 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
         snack(
           'Imported ${result.imported} transactions'
           '${result.skippedDuplicates > 0 ? ' · ${result.skippedDuplicates} duplicates skipped' : ''}.',
+          action: result.imported > 0
+              ? SnackBarAction(label: 'Undo', onPressed: _undo)
+              : null,
         ),
       );
     } on CsvImportException catch (e) {
@@ -254,6 +270,17 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
         _error = 'Could not import those transactions: $e';
       });
     }
+  }
+
+  Future<void> _undo() async {
+    final result = _result;
+    if (result == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final removed = await ref.read(csvImportServiceProvider).undo(result);
+    if (!mounted) return;
+    ref.invalidate(expenseCategoriesProvider);
+    setState(() => _result = null);
+    showSnack(messenger, snack('Removed $removed imported transactions.'));
   }
 
   @override
@@ -332,6 +359,14 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                             height: 1.45,
                           ),
                         ),
+                        if (result.imported > 0)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _busy ? null : _undo,
+                              child: const Text('Undo import'),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -560,10 +595,7 @@ class _StatRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 12.5,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
             ),
           ),
           const SizedBox(width: 12),

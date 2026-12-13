@@ -49,7 +49,9 @@ class PdfTextExtractor {
     }
 
     // If custom extractor succeeded and found text, use it.
-    if (customText != null && customText.trim().isNotEmpty && _looksLikeText(customText)) {
+    if (customText != null &&
+        customText.trim().isNotEmpty &&
+        _looksLikeText(customText)) {
       return _normalize(customText);
     }
 
@@ -116,9 +118,15 @@ class PdfTextExtractor {
     for (final entry in objects.entries) {
       final header = entry.value;
       if (!RegExp(r'/Type\s*/Font\b').hasMatch(header)) continue;
-      final toUnicode = RegExp(r'/ToUnicode\s+(\d+)\s+0\s+R').firstMatch(header);
+      final toUnicode = RegExp(
+        r'/ToUnicode\s+(\d+)\s+0\s+R',
+      ).firstMatch(header);
       if (toUnicode == null) continue;
-      final cmapText = _objectStreamText(latin, bytes, int.parse(toUnicode.group(1)!));
+      final cmapText = _objectStreamText(
+        latin,
+        bytes,
+        int.parse(toUnicode.group(1)!),
+      );
       if (cmapText == null) continue;
       final cmap = _parseCMap(cmapText);
       if (!cmap.isEmpty) byObject[entry.key] = cmap;
@@ -130,17 +138,23 @@ class PdfTextExtractor {
     // They are often indirect (`/Font 26 0 R`), so both forms are resolved.
     final byName = <String, _FontCMap>{};
     void addDictionary(String body) {
-      for (final ref in RegExp(r'/([A-Za-z0-9]+)\s+(\d+)\s+0\s+R').allMatches(body)) {
+      for (final ref in RegExp(
+        r'/([A-Za-z0-9]+)\s+(\d+)\s+0\s+R',
+      ).allMatches(body)) {
         final cmap = byObject[int.parse(ref.group(2)!)];
         if (cmap != null) byName[ref.group(1)!] = cmap;
       }
     }
 
     for (final body in objects.values) {
-      for (final inline in RegExp(r'/Font\s*<<([\s\S]{0,6000}?)>>').allMatches(body)) {
+      for (final inline in RegExp(
+        r'/Font\s*<<([\s\S]{0,6000}?)>>',
+      ).allMatches(body)) {
         addDictionary(inline.group(1)!);
       }
-      for (final indirect in RegExp(r'/Font\s+(\d+)\s+0\s+R').allMatches(body)) {
+      for (final indirect in RegExp(
+        r'/Font\s+(\d+)\s+0\s+R',
+      ).allMatches(body)) {
         final dictionary = objects[int.parse(indirect.group(1)!)];
         if (dictionary != null) addDictionary(dictionary);
       }
@@ -193,19 +207,31 @@ class PdfTextExtractor {
     final chars = <int, String>{};
     var codeBytes = 1;
 
-    final space = RegExp(r'begincodespacerange([\s\S]*?)endcodespacerange').firstMatch(text);
+    final space = RegExp(
+      r'begincodespacerange([\s\S]*?)endcodespacerange',
+    ).firstMatch(text);
     if (space != null) {
-      final range = RegExp(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>').firstMatch(space.group(1)!);
+      final range = RegExp(
+        r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>',
+      ).firstMatch(space.group(1)!);
       if (range != null) codeBytes = range.group(1)!.length ~/ 2;
     }
 
-    for (final block in RegExp(r'beginbfchar([\s\S]*?)endbfchar').allMatches(text)) {
-      for (final pair in RegExp(r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>').allMatches(block.group(1)!)) {
-        chars[int.parse(pair.group(1)!, radix: 16)] = _fromUtf16Hex(pair.group(2)!);
+    for (final block in RegExp(
+      r'beginbfchar([\s\S]*?)endbfchar',
+    ).allMatches(text)) {
+      for (final pair in RegExp(
+        r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>',
+      ).allMatches(block.group(1)!)) {
+        chars[int.parse(pair.group(1)!, radix: 16)] = _fromUtf16Hex(
+          pair.group(2)!,
+        );
       }
     }
 
-    for (final block in RegExp(r'beginbfrange([\s\S]*?)endbfrange').allMatches(text)) {
+    for (final block in RegExp(
+      r'beginbfrange([\s\S]*?)endbfrange',
+    ).allMatches(text)) {
       final entry = RegExp(
         r'<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([\s\S]*?)\])',
       );
@@ -605,7 +631,10 @@ class PdfTextExtractor {
   // ---------------------------------------------------------------------------
   // flutter_pdf_text fallback
 
-  Future<String> _extractWithFlutterPdfText(Uint8List bytes, {String? password}) async {
+  Future<String> _extractWithFlutterPdfText(
+    Uint8List bytes, {
+    String? password,
+  }) async {
     // flutter_pdf_text requires a file path, so we write bytes to a temp file.
     final tempDir = await Directory.systemTemp.createTemp('pdf_import_');
     final tempFile = File('${tempDir.path}/statement.pdf');
@@ -633,7 +662,9 @@ class PdfTextExtractor {
     } on PlatformException catch (e) {
       await _cleanupTempDir(tempDir);
       final msg = e.message?.toLowerCase() ?? '';
-      if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
+      if (msg.contains('password') ||
+          msg.contains('encrypted') ||
+          msg.contains('permission')) {
         throw const PdfPasswordException(
           'This PDF is password-protected. Please provide the password to import it.',
         );
@@ -642,7 +673,9 @@ class PdfTextExtractor {
     } catch (e) {
       await _cleanupTempDir(tempDir);
       final msg = e.toString().toLowerCase();
-      if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
+      if (msg.contains('password') ||
+          msg.contains('encrypted') ||
+          msg.contains('permission')) {
         throw const PdfPasswordException(
           'This PDF is password-protected. Please provide the password to import it.',
         );

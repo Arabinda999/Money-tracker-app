@@ -50,30 +50,32 @@ class BankLayoutPreset {
   });
 
   Map<String, Object?> toJson() => {
-        'name': name,
-        'key': key,
-        'datePatterns': datePatterns,
-        'hasExplicitCreditDebit': hasExplicitCreditDebit,
-        'creditKeywords': creditKeywords,
-        'debitKeywords': debitKeywords,
-        'skipKeywords': skipKeywords,
-        'narrationAfterAmount': narrationAfterAmount,
-        'merchantPattern': merchantPattern,
-        'builtIn': builtIn,
-      };
+    'name': name,
+    'key': key,
+    'datePatterns': datePatterns,
+    'hasExplicitCreditDebit': hasExplicitCreditDebit,
+    'creditKeywords': creditKeywords,
+    'debitKeywords': debitKeywords,
+    'skipKeywords': skipKeywords,
+    'narrationAfterAmount': narrationAfterAmount,
+    'merchantPattern': merchantPattern,
+    'builtIn': builtIn,
+  };
 
-  static BankLayoutPreset fromJson(Map<String, dynamic> json) => BankLayoutPreset(
-        name: json['name'] as String,
-        key: json['key'] as String,
-        datePatterns: List<String>.from(json['datePatterns'] as List),
-        hasExplicitCreditDebit: json['hasExplicitCreditDebit'] as bool? ?? false,
-        creditKeywords: List<String>.from(json['creditKeywords'] as List? ?? []),
-        debitKeywords: List<String>.from(json['debitKeywords'] as List? ?? []),
-        skipKeywords: List<String>.from(json['skipKeywords'] as List? ?? []),
-        narrationAfterAmount: json['narrationAfterAmount'] as bool? ?? false,
-        merchantPattern: json['merchantPattern'] as String?,
-        builtIn: json['builtIn'] as bool? ?? false,
-      );
+  static BankLayoutPreset fromJson(
+    Map<String, dynamic> json,
+  ) => BankLayoutPreset(
+    name: json['name'] as String,
+    key: json['key'] as String,
+    datePatterns: List<String>.from(json['datePatterns'] as List),
+    hasExplicitCreditDebit: json['hasExplicitCreditDebit'] as bool? ?? false,
+    creditKeywords: List<String>.from(json['creditKeywords'] as List? ?? []),
+    debitKeywords: List<String>.from(json['debitKeywords'] as List? ?? []),
+    skipKeywords: List<String>.from(json['skipKeywords'] as List? ?? []),
+    narrationAfterAmount: json['narrationAfterAmount'] as bool? ?? false,
+    merchantPattern: json['merchantPattern'] as String?,
+    builtIn: json['builtIn'] as bool? ?? false,
+  );
 }
 
 /// Device-local store for bank layout presets.
@@ -86,188 +88,375 @@ class BankLayoutPresetStore {
 
   /// Built-in presets for major Indian banks.
   static List<BankLayoutPreset> get builtInPresets => [
-        BankLayoutPreset(
-          name: 'Auto-detect (Generic)',
-          key: 'generic',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-            r'^(\d{4})-(\d{1,2})-(\d{1,2})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'deposit', 'deposited', 'received', 'refund',
-            'reversal', 'salary', 'interest', 'cashback', 'inward',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'withdrawal', 'withdrawn', 'paid', 'payment',
-            'purchase', 'sent', 'emi', 'charge', 'fee', 'atm', 'pos',
-            'outward', 'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page', 'account summary'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'HDFC Bank',
-          key: 'hdfc',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr', 'deposit'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr', 'withdrawal',
-            'payment', 'purchase', 'sent'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: true,
-          merchantPattern: r'(?i)(?:upi|neft|imps|rtgs|pos|atm)[\s\-/]+([^/\-@]+)',
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'ICICI Bank',
-          key: 'icici',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: false,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'SBI (State Bank of India)',
-          key: 'sbi',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'pension', 'interest', 'refund',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr', 'deposit'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee', 'fine',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr', 'withdrawal'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page', 'mod bal'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'Axis Bank',
-          key: 'axis',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'Kotak Mahindra Bank',
-          key: 'kotak',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'RBL Bank',
-          key: 'rbl',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-        BankLayoutPreset(
-          name: 'Federal Bank',
-          key: 'federal',
-          datePatterns: [
-            r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
-            r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
-          ],
-          creditKeywords: [
-            'cr', 'credit', 'salary', 'interest', 'refund', 'cashback',
-            'neft cr', 'imps cr', 'rtgs cr', 'upi cr'
-          ],
-          debitKeywords: [
-            'dr', 'debit', 'atm', 'pos', 'emi', 'charge', 'fee',
-            'neft dr', 'imps dr', 'rtgs dr', 'upi dr'
-          ],
-          skipKeywords: [
-            'opening balance', 'closing balance', 'brought forward',
-            'carried forward', 'statement period', 'page'
-          ],
-          narrationAfterAmount: true,
-          builtIn: true,
-        ),
-      ];
+    BankLayoutPreset(
+      name: 'Auto-detect (Generic)',
+      key: 'generic',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+        r'^(\d{4})-(\d{1,2})-(\d{1,2})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'deposit',
+        'deposited',
+        'received',
+        'refund',
+        'reversal',
+        'salary',
+        'interest',
+        'cashback',
+        'inward',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'withdrawal',
+        'withdrawn',
+        'paid',
+        'payment',
+        'purchase',
+        'sent',
+        'emi',
+        'charge',
+        'fee',
+        'atm',
+        'pos',
+        'outward',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+        'account summary',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'HDFC Bank',
+      key: 'hdfc',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+        'deposit',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+        'withdrawal',
+        'payment',
+        'purchase',
+        'sent',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: true,
+      merchantPattern: r'(?i)(?:upi|neft|imps|rtgs|pos|atm)[\s\-/]+([^/\-@]+)',
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'ICICI Bank',
+      key: 'icici',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: false,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'SBI (State Bank of India)',
+      key: 'sbi',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'pension',
+        'interest',
+        'refund',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+        'deposit',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'fine',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+        'withdrawal',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+        'mod bal',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'Axis Bank',
+      key: 'axis',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'Kotak Mahindra Bank',
+      key: 'kotak',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'RBL Bank',
+      key: 'rbl',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+    BankLayoutPreset(
+      name: 'Federal Bank',
+      key: 'federal',
+      datePatterns: [
+        r'^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})',
+        r'^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2,4})',
+      ],
+      creditKeywords: [
+        'cr',
+        'credit',
+        'salary',
+        'interest',
+        'refund',
+        'cashback',
+        'neft cr',
+        'imps cr',
+        'rtgs cr',
+        'upi cr',
+      ],
+      debitKeywords: [
+        'dr',
+        'debit',
+        'atm',
+        'pos',
+        'emi',
+        'charge',
+        'fee',
+        'neft dr',
+        'imps dr',
+        'rtgs dr',
+        'upi dr',
+      ],
+      skipKeywords: [
+        'opening balance',
+        'closing balance',
+        'brought forward',
+        'carried forward',
+        'statement period',
+        'page',
+      ],
+      narrationAfterAmount: true,
+      builtIn: true,
+    ),
+  ];
 
   /// All presets (built-in + custom), with custom presets first.
   List<BankLayoutPreset> read() {

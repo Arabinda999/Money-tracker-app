@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dhan_diary/domain/models/enums.dart';
@@ -6,7 +8,8 @@ import 'package:dhan_diary/features/import/csv_mapping_presets.dart';
 
 import 'db_helper.dart';
 
-const _header = 'Date,Type,Category,Account,To account,Amount (INR),'
+const _header =
+    'Date,Type,Category,Account,To account,Amount (INR),'
     'Currency,Note,Merchant';
 
 String _csv(List<String> rows) => '$_header\n${rows.join('\n')}\n';
@@ -70,9 +73,7 @@ void main() {
 
     final service = CsvImportService(db);
     final plan = await service.prepare(
-      _csv([
-        '2026-11-04,Expense,Food,ICICI,,99.00,INR,Coffee,',
-      ]),
+      _csv(['2026-11-04,Expense,Food,ICICI,,99.00,INR,Coffee,']),
     );
 
     expect(plan.importCount, 1);
@@ -119,9 +120,7 @@ void main() {
 
     final service = CsvImportService(db);
     final plan = await service.prepare(
-      _csv([
-        '2026-11-06,Transfer,,HDFC,Cash,5000.00,INR,ATM withdrawal,',
-      ]),
+      _csv(['2026-11-06,Transfer,,HDFC,Cash,5000.00,INR,ATM withdrawal,']),
     );
 
     expect(plan.importCount, 1);
@@ -154,18 +153,22 @@ void main() {
     );
 
     expect(plan.totalRows, 5);
-    expect(plan.importCount, 1);
-    expect(plan.errorCount, 4);
-    expect(plan.errorSamples, hasLength(4));
+    expect(plan.importCount, 2);
+    expect(plan.errorCount, 3);
+    expect(plan.errorSamples, hasLength(3));
 
     await service.execute(plan);
     final txs = await db.select(db.transactions).get();
-    expect(txs, hasLength(1));
-    expect(txs.single.note, 'Good');
-    expect(txs.single.amountMinor, 2575);
+    expect(txs, hasLength(2));
+    final good = txs.singleWhere((t) => t.note == 'Good');
+    expect(good.amountMinor, 2575);
+    // A minus sign is accepted as the debit marker when the type says Expense.
+    final negative = txs.singleWhere((t) => t.note == 'Negative');
+    expect(negative.kind, TxKind.expense);
+    expect(negative.amountMinor, 1000);
   });
 
-  test('requires the four essential columns', () async {
+  test('requires the essential columns', () async {
     final db = createTestDb();
     addTearDown(db.close);
     await seedBasic(db);
@@ -176,7 +179,7 @@ void main() {
         isA<CsvImportException>().having(
           (e) => e.message,
           'message',
-          contains('Date, Type, Account and Amount'),
+          contains('Date, Account and an Amount'),
         ),
       ),
     );
@@ -204,10 +207,7 @@ void main() {
     final names = categories.map((c) => c.name).toList();
     expect(names.where((n) => n.toLowerCase() == 'food'), hasLength(1));
     expect(names, contains('Groceries'));
-    expect(
-      names.where((n) => n.toLowerCase() == 'groceries'),
-      hasLength(1),
-    );
+    expect(names.where((n) => n.toLowerCase() == 'groceries'), hasLength(1));
   });
 
   test('honours a header-less custom column mapping', () async {
@@ -245,6 +245,94 @@ void main() {
     final groceries = txs.firstWhere((t) => t.note == 'BigBasket');
     expect(groceries.amountMinor, 42550);
     expect(groceries.dateKey, '2026-11-01');
+  });
+
+  test('auto-detects separate debit/credit columns and semicolons', () async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+
+    final service = CsvImportService(db);
+    final plan = await service.prepare(
+      'Date;Account;Narration;Debit;Credit\n'
+      '2026-11-01;Cash;Groceries;425.50;\n'
+      '2026-11-02;HDFC;Salary;;50000.00\n',
+    );
+
+    expect(plan.totalRows, 2);
+    expect(plan.importCount, 2);
+    expect(plan.errorCount, 0);
+
+    await service.execute(plan);
+    final txs = await db.select(db.transactions).get();
+    final groceries = txs.singleWhere((t) => t.note == 'Groceries');
+    expect(groceries.kind, TxKind.expense);
+    expect(groceries.amountMinor, 42550);
+    final salary = txs.singleWhere((t) => t.note == 'Salary');
+    expect(salary.kind, TxKind.income);
+    expect(salary.amountMinor, 5000000);
+  });
+
+  test('never guesses income for an unsigned amount without a type', () async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+
+    final plan = await CsvImportService(db).prepare(
+      'Date,Account,Amount\n'
+      '2026-11-01,Cash,425.50\n'
+      '2026-11-02,Cash,-20.00\n',
+    );
+
+    expect(plan.importCount, 1);
+    expect(plan.errorCount, 1);
+    expect(plan.errorSamples.single, contains('cannot tell debit from credit'));
+
+    final rows = plan.rows.single;
+    expect(rows.kind, TxKind.expense);
+    expect(rows.amountMinor, 2000);
+  });
+
+  test('decodes UTF-16 text with a BOM', () {
+    final source = 'Date,Type,Account,Amount\n2026-11-01,Expense,Cash,10\n';
+    final bytes = <int>[0xFF, 0xFE];
+    for (final unit in source.codeUnits) {
+      bytes
+        ..add(unit & 0xFF)
+        ..add((unit >> 8) & 0xFF);
+    }
+    expect(CsvImportService.decodeBytes(Uint8List.fromList(bytes)), source);
+  });
+
+  test('undo removes the imported rows and categories it created', () async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+
+    var snapshots = 0;
+    final service = CsvImportService(
+      db,
+      beforeImport: () async {
+        snapshots++;
+      },
+    );
+    final plan = await service.prepare(
+      _csv([
+        '2026-11-09,Expense,Coffee,Cash,,120.00,INR,Latte,',
+        '2026-11-09,Expense,Coffee,Cash,,80.00,INR,Mocha,',
+      ]),
+    );
+    final result = await service.execute(plan);
+    expect(snapshots, 1);
+    expect(result.imported, 2);
+    expect(result.createdCategories, 1);
+    expect(await db.select(db.transactions).get(), hasLength(2));
+
+    final removed = await service.undo(result);
+    expect(removed, 2);
+    expect(await db.select(db.transactions).get(), isEmpty);
+    final names = (await db.select(db.categories).get()).map((c) => c.name);
+    expect(names, isNot(contains('Coffee')));
   });
 
   test('columnLabels reads the header row', () {

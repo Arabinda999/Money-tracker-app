@@ -88,14 +88,18 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
       return value > maxIndex ? fallback : value;
     }
 
-    _name = TextEditingController(
-      text: _editingCustom ? initial!.name : '',
-    )..addListener(() => setState(() {}));
+    _name = TextEditingController(text: _editingCustom ? initial!.name : '')
+      ..addListener(() => setState(() {}));
     _dateCol = clamp(initial?.dateColumn, 0);
     _typeCol = clamp(initial?.typeColumn, widget.columns.length > 1 ? 1 : 0);
-    _amountCol = clamp(initial?.amountColumn, widget.columns.length > 2 ? 2 : 0);
-    _accountCol =
-        clamp(initial?.accountColumn, widget.columns.length > 3 ? 3 : 0);
+    _amountCol = clamp(
+      initial?.amountColumn,
+      widget.columns.length > 2 ? 2 : 0,
+    );
+    _accountCol = clamp(
+      initial?.accountColumn,
+      widget.columns.length > 3 ? 3 : 0,
+    );
     // Optional columns may point past the end of a smaller file (the built-in
     // "App Export" preset maps note/merchant to columns 7 and 8). Drop those
     // instead of handing the dropdown a value it has no item for.
@@ -122,7 +126,8 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
 
   String _label(int index) {
     if (!_hasHeader) return 'Column ${index + 1}';
-    if (index < 0 || index >= widget.columns.length) return 'Column ${index + 1}';
+    if (index < 0 || index >= widget.columns.length)
+      return 'Column ${index + 1}';
     final label = widget.columns[index].trim();
     return label.isEmpty ? 'Column ${index + 1}' : label;
   }
@@ -253,7 +258,9 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                     'Skip the first row when it contains column names',
                   ),
                   value: _hasHeader,
-                  onChanged: _busy ? null : (v) => setState(() => _hasHeader = v),
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() => _hasHeader = v),
                 ),
                 if (!_hasEnoughColumns) ...[
                   const SizedBox(height: 8),
@@ -364,9 +371,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                   key: const ValueKey('csv_preset_save'),
                   onPressed: _valid ? _save : null,
                   icon: const Icon(Icons.save_outlined),
-                  label: Text(
-                    _editingCustom ? 'Save changes' : 'Save preset',
-                  ),
+                  label: Text(_editingCustom ? 'Save changes' : 'Save preset'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
                   ),
@@ -414,10 +419,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
         ),
         items: [
           if (!required)
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('None'),
-            ),
+            const DropdownMenuItem<int?>(value: null, child: Text('None')),
           for (var i = 0; i < widget.columns.length; i++)
             DropdownMenuItem<int?>(
               value: i,

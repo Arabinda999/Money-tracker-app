@@ -42,9 +42,9 @@ class PdfImportService {
     String? password,
     BankLayoutPreset? preset,
   }) async {
-    final account = await (db.select(db.accounts)
-          ..where((a) => a.id.equals(accountId)))
-        .getSingleOrNull();
+    final account = await (db.select(
+      db.accounts,
+    )..where((a) => a.id.equals(accountId))).getSingleOrNull();
     if (account == null) {
       throw const PdfImportException('Choose an account for this statement.');
     }
@@ -58,7 +58,9 @@ class PdfImportService {
       throw PdfImportException(e.message);
     }
 
-    final parser = StatementTextParser(preset: preset ?? StatementTextParser.genericPreset);
+    final parser = StatementTextParser(
+      preset: preset ?? StatementTextParser.genericPreset,
+    );
     final rows = parser.parse(text);
     if (rows.isEmpty) {
       throw const PdfImportException(
