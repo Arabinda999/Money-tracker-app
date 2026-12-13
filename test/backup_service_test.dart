@@ -3,11 +3,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/features/backup/backup_service.dart';
+import 'package:dhan_diary/features/doc_import/attachment_store.dart';
 
 import 'db_helper.dart';
 
@@ -204,6 +206,8 @@ void main() {
       'nonce': base64Encode(List<int>.filled(12, 2)),
       'transactions': 0,
       'accounts': 0,
+      'attachments': 0,
+      'checksum': base64Encode(List<int>.filled(32, 3)),
     });
     final bytes = Uint8List.fromList([
       ...utf8.encode(header),
@@ -229,4 +233,166 @@ void main() {
       'arabinda-money-2026-11-21.ambackup',
     );
   });
+
+  test(
+    'v2 backup carries attachments and restores them on a new device',
+    () async {
+      final root1 = await Directory.systemTemp.createTemp('bk1-');
+      final root2 = await Directory.systemTemp.createTemp('bk2-');
+      addTearDown(() async {
+        if (await root1.exists()) await root1.delete(recursive: true);
+        if (await root2.exists()) await root2.delete(recursive: true);
+      });
+
+      final key1 = base64Encode(List<int>.generate(32, (i) => i));
+      final keys1 = _FakeKeyStore()..value = key1;
+      final store1 = AttachmentStore(
+        keyStore: keys1,
+        supportDirectory: () async => root1,
+      );
+      final blob = Uint8List.fromList([1, 2, 3, 4, 5]);
+      final dir1 = await store1.attachmentsDirectory();
+      final original = File('${dir1.path}/receipt.enc');
+      await original.writeAsBytes(blob);
+
+      final db = createTestDb();
+      addTearDown(db.close);
+      await seedBasic(db);
+      await db
+          .into(db.attachments)
+          .insert(
+            AttachmentsCompanion.insert(
+              filePath: original.path,
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+            ),
+          );
+
+      final service1 = BackupService(
+        db,
+        iterations: 10000,
+        runInBackground: false,
+        tempDirectory: () async => root1,
+        attachments: store1,
+        supportDirectory: () async => root1,
+        documentsDirectory: () async => root1,
+      );
+      final bytes = await service1.createBackup(_pass);
+      expect(BackupHeader.parse(bytes).attachments, 1);
+
+      // A fresh phone: new database, new app-support directory, new key.
+      final keys2 = _FakeKeyStore();
+      final store2 = AttachmentStore(
+        keyStore: keys2,
+        supportDirectory: () async => root2,
+      );
+      final db2 = createTestDb();
+      addTearDown(db2.close);
+      await seedBasic(db2);
+      final service2 = BackupService(
+        db2,
+        iterations: 10000,
+        runInBackground: false,
+        tempDirectory: () async => root2,
+        attachments: store2,
+        supportDirectory: () async => root2,
+        documentsDirectory: () async => root2,
+      );
+
+      final result = await service2.restoreBackup(bytes, _pass);
+      expect(result.attachments, 1);
+      expect(keys2.value, key1);
+
+      final rows = await db2.select(db2.attachments).get();
+      expect(rows, hasLength(1));
+      expect(rows.single.filePath, isNot(original.path));
+      final restored = File(rows.single.filePath);
+      expect(await restored.exists(), isTrue);
+      expect(await restored.readAsBytes(), blob);
+
+      // A safety snapshot of the pre-restore database is kept on the device.
+      expect(await Directory('${root2.path}/safety').exists(), isTrue);
+    },
+  );
+
+  test('restores a legacy v1 backup (raw SQLite payload)', () async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+    final cash = await idOfAccount(db, 'Cash');
+    await addTx(db, kind: TxKind.expense, amountMinor: 700, accountId: cash);
+
+    final file = await _buildLegacyV1Backup(db, _pass);
+
+    final restoredDb = createTestDb();
+    addTearDown(restoredDb.close);
+    final result = await _service(restoredDb).restoreBackup(file, _pass);
+
+    expect(result.transactions, 1);
+    expect(
+      await restoredDb.select(restoredDb.transactions).get(),
+      hasLength(1),
+    );
+  });
+}
+
+class _FakeKeyStore implements AttachmentKeyStore {
+  String? value;
+
+  @override
+  Future<String?> read() async => value;
+
+  @override
+  Future<void> write(String value) async => this.value = value;
+
+  @override
+  Future<void> delete() async => value = null;
+}
+
+Future<Uint8List> _buildLegacyV1Backup(
+  AppDatabase db,
+  String passphrase,
+) async {
+  final dir = await Directory.systemTemp.createTemp('v1-');
+  try {
+    final path = '${dir.path}/snapshot.sqlite';
+    await db.customStatement('VACUUM INTO ?', [path]);
+    final snapshot = await File(path).readAsBytes();
+
+    final salt = Uint8List.fromList(List<int>.filled(16, 1));
+    final nonce = Uint8List.fromList(List<int>.filled(12, 2));
+    final header = jsonEncode({
+      'format': 'arabinda-money-backup',
+      'version': 1,
+      'schema': db.schemaVersion,
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'kdf': 'PBKDF2-HMAC-SHA256',
+      'iterations': 10000,
+      'cipher': 'AES-256-GCM',
+      'salt': base64Encode(salt),
+      'nonce': base64Encode(nonce),
+      'transactions': 0,
+      'accounts': 0,
+    });
+    final headerBytes = utf8.encode(header);
+    final key = await Pbkdf2(
+      macAlgorithm: Hmac.sha256(),
+      iterations: 10000,
+      bits: 256,
+    ).deriveKey(secretKey: SecretKey(utf8.encode(passphrase)), nonce: salt);
+    final mac = await Hmac.sha256().calculateMac(headerBytes, secretKey: key);
+    final box = await AesGcm.with256bits().encrypt(
+      snapshot,
+      secretKey: key,
+      nonce: nonce,
+    );
+    return Uint8List.fromList([
+      ...headerBytes,
+      0x0A,
+      ...mac.bytes,
+      ...box.cipherText,
+      ...box.mac.bytes,
+    ]);
+  } finally {
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
 }

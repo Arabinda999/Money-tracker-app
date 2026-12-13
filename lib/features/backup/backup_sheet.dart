@@ -65,10 +65,10 @@ Future<void> _pickAndRestore(BuildContext context) async {
   if (files.isEmpty || !context.mounted) return;
 
   final file = files.single;
-  if (!file.name.toLowerCase().endsWith('.ambackup')) {
+  if (!isBackupFileName(file.name)) {
     showSnack(
       ScaffoldMessenger.of(context),
-      snack('Choose a file ending in .ambackup.'),
+      snack('Choose a Dhan Diary backup (.ambackup or .dhbackup).'),
     );
     return;
   }
@@ -106,10 +106,13 @@ Future<void> _pickAndRestore(BuildContext context) async {
   );
 
   if (result != null && context.mounted) {
+    final extras = result.attachments > 0
+        ? ' · ${result.attachments} attachments'
+        : '';
     showSnack(
       ScaffoldMessenger.of(context),
       snack(
-        'Restored ${result.transactions} transactions from '
+        'Restored ${result.transactions} transactions$extras from '
         '${AppDate.fmtDate(result.backupCreatedAt)}.',
       ),
     );
@@ -161,7 +164,8 @@ class _BackupSheet extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'A complete copy of your accounts, transactions, budgets, loans, '
-              'cards, goals and reminders — sealed with AES-256-GCM.',
+              'cards, goals, reminders, receipts and scanned documents — '
+              'sealed with AES-256-GCM.',
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 12.5,
@@ -176,7 +180,7 @@ class _BackupSheet extends StatelessWidget {
                   action(
                     icon: Icons.lock_outline,
                     title: 'Create backup',
-                    subtitle: 'Save a .ambackup file you can keep anywhere',
+                    subtitle: 'Save a passphrase-locked file you keep yourself',
                     onTap: () =>
                         Navigator.of(context).pop(_BackupAction.create),
                   ),
@@ -609,8 +613,8 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
                         Expanded(
                           child: Text(
                             'This replaces every account, transaction, budget '
-                            'and setting stored by the app on this phone. Your '
-                            'app lock stays as it is.',
+                            'receipt and attachment stored by the app on this phone. '
+                            'Your app lock stays as it is.',
                             style: TextStyle(
                               color: scheme.onSurface,
                               fontSize: 12,

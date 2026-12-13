@@ -102,30 +102,97 @@ class StoredAttachment {
   });
 }
 
+/// Where the per-device attachment key lives. Kept behind a seam so tests and
+/// the backup service can run without platform channels.
+abstract class AttachmentKeyStore {
+  Future<String?> read();
+  Future<void> write(String value);
+  Future<void> delete();
+}
+
+class SecureAttachmentKeyStore implements AttachmentKeyStore {
+  final FlutterSecureStorage storage;
+  const SecureAttachmentKeyStore([this.storage = const FlutterSecureStorage()]);
+
+  @override
+  Future<String?> read() =>
+      storage.read(key: AttachmentStore.attachmentKeyName);
+
+  @override
+  Future<void> write(String value) =>
+      storage.write(key: AttachmentStore.attachmentKeyName, value: value);
+
+  @override
+  Future<void> delete() =>
+      storage.delete(key: AttachmentStore.attachmentKeyName);
+}
+
 /// Writes/reads the encrypted blobs under the app-support directory.
 ///
 /// `keep: false` means "scan only, don't keep": the caller extracts the text
 /// and never calls [store]. Nothing is written to disk in that mode.
 class AttachmentStore {
-  final FlutterSecureStorage secureStorage;
+  final AttachmentKeyStore keyStore;
   final Future<Directory> Function() supportDirectory;
 
   AttachmentStore({
-    FlutterSecureStorage? secureStorage,
+    AttachmentKeyStore? keyStore,
     Future<Directory> Function()? supportDirectory,
-  }) : secureStorage = secureStorage ?? const FlutterSecureStorage(),
+  }) : keyStore = keyStore ?? const SecureAttachmentKeyStore(),
        supportDirectory = supportDirectory ?? getApplicationSupportDirectory;
 
-  static const _keyName = 'doc_attachment_key_v1';
+  static const attachmentKeyName = 'doc_attachment_key_v1';
 
   Future<AttachmentCipher> _cipher() async {
-    var stored = await secureStorage.read(key: _keyName);
+    var stored = await keyStore.read();
     if (stored == null || stored.isEmpty) {
       final fresh = base64Encode(AttachmentCipher.randomBytes(32));
-      await secureStorage.write(key: _keyName, value: fresh);
+      await keyStore.write(fresh);
       stored = fresh;
     }
     return AttachmentCipher(base64Decode(stored));
+  }
+
+  /// The raw base64 key, or null if none has been created yet.
+  Future<String?> exportKey() async {
+    final stored = await keyStore.read();
+    return (stored == null || stored.isEmpty) ? null : stored;
+  }
+
+  /// Restores a key exported by [exportKey]. A malformed key is ignored so a
+  /// bad backup cannot silently break future attachments.
+  Future<bool> importKey(String value) async {
+    try {
+      final bytes = base64Decode(value);
+      if (bytes.length != 32) return false;
+      await keyStore.write(value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Directory> attachmentsDirectory() async {
+    final root = await supportDirectory();
+    final dir = Directory('${root.path}/attachments');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  /// Raw ciphertext for backup. Never decrypts.
+  Future<Uint8List?> readEncryptedBlob(String path) async {
+    final file = File(path);
+    if (!await file.exists()) return null;
+    return file.readAsBytes();
+  }
+
+  /// Writes a ciphertext blob restored from a backup and returns its new path.
+  Future<String> writeEncryptedBlob(String fileName, Uint8List blob) async {
+    final dir = await attachmentsDirectory();
+    final safe = fileName.replaceAll(RegExp(r'[\\/]'), '_');
+    final file = File('${dir.path}/$safe');
+    await file.writeAsBytes(blob, flush: true);
+    return file.path;
   }
 
   Future<StoredAttachment> store(
@@ -135,9 +202,7 @@ class AttachmentStore {
   }) async {
     final cipher = await _cipher();
     final encrypted = await cipher.encrypt(bytes);
-    final root = await supportDirectory();
-    final dir = Directory('${root.path}/attachments');
-    if (!await dir.exists()) await dir.create(recursive: true);
+    final dir = await attachmentsDirectory();
     final name =
         '${DateTime.now().microsecondsSinceEpoch}-${_randomTag()}.$extension.enc';
     final file = File('${dir.path}/$name');
@@ -175,7 +240,7 @@ class AttachmentStore {
   /// Called by "Delete all my data" so no ciphertext can ever be reopened.
   Future<void> clearKey() async {
     try {
-      await secureStorage.delete(key: _keyName);
+      await keyStore.delete();
     } catch (_) {
       // A missing/inaccessible keychain entry is not an error here.
     }
