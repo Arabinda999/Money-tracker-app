@@ -92,6 +92,24 @@ categories that the run created and nothing else now uses.
    opens, and no avatar/attachment/safety files remain.
 10. Re-run analyze/tests on the branch and archive the APK and test notes.
 
+### Emulator run (2026-12-16)
+
+Signed release `app-sideload-release.apk` on an Android 15 x86_64 emulator
+(no Play services needed): Profile → Data export produced a PDF and opened the
+share sheet; CSV import reached the file picker, previewed 2 rows, imported
+and Undo removed them; Create backup saved
+`arabinda-money-2026-12-16.ambackup` (213 KB) through the system save picker;
+restore preview showed the date/counts and completed with the passphrase; Delete
+all data returned the app to onboarding.
+
+That run also caught a release-only bug: `createBackup`'s isolate closure read
+the `iterations` field, capturing the service and its drift database, so backup
+creation always failed with an unsendable-isolate error in the release APK.
+The value is now copied to a local, and a default-background regression test
+was added (`backup_service_test.dart`). Steps 2, 5 (attachment/avatar and
+`safety/` inspection) and 8 (password-protected PDF) still need a manual pass
+with real receipts/statements and a debuggable or rooted build.
+
 ## Known gaps
 
 - No Excel (`.xlsx`), JSON import/export or OCR of scanned PDFs yet.
