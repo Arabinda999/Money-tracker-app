@@ -86,6 +86,38 @@ void main() {
     expect(demo.value, '1');
   });
 
+  test('runs backup crypto in an isolate without capturing the database', () async {
+    final db = createTestDb();
+    addTearDown(db.close);
+    await seedBasic(db);
+    final cash = await idOfAccount(db, 'Cash');
+    final food = await idOfCategory(db, 'Food');
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 12300,
+      accountId: cash,
+      categoryId: food,
+      note: 'Isolate path',
+    );
+
+    // Default service: `runInBackground` is true, so the key derivation and
+    // AES-GCM work happen in Isolate.run. The closure must not capture
+    // `this`, because the drift database is not sendable between isolates.
+    final service = BackupService(
+      db,
+      iterations: 10000,
+      tempDirectory: () async => Directory.systemTemp,
+    );
+
+    final bytes = await service.createBackup(_pass);
+    final result = await service.restoreBackup(bytes, _pass);
+
+    expect(result.transactions, 1);
+    final txs = await db.select(db.transactions).get();
+    expect(txs.single.note, 'Isolate path');
+  });
+
   test('wrong passphrase leaves the database untouched', () async {
     final db = createTestDb();
     addTearDown(db.close);

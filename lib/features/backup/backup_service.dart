@@ -213,6 +213,10 @@ class BackupService {
 
       final salt = _randomBytes(16);
       final nonce = _randomBytes(12);
+      // Copy instance state into locals before handing work to an isolate.
+      // A closure that reads a field captures `this` (and with it the drift
+      // database), which is unsendable and fails only in the release path.
+      final kdfIterations = iterations;
       final counts = await _counts();
       final entries = <String, Uint8List>{
         BackupArchive.databaseEntry: snapshot,
@@ -273,7 +277,7 @@ class BackupService {
         'schema': db.schemaVersion,
         'createdAt': DateTime.now().toUtc().toIso8601String(),
         'kdf': 'PBKDF2-HMAC-SHA256',
-        'iterations': iterations,
+        'iterations': kdfIterations,
         'cipher': 'AES-256-GCM',
         'salt': base64Encode(salt),
         'nonce': base64Encode(nonce),
@@ -288,7 +292,7 @@ class BackupService {
 
       // Prefix is [headerMac 32][ciphertext][gcmTag 16].
       final payload = await _runCrypto(() async {
-        final key = await _deriveKey(passphrase, salt, iterations);
+        final key = await _deriveKey(passphrase, salt, kdfIterations);
         final headerMac = await Hmac.sha256().calculateMac(
           headerBytes,
           secretKey: key,
