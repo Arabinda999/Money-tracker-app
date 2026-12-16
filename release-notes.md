@@ -1,37 +1,71 @@
-## What's new in v1.2.0
+## Dhan Diary 1.5.1 — reliable local data, backup and import
 
-### Wealth Hub
-- New **Assets** hub with 4 tabs: Overview, Holdings, Net Worth, Goals
-- Auto-calculated **Net Worth** with preset filters, breakdown charts and trend
-- Asset editor for FD, RD, Mutual Funds, Stocks, Gold, Cash, Real Estate and PPF
-- 3-step **Goal wizard** with inflation & expected-return math, live SIP preview and linked assets
+This release makes Profile → Data and local backup/import trustworthy. There is
+no Google Drive, OAuth or cloud account; everything happens on your phone.
 
-### Profile
-- Rich money profile (nickname, tagline, occupation, city, birthday, contact)
-- Photo picker with circular crop and Hero transition from the Home avatar
-- Check-in streaks and badges
-- Language switcher: **English / हिन्दी / ଓଡ଼ିଆ**
+### What changed
 
-### Calculation library
-- New `lib/core/calc/` engine (integer paise, no third-party math deps): FD, RD, PPF, SIP & lumpsum, EMI/PMT, NPER, RATE, CAGR, XIRR, IRR, GST and inflation
-- 30 golden unit tests plus full regression suite
-- Tappable **"How is this calculated?"** info sheets on every figure
+- **Profile → Data works end to end**
+  - Export opens the real CSV/PDF statement sheet.
+  - Import opens CSV and bank-statement PDF import.
+  - Backup now opens the local encrypted `.ambackup` sheet.
+  - Delete all data wipes the database, encrypted attachments and key, avatar,
+    device settings, app-lock/sync secrets and internal safety snapshots.
+- **Checksummed v2 encrypted backup**
+  - `.ambackup` carries the SQLite database, encrypted receipts/documents, the
+    attachment key and the profile avatar.
+  - SHA-256 checksum, authenticated header, AES-256-GCM payload, PBKDF2-HMAC-SHA256
+    key derivation.
+  - Attachment paths are rewritten on restore, so Play ↔ sideload restores keep
+    receipts working.
+  - Legacy v1 (database-only) backups still restore.
+  - A pruned pre-restore safety snapshot is written before live data is replaced.
+- **Release-path backup fix**
+  - `createBackup` captured the service and its drift database inside the
+    background isolate closure, so Create backup failed in the release APK with
+    an unsendable-isolate error. The closure no longer captures the database and
+    a regression test covers the default background path.
+- **Safer, undoable import**
+  - Reads UTF-8/BOM, UTF-16 and Latin-1; detects comma, tab, semicolon and pipe
+    delimiters.
+  - Auto-detects Date, Account, Amount, Narration, Category, Type, DR/CR and
+    separate Debit/Credit columns.
+  - An unsigned positive amount with no type/debit-credit hint is reported as
+    ambiguous instead of guessed as income.
+  - CSV and PDF imports take a pre-import safety snapshot and offer Undo; new
+    categories are cleaned up on undo.
 
-### Bug fixes
-1. Gold summary now shows a 22K/24K rate pill and purity chip with rate source and last-updated time
-2. Compact single-line home header that survives 200% text scaling
-3. Tools row right-edge fade with FAB clearance; FAB auto-hides on scroll down
-4. Safe-to-Spend uses an inclusive days-left denominator and shows the full formula
-5. Asset/goal/net-worth data survives upgrades via schema v12 migration (v10 -> v11 -> v12)
+### Verification
 
-### Downloads
-| File | ABI |
-| --- | --- |
-| `app-arm64-v8a-release.apk` | arm64-v8a (most modern phones) |
-| `app-armeabi-v7a-release.apk` | armeabi-v7a (older 32-bit phones) |
-| `app-x86_64-release.apk` | x86_64 (emulators) |
-| `app-release.aab` | App Bundle for Play Store |
+- **Emulator (Android 15, signed release sideload APK):** PDF export/share, CSV
+  preview → import → undo, encrypted backup saved through the system picker,
+  restore preview and restore with passphrase, Delete all data → onboarding.
+- **Tests:** 865 passing (`flutter test`), including new tests for v2 backup
+  round-trip, v1 restore, attachment/avatar restore, isolate background path,
+  CSV delimiters/encodings/debit-credit inference, undo, and delete-all
+  including safety snapshots.
+- **Analyze:** 0 errors, 0 warnings; 19 info-level lints.
 
-Install the arm64 APK on a modern phone. The app is fully offline-first: no account, no login, all data stays on the device.
+### Build identity
 
-Upgrade notes: installing over v1.1.0 keeps all existing data (lossless migration).
+- `com.dhandiary.app` (Play) / `com.dhandiary.app.sideload`, versionCode **12**,
+  versionName **1.5.1**
+- Signed with the same upload key as 1.5.0 — certificate SHA-256
+  `676234B01D676FFC75C7416AEC8391E70DCA1C1193E7A7F5763DA001E21F02F9`
+- Play flavor declares **no SMS permissions**; sideload flavor keeps optional
+  SMS capture.
+
+### Artifacts
+
+| File | Size | SHA-256 |
+|------|------|---------|
+| `DhanDiary-Play-Release.aab` | __AAB_SIZE__ | `__AAB_SHA__` |
+| `DhanDiary-Play-Release.apk` | __PLAY_APK_SIZE__ | `__PLAY_APK_SHA__` |
+| `DhanDiary-Sideload-Release.apk` | __SIDELOAD_APK_SIZE__ | `__SIDELOAD_APK_SHA__` |
+
+### Known limits
+
+- No Excel (`.xlsx`), JSON import/export or OCR of scanned-image-only PDFs yet.
+- Automatic/scheduled cloud backup is intentionally absent.
+- The live SQLite database itself is not encrypted at rest; backups,
+  attachments and secure-storage keys are.

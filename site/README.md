@@ -1,10 +1,11 @@
 # Dhan Diary — website
 
-Static site with three pages:
+Static site with four pages:
 
 | File                 | Purpose                                                       |
 | -------------------- | ------------------------------------------------------------- |
 | `index.html`         | Landing page: what the app does, the two distribution builds. |
+| `about.html`         | About Dhan Diary and the principles behind it.                |
 | `privacy-policy.html`| Privacy policy (Play Console privacy-policy URL target).      |
 | `contact.html`       | Support / bug reporting / privacy requests.                   |
 | `assets/styles.css`  | Shared styles (light + dark, reduced-motion aware).           |

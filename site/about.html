@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About — Dhan Diary</title>
+  <meta name="description" content="About Dhan Diary: an independent, private, offline-first personal finance app for Android." />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Crect width='1000' height='1000' rx='220' fill='%234f46e5'/%3E%3Cg fill='white'%3E%3Crect x='180' y='800' width='650' height='44' rx='22'/%3E%3Crect x='232' y='606' width='112' height='174' rx='28'/%3E%3Crect x='432' y='512' width='112' height='268' rx='28'/%3E%3Crect x='632' y='470' width='112' height='310' rx='28'/%3E%3Cpath d='M586 486 L688 292 L790 486 Z'/%3E%3C/g%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="nav">
+      <a class="brand" href="index.html" aria-label="Dhan Diary home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 1000 1000" fill="none"><g fill="#fff"><rect x="180" y="800" width="650" height="44" rx="22" opacity=".7"/><rect x="232" y="606" width="112" height="174" rx="28"/><rect x="432" y="512" width="112" height="268" rx="28"/><rect x="632" y="470" width="112" height="310" rx="28"/><path d="M586 486 L688 292 L790 486 Z"/></g></svg>
+        </span>
+        Dhan Diary
+      </a>
+      <nav class="links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="privacy-policy.html">Privacy</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">☾</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="block" style="margin-top:0">
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:8px">About Dhan Diary</h2>
+      <p class="intro">
+        Dhan Diary is an independent, offline-first personal finance app for
+        Android, built and maintained by <strong>Arabinda Garnayak</strong> in
+        Angul, Odisha, India. It is a volunteer project: no ads, no analytics,
+        no account, and no developer server.
+      </p>
+      <p class="intro" style="margin-top:14px">
+        The idea is simple. Adding an expense should take under five seconds and
+        three taps; everything else comes second. The app should tell you the
+        truth about your money and about its own limits — what it stores, what it
+        cannot do, and exactly what leaves your phone (nothing, unless you choose
+        to export or back it up).
+      </p>
+
+      <div class="grid" style="margin-top:22px">
+        <article class="card">
+          <div class="ico" aria-hidden="true">🔒</div>
+          <h3>Private by default</h3>
+          <p>Your records live in an app-private database on your phone. There is no sign-in, no cloud account and no tracking. Android cloud backup is disabled.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">📴</div>
+          <h3>Works offline</h3>
+          <p>Spending, budgets, loans, assets, goals, CSV/PDF import and encrypted backups all work without a connection. Optional folder sync only touches the folder you choose.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">🧿</div>
+          <h3>Honest about limits</h3>
+          <p>The live database is not encrypted at rest (the app sandbox protects it). Encrypted backups are AES-256-GCM with a passphrase only you know. Scanned-image-only PDFs still need a CSV from your bank.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">🗑️</div>
+          <h3>You stay in control</h3>
+          <p><strong>Delete all data</strong> removes the database, receipts, keys, settings and internal safety snapshots. Backups you saved outside the app remain yours to keep or delete.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">📄</div>
+          <h3>Local documents</h3>
+          <p>Loan letters, receipts and bank statements are read on the device with on-device OCR and PDF text extraction. You always review extracted values before anything is saved.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">🛠️</div>
+          <h3>Open to scrutiny</h3>
+          <p>The source code and release notes are public on GitHub. Bug reports and privacy questions are handled through GitHub issues and email on a best-effort basis.</p>
+        </article>
+      </div>
+
+      <div class="callout" style="margin-top:26px">
+        <span class="ico" aria-hidden="true">ℹ️</span>
+        <div>
+          <h3>How it is built</h3>
+          <p>
+            Flutter and Material 3 on the surface, Drift (SQLite) with
+            integer-paise money on the inside, Riverpod for state, and on-device
+            ML Kit OCR for documents. The codebase is covered by automated tests
+            for money math, backup/restore, CSV/PDF import, SMS parsing, sync
+            encryption and data deletion.
+          </p>
+        </div>
+      </div>
+
+      <p class="intro" style="margin-top:22px">
+        Questions, ideas or a bug to report? Visit the
+        <a href="contact.html">contact page</a>, read the
+        <a href="privacy-policy.html">privacy policy</a>, or browse the
+        <a href="https://github.com/Arabinda999/Money-tracker-app">source on GitHub</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="foot">
+      <div>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 1000 1000" fill="none"><g fill="#fff"><rect x="180" y="800" width="650" height="44" rx="22" opacity=".7"/><rect x="232" y="606" width="112" height="174" rx="28"/><rect x="432" y="512" width="112" height="268" rx="28"/><rect x="632" y="470" width="112" height="310" rx="28"/><path d="M586 486 L688 292 L790 486 Z"/></g></svg>
+          </span>
+          Dhan Diary
+        </div>
+        <p style="margin:10px 0 0">Last updated: 16 December 2026</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="https://github.com/Arabinda999/Money-tracker-app">Source</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

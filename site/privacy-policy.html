@@ -20,6 +20,7 @@
       </a>
       <nav class="links" aria-label="Primary">
         <a href="index.html">Home</a>
+        <a href="about.html">About</a>
         <a href="privacy-policy.html" aria-current="page">Privacy</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -38,7 +39,7 @@
 
       <div class="meta">
         <span><strong>Effective date:</strong> 8 December 2026</span>
-        <span><strong>Last updated:</strong> 9 December 2026</span>
+        <span><strong>Last updated:</strong> 16 December 2026</span>
         <span><strong>Applies to:</strong> Dhan Diary for Android</span>
       </div>
 
@@ -146,10 +147,13 @@
       <h2 id="imports">4. Manual and shared transaction imports</h2>
       <p>
         You can add transactions manually, paste a bank or UPI message, share text
-        to the app from another app, or import a supported file (for example CSV).
-        With each method you choose the exact content that is imported. Imported
-        text is parsed on the device and shown on a review screen before saving.
-        The app does not upload the source text.
+        to the app from another app, or import a supported file — for example a
+        CSV export from your bank, or a bank statement PDF (read on the device
+        when it has a text layer; scanned image PDFs still need a CSV). With each
+        method you choose the exact content that is imported. Imported text is
+        parsed on the device and shown on a preview/review screen before saving,
+        and CSV/PDF imports can be undone. The app does not upload the source text
+        or file.
       </p>
 
       <h2 id="local">5. Local storage</h2>
@@ -157,8 +161,9 @@
       <ul>
         <li><strong>Database:</strong> a SQLite database in the app's private storage. It is <strong>not encrypted at rest</strong>; Android's app sandbox and your device lock protect it. Use the optional encrypted backup export if you need an encrypted copy.</li>
         <li><strong>Preferences:</strong> settings such as theme, language, SMS preferences and sync settings.</li>
-        <li><strong>Files:</strong> your profile photo and documents you chose to keep, in the app's private documents folder.</li>
-        <li><strong>Keys:</strong> backup/sync key material is protected by the Android Keystore and, when you enable app lock, by your device biometric/PIN.</li>
+        <li><strong>Files:</strong> your profile photo and documents you chose to keep, in the app's private documents folder; attachments are encrypted with a key kept in the Android Keystore.</li>
+        <li><strong>Keys:</strong> attachment and sync key material is protected by the Android Keystore and, when you enable app lock, by your device biometric/PIN. Backup-file keys are derived from the passphrase you enter and are never stored.</li>
+        <li><strong>Safety snapshots:</strong> before a restore or import, the app keeps a small local copy of the database in private storage (only the most recent few). These snapshots are included when you use <strong>Delete all data</strong>.</li>
         <li><strong>SMS queue (sideload build only):</strong> a small, capped local queue of raw messages awaiting your review.</li>
       </ul>
       <p>
@@ -167,9 +172,11 @@
         not copied into a device-wide cloud backup.
       </p>
       <p>
-        Imported documents and your profile photo are not currently included in
-        the encrypted backup file or folder sync. Keep your own copy of any
-        document you need to retain.
+        Current encrypted backup files (v2) include the database, your encrypted
+        receipts/documents together with their attachment key, and your profile
+        photo, all encrypted inside the passphrase-protected file. Folder sync
+        does not currently include imported documents or the profile photo. Keep
+        your own copy of any document you need to retain.
       </p>
 
       <h2 id="cloud">6. Sync and backup (optional)</h2>
@@ -179,8 +186,11 @@
       </p>
       <ul>
         <li>
-          <strong>Encrypted backup file:</strong> you export a file protected with
-          a passphrase you choose (AES-256-GCM). Where you save it is up to you.
+          <strong>Encrypted backup file:</strong> you export a passphrase-locked
+          <code>.ambackup</code> file protected with AES-256-GCM and a
+          PBKDF2-HMAC-SHA256 key. It contains the database, encrypted
+          receipts/documents and their key, and your profile photo, with a
+          SHA-256 checksum. Where you save it is up to you.
         </li>
         <li>
           <strong>Folder sync:</strong> you choose a folder on the phone, an SD
@@ -264,7 +274,7 @@
       <ul>
         <li>Delete individual transactions and other records inside the app.</li>
         <li>Dismiss SMS drafts; turn off SMS import; revoke SMS permission in Android Settings.</li>
-        <li>Use the app's data deletion / delete-cloud-data actions to remove local records and encrypted sync blobs.</li>
+        <li><strong>Delete all data</strong> (Profile → Data or Settings → Data) wipes the database, encrypted attachments and their key, profile photo, device settings, app-lock/sync secrets and internal safety snapshots.</li>
         <li>Clear the app's storage or uninstall the app to remove everything it kept on the device.</li>
         <li>Delete any encrypted backup file you exported from wherever you saved it.</li>
       </ul>
@@ -367,6 +377,7 @@
       </div>
       <nav aria-label="Footer">
         <a href="index.html">Home</a>
+        <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
         <a href="https://github.com/Arabinda999/Money-tracker-app">Source</a>
       </nav>

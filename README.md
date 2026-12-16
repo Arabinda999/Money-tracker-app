@@ -8,6 +8,19 @@ Dhan Diary tracks spending, budgets, loans, cards, assets and goals, and keeps
 your records on your phone. No account, no ads, no analytics, no developer
 server.
 
+## About
+
+Dhan Diary is an independent, volunteer-built Android app by **Arabinda
+Garnayak** (Angul, Odisha, India). It is designed around one rule: your money
+records belong on your device, so the app has no sign-in, no developer backend
+and no tracking. Optional local backups are encrypted before they leave the
+app, and nothing is uploaded to the developer.
+
+- Website / privacy policy: <https://arabinda999.github.io/Money-tracker-app/>
+- Contact & support: <https://arabinda999.github.io/Money-tracker-app/contact.html>
+- Releases (APK downloads): <https://github.com/Arabinda999/Money-tracker-app/releases/latest>
+- Source: <https://github.com/Arabinda999/Money-tracker-app>
+
 ## Two builds, honestly separated
 
 | Build | Package | SMS access | Distribution |
@@ -28,13 +41,24 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 - **Reminders** with Android notifications (Mark paid / Snooze / Open).
 - **Reports**: spending heat-map, PDF/CSV export.
 - **Gold tracker** and **Wealth Hub** (overview, holdings, net worth, goals).
-- **Document import**: on-device ML Kit OCR for loan letters and receipts.
+- **Document import**: on-device OCR for loan letters and receipts, with a
+  confidence-grouped review screen, PDF text layers (including subset fonts)
+  and scanned-PDF rasterisation.
 - **Payment-message import**: paste, share, or (sideload) inbox scan.
-- **Encrypted sync & backup**: credential-free folder backend, AES-256-GCM,
-  Argon2id for sync, PBKDF2 for backup files, 24-word recovery phrase,
-  encrypted snapshots.
+- **Data section**: Profile → Data and Settings → Data export CSV/PDF, import
+  CSV or bank-statement PDFs, manage local backups, and delete all data.
+- **Local encrypted backup & restore**: passphrase-locked `.ambackup` files
+  (v2 carries database, encrypted receipts/documents, attachment key and
+  avatar; SHA-256 checksum; AES-256-GCM; PBKDF2-HMAC-SHA256). Legacy v1 backups
+  still restore. Restores keep a pre-restore safety snapshot.
+- **CSV import**: UTF-8/UTF-16/Latin-1, comma/tab/semicolon/pipe delimiters,
+  auto-detected columns including separate Debit/Credit, preview before save,
+  ambiguous-amount reporting instead of guessing, and undo.
+- **Encrypted folder sync**: credential-free folder backend, AES-256-GCM with
+  Argon2id, 24-word recovery phrase, encrypted snapshots.
 - **Privacy**: local SQLite database in app-private storage (not encrypted at
-  rest), `allowBackup="false"`, optional biometric app lock.
+  rest), `allowBackup="false"`, optional biometric app lock. No Google Drive or
+  OAuth integration.
 
 ## Quick start
 
@@ -46,6 +70,18 @@ flutter run --flavor sideload        # or: flutter run --flavor play
 
 > A flavor must be specified. `flutter run` without `--flavor` is not supported
 > by this project.
+
+## Download
+
+- **Direct APK (sideload build):** attach/download
+  `DhanDiary-Sideload-Release.apk` from the
+  [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest).
+  It is signed with the same key as earlier releases and can be installed over
+  an older sideload build without losing data.
+- **Google Play:** the Play build (`com.dhandiary.app`) declares no SMS
+  permissions. Play artifacts (`DhanDiary-Play-Release.aab` / `.apk`) are also
+  attached to each GitHub Release for transparency.
+- **Checksums:** every release includes `SHA256SUMS.txt`.
 
 ## Build & release
 
@@ -85,7 +121,7 @@ shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
 | UI | Flutter Material 3, Riverpod 3 |
 | Data | Drift (SQLite) in app-private storage, integer-paise money, IST-safe date keys |
 | Architecture | feature-first clean architecture, repository pattern |
-| Tests | `flutter test` — money math, month windows, SMS parsing, sync crypto |
+| Tests | `flutter test` — money math, month windows, SMS parsing, sync crypto, backup v1/v2 restore, CSV/PDF import and undo, delete-all |
 
 ## Project layout
 
@@ -107,11 +143,14 @@ docs/            compliance, build, schema and launch docs
 ## Documentation
 
 - [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md) — SMS policy, data safety, permissions.
+- [`docs/DATA_BACKUP_AND_IMPORT.md`](docs/DATA_BACKUP_AND_IMPORT.md) — v1/v2 `.ambackup` format, restore safety, CSV/PDF import, phone checklist.
+- [`docs/DOCUMENT_IMPORT.md`](docs/DOCUMENT_IMPORT.md) — on-device OCR and PDF statement extraction.
 - [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) — release checklist.
 - [`release/SIGNING.md`](release/SIGNING.md) — keystore and Play App Signing.
 - [`docs/SYNC_AND_SECURITY.md`](docs/SYNC_AND_SECURITY.md) — encryption model and protocol.
 - [`docs/BUILD_AND_INSTALL.md`](docs/BUILD_AND_INSTALL.md) — detailed build notes.
 - [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) — schema reference.
+- [`CHANGELOG.md`](CHANGELOG.md) — release history.
 
 ## License
 

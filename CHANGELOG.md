@@ -2,6 +2,39 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v1.5.1 (2026-12-16)
+
+Data, backup and import reliability release. Everything is local: there is no
+Google Drive, OAuth or cloud account in this build.
+
+- **Profile → Data works end to end.** Export opens the real CSV/PDF sheet,
+  Import opens CSV and bank-statement PDF import, Backup opens the local
+  encrypted `.ambackup` sheet, and Delete all data now actually wipes the
+  database, encrypted attachments and key, avatar, device settings,
+  app-lock/sync secrets and internal safety snapshots. Settings uses the same
+  wipe service.
+- **Checksummed v2 encrypted backup.** The passphrase-locked `.ambackup` now
+  carries the SQLite database, encrypted receipts/documents, the attachment
+  key and the profile avatar, with a SHA-256 checksum, AES-256-GCM payload and
+  authenticated header (PBKDF2-HMAC-SHA256). Attachment paths are rewritten on
+  restore so Play ↔ sideload restores keep receipts working. Legacy v1
+  (database-only) backups still restore. Restores write a pruned pre-restore
+  safety snapshot before replacing live data.
+- **Release-path isolate fix.** `createBackup` no longer captures the service
+  and its drift database inside the background isolate closure; backup
+  creation previously failed in release builds with an unsendable-isolate
+  error. A regression test now runs the default background path.
+- **Safer, undoable import.** CSV reads UTF-8/BOM, UTF-16 and Latin-1; detects
+  comma/tab/semicolon/pipe delimiters; auto-detects Date, Account, Amount,
+  Narration, Category, Type, DR/CR and separate Debit/Credit columns. A bare
+  positive amount with no type/debit-credit hint is reported as ambiguous
+  instead of guessed as income. CSV and PDF imports take a pre-import safety
+  snapshot and offer **Undo**; new categories are cleaned up on undo.
+- **Verified on the Android 15 emulator with the signed release sideload APK:**
+  PDF export/share, CSV preview/import/undo, backup save through the system
+  picker, restore preview/restore, and Delete all data returning to onboarding.
+- **Tests:** 865 tests passing. `flutter analyze`: 0 errors, 0 warnings.
+
 ## v1.5.0 (2026-12-13)
 
 Accurate, honest document scanning. The scan pipeline was rebuilt around
