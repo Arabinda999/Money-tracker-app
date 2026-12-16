@@ -59,9 +59,9 @@ no Google Drive, OAuth or cloud account; everything happens on your phone.
 
 | File | Size | SHA-256 |
 |------|------|---------|
-| `DhanDiary-Play-Release.aab` | __AAB_SIZE__ | `__AAB_SHA__` |
-| `DhanDiary-Play-Release.apk` | __PLAY_APK_SIZE__ | `__PLAY_APK_SHA__` |
-| `DhanDiary-Sideload-Release.apk` | __SIDELOAD_APK_SIZE__ | `__SIDELOAD_APK_SHA__` |
+| `DhanDiary-Play-Release.aab` | 101.3 MB | `F5A59C9B0955A86F23402FCA2853A42BE2B111FFBC7C71CAE8DE9B41D700E686` |
+| `DhanDiary-Play-Release.apk` | 124.1 MB | `CCBD6861948DB03C499058CDC99553CA7DBB42F512F3B5EF43A33649DDD4CD54` |
+| `DhanDiary-Sideload-Release.apk` | 124.1 MB | `795FF3DE6A4AF81C33B51E4215A2CBA984FDB68D6EAC1116F20CA4AC7284F93E` |
 
 ### Known limits
 
