@@ -1,7 +1,8 @@
 # -----------------------------------------------------------------------------
-# Release minification is currently DISABLED in android/app/build.gradle.kts
-# (`isMinifyEnabled = false`, `isShrinkResources = false`). R8 is therefore not
-# running, and these rules are a safety net for the day shrinking is enabled.
+# Release minification and resource shrinking are ENABLED in
+# android/app/build.gradle.kts (`isMinifyEnabled = true`,
+# `isShrinkResources = true`). These keep rules are required for the release
+# build to work: see docs/RELEASING.md for the smoke test every release runs.
 #
 # They matter because the app ships a lot of JNI/reflection-heavy native code:
 #   * SQLite / SQLCipher native libs are found by class name + JNI symbols.

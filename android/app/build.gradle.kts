@@ -76,6 +76,11 @@ android {
 
     signingConfigs {
         create("release") {
+            // APK Signature Scheme v2 + v3 (v3 also enables key rotation).
+            // minSdk is 24, so the legacy v1/JAR scheme is not needed.
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
             if (hasReleaseSigning) {
                 storeFile = file(releaseStoreFile!!)
                 storePassword = releaseStorePassword
@@ -99,9 +104,23 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 + resource shrinking cut the release dex and drop unused
+            // resources. Keep rules live in proguard-rules.pro; every release
+            // build must pass the install/launch smoke test after changes.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    packaging {
+        resources {
+            // BouncyCastle's PQC lookup tables and X.509 reviewer messages are
+            // not used by the app at runtime (~4 MB uncompressed in the APK).
+            excludes += listOf(
+                "org/bouncycastle/pqc/**",
+                "org/bouncycastle/x509/CertPathReviewerMessages*.properties",
+            )
         }
     }
 }
