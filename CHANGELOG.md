@@ -2,6 +2,47 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v1.5.2 (2026-12-17)
+
+Install reliability, release hardening and build identity release.
+
+- **Root cause of "App not installed" found:** the APK copy on the phone was
+  corrupted/incomplete. Android rejected it with
+  `INSTALL_PARSE_FAILED_NO_CERTIFICATES` (APK Signature Scheme v2 SHA-256
+  digest of contents did not verify). The published asset, all previous APKs
+  and the release key were valid and unchanged — there was no signing
+  mismatch and no bad build. Re-downloading and checking SHA-256 fixes it.
+- **Clear versioned asset names + checksums:** `DhanDiary-sideload-v1.5.2-arm64-v8a.apk`,
+  `-armeabi-v7a.apk`, `-universal.apk` (phone ABIs only), `DhanDiary-play-v1.5.2.aab`
+  / `.apk`, and `SHA256SUMS.txt`. The arm64-v8a split is the recommended
+  download (~44 MB).
+- **Smaller release APKs:** R8 minification + resource shrinking enabled
+  (keep rules preserved), APK Signature Scheme v3 added alongside v2, and
+  unused BouncyCastle PQC/X.509 resources trimmed. arm64-v8a split 54.1 MB →
+  44.0 MB; armeabi-v7a 48.5 MB → 38.4 MB.
+- **Verification everywhere:** `scripts/verify_apk.sh` checks signature, signer
+  certificate SHA-256, package, versionName, split-per-ABI versionCode,
+  min/target SDK, ABIs and non-debuggable for every APK, and the JAR
+  signature/certificate for the Play AAB. Expected identity lives in
+  `scripts/release-expectations.properties`.
+- **CI release pipeline:** `.github/workflows/release.yml` builds, signs,
+  verifies, checksums and publishes on `v*` tags (with configured secrets),
+  rejects build numbers that are not higher than the previous tag, and runs
+  `scripts/test_install_matrix.sh` on an emulator (update in place with
+  database hash check, fresh install, Play + Sideload coexistence).
+- **Settings → About build identity:** shows app, flavor, version, build
+  number, package name and signing certificate SHA-256 prefix (read from
+  PackageManager) with **Copy build info**.
+- **Sideload first-run notice:** explains key-matched updates and incomplete
+  downloads, with **Back up before updating** (opens the encrypted backup
+  sheet) and a Sideload-only **Check for updates** link to the latest GitHub
+  release.
+- **Docs:** new `docs/INSTALL.md` (install guide, "Why did my install fail?"
+  error-code table, OEM/phone blockers, backup → uninstall → install → restore
+  when a key changes, phone checklist), `docs/SIGNING.md` (single release key,
+  fingerprint, CI secrets, keystore backups and loss impact) and
+  `docs/RELEASING.md` (release runbook, versionCode scheme, size breakdown).
+
 ## v1.5.1 (2026-12-16)
 
 Data, backup and import reliability release. Everything is local: there is no
