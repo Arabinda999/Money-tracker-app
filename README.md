@@ -73,15 +73,21 @@ flutter run --flavor sideload        # or: flutter run --flavor play
 
 ## Download
 
-- **Direct APK (sideload build):** attach/download
-  `DhanDiary-Sideload-Release.apk` from the
-  [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest).
-  It is signed with the same key as earlier releases and can be installed over
-  an older sideload build without losing data.
+- **Direct APK (sideload build):** download
+  `DhanDiary-sideload-v1.5.2-arm64-v8a.apk` from the
+  [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest)
+  (or `DhanDiary-sideload-v1.5.2-universal.apk` if you are unsure of your
+  phone's CPU). Both are signed with the same release key as earlier releases
+  and install over an older sideload build without losing data.
 - **Google Play:** the Play build (`com.dhandiary.app`) declares no SMS
-  permissions. Play artifacts (`DhanDiary-Play-Release.aab` / `.apk`) are also
+  permissions. Play artifacts (`DhanDiary-play-v1.5.2.aab` / `.apk`) are also
   attached to each GitHub Release for transparency.
-- **Checksums:** every release includes `SHA256SUMS.txt`.
+- **Checksums:** every release includes `SHA256SUMS.txt`; verify the APK hash
+  before installing. If Android says "App not installed", the download is
+  usually incomplete — delete it and download again.
+- **Install help:** [`docs/INSTALL.md`](docs/INSTALL.md) (error-code table,
+  phone-side blockers, backup → uninstall → install → restore when a key
+  changes, phone checklist).
 
 ## Build & release
 
@@ -96,12 +102,17 @@ flutter build appbundle --release --flavor play
 flutter build apk       --release --flavor play
 
 # Direct download
-flutter build apk       --release --flavor sideload
+flutter build apk --release --split-per-abi --flavor sideload
+flutter build apk --release --flavor sideload --target-platform android-arm,android-arm64
+
+# Verify every artifact before publishing (signature, cert, package, versionCode)
+bash scripts/verify_apk.sh dist/*.apk dist/*.aab
 ```
 
 Release signing is mandatory: if `android/key.properties` (or the `RELEASE_*`
 environment variables) are missing, release builds fail on purpose rather than
-shipping with the debug key. See [`release/SIGNING.md`](release/SIGNING.md).
+shipping with the debug key. See [`docs/SIGNING.md`](docs/SIGNING.md) and
+[`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Privacy
 
@@ -145,8 +156,10 @@ docs/            compliance, build, schema and launch docs
 - [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md) — SMS policy, data safety, permissions.
 - [`docs/DATA_BACKUP_AND_IMPORT.md`](docs/DATA_BACKUP_AND_IMPORT.md) — v1/v2 `.ambackup` format, restore safety, CSV/PDF import, phone checklist.
 - [`docs/DOCUMENT_IMPORT.md`](docs/DOCUMENT_IMPORT.md) — on-device OCR and PDF statement extraction.
+- [`docs/INSTALL.md`](docs/INSTALL.md) — install/update guide, "Why did my install fail?" table, phone checklist.
+- [`docs/SIGNING.md`](docs/SIGNING.md) — release key, certificate SHA-256, CI secrets, keystore backups.
+- [`docs/RELEASING.md`](docs/RELEASING.md) — step-by-step release runbook, versionCode scheme, CI workflow.
 - [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) — release checklist.
-- [`release/SIGNING.md`](release/SIGNING.md) — keystore and Play App Signing.
 - [`docs/SYNC_AND_SECURITY.md`](docs/SYNC_AND_SECURITY.md) — encryption model and protocol.
 - [`docs/BUILD_AND_INSTALL.md`](docs/BUILD_AND_INSTALL.md) — detailed build notes.
 - [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) — schema reference.
