@@ -19,6 +19,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val smsChannel = "com.dhandiary.app/sms"
     private val widgetChannel = "com.dhandiary.app/widget"
     private val linksChannel = "com.dhandiary.app/links"
+    private val appInfoChannel = "com.dhandiary.app/app_info"
     private val shareChannelName = "com.dhandiary.app/share"
     private val smsPermissionRequestCode = 4310
     private val receiveSmsPermissionRequestCode = 4311
@@ -30,6 +31,56 @@ class MainActivity : FlutterFragmentActivity() {
     /// Text shared into the app while it was not running. Consumed once by
     /// the Dart side (`getSharedText`), then cleared so it is never replayed.
     private var pendingSharedText: String? = null
+
+    /// Installed build identity for Settings > About: package, version, build
+    /// number and the SHA-256 of the signing certificate actually on the phone.
+    @Suppress("DEPRECATION")
+    private fun buildIdentity(): Map<String, Any> {
+        var versionName = ""
+        var versionCode = 0L
+        var certSha256 = ""
+        try {
+            val pkg = packageName
+            val pm = packageManager
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES)
+            } else {
+                pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES)
+            }
+            versionName = info.versionName ?: ""
+            versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                info.versionCode.toLong()
+            }
+            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val signingInfo = info.signingInfo
+                if (signingInfo != null && signingInfo.hasMultipleSigners()) {
+                    signingInfo.apkContentsSigners
+                } else {
+                    signingInfo?.signingCertificateHistory
+                }
+            } else {
+                info.signatures
+            }
+            val first = signatures?.firstOrNull()
+            if (first != null) {
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(first.toByteArray())
+                certSha256 = digest.joinToString("") { "%02x".format(it) }
+            }
+        } catch (_: Exception) {
+            // Return whatever was collected; the Dart side tolerates blanks.
+        }
+        val flavor = if (packageName.endsWith(".sideload")) "sideload" else "play"
+        return mapOf(
+            "packageName" to packageName,
+            "versionName" to versionName,
+            "versionCode" to versionCode,
+            "certSha256" to certSha256,
+            "flavor" to flavor
+        )
+    }
 
     /// True only when this build actually declares READ_SMS + RECEIVE_SMS.
     /// The Play flavor declares neither, so the UI hides inbox scanning and
@@ -147,6 +198,16 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                 }
+                else -> result.notImplemented()
+            }
+        }
+        // Build identity for Settings > About.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            appInfoChannel
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getBuildIdentity" -> result.success(buildIdentity())
                 else -> result.notImplemented()
             }
         }
