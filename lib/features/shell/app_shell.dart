@@ -24,6 +24,7 @@ import '../reminders/reminder_notifications.dart';
 import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
 import '../reports/reports_screen.dart';
+import '../settings/sideload_update_notice.dart';
 import '../settings/theme_controller.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../transactions/transactions_screen.dart';
@@ -186,6 +187,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
       // First frame is a good moment to refresh the widget from cached state.
       await _publishWidget();
+      // Sideload builds: one-time notice explaining key-matched updates.
+      if (mounted) await maybeShowSideloadUpdateNotice(context, ref);
     });
 
     // Listen for app lifecycle to trigger SMS auto-scan on resume
