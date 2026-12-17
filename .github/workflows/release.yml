@@ -1,0 +1,262 @@
+name: Release
+
+# Tag push (vX.Y.Z) builds, signs, verifies and publishes the GitHub release.
+# Requires repository secrets (see docs/RELEASING.md):
+#   RELEASE_KEYSTORE_BASE64  base64 of android/app/upload-keystore.jks
+#   RELEASE_STORE_PASSWORD   keystore password
+#   RELEASE_KEY_ALIAS        key alias (upload)
+#   RELEASE_KEY_PASSWORD     key password
+# Until those secrets exist the workflow stops after a warning instead of
+# publishing anything (the local release steps in docs/RELEASING.md apply).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish (for example v1.5.2)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.44.8'
+
+jobs:
+  build-sign-verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      build: ${{ steps.meta.outputs.build }}
+      tag: ${{ steps.meta.outputs.tag }}
+      publish: ${{ steps.secrets.outputs.configured }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release metadata and check version bump
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
+            git fetch --tags --force origin
+            git checkout --detach "refs/tags/$TAG"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          pub="$(grep -E '^version:[[:space:]]*' pubspec.yaml | head -1)"
+          VERSION="$(echo "$pub" | sed -E 's/^version:[[:space:]]*([^+]+)\+([0-9]+).*/\1/')"
+          BUILD="$(echo "$pub" | sed -E 's/^version:[[:space:]]*([^+]+)\+([0-9]+).*/\2/')"
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "::error::Tag $TAG does not match pubspec version $VERSION"
+            exit 1
+          fi
+          PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+          if [[ -n "$PREV_TAG" ]]; then
+            PREV_LINE="$(git show "${PREV_TAG}:pubspec.yaml" | grep -E '^version:[[:space:]]*' | head -1)"
+            PREV_VERSION="$(echo "$PREV_LINE" | sed -E 's/^version:[[:space:]]*([^+]+)\+([0-9]+).*/\1/')"
+            PREV_BUILD="$(echo "$PREV_LINE" | sed -E 's/^version:[[:space:]]*([^+]+)\+([0-9]+).*/\2/')"
+            echo "Previous release: $PREV_TAG ($PREV_VERSION+$PREV_BUILD)"
+            if (( BUILD <= PREV_BUILD )); then
+              echo "::error::Build number $BUILD must be greater than $PREV_TAG's build number $PREV_BUILD"
+              exit 1
+            fi
+          else
+            echo "No previous v* tag; skipping version bump comparison"
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "build=$BUILD"
+            echo "prev_tag=$PREV_TAG"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check release secrets
+        id: secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release secrets are not configured (RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). Skipping signing and publishing; see docs/RELEASING.md."
+          fi
+
+      - name: Set up Java
+        if: steps.secrets.outputs.configured == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        if: steps.secrets.outputs.configured == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Set up Android SDK
+        if: steps.secrets.outputs.configured == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Configure release signing
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=../app/upload-keystore.jks
+          EOF
+          test -s android/app/upload-keystore.jks
+
+      - name: Install dependencies, analyze and test
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Build release artifacts
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          flutter build apk --release --split-per-abi --flavor sideload
+          flutter build apk --release --flavor sideload
+          flutter build apk --release --flavor play
+          flutter build appbundle --release --flavor play
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-sideload-release.apk   "dist/DhanDiary-sideload-v${VERSION}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-sideload-release.apk "dist/DhanDiary-sideload-v${VERSION}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-sideload-release.apk            "dist/DhanDiary-sideload-v${VERSION}-universal.apk"
+          cp build/app/outputs/flutter-apk/app-play-release.apk                "dist/DhanDiary-play-v${VERSION}.apk"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab         "dist/DhanDiary-play-v${VERSION}.aab"
+          ls -l dist
+
+      - name: Verify every artifact (signature, cert, package, versionCode, ABIs)
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          SDK_BT="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "Using build-tools $SDK_BT, JAVA_HOME=$JAVA_HOME"
+          bash scripts/verify_apk.sh --version "$VERSION" --build "$BUILD" dist/*.apk dist/*.aab
+
+      - name: Write SHA256SUMS.txt
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.apk *.aab > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload build artifacts for install tests
+        if: steps.secrets.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist/
+          retention-days: 7
+
+      - name: Publish GitHub release
+        if: steps.secrets.outputs.configured == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "Dhan Diary $VERSION" \
+              --notes-file release-notes.md \
+              --verify-tag
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url, assets: [.assets[] | {name, size}]}'
+
+  install-matrix:
+    needs: build-sign-verify
+    if: needs.build-sign-verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist
+
+      - name: Install-matrix on emulator (update in place, fresh, coexistence)
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build-sign-verify.outputs.tag }}
+          VERSION: ${{ needs.build-sign-verify.outputs.version }}
+          PREV_TAG: ${{ needs.build-sign-verify.outputs.prev_tag }}
+          REPO: ${{ github.repository }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            chmod +x scripts/*.sh
+            OLD_APK=""
+            if [[ -n "$PREV_TAG" ]]; then
+              mkdir -p prev
+              gh release download "$PREV_TAG" -R "$REPO" -p '*sideload*universal*.apk' -D prev --clobber 2>/dev/null || true
+              if ! ls prev/*.apk >/dev/null 2>&1; then
+                gh release download "$PREV_TAG" -R "$REPO" -p 'DhanDiary-Sideload-Release.apk' -D prev --clobber
+              fi
+              OLD_APK="$(ls prev/*.apk | head -1)"
+            fi
+            ARGS=(--new "dist/DhanDiary-sideload-v${VERSION}-universal.apk" --play "dist/DhanDiary-play-v${VERSION}.apk")
+            if [[ -n "$OLD_APK" ]]; then ARGS+=(--previous "$OLD_APK"); fi
+            bash scripts/test_install_matrix.sh "${ARGS[@]}"
