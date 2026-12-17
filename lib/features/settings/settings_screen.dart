@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_info.dart';
 import '../../core/formatting/money.dart';
 import '../../core/platform/app_links.dart';
+import '../../core/platform/build_identity.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/providers.dart';
@@ -451,29 +453,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$appDisplayName $appVersion',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Offline-first. No ads, no tracking. Records stay in this app\'s private storage unless you choose to export or sync them. Encrypted backups are available.',
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 12.5,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const _AboutCard(),
           const SizedBox(height: 24),
         ],
       ),
@@ -748,5 +728,144 @@ class _ProfileCard extends ConsumerWidget {
       );
       ref.invalidate(homeSummaryProvider);
     }
+  }
+}
+
+/// Settings > About: shows the installed build identity (flavor, version,
+/// build number, package name and signing-certificate prefix) read from
+/// Android's PackageManager, with a Copy button for troubleshooting.
+class _AboutCard extends StatefulWidget {
+  const _AboutCard();
+
+  @override
+  State<_AboutCard> createState() => _AboutCardState();
+}
+
+class _AboutCardState extends State<_AboutCard> {
+  late final Future<BuildIdentity> _identity = BuildIdentity.load();
+
+  Future<void> _copy(BuildContext context, BuildIdentity id) async {
+    await Clipboard.setData(ClipboardData(text: id.copyText));
+    if (!context.mounted) return;
+    showSnack(ScaffoldMessenger.of(context), snack('Build info copied'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: FutureBuilder<BuildIdentity>(
+          future: _identity,
+          builder: (context, snap) {
+            final id = snap.data;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$appDisplayName $appVersion',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Offline-first. No ads, no tracking. Records stay in this app\'s private storage unless you choose to export or sync them. Encrypted backups are available.',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12.5,
+                    height: 1.4,
+                  ),
+                ),
+                if (id == null)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                else ...[
+                  const Divider(height: 24),
+                  _AboutRow(label: 'App', value: id.appName),
+                  _AboutRow(label: 'Flavor', value: id.flavorLabel),
+                  _AboutRow(label: 'Version', value: id.versionLine),
+                  _AboutRow(label: 'Package', value: id.packageName),
+                  _AboutRow(label: 'Signing cert', value: id.certLine),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => _copy(context, id),
+                        icon: const Icon(Icons.copy, size: 18),
+                        label: const Text('Copy build info'),
+                      ),
+                      if (id.flavor == 'sideload')
+                        TextButton.icon(
+                          onPressed: () async {
+                            final opened =
+                                await AppLinks.openExternal(latestReleaseUrl);
+                            if (!opened && context.mounted) {
+                              showSnack(
+                                ScaffoldMessenger.of(context),
+                                snack(
+                                  'Could not open a browser. Visit $latestReleaseUrl',
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.system_update_alt, size: 18),
+                          label: const Text('Check for updates'),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _AboutRow extends StatelessWidget {
+  const _AboutRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 92,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12.5,
+              ),
+            ),
+          ),
+          Expanded(
+            child: SelectableText(
+              value,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

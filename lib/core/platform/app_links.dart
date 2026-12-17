@@ -5,6 +5,11 @@ import 'package:flutter/services.dart';
 const privacyPolicyUrl =
     'https://arabinda999.github.io/Money-tracker-app/privacy-policy.html';
 
+/// Latest GitHub release page (used by the sideload "Check for updates" link).
+/// Opens in the browser; the app never downloads or installs APKs itself.
+const latestReleaseUrl =
+    'https://github.com/Arabinda999/Money-tracker-app/releases/latest';
+
 /// Opens an http(s) URL in the user's browser.
 ///
 /// A tiny native channel is used instead of adding a plugin: the app only
