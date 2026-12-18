@@ -140,7 +140,7 @@ For v1.5.2 the per-ABI breakdown is:
 | **Total arm64-v8a APK** | **~44 MB** (was 54.1 MB before R8) |
 
 The remaining floor is dominated by the Flutter engine and ML Kit on-device OCR.
-Universal adds the 32-bit ARM libs (~85 MB total). The arm64-v8a split is the
+Universal adds the 32-bit ARM libs (~87 MB total). The arm64-v8a split is the
 recommended download.
 
 ## Rollback / incident rules

@@ -21,7 +21,7 @@ updates by package name. The Sideload app is the GitHub / direct-download app.
 | --- | --- |
 | `DhanDiary-sideload-vX.Y.Z-arm64-v8a.apk` | **Recommended** for almost every phone from the last ~8 years (64-bit ARM). About 44 MB. |
 | `DhanDiary-sideload-vX.Y.Z-armeabi-v7a.apk` | Older 32-bit ARM phones. |
-| `DhanDiary-sideload-vX.Y.Z-universal.apk` | Fallback if you are unsure about your phone's CPU (includes 32-bit + 64-bit ARM). Larger (~85 MB). |
+| `DhanDiary-sideload-vX.Y.Z-universal.apk` | Fallback if you are unsure about your phone's CPU (includes 32-bit + 64-bit ARM). Larger (~87 MB). |
 | `DhanDiary-play-vX.Y.Z.aab` / `.apk` | Play Store bundle / Play-flavor APK for testing. Normal users should install Dhan Diary from Google Play. |
 
 Older releases (≤ v1.5.1) used the names `DhanDiary-Sideload-Release.apk` and
@@ -74,7 +74,7 @@ to its meaning and fix.
 | `INSTALL_FAILED_DUPLICATE_PERMISSION` | Another app declares the same custom permission. Dhan Diary declares no custom permissions; both flavors are independent packages. | Uninstall the conflicting app, or report it if it is a Dhan Diary build. |
 | `INSTALL_FAILED_NO_MATCHING_ABIS` | Wrong CPU architecture (e.g. the x86_64 emulator split on a phone). | Install the `arm64-v8a` or `universal` APK. Check with `adb shell getprop ro.product.cpu.abi`. |
 | `INSTALL_FAILED_OLDER_SDK` | Phone is older than Android 7.0 (API 24, Dhan Diary's `minSdk`). | Not supported; use a newer device. |
-| `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Not enough free space (Android briefly needs roughly twice the APK size). | Free at least 300 MB (arm64 APK is ~44 MB, universal ~85 MB) and retry. |
+| `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Not enough free space (Android briefly needs roughly twice the APK size). | Free at least 300 MB (arm64 APK is ~44 MB, universal ~87 MB) and retry. |
 | `INSTALL_FAILED_USER_RESTRICTED` / `INSTALL_CANCELED_BY_USER` | OEM installer blocked the install. | Allow "Install unknown apps" for the browser/file manager; on Xiaomi/Oppo/Realme/OnePlus/Vivo also enable "Install via USB" and turn off "Security check" / "Verify apps over USB" prompts where present. |
 | `INSTALL_FAILED_VERIFICATION_FAILURE` / Play Protect block | Play Protect scans unknown developers. | Tap **More details → Install anyway**. A new app from a small developer has no reputation yet; the message is not a virus verdict. |
 | `INSTALL_FAILED_INVALID_APK` | Truncated or mis-named file (for example an HTML error page saved as `.apk`). | Re-download; check the file size matches the release page. |
