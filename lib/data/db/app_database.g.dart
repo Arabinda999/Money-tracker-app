@@ -3565,6 +3565,17 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3586,6 +3597,7 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
     minPrepayMinor,
     isDemo,
     createdAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3723,6 +3735,12 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -3814,6 +3832,10 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, Loan> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -3860,6 +3882,10 @@ class Loan extends DataClass implements Insertable<Loan> {
   /// True for sample rows inserted by the demo-data toggle (removable).
   final bool isDemo;
   final int createdAt;
+
+  /// Soft-delete tombstone. Non-null = removed from every view; purged after
+  /// the undo window (or at most 30 days). Kept for cloud-sync compatibility.
+  final int? deletedAt;
   const Loan({
     required this.id,
     required this.name,
@@ -3880,6 +3906,7 @@ class Loan extends DataClass implements Insertable<Loan> {
     required this.minPrepayMinor,
     required this.isDemo,
     required this.createdAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3915,6 +3942,9 @@ class Loan extends DataClass implements Insertable<Loan> {
     map['min_prepay_minor'] = Variable<int>(minPrepayMinor);
     map['is_demo'] = Variable<bool>(isDemo);
     map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
     return map;
   }
 
@@ -3943,6 +3973,9 @@ class Loan extends DataClass implements Insertable<Loan> {
       minPrepayMinor: Value(minPrepayMinor),
       isDemo: Value(isDemo),
       createdAt: Value(createdAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -3981,6 +4014,7 @@ class Loan extends DataClass implements Insertable<Loan> {
       minPrepayMinor: serializer.fromJson<int>(json['minPrepayMinor']),
       isDemo: serializer.fromJson<bool>(json['isDemo']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
@@ -4010,6 +4044,7 @@ class Loan extends DataClass implements Insertable<Loan> {
       'minPrepayMinor': serializer.toJson<int>(minPrepayMinor),
       'isDemo': serializer.toJson<bool>(isDemo),
       'createdAt': serializer.toJson<int>(createdAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
@@ -4033,6 +4068,7 @@ class Loan extends DataClass implements Insertable<Loan> {
     int? minPrepayMinor,
     bool? isDemo,
     int? createdAt,
+    Value<int?> deletedAt = const Value.absent(),
   }) => Loan(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -4053,6 +4089,7 @@ class Loan extends DataClass implements Insertable<Loan> {
     minPrepayMinor: minPrepayMinor ?? this.minPrepayMinor,
     isDemo: isDemo ?? this.isDemo,
     createdAt: createdAt ?? this.createdAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Loan copyWithCompanion(LoansCompanion data) {
     return Loan(
@@ -4089,6 +4126,7 @@ class Loan extends DataClass implements Insertable<Loan> {
           : this.minPrepayMinor,
       isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -4113,7 +4151,8 @@ class Loan extends DataClass implements Insertable<Loan> {
           ..write('foreclosureChargesPct: $foreclosureChargesPct, ')
           ..write('minPrepayMinor: $minPrepayMinor, ')
           ..write('isDemo: $isDemo, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -4139,6 +4178,7 @@ class Loan extends DataClass implements Insertable<Loan> {
     minPrepayMinor,
     isDemo,
     createdAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4162,7 +4202,8 @@ class Loan extends DataClass implements Insertable<Loan> {
           other.foreclosureChargesPct == this.foreclosureChargesPct &&
           other.minPrepayMinor == this.minPrepayMinor &&
           other.isDemo == this.isDemo &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class LoansCompanion extends UpdateCompanion<Loan> {
@@ -4185,6 +4226,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
   final Value<int> minPrepayMinor;
   final Value<bool> isDemo;
   final Value<int> createdAt;
+  final Value<int?> deletedAt;
   const LoansCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -4205,6 +4247,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     this.minPrepayMinor = const Value.absent(),
     this.isDemo = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   });
   LoansCompanion.insert({
     this.id = const Value.absent(),
@@ -4226,6 +4269,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     this.minPrepayMinor = const Value.absent(),
     this.isDemo = const Value.absent(),
     required int createdAt,
+    this.deletedAt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
        principalMinor = Value(principalMinor),
@@ -4252,6 +4296,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     Expression<int>? minPrepayMinor,
     Expression<bool>? isDemo,
     Expression<int>? createdAt,
+    Expression<int>? deletedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4275,6 +4320,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
       if (minPrepayMinor != null) 'min_prepay_minor': minPrepayMinor,
       if (isDemo != null) 'is_demo': isDemo,
       if (createdAt != null) 'created_at': createdAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
     });
   }
 
@@ -4298,6 +4344,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     Value<int>? minPrepayMinor,
     Value<bool>? isDemo,
     Value<int>? createdAt,
+    Value<int?>? deletedAt,
   }) {
     return LoansCompanion(
       id: id ?? this.id,
@@ -4320,6 +4367,7 @@ class LoansCompanion extends UpdateCompanion<Loan> {
       minPrepayMinor: minPrepayMinor ?? this.minPrepayMinor,
       isDemo: isDemo ?? this.isDemo,
       createdAt: createdAt ?? this.createdAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -4389,6 +4437,9 @@ class LoansCompanion extends UpdateCompanion<Loan> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
     return map;
   }
 
@@ -4413,7 +4464,8 @@ class LoansCompanion extends UpdateCompanion<Loan> {
           ..write('foreclosureChargesPct: $foreclosureChargesPct, ')
           ..write('minPrepayMinor: $minPrepayMinor, ')
           ..write('isDemo: $isDemo, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -23186,6 +23238,7 @@ typedef $$LoansTableCreateCompanionBuilder =
       Value<int> minPrepayMinor,
       Value<bool> isDemo,
       required int createdAt,
+      Value<int?> deletedAt,
     });
 typedef $$LoansTableUpdateCompanionBuilder =
     LoansCompanion Function({
@@ -23208,6 +23261,7 @@ typedef $$LoansTableUpdateCompanionBuilder =
       Value<int> minPrepayMinor,
       Value<bool> isDemo,
       Value<int> createdAt,
+      Value<int?> deletedAt,
     });
 
 final class $$LoansTableReferences
@@ -23406,6 +23460,11 @@ class $$LoansTableFilterComposer extends Composer<_$AppDatabase, $LoansTable> {
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -23632,6 +23691,11 @@ class $$LoansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AccountsTableOrderingComposer get accountId {
     final $$AccountsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -23732,6 +23796,9 @@ class $$LoansTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$AccountsTableAnnotationComposer get accountId {
     final $$AccountsTableAnnotationComposer composer = $composerBuilder(
@@ -23910,6 +23977,7 @@ class $$LoansTableTableManager
                 Value<int> minPrepayMinor = const Value.absent(),
                 Value<bool> isDemo = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
               }) => LoansCompanion(
                 id: id,
                 name: name,
@@ -23930,6 +23998,7 @@ class $$LoansTableTableManager
                 minPrepayMinor: minPrepayMinor,
                 isDemo: isDemo,
                 createdAt: createdAt,
+                deletedAt: deletedAt,
               ),
           createCompanionCallback:
               ({
@@ -23952,6 +24021,7 @@ class $$LoansTableTableManager
                 Value<int> minPrepayMinor = const Value.absent(),
                 Value<bool> isDemo = const Value.absent(),
                 required int createdAt,
+                Value<int?> deletedAt = const Value.absent(),
               }) => LoansCompanion.insert(
                 id: id,
                 name: name,
@@ -23972,6 +24042,7 @@ class $$LoansTableTableManager
                 minPrepayMinor: minPrepayMinor,
                 isDemo: isDemo,
                 createdAt: createdAt,
+                deletedAt: deletedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

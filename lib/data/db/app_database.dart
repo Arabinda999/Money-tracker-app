@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +196,19 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(syncConflicts);
         await m.createTable(syncDevices);
         await m.createTable(syncSnapshots);
+      }
+      if (from < 16) {
+        // Loan delete/undo: soft-delete tombstone on loans. Additive, so
+        // existing loan rows are untouched and remain visible. The column
+        // check keeps this idempotent for snapshots/restored backups whose
+        // user_version lags behind the physical schema.
+        final loanColumns =
+            await customSelect('PRAGMA table_info(loans)').get();
+        final loanNames =
+            loanColumns.map((c) => c.data['name']).toSet();
+        if (!loanNames.contains('deleted_at')) {
+          await m.addColumn(loans, loans.deletedAt);
+        }
       }
     },
     beforeOpen: (_) async {

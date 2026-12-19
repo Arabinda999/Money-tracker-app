@@ -76,12 +76,21 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
   late RateKind _rateKind = widget.editing?.rateKind ?? RateKind.reducing;
   late int _dueDay = widget.editing?.dueDay ?? 5;
   late int? _accountId = widget.editing?.accountId;
-  late DateTime _startDate = widget.editing == null
-      ? DateTime.now()
-      : AppDate.parseKey(widget.editing!.startDate);
+  late DateTime _startDate = _safeStartDate(widget.editing?.startDate);
   bool _chargesExpanded = false;
   String? _error;
   StoredAttachment? _pendingAttachment;
+
+  /// Broken loans can carry a blank/unparseable start date; fall back to
+  /// today so the Fix form always opens instead of throwing.
+  static DateTime _safeStartDate(String? key) {
+    if (key == null || key.trim().isEmpty) return DateTime.now();
+    try {
+      return AppDate.parseKey(key);
+    } catch (_) {
+      return DateTime.now();
+    }
+  }
 
   /// Fills the form from a confirmed OCR review. Nothing is written to the
   /// database until the user taps Save.

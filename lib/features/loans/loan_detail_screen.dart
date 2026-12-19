@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -12,6 +13,7 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/loan_math.dart';
+import 'loan_delete_flow.dart';
 import 'loan_editor_sheet.dart';
 import 'loans_providers.dart';
 import '../reminders/reminder_editor_sheet.dart';
@@ -57,6 +59,55 @@ class LoanDetailScreen extends ConsumerWidget {
               onPressed: () =>
                   LoanEditorSheet.show(context, editing: detail.loan),
             ),
+          if (detail != null)
+            PopupMenuButton<String>(
+              tooltip: AppStrings.of(context).text('loanMoreOptions'),
+              icon: const Icon(Icons.more_vert, size: 22),
+              onSelected: (value) async {
+                if (value == 'edit') {
+                  await LoanEditorSheet.show(context, editing: detail.loan);
+                } else if (value == 'delete') {
+                  HapticFeedback.selectionClick();
+                  await confirmAndDeleteLoan(
+                    context,
+                    ref,
+                    loanId: detail.loan.id,
+                    loanName: detail.loan.name,
+                    onDeleted: () {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                  );
+                }
+              },
+              itemBuilder: (menuContext) => [
+                PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.edit_outlined, size: 19),
+                      const SizedBox(width: 10),
+                      Text(AppStrings.of(context).text('editLoan')),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline,
+                          size: 19, color: scheme.error),
+                      const SizedBox(width: 10),
+                      Text(
+                        AppStrings.of(context).text('loanDeleteConfirm'),
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       body: view.when(
@@ -78,6 +129,10 @@ class LoanDetailScreen extends ConsumerWidget {
             children: [
               _Header(d: d),
               const SizedBox(height: 12),
+              if (d.incomplete) ...[
+                _IncompleteLoanBanner(loan: d.loan),
+                const SizedBox(height: 12),
+              ],
               _StatsCard(d: d),
               _CostSummaryCard(d: d),
               const SizedBox(height: 14),
@@ -102,6 +157,66 @@ class LoanDetailScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+// ---------- incomplete banner ----------
+
+/// Shown when a loan has no usable schedule (or missing core terms). The
+/// action opens the normal editor prefilled; saving regenerates the schedule.
+class _IncompleteLoanBanner extends ConsumerWidget {
+  final Loan loan;
+  const _IncompleteLoanBanner({required this.loan});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final strings = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.errorContainer.withAlpha(140),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.error.withAlpha(120)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, size: 20, color: scheme.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.text('loanIncompleteHint'),
+                  style: TextStyle(
+                    color: scheme.onErrorContainer,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('loan-incomplete-fix'),
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
+                minimumSize: const Size(48, 48),
+              ),
+              onPressed: () =>
+                  LoanEditorSheet.show(context, editing: loan),
+              icon: const Icon(Icons.build_outlined, size: 18),
+              label: Text(strings.text('loanIncompleteFix')),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -148,10 +263,14 @@ class _Header extends ConsumerWidget {
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text(
-                  '${loan.annualRatePct.toStringAsFixed(loan.annualRatePct == loan.annualRatePct.roundToDouble() ? 0 : 1)}% '
-                  '${loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'}'
-                  '${loan.rateKind == RateKind.flat ? ' (≈${d.effectiveRatePct.toStringAsFixed(1)}% effective)' : ''} · '
-                  '${d.paidCount}/${d.totalCount} EMIs paid',
+                  d.incomplete
+                      ? '${loan.annualRatePct.toStringAsFixed(loan.annualRatePct == loan.annualRatePct.roundToDouble() ? 0 : 1)}% '
+                          '${loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'} · '
+                          '${AppStrings.of(context).text('loanScheduleIncomplete')}'
+                      : '${loan.annualRatePct.toStringAsFixed(loan.annualRatePct == loan.annualRatePct.roundToDouble() ? 0 : 1)}% '
+                          '${loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'}'
+                          '${loan.rateKind == RateKind.flat ? ' (≈${d.effectiveRatePct.toStringAsFixed(1)}% effective)' : ''} · '
+                          '${d.paidCount}/${d.totalCount} EMIs paid',
                   style: TextStyle(
                       color: scheme.onPrimaryContainer, fontSize: 12),
                 ),
@@ -191,12 +310,14 @@ class _StatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final strings = AppStrings.of(context);
     final rows = [
       ('Principal paid', d.principalPaidMinor, false),
       ('Interest paid', d.interestPaidMinor, false),
       ('Interest remaining', d.interestRemainingMinor, false),
-      ('Payoff today', d.payoffMinor, true),
+      (strings.text('loanPayoffToday'), d.payoffMinor, true),
     ];
+    final payoff = d.payoffBreakdown;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -233,6 +354,56 @@ class _StatsCard extends StatelessWidget {
               ],
             ),
           ],
+          if (d.outstandingMinor > 0) ...[
+            const Divider(height: 18),
+            _PayoffPart(
+              label: 'Outstanding',
+              minor: payoff.outstandingMinor,
+            ),
+            _PayoffPart(
+              label: strings.text('loanAccruedInterest'),
+              minor: payoff.accruedInterestMinor,
+            ),
+            _PayoffPart(
+              label: strings.text('loanForeclosureCharges'),
+              minor: payoff.chargesMinor + payoff.gstMinor,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PayoffPart extends StatelessWidget {
+  final String label;
+  final int minor;
+  const _PayoffPart({required this.label, required this.minor});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 11.5,
+              ),
+            ),
+          ),
+          AmountText(
+            minor,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
