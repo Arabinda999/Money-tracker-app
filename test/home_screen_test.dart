@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,10 @@ import 'package:dhan_diary/features/quick_entry/quick_entry_sheet.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
 import 'package:dhan_diary/features/sms_capture/sms_capture_providers.dart';
 import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
+import 'package:dhan_diary/features/tips/tip_card.dart';
+import 'package:dhan_diary/features/tips/tips_catalog.dart';
+import 'package:dhan_diary/features/tips/tips_controller.dart';
+import 'package:dhan_diary/features/tips/tips_models.dart';
 
 import 'db_helper.dart';
 
@@ -95,6 +101,13 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           smsReaderProvider.overrideWithValue(
             inboxCapable ? const _InboxReader() : const _NoInboxReader(),
+          ),
+          // Load the bundled catalog from disk so tests don't depend on the
+          // platform asset channel timing.
+          tipsCatalogProvider.overrideWith(
+            (ref) async => TipCatalog.parse(
+              File('assets/tips/tips_v1.json').readAsStringSync(),
+            ),
           ),
         ],
         child: MaterialApp(
@@ -203,6 +216,34 @@ void main() {
 
     // No RenderFlex overflow or layout exceptions.
     expect(tester.takeException(), isNull);
+
+    await unmount(tester);
+  });
+
+  testWidgets('money tip shows on Home and pull-to-refresh rotates it '
+      'without a consecutive repeat', (tester) async {
+    await seedMonth();
+    await pumpHome(tester);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(TipCardHost)));
+    final first = container.read(tipsControllerProvider).tip;
+    expect(first, isNotNull);
+    expect(find.text(first!.textFor('en')), findsOneWidget);
+
+    await tester.fling(
+      find.byType(Scrollable).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+    final second = container.read(tipsControllerProvider).tip!;
+    expect(second.id, isNot(first.id));
+    expect(find.text(second.textFor('en')), findsOneWidget);
 
     await unmount(tester);
   });

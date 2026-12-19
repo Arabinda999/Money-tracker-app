@@ -27,6 +27,8 @@ import '../reminders/reminders_screen.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
+import '../tips/tip_card.dart';
+import '../tips/tips_controller.dart';
 import 'home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -45,6 +47,8 @@ class HomeScreen extends ConsumerWidget {
           ref.invalidate(homeSummaryProvider);
           ref.invalidate(recentTxProvider);
           ref.invalidate(dashProvider);
+          // Pull-to-refresh also rotates the tip (no consecutive repeat).
+          await ref.read(tipsControllerProvider.notifier).next();
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -105,7 +109,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
             ),
             const SizedBox(height: 12),
-            _TipCard(now: now),
+            const TipCardHost(),
             const SizedBox(height: 4),
           ],
         ),
@@ -212,41 +216,6 @@ class _RemindersBell extends ConsumerWidget {
         count: sections.dueCount,
         isLabelVisible: sections.dueCount > 0,
         child: const Icon(Icons.notifications_none_rounded),
-      ),
-    );
-  }
-}
-
-class _TipCard extends StatelessWidget {
-  final DateTime now;
-  const _TipCard({required this.now});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.lightbulb_outline_rounded, size: 20, color: palette.warning),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              dailyTip(now),
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

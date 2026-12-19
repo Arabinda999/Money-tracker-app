@@ -1,0 +1,3027 @@
+{
+  "version": 1,
+  "locale_note": "hi and or translations are machine-assisted and pending native review; see docs/TIPS_TRANSLATION_REVIEW.md",
+  "categories": {
+    "saving_habits": {
+      "icon": "savings",
+      "label_en": "Saving habits",
+      "label_hi": "बचत की आदतें",
+      "label_or": "ସଞ୍ଚୟ ଅଭ୍ୟାସ"
+    },
+    "budgeting": {
+      "icon": "pie_chart",
+      "label_en": "Budgeting",
+      "label_hi": "बजट बनाना",
+      "label_or": "ବଜେଟ୍ ପରିଚାଳନା"
+    },
+    "daily_spending": {
+      "icon": "shopping_bag",
+      "label_en": "Daily spending",
+      "label_hi": "रोज़ का खर्च",
+      "label_or": "ଦୈନନ୍ଦିନ ଖର୍ଚ୍ଚ"
+    },
+    "debt_emis": {
+      "icon": "account_balance",
+      "label_en": "Debt & EMIs",
+      "label_hi": "कर्ज़ और EMI",
+      "label_or": "ଋଣ ଓ EMI"
+    },
+    "credit_cards": {
+      "icon": "credit_card",
+      "label_en": "Credit cards",
+      "label_hi": "क्रेडिट कार्ड",
+      "label_or": "କ୍ରେଡିଟ୍ କାର୍ଡ"
+    },
+    "emergency_fund": {
+      "icon": "health_and_safety",
+      "label_en": "Emergency fund",
+      "label_hi": "आपातकालीन कोष",
+      "label_or": "ଆପାତକାଳୀନ ପାଣ୍ଠି"
+    },
+    "investing_basics": {
+      "icon": "trending_up",
+      "label_en": "Investing basics",
+      "label_hi": "निवेश की बुनियाद",
+      "label_or": "ନିବେଶ ମୂଳଦୁଆ"
+    },
+    "gold_fd": {
+      "icon": "paid",
+      "label_en": "Gold, FD & RD",
+      "label_hi": "सोना, FD और RD",
+      "label_or": "ସୁନା, FD ଓ RD"
+    },
+    "upi_safety": {
+      "icon": "shield",
+      "label_en": "UPI & scam safety",
+      "label_hi": "UPI और धोखाधड़ी से सुरक्षा",
+      "label_or": "UPI ଓ ଠକେଇ ସୁରକ୍ଷା"
+    },
+    "festival_seasonal": {
+      "icon": "celebration",
+      "label_en": "Festival & seasonal",
+      "label_hi": "त्योहार और मौसम",
+      "label_or": "ପର୍ବ ଓ ଋତୁ"
+    },
+    "family_money": {
+      "icon": "family_restroom",
+      "label_en": "Family money",
+      "label_hi": "परिवार का पैसा",
+      "label_or": "ପରିବାରର ଅର୍ଥ"
+    },
+    "goals": {
+      "icon": "flag",
+      "label_en": "Goals",
+      "label_hi": "लक्ष्य",
+      "label_or": "ଲକ୍ଷ୍ୟ"
+    },
+    "small_wins": {
+      "icon": "emoji_events",
+      "label_en": "Small wins",
+      "label_hi": "छोटी जीतें",
+      "label_or": "ଛୋଟ ବିଜୟ"
+    },
+    "app_howto": {
+      "icon": "phone_android",
+      "label_en": "Dhan Diary how-to",
+      "label_hi": "Dhan Diary कैसे चलाएँ",
+      "label_or": "Dhan Diary ବ୍ୟବହାର"
+    },
+    "insurance_basics": {
+      "icon": "verified_user",
+      "label_en": "Insurance basics",
+      "label_hi": "बीमा की बुनियाद",
+      "label_or": "ବୀମା ମୂଳଦୁଆ"
+    },
+    "tax_basics": {
+      "icon": "receipt_long",
+      "label_en": "Tax basics",
+      "label_hi": "टैक्स की बुनियाद",
+      "label_or": "କର ମୂଳଦୁଆ"
+    },
+    "odisha_india": {
+      "icon": "temple_hindu",
+      "label_en": "Odisha & India everyday",
+      "label_hi": "ओडिशा और भारत की रोज़मर्रा",
+      "label_or": "ଓଡ଼ିଶା ଓ ଭାରତର ଦୈନନ୍ଦିନ"
+    },
+    "money_facts": {
+      "icon": "lightbulb",
+      "label_en": "Money facts",
+      "label_hi": "पैसे की दिलचस्प बातें",
+      "label_or": "ଅର୍ଥର କୌତୂହଳ"
+    },
+    "salary_income": {
+      "icon": "payments",
+      "label_en": "Salary & income",
+      "label_hi": "वेतन और आमदनी",
+      "label_or": "ଦରମା ଓ ଆୟ"
+    },
+    "shopping_smart": {
+      "icon": "local_offer",
+      "label_en": "Smart shopping",
+      "label_hi": "समझदारी से खरीदारी",
+      "label_or": "ବୁଦ୍ଧିମାନ କ୍ରୟ"
+    }
+  },
+  "tips": [
+    {
+      "id": "sav01",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "habit"
+      ],
+      "text_en": "Pay yourself first: move a small slice of income to savings the day it arrives.",
+      "text_hi": "सबसे पहले खुद को दीजिए: आमदनी आते ही थोड़ा हिस्सा बचत में डाल दें।",
+      "text_or": "ପ୍ରଥମେ ନିଜକୁ ଦିଅନ୍ତୁ: ଆୟ ଆସିବା ମାତ୍ରେ ଅଳ୍ପ ଅଂଶ ସଞ୍ଚୟକୁ ପଠାନ୍ତୁ।",
+      "action": {
+        "type": "budget",
+        "label_en": "Set a budget",
+        "label_hi": "बजट तय करें",
+        "label_or": "ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ"
+      }
+    },
+    {
+      "id": "sav02",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "automation"
+      ],
+      "text_en": "Automate savings with a standing instruction so willpower is not needed every month.",
+      "text_hi": "बचत को ऑटोमैटिक करें, ताकि हर महीने इच्छाशक्ति की ज़रूरत न पड़े।",
+      "text_or": "ସଞ୍ଚୟକୁ ସ୍ୱୟଂଚାଳିତ କରନ୍ତୁ, ଯାହା ଫଳରେ ପ୍ରତି ମାସରେ ଇଚ୍ଛାଶକ୍ତିର ଆବଶ୍ୟକତା ନ ରହେ।"
+    },
+    {
+      "id": "sav03",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "small"
+      ],
+      "text_en": "Start with an amount so small it feels easy, then raise it whenever you get a raise.",
+      "text_hi": "इतनी छोटी रकम से शुरू करें जो आसान लगे, फिर वेतन बढ़ने पर उसे भी बढ़ाएँ।",
+      "text_or": "ଏତେ ଛୋଟ ରାଶିରୁ ଆରମ୍ଭ କରନ୍ତୁ ଯାହା ସହଜ ଲାଗେ, ତାପରେ ଦରମା ବଢ଼ିଲେ ତାହା ବି ବଢ଼ାନ୍ତୁ।"
+    },
+    {
+      "id": "sav04",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "names"
+      ],
+      "text_en": "Name each savings pot for its purpose; money with a job is harder to dip into.",
+      "text_hi": "हर बचत को उसके मकसद का नाम दें; जिस पैसे का काम तय हो, उसे छूना मुश्किल लगता है।",
+      "text_or": "ପ୍ରତ୍ୟେକ ସଞ୍ଚୟକୁ ତାର ଉଦ୍ଦେଶ୍ୟର ନାମ ଦିଅନ୍ତୁ; ଯାହାର କାମ ନିର୍ଦ୍ଦିଷ୍ଟ, ତାକୁ ଛୁଇଁବା କଠିନ ଲାଗେ।"
+    },
+    {
+      "id": "sav05",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "windfall"
+      ],
+      "text_en": "Save half of every bonus or gift before you decide how to spend the other half.",
+      "text_hi": "बोनस या तोहफ़े का आधा हिस्सा पहले बचाएँ, फिर बाकी आधा खर्च करने का मन बनाएँ।",
+      "text_or": "ବୋନସ୍ କିମ୍ବା ଉପହାରର ଅଧା ପ୍ରଥମେ ସଞ୍ଚୟ କରନ୍ତୁ, ତାପରେ ବାକି ଅଧା ଖର୍ଚ୍ଚ କରିବାକୁ ନିଷ୍ପତ୍ତି ନିଅନ୍ତୁ।"
+    },
+    {
+      "id": "sav06",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "week"
+      ],
+      "text_en": "Try one no-spend day each week and celebrate the amount you did not use.",
+      "text_hi": "हफ़्ते में एक बिना-खर्च वाला दिन रखें और बची रकम का जश्न मनाएँ।",
+      "text_or": "ସପ୍ତାହରେ ଗୋଟିଏ ଖର୍ଚ୍ଚହୀନ ଦିନ ରଖନ୍ତୁ ଏବଂ ବଞ୍ଚିଥିବା ରାଶିର ଉତ୍ସବ ପାଳନ କରନ୍ତୁ।"
+    },
+    {
+      "id": "sav07",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "comparison"
+      ],
+      "text_en": "Compare prices for a day before any purchase above your comfort zone.",
+      "text_hi": "सहज सीमा से बड़ी किसी भी खरीद से पहले एक दिन कीमतों की तुलना करें।",
+      "text_or": "ସ୍ୱାଭାବିକ ସୀମାଠାରୁ ବଡ଼ କୌଣସି କ୍ରୟ ପୂର୍ବରୁ ଏକ ଦିନ ଦର ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "sav08",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "pocket"
+      ],
+      "text_en": "Keep a small emergency stash at home for the odd day cash is truly needed.",
+      "text_hi": "घर पर थोड़ा नकद रखें, ताकि ज़रूरत के दिन तुरंत काम आए।",
+      "text_or": "ଘରେ ଅଳ୍ପ ନଗଦ ରଖନ୍ତୁ, ଯାହା ଆବଶ୍ୟକ ସମୟରେ ତୁରନ୍ତ କାମ ଆସେ।"
+    },
+    {
+      "id": "sav09",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "review"
+      ],
+      "text_en": "Review your savings once a month and move idle money to a place that earns.",
+      "text_hi": "महीने में एक बार बचत की समीक्षा करें और खाली पड़ा पैसा कमाई वाली जगह ले जाएँ।",
+      "text_or": "ମାସରେ ଥରେ ସଞ୍ଚୟ ସମୀକ୍ଷା କରନ୍ତୁ ଏବଂ ଅଳସୁଆ ପଡ଼ିଥିବା ଟଙ୍କାକୁ ଆୟ କରୁଥିବା ସ୍ଥାନକୁ ନିଅନ୍ତୁ।"
+    },
+    {
+      "id": "sav10",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "habit"
+      ],
+      "text_en": "Track your savings as carefully as you track your spending; both build the picture.",
+      "text_hi": "खर्च जितनी बारीकी से ट्रैक करते हैं, बचत को भी उतनी ही बारीकी से देखें।",
+      "text_or": "ଖର୍ଚ୍ଚକୁ ଯେତେ ଯତ୍ନରେ ଟ୍ରାକ୍ କରନ୍ତି, ସଞ୍ଚୟକୁ ମଧ୍ୟ ସେତେ ଯତ୍ନରେ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "sav11",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "family"
+      ],
+      "text_en": "Agree on one shared savings target with your household so everyone pulls together.",
+      "text_hi": "घर के साथ एक साझा बचत लक्ष्य तय करें ताकि सब उसी दिशा में मेहनत करें।",
+      "text_or": "ପରିବାର ସହ ଗୋଟିଏ ସାଝା ସଞ୍ଚୟ ଲକ୍ଷ୍ୟ ଧାର୍ଯ୍ୟ କରନ୍ତୁ, ଯାହା ଫଳରେ ସମସ୍ତେ ସେହି ଦିଶାରେ ଚେଷ୍ଟା କରନ୍ତି।"
+    },
+    {
+      "id": "sav12",
+      "category": "saving_habits",
+      "tags": [
+        "saving",
+        "review"
+      ],
+      "text_en": "Before buying a subscription, check whether a free or cheaper option already covers it.",
+      "text_hi": "कोई सदस्यता लेने से पहले देखें कि मुफ़्त या सस्ता विकल्प काम नहीं चला रहा है।",
+      "text_or": "କୌଣସି ସବସ୍କ୍ରିପସନ୍ ନେବା ପୂର୍ବରୁ ଦେଖନ୍ତୁ କି ମାଗଣା କିମ୍ବା ସସ୍ତା ବିକଳ୍ପ କାମ ଦେଉନାହିଁ।"
+    },
+    {
+      "id": "bud01",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "plan"
+      ],
+      "text_en": "Give every rupee a plan before the month starts, including a small line for fun.",
+      "text_hi": "महीना शुरू होने से पहले हर रुपये की योजना बनाएँ, मौज-मस्ती के लिए भी थोड़ी जगह रखें।",
+      "text_or": "ମାସ ଆରମ୍ଭ ପୂର୍ବରୁ ପ୍ରତ୍ୟେକ ଟଙ୍କାର ଯୋଜନା କରନ୍ତୁ, ମଉଜ ପାଇଁ ମଧ୍ୟ ଅଳ୍ପ ସ୍ଥାନ ରଖନ୍ତୁ।",
+      "action": {
+        "type": "budget",
+        "label_en": "Set a budget",
+        "label_hi": "बजट तय करें",
+        "label_or": "ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ"
+      }
+    },
+    {
+      "id": "bud02",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "fixed"
+      ],
+      "text_en": "List fixed costs first, then decide how much the flexible categories get.",
+      "text_hi": "पहले तय खर्चों की सूची बनाएँ, फिर तय करें कि बदलते खर्चों को कितना मिलेगा।",
+      "text_or": "ପ୍ରଥମେ ନିର୍ଦ୍ଦିଷ୍ଟ ଖର୍ଚ୍ଚର ତାଲିକା କରନ୍ତୁ, ତାପରେ ପରିବର୍ତ୍ତନଶୀଳ ବର୍ଗକୁ କେତେ ମିଳିବ ତାହା ଧାର୍ଯ୍ୟ କରନ୍ତୁ।"
+    },
+    {
+      "id": "bud03",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "check"
+      ],
+      "text_en": "Check your budget once a week instead of only at month end; small fixes stay small.",
+      "text_hi": "बजट महीने के आख़िर में ही नहीं, हफ़्ते में एक बार देखें; छोटी गड़बड़ें छोटी ही रहती हैं।",
+      "text_or": "ବଜେଟ୍ ମାସ ଶେଷରେ ନୁହେଁ, ସପ୍ତାହରେ ଥରେ ଦେଖନ୍ତୁ; ଛୋଟ ଭୁଲ ଛୋଟ ରହେ।"
+    },
+    {
+      "id": "bud04",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "flex"
+      ],
+      "text_en": "Leave a little room in your budget for surprises so one odd bill does not break it.",
+      "text_hi": "बजट में अचानक आने वाले खर्च के लिए थोड़ी जगह रखें, ताकि एक बिल से सब न बिगड़े।",
+      "text_or": "ବଜେଟ୍‌ରେ ଆକସ୍ମିକ ଖର୍ଚ୍ଚ ପାଇଁ ଅଳ୍ପ ସ୍ଥାନ ରଖନ୍ତୁ, ଯାହା ଫଳରେ ଗୋଟିଏ ବିଲରେ ସବୁ ନ ବିଗିଡ଼େ।"
+    },
+    {
+      "id": "bud05",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "category"
+      ],
+      "text_en": "Track one category closely for a month; that is where most leaks hide.",
+      "text_hi": "एक महीने तक एक श्रेणी पर पैनी नज़र रखें; ज़्यादातर लीक वहीं छिपते हैं।",
+      "text_or": "ଏକ ମାସ ଧରି ଏକ ବର୍ଗ ଉପରେ ତୀକ୍ଷ୍ଣ ନଜର ରଖନ୍ତୁ; ଅଧିକାଂଶ ଲିକ୍ ସେଠାରେ ଲୁଚିଥାଏ।"
+    },
+    {
+      "id": "bud06",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "cash"
+      ],
+      "text_en": "Withdraw a weekly cash allowance for small spends so the wallet sets the limit.",
+      "text_hi": "छोटे खर्चों के लिए हफ़्ते का नकद बजट निकालें, बटुआ ही सीमा तय करेगा।",
+      "text_or": "ଛୋଟ ଖର୍ଚ୍ଚ ପାଇଁ ସପ୍ତାହିକ ନଗଦ ଭତ୍ତା ବାହାର କରନ୍ତୁ, ପର୍ସା ହିଁ ସୀମା ନିର୍ଣ୍ଣୟ କରିବ।"
+    },
+    {
+      "id": "bud07",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "family"
+      ],
+      "text_en": "Discuss the budget with the people who spend from it; shared plans get followed.",
+      "text_hi": "जो लोग घर का खर्च करते हैं, उनसे बजट पर बात करें; साझा योजना सब निभाते हैं।",
+      "text_or": "ଯେଉଁମାନେ ଘରର ଖର୍ଚ୍ଚ କରନ୍ତି ସେମାନଙ୍କ ସହ ବଜେଟ୍ ବିଷୟରେ କଥା ହୁଅନ୍ତୁ; ସାଝା ଯୋଜନା ସମସ୍ତେ ପାଳନ କରନ୍ତି।"
+    },
+    {
+      "id": "bud08",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "priority"
+      ],
+      "text_en": "Sort your budget into must-pay, should-pay and nice-to-have to see what can wait.",
+      "text_hi": "बजट को ज़रूरी, ज़रूरी-सा और शौक़िया में बाँटें, ताकि दिखे कि क्या टाल सकते हैं।",
+      "text_or": "ବଜେଟ୍‌କୁ ଅତ୍ୟାବଶ୍ୟକ, ଆବଶ୍ୟକ ଓ ଶୋଖିଆରେ ବିଭାଜନ କରନ୍ତୁ, ଯାହା ଫଳରେ କେଉଁଟା ପଛକୁ ଯାଇପାରେ ଜଣାପଡ଼େ।"
+    },
+    {
+      "id": "bud09",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "rules"
+      ],
+      "text_en": "When a budget category runs low, pause it instead of borrowing from next month.",
+      "text_hi": "बजट की कोई श्रेणी खत्म होने लगे तो उसे रोकें, अगले महीने से उधार लेने की जगह।",
+      "text_or": "ବଜେଟ୍‌ର କୌଣସି ବର୍ଗ କମିବାକୁ ଲାଗିଲେ ତାକୁ ସ୍ଥଗିତ ରଖନ୍ତୁ, ଆସନ୍ତା ମାସରୁ ଋଣ ନେବା ପରିବର୍ତ୍ତେ।"
+    },
+    {
+      "id": "bud10",
+      "category": "budgeting",
+      "tags": [
+        "context",
+        "budget"
+      ],
+      "text_en": "You have used most of a budget this month: slow down on that category for now.",
+      "text_hi": "इस महीने बजट का ज़्यादातर हिस्सा इस्तेमाल हो चुका है; अभी उस श्रेणी में थोड़ी धीमी चाल रखें।",
+      "text_or": "ଏହି ମାସରେ ବଜେଟ୍‌ର ଅଧିକାଂଶ ଅଂଶ ଖର୍ଚ୍ଚ ହୋଇଛି; ବର୍ତ୍ତମାନ ସେହି ବର୍ଗରେ ଟିକେ ଧୀର ଗତି ରଖନ୍ତୁ।",
+      "condition": "budget_over_80"
+    },
+    {
+      "id": "bud11",
+      "category": "budgeting",
+      "tags": [
+        "context",
+        "budget"
+      ],
+      "text_en": "A budget nearing its limit is a signal, not a failure; adjust the rest of the month.",
+      "text_hi": "सीमा के पास पहुँचा बजट हार नहीं, संकेत है; महीने के बाकी दिन उसी हिसाब से चलाएँ।",
+      "text_or": "ସୀମା ପାଖରେ ପହଞ୍ଚିଥିବା ବଜେଟ୍ ପରାଜୟ ନୁହେଁ, ସଙ୍କେତ; ମାସର ବାକି ଦିନ ସେହି ଅନୁସାରେ ଚଳନ୍ତୁ।",
+      "condition": "budget_over_80"
+    },
+    {
+      "id": "bud12",
+      "category": "budgeting",
+      "tags": [
+        "budget",
+        "reset"
+      ],
+      "text_en": "Start each new month by checking last month's budget and changing one thing.",
+      "text_hi": "हर नए महीने की शुरुआत पिछले महीने का बजट देखकर करें और एक चीज़ बदलें।",
+      "text_or": "ପ୍ରତ୍ୟେକ ନୂଆ ମାସ ଆରମ୍ଭରେ ଗତ ମାସର ବଜେଟ୍ ଦେଖି ଗୋଟିଏ କଥା ବଦଳାନ୍ତୁ।"
+    },
+    {
+      "id": "day01",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "logging"
+      ],
+      "text_en": "Log an expense right after paying, while the amount and reason are fresh.",
+      "text_hi": "भुगतान के तुरंत बाद खर्च दर्ज करें, जब रकम और वजह याद हो।",
+      "text_or": "ଦେୟ ଦେବା ମାତ୍ରେ ଖର୍ଚ୍ଚ ଲେଖନ୍ତୁ, ଯେତେବେଳେ ରାଶି ଓ କାରଣ ମନେ ଥାଏ।",
+      "action": {
+        "type": "quick_add",
+        "label_en": "Add an expense",
+        "label_hi": "खर्च जोड़ें",
+        "label_or": "ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ"
+      }
+    },
+    {
+      "id": "day02",
+      "category": "daily_spending",
+      "tags": [
+        "context",
+        "spending"
+      ],
+      "text_en": "No entries yet today: a ten-second note of one spend keeps the habit alive.",
+      "text_hi": "आज अभी कोई खर्च दर्ज नहीं हुआ: एक खर्च दस सेकंड में जोड़ें, आदत बनी रहेगी।",
+      "text_or": "ଆଜି ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଖର୍ଚ୍ଚ ଲେଖା ହୋଇନାହିଁ: ଦଶ ସେକେଣ୍ଡରେ ଗୋଟିଏ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ, ଅଭ୍ୟାସ ଜୀବନ୍ତ ରହିବ।",
+      "condition": "no_entries_today"
+    },
+    {
+      "id": "day03",
+      "category": "daily_spending",
+      "tags": [
+        "context",
+        "spending"
+      ],
+      "text_en": "A quiet day with no entries is fine; add any small cash spend you remember.",
+      "text_hi": "बिना एंट्री वाला शांत दिन ठीक है; याद आने वाला छोटा नकद खर्च ज़रूर जोड़ें।",
+      "text_or": "ଏଣ୍ଟ୍ରି ନଥିବା ଶାନ୍ତ ଦିନ ଠିକ୍ ଅଟେ; ମନେ ପଡ଼ୁଥିବା ଛୋଟ ନଗଦ ଖର୍ଚ୍ଚ ନିଶ୍ଚୟ ଯୋଡ଼ନ୍ତୁ।",
+      "condition": "no_entries_today"
+    },
+    {
+      "id": "day04",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "chai"
+      ],
+      "text_en": "Small daily treats add up, so note them too instead of letting them vanish.",
+      "text_hi": "रोज़ की छोटी मौज भी जुड़कर बड़ी होती है, इसलिए उन्हें भी दर्ज करें।",
+      "text_or": "ଦୈନନ୍ଦିନ ଛୋଟ ମଉଜ ମଧ୍ୟ ଯୋଡ଼ି ବଡ଼ ହୁଏ, ତେଣୁ ସେଗୁଡ଼ିକୁ ବି ଲେଖନ୍ତୁ।"
+    },
+    {
+      "id": "day05",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "cash"
+      ],
+      "text_en": "When you break a note, note the change you put back in your pocket.",
+      "text_hi": "नोट तुड़वाने पर जेब में लौटा खुदरा पैसा भी दर्ज करें।",
+      "text_or": "ନୋଟ ଭାଙ୍ଗିବା ପରେ ପକେଟକୁ ଫେରିଥିବା ଖୁଚୁରା ଟଙ୍କା ମଧ୍ୟ ଲେଖନ୍ତୁ।"
+    },
+    {
+      "id": "day06",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "delivery"
+      ],
+      "text_en": "Cooking at home one extra night a week is a quiet win for your wallet.",
+      "text_hi": "हफ़्ते में एक रात घर पर खाना बनाना आपके बटुए के लिए खामोश जीत है।",
+      "text_or": "ସପ୍ତାହରେ ଗୋଟିଏ ରାତି ଘରେ ରାନ୍ଧିବା ଆପଣଙ୍କ ପର୍ସା ପାଇଁ ନୀରବ ବିଜୟ।"
+    },
+    {
+      "id": "day07",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "list"
+      ],
+      "text_en": "Shop with a list and a full stomach; both quietly reduce what you carry home.",
+      "text_hi": "सूची लेकर और पेट भरकर खरीदारी करें; दोनों चुपचाप बिल कम करते हैं।",
+      "text_or": "ତାଲିକା ଧରି ଏବଂ ପେଟ ଭରି କିଣନ୍ତୁ; ଦୁଇଟି ନୀରବରେ ବିଲ୍ କମ୍ କରନ୍ତି।"
+    },
+    {
+      "id": "day08",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "wait"
+      ],
+      "text_en": "Put non-essential online buys in the cart and wait a night before paying.",
+      "text_hi": "ग़ैर-ज़रूरी ऑनलाइन सामान कार्ट में रखें और भुगतान से पहले एक रात रुकें।",
+      "text_or": "ଅତ୍ୟାବଶ୍ୟକ ନୁହେଁ ଏମିତି ଅନଲାଇନ ସାମଗ୍ରୀ କାର୍ଟରେ ରଖନ୍ତୁ ଓ ଦେୟ ପୂର୍ବରୁ ଗୋଟିଏ ରାତି ଅପେକ୍ଷା କରନ୍ତୁ।"
+    },
+    {
+      "id": "day09",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "comparison"
+      ],
+      "text_en": "Convert a big price into days of work before deciding; it changes the view.",
+      "text_hi": "बड़ी कीमत को काम के दिनों में बदलकर देखें, फिर तय करें; नज़रिया बदल जाता है।",
+      "text_or": "ବଡ଼ ଦାମକୁ କାମର ଦିନରେ ପରିଣତ କରି ଦେଖନ୍ତୁ, ତାପରେ ନିଷ୍ପତ୍ତି ନିଅନ୍ତୁ; ଦୃଷ୍ଟିକୋଣ ବଦଳିଯାଏ।"
+    },
+    {
+      "id": "day10",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "receipts"
+      ],
+      "text_en": "Snap or save receipts for returns and warranties; it protects money already spent.",
+      "text_hi": "रिटर्न और वारंटी के लिए रसीदें संभालें; यह पहले खर्च हुए पैसे की रक्षा करता है।",
+      "text_or": "ଫେରସ୍ତ ଓ ୱାରେଣ୍ଟି ପାଇଁ ରସିଦ ସାଇତି ରଖନ୍ତୁ; ଏହା ଖର୍ଚ୍ଚ ହୋଇସାରିଥିବା ଟଙ୍କାକୁ ରକ୍ଷା କରେ।"
+    },
+    {
+      "id": "day11",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "sharing"
+      ],
+      "text_en": "When eating out with friends, settle the split the same evening while it is clear.",
+      "text_hi": "दोस्तों के साथ बाहर खाने पर उसी शाम हिसाब बराबर कर लें, जब सब साफ़ हो।",
+      "text_or": "ସାଙ୍ଗମାନଙ୍କ ସହ ବାହାରେ ଖାଇବା ସେହି ସନ୍ଧ୍ୟାରେ ହିସାବ ସରିବା ଉଚିତ୍, ଯେତେବେଳେ ସବୁ ସ୍ପଷ୍ଟ ଥାଏ।"
+    },
+    {
+      "id": "day12",
+      "category": "daily_spending",
+      "tags": [
+        "spending",
+        "autopay"
+      ],
+      "text_en": "Review auto-renewals this week and switch off any you forgot you had.",
+      "text_hi": "इस हफ़्ते ऑटो-रिन्यूअल देखें और जो भूल गए हैं उन्हें बंद करें।",
+      "text_or": "ଏହି ସପ୍ତାହରେ ଅଟୋ-ନବୀକରଣ ସମୀକ୍ଷା କରନ୍ତୁ ଏବଂ ଭୁଲିଯାଇଥିବା ସେବାଗୁଡ଼ିକୁ ବନ୍ଦ କରନ୍ତୁ।"
+    },
+    {
+      "id": "debt01",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "emi"
+      ],
+      "text_en": "Know your total monthly EMI outflow; it tells you how much room you really have.",
+      "text_hi": "अपनी कुल मासिक EMI जानें; इसी से पता चलता है कि असल में कितनी गुंजाइश है।",
+      "text_or": "ଆପଣଙ୍କ ମୋଟ ମାସିକ EMI ଜାଣନ୍ତୁ; ଏହା ହିଁ କୁହେ ପ୍ରକୃତରେ କେତେ ସୁବିଧା ଅଛି।",
+      "action": {
+        "type": "loans",
+        "label_en": "Open Loans",
+        "label_hi": "ऋण खोलें",
+        "label_or": "ଋଣ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "debt02",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "prepay"
+      ],
+      "text_en": "When you prepay a loan, ask for the revised schedule in writing.",
+      "text_hi": "ऋण पहले चुकाने पर संशोधित अनुसूची लिखित में माँगें।",
+      "text_or": "ଋଣ ପୂର୍ବରୁ ପରିଶୋଧ କଲେ ସଂଶୋଧିତ ସୂଚୀ ଲିଖିତରେ ମାଗନ୍ତୁ।"
+    },
+    {
+      "id": "debt03",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "priority"
+      ],
+      "text_en": "List every loan with its rate and EMI, then decide which one to attack first.",
+      "text_hi": "हर ऋण की ब्याज दर और EMI लिखें, फिर तय करें कि पहले किस पर हमला करना है।",
+      "text_or": "ପ୍ରତ୍ୟେକ ଋଣର ସୁଧ ଦର ଓ EMI ଲେଖନ୍ତୁ, ତାପରେ ପ୍ରଥମେ କେଉଁଟି ଉପରେ ଧ୍ୟାନ ଦେବେ ସ୍ଥିਰ କରନ୍ତୁ।"
+    },
+    {
+      "id": "debt04",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "missing"
+      ],
+      "text_en": "If a loan has no schedule in your records, fix it now before the figures drift.",
+      "text_hi": "किसी ऋण की अनुसूची आपके रिकॉर्ड में नहीं है, तो आँकड़े बिगड़ने से पहले उसे ठीक करें।",
+      "text_or": "କୌଣସି ଋଣର ସୂଚୀ ଆପଣଙ୍କ ରେକର୍ଡରେ ନାହିଁ କି, ହିସାବ ବିଗିଡ଼ିବା ପୂର୍ବରୁ ତାକୁ ଠିକ୍ କରନ୍ତୁ।"
+    },
+    {
+      "id": "debt05",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "charges"
+      ],
+      "text_en": "Check whether your loan allows free prepayment; some lenders charge a fee.",
+      "text_hi": "देखें कि आपका ऋण बिना शुल्क पूर्व भुगतान की इजाज़त देता है; कुछ ऋणदाता शुल्क लेते हैं।",
+      "text_or": "ଦେଖନ୍ତୁ ଆପଣଙ୍କ ଋଣ ଶୁଳ୍କ ବିନା ପୂର୍ବ ପରିଶୋଧର ଅନୁମତି ଦିଏ କି; କେତେକ ଋଣଦାତା ଶୁଳ୍କ ନିଅନ୍ତି।"
+    },
+    {
+      "id": "debt06",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "emi"
+      ],
+      "text_en": "Pay EMIs before the due date if you can; it keeps late fees away.",
+      "text_hi": "हो सके तो EMI देय तिथि से पहले भरें; देर शुल्क से बचाव होता है।",
+      "text_or": "ସମ୍ଭବ ହେଲେ EMI ଦେୟ ତାରିଖ ପୂର୍ବରୁ ଦିଅନ୍ତୁ; ବିଳମ୍ବ ଶୁଳ୍କରୁ ରକ୍ଷା ମିଳେ।"
+    },
+    {
+      "id": "debt07",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "broker"
+      ],
+      "text_en": "Never let an agent keep your loan documents; collect the originals yourself.",
+      "text_hi": "ऋण के मूल दस्तावेज़ एजेंट के पास न छोड़ें; मूल कागज़ खुद लेकर आएँ।",
+      "text_or": "ଋଣର ମୂଳ ଦସ୍ତାବିଜ ଏଜେଣ୍ଟ ପାଖରେ ଛାଡ଼ନ୍ତୁ ନାହିଁ; ମୂଳ କାଗଜ ନିଜେ ଆଣନ୍ତୁ।"
+    },
+    {
+      "id": "debt08",
+      "category": "debt_emis",
+      "tags": [
+        "context",
+        "emi"
+      ],
+      "text_en": "An EMI is due within a few days: make sure the linked account has enough balance.",
+      "text_hi": "कुछ दिनों में EMI देय है: जुड़े खाते में पर्याप्त राशि रखें।",
+      "text_or": "କିଛି ଦିନରେ EMI ଦେୟ ଅଛି: ସମ୍ପୃକ୍ତ ଖାତାରେ ଯଥେଷ୍ଟ ଟଙ୍କା ରଖନ୍ତୁ।",
+      "condition": "emi_due"
+    },
+    {
+      "id": "debt09",
+      "category": "debt_emis",
+      "tags": [
+        "context",
+        "emi"
+      ],
+      "text_en": "Before an upcoming EMI, pause optional spends so the payment goes through smoothly.",
+      "text_hi": "आने वाली EMI से पहले ग़ैर-ज़रूरी खर्च रोकें, ताकि भुगतान आसानी से हो जाए।",
+      "text_or": "ଆସନ୍ତା EMI ପୂର୍ବରୁ ଅତିରିକ୍ତ ଖର୍ଚ୍ଚ ସ୍ଥଗିତ ରଖନ୍ତୁ, ଯାହା ଫଳରେ ଦେୟ ସହଜରେ ହୋଇଯିବ।",
+      "condition": "emi_due"
+    },
+    {
+      "id": "debt10",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "interest"
+      ],
+      "text_en": "Look at the interest part of your EMI, not just the amount you pay.",
+      "text_hi": "EMI में सिर्फ़ भुगतान की रकम नहीं, ब्याज वाला हिस्सा भी देखें।",
+      "text_or": "EMIରେ କେବଳ ଦେୟ ରାଶି ନୁହେଁ, ସୁଧର ଅଂଶ ମଧ୍ୟ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "debt11",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "credit"
+      ],
+      "text_en": "Avoid taking a new loan to pay an old EMI; it usually adds cost instead of relief.",
+      "text_hi": "पुरानी EMI चुकाने के लिए नया ऋण लेने से बचें; यह अक्सर राहत की जगह बोझ बढ़ाता है।",
+      "text_or": "ପୁରୁଣା EMI ଦେବାପାଇଁ ନୂଆ ଋଣ ନେବାରୁ ଦୂରେଇ ରୁହନ୍ତୁ; ଏହା ପ୍ରାୟତଃ ଆରାମ ବଦଳେ ବୋଝ ବଢ଼ାଏ।"
+    },
+    {
+      "id": "debt12",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "closure"
+      ],
+      "text_en": "After closing a loan, collect the no-dues certificate and keep it safely.",
+      "text_hi": "ऋण बंद होने पर नो-ड्यूज़ प्रमाणपत्र लें और सुरक्षित रखें।",
+      "text_or": "ଋଣ ବନ୍ଦ ହେଲେ ନୋ-ଡ୍ୟୁଜ୍ ପ୍ରମାଣପତ୍ର ନିଅନ୍ତୁ ଏବଂ ନିରାପଦରେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "debt13",
+      "category": "debt_emis",
+      "tags": [
+        "debt",
+        "emi",
+        "verify"
+      ],
+      "text_en": "A home loan borrower can prepay a floating-rate loan without a foreclosure penalty under RBI rules.",
+      "text_hi": "RBI नियमों के अनुसार होम लोन उधारकर्ता फ़्लोटिंग दर वाला ऋण बिना फोरक्लोज़र दंड चुकाए पूर्व भुगतान कर सकता है।",
+      "text_or": "RBI ନିୟମ ଅନୁସାରେ ହୋମ ଲୋନ ଗ୍ରାହକ ଫ୍ଲୋଟିଂ ଦରର ଋଣ ଫୋରକ୍ଲୋଜର ଜରିମାନା ବିନା ପୂର୍ବ ପରିଶୋଧ କରିପାରିବେ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "cc01",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "bill"
+      ],
+      "text_en": "Pay the full statement balance each month so interest never starts on purchases.",
+      "text_hi": "हर महीने पूरा बिल भरें, ताकि खरीद पर ब्याज शुरू ही न हो।",
+      "text_or": "ପ୍ରତି ମାସରେ ପୂର୍ଣ୍ଣ ବିଲ୍ ଦିଅନ୍ତୁ, ଯାହା ଫଳରେ କ୍ରୟ ଉପରେ ସୁଧ ଆରମ୍ଭ ହେବ ନାହିଁ।"
+    },
+    {
+      "id": "cc02",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "minimum"
+      ],
+      "text_en": "Paying only the minimum due keeps the card balance alive for a long time.",
+      "text_hi": "सिर्फ़ न्यूनतम देय राशि भरने से कार्ड का बकाया लंबे समय तक बना रहता है।",
+      "text_or": "କେବଳ ନ୍ୟୂନତମ ଦେୟ ଦେଲେ କାର୍ଡର ବାକି ରାଶି ଦୀର୍ଘ ସମୟ ଧରି ରହିଥାଏ।"
+    },
+    {
+      "id": "cc03",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "due"
+      ],
+      "text_en": "Set a reminder a few days before the card due date so you never pay late.",
+      "text_hi": "कार्ड की देय तिथि से कुछ दिन पहले रिमाइंडर लगाएँ, ताकि कभी देर न हो।",
+      "text_or": "କାର୍ଡର ଦେୟ ତାରିଖ କିଛି ଦିନ ପୂର୍ବରୁ ରିମାଇଣ୍ଡର ଲଗାନ୍ତୁ, ଯାହା ଫଳରେ କେବେ ବିଳମ୍ବ ନ ହୁଏ।",
+      "action": {
+        "type": "reminder",
+        "label_en": "Add a reminder",
+        "label_hi": "रिमाइंडर जोड़ें",
+        "label_or": "ରିମାଇଣ୍ଡର ଯୋଡ଼ନ୍ତୁ"
+      }
+    },
+    {
+      "id": "cc04",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "limit"
+      ],
+      "text_en": "Keep card usage well below the limit; a calm limit helps your credit record.",
+      "text_hi": "कार्ड की सीमा का बहुत कम हिस्सा इस्तेमाल करें; संयमित उपयोग क्रेडिट रिकॉर्ड को मदद देता है।",
+      "text_or": "କାର୍ଡ ସୀମାର ବହୁତ କମ୍ ଅଂଶ ବ୍ୟବହାର କରନ୍ତୁ; ସଂଯମିତ ବ୍ୟବହାର କ୍ରେଡିଟ୍ ରେକର୍ଡକୁ ସାହାଯ୍ୟ କରେ।"
+    },
+    {
+      "id": "cc05",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "rewards"
+      ],
+      "text_en": "Use reward points only for things you already need, not for extra shopping.",
+      "text_hi": "रिवॉर्ड पॉइंट उसी चीज़ पर लगाएँ जो पहले से चाहिए, ऊपर की खरीदारी पर नहीं।",
+      "text_or": "ରିଓ୍ୱାର୍ଡ ପଏଣ୍ଟ କେବଳ ଆବଶ୍ୟକ ଜିନିଷ ପାଇଁ ବ୍ୟବହାର କରନ୍ତୁ, ଅତିରିକ୍ତ କ୍ରୟ ପାଇଁ ନୁହେଁ।"
+    },
+    {
+      "id": "cc06",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "fees"
+      ],
+      "text_en": "Check the annual fee and how to waive it before choosing a card.",
+      "text_hi": "कार्ड चुनने से पहले सालाना शुल्क और उसे माफ़ कराने का तरीका पूछें।",
+      "text_or": "କାର୍ଡ ବାଛିବା ପୂର୍ବରୁ ବାର୍ଷିକ ଶୁଳ୍କ ଓ ତାହା ଛାଡ଼ ହେବାର ଉପାୟ ପଚାରନ୍ତୁ।"
+    },
+    {
+      "id": "cc07",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "safety"
+      ],
+      "text_en": "Never share your card number, expiry or OTP with anyone who calls or messages.",
+      "text_hi": "कार्ड नंबर, एक्सपायरी या OTP फ़ोन या मैसेज करने वाले किसी भी व्यक्ति से साझा न करें।",
+      "text_or": "କାର୍ଡ ନମ୍ବର, ଏକ୍ସପାୟାରୀ କିମ୍ବା OTP ଫୋନ କିମ୍ବା ମେସେଜ କରୁଥିବା କାହା ସହ ବାଣ୍ଟନ୍ତୁ ନାହିଁ।"
+    },
+    {
+      "id": "cc08",
+      "category": "credit_cards",
+      "tags": [
+        "context",
+        "card",
+        "due"
+      ],
+      "text_en": "Your card bill is due soon: pay the full amount and skip optional purchases for now.",
+      "text_hi": "आपके कार्ड का बिल जल्द देय है: पूरा भुगतान करें और अभी ग़ैर-ज़रूरी खरीद टालें।",
+      "text_or": "ଆପଣଙ୍କ କାର୍ଡ ବିଲ୍ ଶୀଘ୍ର ଦେୟ: ପୂର୍ଣ୍ଣ ରାଶି ଦିଅନ୍ତୁ ଓ ବର୍ତ୍ତମାନ ଅତିରିକ୍ତ କ୍ରୟ ଟାଳନ୍ତୁ।",
+      "condition": "emi_due"
+    },
+    {
+      "id": "cc09",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "rewards"
+      ],
+      "text_en": "Read the reward rules once; capped points can surprise you at the counter.",
+      "text_hi": "रिवॉर्ड के नियम एक बार पढ़ें; सीमित पॉइंट काउंटर पर चौंका सकते हैं।",
+      "text_or": "ରିଓ୍ୱାର୍ଡ ନିୟମ ଥରେ ପଢ଼ନ୍ତୁ; ସୀମିତ ପଏଣ୍ଟ କାଉଣ୍ଟରରେ ଆଶ୍ଚର୍ଯ୍ୟ କରିପାରେ।"
+    },
+    {
+      "id": "cc10",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "cardless"
+      ],
+      "text_en": "If you do not carry the card, lock it in the app and unlock it before use.",
+      "text_hi": "कार्ड साथ न हो तो ऐप से उसे लॉक रखें और इस्तेमाल से पहले अनलॉक करें।",
+      "text_or": "କାର୍ଡ ସାଙ୍ଗରେ ନ ଥିଲେ ଆପ୍‌ରୁ ତାକୁ ଲକ୍ ରଖନ୍ତୁ ଓ ବ୍ୟବହାର ପୂର୍ବରୁ ଅନଲକ୍ କରନ୍ତୁ।"
+    },
+    {
+      "id": "cc11",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "emi"
+      ],
+      "text_en": "Do not convert a small purchase into card EMI just because the offer looks easy.",
+      "text_hi": "ऑफ़र आसान लगे तो भी छोटी खरीद को कार्ड EMI में न बदलें।",
+      "text_or": "ଅଫର ସହଜ ଲାଗୁଥିଲେ ବି ଛୋଟ କ୍ରୟକୁ କାର୍ଡ EMIରେ ପରିଣତ କରନ୍ତୁ ନାହିଁ।"
+    },
+    {
+      "id": "cc12",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "verify"
+      ],
+      "text_en": "RBI requires credit card billing cycle changes to be communicated to you in advance.",
+      "text_hi": "RBI के अनुसार क्रेडिट कार्ड की बिलिंग साइकिल में बदलाव की जानकारी पहले दी जानी चाहिए।",
+      "text_or": "RBI ଅନୁସାରେ କ୍ରେଡିଟ୍ କାର୍ଡର ବିଲିଂ ସାଇକେଲ ପରିବର୍ତ୍ତନ ବିଷୟରେ ପୂର୍ବରୁ ସୂଚନା ଦେବାକୁ ପଡ଼ିବ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "ef01",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "saving"
+      ],
+      "text_en": "Build an emergency fund before chasing higher returns; it protects every other plan.",
+      "text_hi": "ज़्यादा रिटर्न के पीछे भागने से पहले आपातकालीन कोष बनाएँ; यही बाकी हर योजना की रक्षा करता है।",
+      "text_or": "ଅଧିକ ରିଟର୍ନ ପଛରେ ଧାଇଁବା ପୂର୍ବରୁ ଆପାତକାଳୀନ ପାଣ୍ଠି ଗଢ଼ନ୍ତୁ; ଏହା ଅନ୍ୟ ସବୁ ଯୋଜନାକୁ ରକ୍ଷା କରେ।"
+    },
+    {
+      "id": "ef02",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "target"
+      ],
+      "text_en": "Aim to cover several months of essential bills in a separate, easily accessible account.",
+      "text_hi": "कई महीनों के ज़रूरी बिलों जितनी रकम अलग, आसानी से निकलने वाले खाते में रखने का लक्ष्य बनाएँ।",
+      "text_or": "କେତେକ ମାସର ଅତ୍ୟାବଶ୍ୟକ ବିଲ୍ ପାଇଁ ଯଥେଷ୍ଟ ଟଙ୍କା ଅଲଗା, ସହଜରେ ମିଳୁଥିବା ଖାତାରେ ରଖିବାକୁ ଲକ୍ଷ୍ୟ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "ef03",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "safety"
+      ],
+      "text_en": "Keep emergency money where you can withdraw quickly without disturbing long-term savings.",
+      "text_hi": "आपातकालीन पैसा वहाँ रखें जहाँ से लंबी अवधि की बचत छुए बिना जल्दी निकाल सकें।",
+      "text_or": "ଆପାତକାଳୀନ ଟଙ୍କା ଏମିତି ସ୍ଥାନରେ ରଖନ୍ତୁ ଯେଉଁଠାରୁ ଦୀର୍ଘକାଳୀନ ସଞ୍ଚୟକୁ ନ ଛୁଇଁ ଶୀଘ୍ର ବାହାର କରିପାରିବେ।"
+    },
+    {
+      "id": "ef04",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "medical"
+      ],
+      "text_en": "Keep a small medical cushion even if you have health insurance; bills come before claims.",
+      "text_hi": "स्वास्थ्य बीमा होने पर भी थोड़ा मेडिकल कुशन रखें; बिल दावे से पहले आता है।",
+      "text_or": "ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ଥିଲେ ବି ଅଳ୍ପ ମେଡିକାଲ ସହାୟତା ରଖନ୍ତୁ; ବିଲ୍ ଦାବି ପୂର୍ବରୁ ଆସେ।"
+    },
+    {
+      "id": "ef05",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "family"
+      ],
+      "text_en": "Tell your partner or a trusted family member where the emergency fund is kept.",
+      "text_hi": "जीवनसाथी या भरोसेमंद परिवार के सदस्य को बताएँ कि आपातकालीन कोष कहाँ रखा है।",
+      "text_or": "ଜୀବନସାଥୀ କିମ୍ବା ବିଶ୍ୱସ୍ତ ପରିବାର ସଦସ୍ୟଙ୍କୁ କୁହନ୍ତୁ ଆପାତକାଳୀନ ପାଣ୍ଠି କେଉଁଠି ରଖାଯାଇଛି।"
+    },
+    {
+      "id": "ef06",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "topup"
+      ],
+      "text_en": "If you use the emergency fund, rebuild it before putting extra money anywhere else.",
+      "text_hi": "आपातकालीन कोष इस्तेमाल हो जाए तो अतिरिक्त पैसा कहीं और लगाने से पहले उसे फिर भरें।",
+      "text_or": "ଆପାତକାଳୀନ ପାଣ୍ଠି ବ୍ୟବହାର ହୋଇଗଲେ ଅତିରିକ୍ତ ଟଙ୍କା ଅନ୍ୟତ୍ର ଲଗାଇବା ପୂର୍ବରୁ ତାକୁ ପୁଣି ଭରନ୍ତୁ।"
+    },
+    {
+      "id": "ef07",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "job"
+      ],
+      "text_en": "If your income feels uncertain, grow the emergency fund before taking new EMIs.",
+      "text_hi": "आमदनी अनिश्चित लगे तो नई EMI लेने से पहले आपातकालीन कोष बढ़ाएँ।",
+      "text_or": "ଆୟ ଅନିଶ୍ଚିତ ମନେ ହେଲେ ନୂଆ EMI ନେବା ପୂର୍ବରୁ ଆପାତକାଳୀନ ପାଣ୍ଠି ବଢ଼ାନ୍ତୁ।"
+    },
+    {
+      "id": "ef08",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "home"
+      ],
+      "text_en": "Home repairs and sudden travel are emergencies too; plan for them in this fund.",
+      "text_hi": "घर की मरम्मत और अचानक यात्रा भी आपातकाल हैं; इनके लिए भी इसी कोष में जगह रखें।",
+      "text_or": "ଘର ମରାମତି ଓ ଆକସ୍ମିକ ଯାତ୍ରା ମଧ୍ୟ ଆପାତକାଳ; ଏଥିପାଇଁ ମଧ୍ୟ ଏହି ପାଣ୍ଠିରେ ସ୍ଥାନ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "ef09",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "discipline"
+      ],
+      "text_en": "Do not invest your emergency fund in volatile assets; safety matters more than extra return.",
+      "text_hi": "आपातकालीन कोष को उतार-चढ़ाव वाली संपत्तियों में न लगाएँ; अतिरिक्त रिटर्न से ज़्यादा सुरक्षा ज़रूरी है।",
+      "text_or": "ଆପାତକାଳୀନ ପାଣ୍ଠିକୁ ଉତ୍ଥାନ-ପତନ ଥିବା ସମ୍ପତ୍ତିରେ ଲଗାନ୍ତୁ ନାହିଁ; ଅତିରିକ୍ତ ରିଟର୍ନଠାରୁ ସୁରକ୍ଷା ଅଧିକ ଜରୁରୀ।"
+    },
+    {
+      "id": "ef10",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "review"
+      ],
+      "text_en": "Review your emergency target once a year, especially when rent or school fees rise.",
+      "text_hi": "साल में एक बार आपातकालीन लक्ष्य की समीक्षा करें, खासकर जब किराया या स्कूल फ़ीस बढ़े।",
+      "text_or": "ବର୍ଷରେ ଥରେ ଆପାତକାଳୀନ ଲକ୍ଷ୍ୟ ସମୀକ୍ଷା କରନ୍ତୁ, ବିଶେଷକରି ଭାଡ଼ା କିମ୍ବା ସ୍କୁଲ ଫି ବଢ଼ିଲେ।"
+    },
+    {
+      "id": "ef11",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "temptation"
+      ],
+      "text_en": "Keep emergency savings slightly out of reach so weekend sales do not empty them.",
+      "text_hi": "आपातकालीन बचत को थोड़ा दूर रखें, ताकि वीकेंड सेल उसे खाली न कर दे।",
+      "text_or": "ଆପାତକାଳୀନ ସଞ୍ଚୟକୁ ଟିକେ ଦୂରରେ ରଖନ୍ତୁ, ଯାହା ଫଳରେ ୱିକେଣ୍ଡ ସେଲ୍ ତାକୁ ଖାଲି କରିନ ଦିଏ।"
+    },
+    {
+      "id": "ef12",
+      "category": "emergency_fund",
+      "tags": [
+        "emergency",
+        "start"
+      ],
+      "text_en": "Even a tiny first deposit counts as starting your emergency fund; begin today.",
+      "text_hi": "छोटी पहली जमा भी आपातकालीन कोष की शुरुआत है; आज ही शुरू करें।",
+      "text_or": "ଛୋଟ ପ୍ରଥମ ଜମା ବି ଆପାତକାଳୀନ ପାଣ୍ଠିର ଆରମ୍ଭ; ଆଜି ହିଁ ଆରମ୍ଭ କରନ୍ତୁ।"
+    },
+    {
+      "id": "inv01",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "basics"
+      ],
+      "text_en": "Learn the difference between saving and investing before putting money in either.",
+      "text_hi": "बचत और निवेश का फ़र्क़ पहले समझें, फिर कहीं भी पैसा लगाएँ।",
+      "text_or": "ସଞ୍ଚୟ ଓ ନିବେଶର ପାର୍ଥକ୍ୟ ପ୍ରଥମେ ବୁଝନ୍ତୁ, ତାପରେ କେଉଁଠି ବି ଟଙ୍କା ଲଗାନ୍ତୁ।"
+    },
+    {
+      "id": "inv02",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "diversify"
+      ],
+      "text_en": "Spread investments across different assets instead of relying on a single favourite.",
+      "text_hi": "किसी एक पसंदीदा विकल्प पर निर्भर रहने की जगह निवेश को अलग-अलग संपत्तियों में बाँटें।",
+      "text_or": "ଗୋଟିଏ ପ୍ରିୟ ବିକଳ୍ପ ଉପରେ ନିର୍ଭର ନ ରହି ନିବେଶକୁ ବିଭିନ୍ନ ସମ୍ପତ୍ତିରେ ବିତରଣ କରନ୍ତୁ।"
+    },
+    {
+      "id": "inv03",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "risk"
+      ],
+      "text_en": "Higher return usually comes with higher ups and downs; choose what you can stay with.",
+      "text_hi": "ज़्यादा रिटर्न के साथ उतार-चढ़ाव भी ज़्यादा होता है; वही चुनें जिसके साथ टिक सकें।",
+      "text_or": "ଅଧିକ ରିଟର୍ନ ସହ ଅଧିକ ଉତ୍ଥାନ-ପତନ ଆସେ; ଯାହା ସହ ଆପଣ ଲାଗି ରହିପାରିବେ ତାହା ହିଁ ବାଛନ୍ତୁ।"
+    },
+    {
+      "id": "inv04",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "time"
+      ],
+      "text_en": "Time in the market often matters more than trying to time the market.",
+      "text_hi": "बाज़ार का समय पकड़ने की कोशिश से ज़्यादा बाज़ार में बने रहने का समय मायने रखता है।",
+      "text_or": "ବଜାରର ସମୟ ଧରିବା ଚେଷ୍ଟାଠାରୁ ବଜାରରେ ରହିବାର ସମୟ ଅଧିକ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ।"
+    },
+    {
+      "id": "inv05",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "sip"
+      ],
+      "text_en": "Start a small monthly SIP and increase it when your income grows.",
+      "text_hi": "छोटी मासिक SIP शुरू करें और आमदनी बढ़ने पर उसे बढ़ाएँ।",
+      "text_or": "ଛୋଟ ମାସିକ SIP ଆରମ୍ଭ କରନ୍ତୁ ଏବଂ ଆୟ ବଢ଼ିଲେ ତାହା ବଢ଼ାନ୍ତୁ।"
+    },
+    {
+      "id": "inv06",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "fees"
+      ],
+      "text_en": "Check the expense ratio and exit load before choosing a mutual fund plan.",
+      "text_hi": "म्यूचुअल फंड योजना चुनने से पहले खर्च अनुपात और एग्ज़िट लोड देखें।",
+      "text_or": "ମ୍ୟୁଚୁଆଲ ଫଣ୍ଡ ଯୋଜନା ବାଛିବା ପୂର୍ବରୁ ଖର୍ଚ୍ଚ ଅନୁପାତ ଓ ଏକ୍ସିଟ୍ ଲୋଡ୍ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "inv07",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "scam"
+      ],
+      "text_en": "If an investment promises high returns with no risk at all, treat that as a warning sign.",
+      "text_hi": "कोई निवेश बिना किसी जोखिम के ऊँचा रिटर्न का वादा करे, तो उसे चेतावनी संकेत मानें।",
+      "text_or": "କୌଣସି ନିବେଶ ବିନା ବିପଦରେ ନିର୍ଦ୍ଦିଷ୍ଟ ଅଧିକ ରିଟର୍ନର ପ୍ରତିଶ୍ରୁତି ଦେଲେ ତାକୁ ସତର୍କ ସଙ୍କେତ ଭାବନ୍ତୁ।"
+    },
+    {
+      "id": "inv08",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "research"
+      ],
+      "text_en": "Never invest in a scheme just because a relative or a social media post recommended it.",
+      "text_hi": "किसी रिश्तेदार या सोशल मीडिया पोस्ट की सलाह पर ही कोई योजना न चुनें।",
+      "text_or": "କୌଣସି ସମ୍ପର୍କୀୟ କିମ୍ବା ସୋସିଆଲ ମିଡିଆ ପୋଷ୍ଟର ସୁପାରିଶରେ ହିଁ କୌଣସି ଯୋଜନା ବାଛନ୍ତୁ ନାହିଁ।"
+    },
+    {
+      "id": "inv09",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "papers"
+      ],
+      "text_en": "Keep your KYC details updated so redemptions and nominations do not get stuck.",
+      "text_hi": "KYC विवरण अपडेट रखें, ताकि निकासी और नॉमिनेशन अटकें नहीं।",
+      "text_or": "KYC ବିବରଣୀ ଅପଡେଟ୍ ରଖନ୍ତୁ, ଯାହା ଫଳରେ ଉଠାଣ ଓ ନୋମିନେସନ୍ ଅଟକି ନ ଯାଏ।"
+    },
+    {
+      "id": "inv10",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "goals"
+      ],
+      "text_en": "Match each investment to a goal and a date so you know when to use it.",
+      "text_hi": "हर निवेश को किसी लक्ष्य और तारीख़ से जोड़ें, ताकि पता रहे कब इस्तेमाल करना है।",
+      "text_or": "ପ୍ରତ୍ୟେକ ନିବେଶକୁ ଏକ ଲକ୍ଷ୍ୟ ଓ ତାରିଖ ସହ ଯୋଡ଼ନ୍ତୁ, ଯାହା ଫଳରେ କେବେ ବ୍ୟବହାର କରିବେ ଜଣାପଡ଼େ।"
+    },
+    {
+      "id": "inv11",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "panic"
+      ],
+      "text_en": "Do not sell in a panic just because prices fell this week; revisit your goal first.",
+      "text_hi": "सिर्फ़ इसलिए घबराकर न बेचें कि इस हफ़्ते कीमतें गिरीं; पहले अपना लक्ष्य देखें।",
+      "text_or": "କେବଳ ଏହି ସପ୍ତାହ ଦର ପଡ଼ିବାରୁ ଆତଙ୍କରେ ବିକ୍ରି କରନ୍ତୁ ନାହିଁ; ପ୍ରଥମେ ନିଜ ଲକ୍ଷ୍ୟ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "inv12",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "nomination"
+      ],
+      "text_en": "Add a nominee to every investment account; it saves your family a long struggle.",
+      "text_hi": "हर निवेश खाते में नॉमिनी जोड़ें; इससे परिवार की लंबी परेशानी बचती है।",
+      "text_or": "ପ୍ରତ୍ୟେକ ନିବେଶ ଖାତାରେ ନୋମିନି ଯୋଡ଼ନ୍ତୁ; ଏହା ପରିବାରର ଦୀର୍ଘ ଝଞ୍ଜାଟରୁ ରକ୍ଷା କରେ।"
+    },
+    {
+      "id": "inv13",
+      "category": "investing_basics",
+      "tags": [
+        "investing",
+        "tax",
+        "verify"
+      ],
+      "text_en": "ELSS mutual funds carry a three-year lock-in and may qualify for deduction under Section 80C.",
+      "text_hi": "ELSS म्यूचुअल फंड में तीन साल की लॉक-इन अवधि होती है और यह धारा 80C के तहत छूट के लिए पात्र हो सकता है।",
+      "text_or": "ELSS ମ୍ୟୁଚୁଆଲ ଫଣ୍ଡରେ ତିନି ବର୍ଷର ଲକ୍-ଇନ୍ ଥାଏ ଏବଂ ଏହା ଧାରା 80C ଅଧୀନରେ ଛାଡ଼ ପାଇଁ ଯୋଗ୍ୟ ହୋଇପାରେ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "gold01",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "jewellery"
+      ],
+      "text_en": "Buy gold jewellery for wearing, not as a short-term investment; making charges hurt resale.",
+      "text_hi": "सोने के गहने पहनने के लिए खरीदें, छोटे समय के निवेश के लिए नहीं; मेकिंग चार्ज बेचने पर भारी पड़ता है।",
+      "text_or": "ସୁନା ଗହଣା ପିନ୍ଧିବା ପାଇଁ କିଣନ୍ତୁ, ସ୍ୱଳ୍ପକାଳୀନ ନିବେଶ ପାଇଁ ନୁହେଁ; ତିଆରି ଖର୍ଚ୍ଚ ବିକ୍ରି ସମୟରେ କଷ୍ଟ ଦିଏ।"
+    },
+    {
+      "id": "gold02",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "purity"
+      ],
+      "text_en": "Check the purity hallmark and the bill whenever you buy gold.",
+      "text_hi": "सोना खरीदते समय शुद्धता की हॉलमार्क और बिल ज़रूर देखें।",
+      "text_or": "ସୁନା କିଣିବା ସମୟରେ ଶୁଦ୍ଧତାର ହଲମାର୍କ ଓ ବିଲ୍ ନିଶ୍ଚୟ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "gold03",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "digital"
+      ],
+      "text_en": "Digital gold is convenient, but check storage charges and how you would sell it.",
+      "text_hi": "डिजिटल गोल्ड सुविधाजनक है, पर भंडारण शुल्क और बेचने का तरीका पहले देखें।",
+      "text_or": "ଡିଜିଟାଲ ସୁନା ସୁବିଧାଜନକ, କିନ୍ତୁ ସଂରକ୍ଷଣ ଶୁଳ୍କ ଓ ବିକ୍ରିର ଉପାୟ ପ୍ରଥମେ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "gold04",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "sgb"
+      ],
+      "text_en": "Gold bonds pay interest and avoid making charges, but they stay locked until maturity.",
+      "text_hi": "गोल्ड बॉन्ड ब्याज देते हैं और मेकिंग चार्ज से बचाते हैं, पर परिपक्वता तक लॉक रहते हैं।",
+      "text_or": "ଗୋଲ୍ଡ ବଣ୍ଡ ସୁଧ ଦିଏ ଓ ତିଆରି ଖର୍ଚ୍ଚରୁ ବଞ୍ଚାଏ, କିନ୍ତୁ ପରିପକ୍ୱତା ପର୍ଯ୍ୟନ୍ତ ଲକ୍ ରହେ।"
+    },
+    {
+      "id": "gold05",
+      "category": "gold_fd",
+      "tags": [
+        "fd",
+        "ladder"
+      ],
+      "text_en": "Split a large fixed deposit into smaller ones that mature at different times.",
+      "text_hi": "बड़ी FD को कई छोटी FD में बाँटें जो अलग-अलग समय पर परिपक्व हों।",
+      "text_or": "ବଡ଼ FDକୁ ଅନେକ ଛୋଟ FDରେ ବିଭାଜନ କରନ୍ତୁ ଯାହା ଭିନ୍ନ ଭିନ୍ନ ସମୟରେ ପରିପକ୍ୱ ହୁଏ।"
+    },
+    {
+      "id": "gold06",
+      "category": "gold_fd",
+      "tags": [
+        "fd",
+        "compare"
+      ],
+      "text_en": "Compare the fixed deposit rate with the inflation rate; a low rate quietly loses value.",
+      "text_hi": "FD की ब्याज दर की महँगाई दर से तुलना करें; कम दर चुपचाप मूल्य घटाती है।",
+      "text_or": "FDର ସୁଧ ଦରକୁ ମୁଦ୍ରାସ୍ଫୀତି ଦର ସହ ତୁଳନା କରନ୍ତୁ; କମ୍ ଦର ନୀରବରେ ମୂଲ୍ୟ ହ୍ରାସ କରେ।"
+    },
+    {
+      "id": "gold07",
+      "category": "gold_fd",
+      "tags": [
+        "fd",
+        "premature"
+      ],
+      "text_en": "Before opening a fixed deposit, check the penalty for breaking it early.",
+      "text_hi": "FD खोलने से पहले जल्दी तोड़ने पर लगने वाला जुर्माना देखें।",
+      "text_or": "FD ଖୋଲିବା ପୂର୍ବରୁ ଶୀଘ୍ର ଭାଙ୍ଗିବାର ଜରିମାନା ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "gold08",
+      "category": "gold_fd",
+      "tags": [
+        "fd",
+        "senior"
+      ],
+      "text_en": "Senior citizens often get a slightly higher fixed deposit rate; ask at the branch.",
+      "text_hi": "वरिष्ठ नागरिकों को अक्सर FD पर थोड़ी ज़्यादा दर मिलती है; शाखा में पूछें।",
+      "text_or": "ବରିଷ୍ଠ ନାଗରିକଙ୍କୁ ପ୍ରାୟତଃ FDରେ ଟିକେ ଅଧିକ ସୁଧ ମିଳେ; ଶାଖାରେ ପଚାରନ୍ତୁ।"
+    },
+    {
+      "id": "gold09",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "physical"
+      ],
+      "text_en": "If you store gold at home, keep it in a bank locker and insure the contents.",
+      "text_hi": "घर पर सोना रखना हो तो बैंक लॉकर में रखें और उसका बीमा कराएँ।",
+      "text_or": "ଘରେ ସୁନା ରଖିବାକୁ ହେଲେ ବ୍ୟାଙ୍କ ଲକରରେ ରଖନ୍ତୁ ଓ ତାର ବୀମା କରାନ୍ତୁ।"
+    },
+    {
+      "id": "gold10",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "sell"
+      ],
+      "text_en": "Sell old gold only after comparing at least a couple of reputable buyers.",
+      "text_hi": "पुराना सोना बेचने से पहले कम से कम दो भरोसेमंद खरीदारों से दाम मिलाएँ।",
+      "text_or": "ପୁରୁଣା ସୁନା ବିକିବା ପୂର୍ବରୁ ଅନ୍ତତଃ ଦୁଇଟି ବିଶ୍ୱସ୍ତ କ୍ରେତାଙ୍କ ସହ ଦର ମିଳାନ୍ତୁ।"
+    },
+    {
+      "id": "gold11",
+      "category": "gold_fd",
+      "tags": [
+        "rd",
+        "habit"
+      ],
+      "text_en": "A recurring deposit is a gentle way to practise saving a fixed amount every month.",
+      "text_hi": "आवर्ती जमा हर महीने तय रकम बचाने का अभ्यास करने का आसान तरीका है।",
+      "text_or": "ରେକରିଂ ଡିପୋଜିଟ୍ ପ୍ରତି ମାସ ନିର୍ଦ୍ଦିଷ୍ଟ ରାଶି ସଞ୍ଚୟ ଅଭ୍ୟାସ କରିବାର ସହଜ ଉପାୟ।"
+    },
+    {
+      "id": "gold12",
+      "category": "gold_fd",
+      "tags": [
+        "fd",
+        "verify"
+      ],
+      "text_en": "DICGC insures bank deposits up to 5 lakh rupees per depositor per bank, including interest.",
+      "text_hi": "DICGC प्रति जमाकर्ता प्रति बैंक 5 लाख रुपये तक की जमा, ब्याज सहित, बीमित करता है।",
+      "text_or": "DICGC ପ୍ରତି ଜମାକାରୀ ପ୍ରତି ବ୍ୟାଙ୍କରେ ବ୍ୟାଜ ସହିତ 5 ଲକ୍ଷ ଟଙ୍କା ପର୍ଯ୍ୟନ୍ତ ଜମା ବୀମା କରେ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "upi01",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "scam"
+      ],
+      "text_en": "Never share your UPI PIN or OTP to receive money; receiving needs no PIN.",
+      "text_hi": "पैसा पाने के लिए UPI PIN या OTP कभी साझा न करें; पैसा पाने में PIN नहीं लगता।",
+      "text_or": "ଟଙ୍କା ନେବାପାଇଁ UPI PIN କିମ୍ବା OTP କେବେ ବାଣ୍ଟନ୍ତୁ ନାହିଁ; ନେବାରେ PIN ଲାଗେ ନାହିଁ।"
+    },
+    {
+      "id": "upi02",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "qr"
+      ],
+      "text_en": "Scanning a QR code only pays money out; it never puts money into your account.",
+      "text_hi": "QR कोड स्कैन करने से पैसा सिर्फ़ जाता है; उससे खाते में पैसा कभी नहीं आता।",
+      "text_or": "QR କୋଡ୍ ସ୍କାନ୍ କଲେ କେବଳ ଟଙ୍କା ଯାଏ; ତାହା କେବେ ଖାତାକୁ ଟଙ୍କା ଦିଏ ନାହିଁ।"
+    },
+    {
+      "id": "upi03",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "collect"
+      ],
+      "text_en": "Reject unexpected collect requests; anyone can send one, but you must approve it.",
+      "text_hi": "अनजानी कलेक्ट रिक्वेस्ट अस्वीकार करें; कोई भी भेज सकता है, मंज़ूरी आपकी होती है।",
+      "text_or": "ଅପରିଚିତ କଲେକ୍ଟ ଅନୁରୋଧ ପ୍ରତ୍ୟାଖ୍ୟାନ କରନ୍ତୁ; ଯେକୌଣସି ବ୍ୟକ୍ତି ପଠାଇପାରେ, ମଞ୍ଜୁରୀ ଆପଣଙ୍କ।"
+    },
+    {
+      "id": "upi04",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "delivery"
+      ],
+      "text_en": "A delivery agent asking you to install a screen-sharing app to get a refund is a scam.",
+      "text_hi": "रिफ़ंड के लिए स्क्रीन-शेयरिंग ऐप इंस्टॉल कराने वाला डिलीवरी एजेंट ठग होता है।",
+      "text_or": "ରିଫଣ୍ଡ ପାଇଁ ସ୍କ୍ରିନ-ସେୟାରିଂ ଆପ୍ ଇନଷ୍ଟଲ୍ କରିବାକୁ କହୁଥିବା ଡେଲିଭରୀ ଏଜେଣ୍ଟ ଠକ।"
+    },
+    {
+      "id": "upi05",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "otp"
+      ],
+      "text_en": "Bank staff never ask for your PIN or OTP; treat such calls as fraud and hang up.",
+      "text_hi": "बैंक कर्मचारी कभी PIN या OTP नहीं माँगते; ऐसी कॉल को धोखाधड़ी मानें और काट दें।",
+      "text_or": "ବ୍ୟାଙ୍କ କର୍ମଚାରୀ କେବେ PIN କିମ୍ବା OTP ମାଗନ୍ତି ନାହିଁ; ଏମିତି କଲ୍‌କୁ ଠକେଇ ଭାବି କାଟି ଦିଅନ୍ତୁ।"
+    },
+    {
+      "id": "upi06",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "verify"
+      ],
+      "text_en": "Call back on the number printed on your card or passbook, not the one the caller gives.",
+      "text_hi": "कॉलर के बताए नंबर पर नहीं, अपने कार्ड या पासबुक पर छपे नंबर पर वापस कॉल करें।",
+      "text_or": "କଲର ଦେଇଥିବା ନମ୍ବରକୁ ନୁହେଁ, କାର୍ଡ କିମ୍ବା ପାସବୁକରେ ଛପା ନମ୍ବରକୁ ପୁଣି କଲ୍ କରନ୍ତୁ।"
+    },
+    {
+      "id": "upi07",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "links"
+      ],
+      "text_en": "Avoid tapping payment links in messages from unknown numbers, even if they look official.",
+      "text_hi": "अनजान नंबर के संदेश में आए पेमेंट लिंक पर टैप न करें, चाहे वह असली दिखे।",
+      "text_or": "ଅପରିଚିତ ନମ୍ବରର ସନ୍ଦେଶରେ ଆସିଥିବା ପେମେଣ୍ଟ ଲିଙ୍କରେ ଟ୍ୟାପ୍ କରନ୍ତୁ ନାହିଁ, ଯେତେ ପ୍ରକୃତ ଦେଖାଉ ନା କାହିଁକି।"
+    },
+    {
+      "id": "upi08",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "kyc"
+      ],
+      "text_en": "Update KYC only inside your bank app or branch; calls asking for KYC documents are risky.",
+      "text_hi": "KYC सिर्फ़ बैंक ऐप या शाखा में अपडेट करें; दस्तावेज़ माँगने वाली कॉल जोखिम भरी हैं।",
+      "text_or": "KYC କେବଳ ବ୍ୟାଙ୍କ ଆପ୍ କିମ୍ବା ଶାଖାରେ ଅପଡେଟ୍ କରନ୍ତୁ; କାଗଜ ମାଗୁଥିବା କଲ୍ ବିପଦପୂର୍ଣ୍ଣ।"
+    },
+    {
+      "id": "upi09",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "wrong"
+      ],
+      "text_en": "If money goes to the wrong UPI ID, raise it with your bank app right away.",
+      "text_hi": "गलत UPI ID पर पैसा जाए तो तुरंत बैंक ऐप में शिकायत दर्ज करें।",
+      "text_or": "ଭୁଲ UPI IDକୁ ଟଙ୍କା ଗଲେ ତୁରନ୍ତ ବ୍ୟାଙ୍କ ଆପ୍‌ରେ ଅଭିଯୋଗ କରନ୍ତୁ।"
+    },
+    {
+      "id": "upi10",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "pin"
+      ],
+      "text_en": "Change your UPI PIN if you suspect someone saw you enter it.",
+      "text_hi": "अगर शक हो कि किसी ने आपका UPI PIN देखा है, तो उसे तुरंत बदलें।",
+      "text_or": "କେହି ଆପଣଙ୍କ UPI PIN ଦେଖିଛନ୍ତି ବୋଲି ସନ୍ଦେହ ହେଲେ ତୁରନ୍ତ ବଦଳାନ୍ତୁ।"
+    },
+    {
+      "id": "upi11",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "verify"
+      ],
+      "text_en": "Report unauthorised UPI transactions to your bank fast; RBI's limited-liability rules reward quick reporting.",
+      "text_hi": "अनधिकृत UPI लेन-देन की सूचना बैंक को जल्दी दें; RBI के सीमित दायित्व नियम तेज़ रिपोर्टिंग को लाभ देते हैं।",
+      "text_or": "ଅନଧିକୃତ UPI କାରବାର ବିଷୟରେ ବ୍ୟାଙ୍କକୁ ଶୀଘ୍ର ଜଣାନ୍ତୁ; RBIର ସୀମିତ ଦାୟିତ୍ୱ ନିୟମ ଶୀଘ୍ର ରିପୋର୍ଟକୁ ଲାଭ ଦିଏ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "fest01",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "budget"
+      ],
+      "text_en": "Set a festival budget before the shopping season starts, including gifts and travel.",
+      "text_hi": "खरीदारी का मौसम शुरू होने से पहले त्योहार का बजट तय करें, तोहफ़े और यात्रा भी जोड़ें।",
+      "text_or": "କ୍ରୟ ଋତୁ ଆରମ୍ଭ ପୂର୍ବରୁ ପର୍ବ ବଜେଟ୍ ସ୍ଥିର କରନ୍ତୁ, ଉପହାର ଓ ଯାତ୍ରା ମଧ୍ୟ ସାମିଲ କରନ୍ତୁ।"
+    },
+    {
+      "id": "fest02",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "gold"
+      ],
+      "text_en": "Avoid gold loans for festival shopping; the interest outlasts the celebration.",
+      "text_hi": "त्योहार की खरीदारी के लिए गोल्ड लोन न लें; उसका ब्याज जश्न से ज़्यादा टिकता है।",
+      "text_or": "ପର୍ବ କ୍ରୟ ପାଇଁ ଗୋଲ୍ଡ ଲୋନ୍ ନିଅନ୍ତୁ ନାହିଁ; ତାର ସୁଧ ଉତ୍ସବଠାରୁ ଅଧିକ ଦିନ ରହେ।"
+    },
+    {
+      "id": "fest03",
+      "category": "festival_seasonal",
+      "tags": [
+        "context",
+        "festival"
+      ],
+      "text_en": "Festival season is here: decide your gift amount early so offers do not decide it for you.",
+      "text_hi": "त्योहार का मौसम आ गया है: तोहफ़े की रकम पहले तय करें, ताकि ऑफ़र आपकी जगह फ़ैसला न करें।",
+      "text_or": "ପର୍ବ ଋତୁ ଆସିଗଲା: ଉପହାରର ରାଶି ପ୍ରଥମେ ସ୍ଥିର କରନ୍ତୁ, ଯାହା ଫଳରେ ଅଫର ଆପଣଙ୍କ ବଦଳରେ ନିର୍ଣ୍ଣୟ ନ କରୁ।",
+      "condition": "festival_season"
+    },
+    {
+      "id": "fest04",
+      "category": "festival_seasonal",
+      "tags": [
+        "context",
+        "festival"
+      ],
+      "text_en": "During festivals, pay with a list and a strict cap; joy does not need a big bill.",
+      "text_hi": "त्योहार में सूची और तय सीमा के साथ खरीदारी करें; खुशी के लिए बड़ा बिल ज़रूरी नहीं।",
+      "text_or": "ପର୍ବରେ ତାଲିକା ଓ ନିର୍ଦ୍ଦିଷ୍ଟ ସୀମା ସହ କିଣନ୍ତୁ; ଖୁସି ପାଇଁ ବଡ଼ ବିଲ୍ ଦରକାର ନାହିଁ।",
+      "condition": "festival_season"
+    },
+    {
+      "id": "fest05",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "offers"
+      ],
+      "text_en": "Check whether a festival discount is real by comparing the price from last month.",
+      "text_hi": "पिछले महीने की कीमत से तुलना करके देखें कि त्योहार की छूट असली है या नहीं।",
+      "text_or": "ଗତ ମାସର ଦର ସହ ତୁଳନା କରି ଦେଖନ୍ତୁ ପର୍ବ ରିହାତି ପ୍ରକୃତ କି ନୁହେଁ।"
+    },
+    {
+      "id": "fest06",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "bonus"
+      ],
+      "text_en": "Use a festival bonus to clear costly debt or top up savings before buying extras.",
+      "text_hi": "त्योहार बोनस पहले महँगा कर्ज़ चुकाने या बचत बढ़ाने में लगाएँ, फिर अतिरिक्त खरीदें।",
+      "text_or": "ପର୍ବ ବୋନସ୍ ପ୍ରଥମେ ମହଙ୍ଗା ଋଣ ଶୁଝିବା କିମ୍ବା ସଞ୍ଚୟ ବଢ଼ାଇବାରେ ଲଗାନ୍ତୁ, ତାପରେ ଅତିରିକ୍ତ କିଣନ୍ତୁ।"
+    },
+    {
+      "id": "fest07",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "hosting"
+      ],
+      "text_en": "Share festival cooking and hosting costs with family instead of one person bearing all.",
+      "text_hi": "त्योहार के खाने और मेज़बानी का खर्च परिवार में बाँटें, सब एक के ऊपर न डालें।",
+      "text_or": "ପର୍ବର ରନ୍ଧନ ଓ ଆତିଥ୍ୟ ଖର୍ଚ୍ଚ ପରିବାରରେ ବାଣ୍ଟନ୍ତୁ, ସବୁ ଜଣଙ୍କ ଉପରେ ନ ପକାନ୍ତୁ।"
+    },
+    {
+      "id": "fest08",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "monsoon"
+      ],
+      "text_en": "Before the monsoon, set aside money for umbrella, repairs and health bills.",
+      "text_hi": "मानसून से पहले छाता, मरम्मत और स्वास्थ्य बिल के लिए पैसे अलग रखें।",
+      "text_or": "ମୌସୁମୀ ପୂର୍ବରୁ ଛତା, ମରାମତି ଓ ସ୍ୱାସ୍ଥ୍ୟ ବିଲ୍ ପାଇଁ ଟଙ୍କା ଅଲଗା ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "fest09",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "school"
+      ],
+      "text_en": "School admission season: spread fees and book costs over two months when you can.",
+      "text_hi": "स्कूल प्रवेश का मौसम: हो सके तो फ़ीस और किताबों का खर्च दो महीनों में बाँटें।",
+      "text_or": "ସ୍କୁଲ ନାମଲେଖା ସମୟ: ସମ୍ଭବ ହେଲେ ଫି ଓ ବହିର ଖର୍ଚ୍ଚ ଦୁଇ ମାସରେ ବାଣ୍ଟନ୍ତୁ।"
+    },
+    {
+      "id": "fest10",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "sweets"
+      ],
+      "text_en": "Make sweets at home for one festival; it is fun and lighter on the wallet.",
+      "text_hi": "एक त्योहार पर मिठाइयाँ घर पर बनाएँ; मज़ा भी आता है और जेब पर हल्का पड़ता है।",
+      "text_or": "ଗୋଟିଏ ପର୍ବରେ ଘରେ ମିଠା ତିଆରି କରନ୍ତୁ; ମଜା ମଧ୍ୟ ଆସେ ଓ ପର୍ସା ଉପରେ ହାଲୁକା ପଡ଼େ।"
+    },
+    {
+      "id": "fest11",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "electricity"
+      ],
+      "text_en": "Adding a fan or extra lights this summer? Check the power bill after a month.",
+      "text_hi": "इस गर्मी में पंखा या ज़्यादा रोशनी बढ़ाई? एक महीने बाद बिजली बिल ज़रूर देखें।",
+      "text_or": "ଏହି ଗ୍ରୀଷ୍ମରେ ପଙ୍ଖା କିମ୍ବା ଅଧିକ ଆଲୁଅ ବଢ଼ାଇଲେ? ଏକ ମାସ ପରେ ବିଜୁଳି ବିଲ୍ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "fest12",
+      "category": "festival_seasonal",
+      "tags": [
+        "festival",
+        "charity"
+      ],
+      "text_en": "Decide your festival giving amount in advance and keep it within your budget.",
+      "text_hi": "त्योहार पर दान की रकम पहले तय करें और उसे बजट के अंदर रखें।",
+      "text_or": "ପର୍ବରେ ଦାନର ରାଶି ପୂର୍ବରୁ ସ୍ଥିର କରନ୍ତୁ ଓ ତାକୁ ବଜେଟ୍ ଭିତରେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "fam01",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "talk"
+      ],
+      "text_en": "Hold a short monthly money chat at home; ten minutes prevents many misunderstandings.",
+      "text_hi": "घर पर हर महीने पैसे पर छोटी बातचीत करें; दस मिनट कई ग़लतफ़हमियाँ रोक देते हैं।",
+      "text_or": "ଘରେ ପ୍ରତି ମାସରେ ଟଙ୍କା ବିଷୟରେ ଛୋଟ ଆଲୋଚନା କରନ୍ତୁ; ଦଶ ମିନିଟ୍ ଅନେକ ଭୁଲ ବୁଝାମଣା ରୋକିଥାଏ।"
+    },
+    {
+      "id": "fam02",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "allowance"
+      ],
+      "text_en": "Give children a small pocket allowance and let them learn from their own choices.",
+      "text_hi": "बच्चों को थोड़ी जेब खर्च दें और उन्हें अपने फ़ैसलों से सीखने दें।",
+      "text_or": "ପିଲାଙ୍କୁ ଅଳ୍ପ ପକେଟ ଖର୍ଚ୍ଚ ଦିଅନ୍ତୁ ଏବଂ ସେମାନଙ୍କ ନିଜ ନିଷ୍ପତ୍ତିରୁ ଶିଖିବାକୁ ଦିଅନ୍ତୁ।"
+    },
+    {
+      "id": "fam03",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "shared"
+      ],
+      "text_en": "Write down who pays which household bill so nothing is paid twice or missed.",
+      "text_hi": "लिखकर रखें कि घर का कौन सा बिल कौन भरेगा, ताकि न दो बार जाए न छूटे।",
+      "text_or": "ଘରର କେଉଁ ବିଲ୍ କିଏ ଦେବ ତାହା ଲେଖି ରଖନ୍ତୁ, ଯାହା ଫଳରେ ନ ଦୁଇଥର ଯାଏ ନ ଛାଡ଼ି ହୁଏ।"
+    },
+    {
+      "id": "fam04",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "parents"
+      ],
+      "text_en": "Plan monthly support for parents as a regular line in your budget.",
+      "text_hi": "माता-पिता की मासिक मदद को बजट की नियमित पंक्ति बनाएँ।",
+      "text_or": "ପିତାମାତାଙ୍କ ମାସିକ ସହାୟତାକୁ ବଜେଟ୍‌ର ନିୟମିତ ଧାଡ଼ି ଭାବେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "fam05",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "goals"
+      ],
+      "text_en": "Let every family member pick one savings goal so the plan feels like theirs too.",
+      "text_hi": "परिवार के हर सदस्य को एक बचत लक्ष्य चुनने दें, ताकि योजना सबकी अपनी लगे।",
+      "text_or": "ପରିବାରର ପ୍ରତ୍ୟେକ ସଦସ୍ୟଙ୍କୁ ଗୋଟିଏ ସଞ୍ଚୟ ଲକ୍ଷ୍ୟ ବାଛିବାକୁ ଦିଅନ୍ତୁ, ଯାହା ଫଳରେ ଯୋଜନା ସମସ୍ତଙ୍କ ନିଜର ଲାଗେ।"
+    },
+    {
+      "id": "fam06",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "loans"
+      ],
+      "text_en": "Be careful before standing guarantee for a relative's loan; the repayment can land on you.",
+      "text_hi": "रिश्तेदार के ऋण की गारंटी लेने से पहले सोचें; चुकाने का बोझ आप पर आ सकता है।",
+      "text_or": "ସମ୍ପର୍କୀୟଙ୍କ ଋଣର ଗ୍ୟାରେଣ୍ଟି ନେବା ପୂର୍ବରୁ ଭାବନ୍ତୁ; ପରିଶୋଧର ଭାର ଆପଣ ଉପରେ ଆସିପାରେ।"
+    },
+    {
+      "id": "fam07",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "records"
+      ],
+      "text_en": "Keep a simple folder of family policies, deeds and nominations where both partners know.",
+      "text_hi": "परिवार की पॉलिसी, दस्तावेज़ और नॉमिनेशन की सादी फ़ाइल वहाँ रखें जहाँ दोनों को पता हो।",
+      "text_or": "ପରିବାରର ପଲିସି, ଦଲିଲ ଓ ନୋମିନେସନର ସରଳ ଫାଇଲ୍ ଏମିତି ସ୍ଥାନରେ ରଖନ୍ତୁ ଯାହା ଉଭୟେ ଜାଣନ୍ତି।"
+    },
+    {
+      "id": "fam08",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "wedding"
+      ],
+      "text_en": "For weddings and functions, agree on a budget before booking venues or cards.",
+      "text_hi": "शादी या समारोह के लिए वेन्यू या कार्ड बुक करने से पहले बजट तय करें।",
+      "text_or": "ବିବାହ କିମ୍ବା ଉତ୍ସବ ପାଇଁ ଭେନ୍ୟୁ କିମ୍ବା କାର୍ଡ ବୁକ୍ କରିବା ପୂର୍ବରୁ ବଜେଟ୍ ସ୍ଥିର କରନ୍ତୁ।"
+    },
+    {
+      "id": "fam09",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "lending"
+      ],
+      "text_en": "Lend to friends only an amount you can afford to lose, and write down what was agreed.",
+      "text_hi": "दोस्तों को सिर्फ़ उतना उधार दें जितना खोने की गुंजाइश हो, और बात लिख लें।",
+      "text_or": "ସାଙ୍ଗମାନଙ୍କୁ କେବଳ ସେତେ ଟଙ୍କା ଋଣ ଦିଅନ୍ତୁ ଯାହା ହରାଇବାର ସହନଶୀଳତା ଥାଏ, ଓ କଥା ଲେଖି ରଖନ୍ତୁ।",
+      "action": {
+        "type": "assets",
+        "label_en": "Open Wealth Hub",
+        "label_hi": "वेल्थ हब खोलें",
+        "label_or": "ୱେଲଥ୍ ହବ୍ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "fam10",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "pocket"
+      ],
+      "text_en": "Show children how you compare prices, so they learn money habits by watching.",
+      "text_hi": "बच्चों को कीमतें तुलना करते दिखाएँ, ताकि वे आपको देखकर पैसे की आदत सीखें।",
+      "text_or": "ପିଲାଙ୍କୁ ଦର ତୁଳନା କରୁଥିବା ଦେଖାନ୍ତୁ, ଯାହା ଫଳରେ ସେମାନେ ଦେଖି ଟଙ୍କାର ଅଭ୍ୟାସ ଶିଖନ୍ତି।"
+    },
+    {
+      "id": "fam11",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "emergency"
+      ],
+      "text_en": "Make sure every adult at home knows how to reach the emergency fund.",
+      "text_hi": "घर के हर वयस्क को पता हो कि आपातकालीन कोष तक कैसे पहुँचना है।",
+      "text_or": "ଘରର ପ୍ରତ୍ୟେକ ବୟଃପ୍ରାପ୍ତ ବ୍ୟକ୍ତି ଆପାତକାଳୀନ ପାଣ୍ଠି ପାଖରେ କିପରି ପହଞ୍ଚିବେ ଜାଣିଥିବେ।"
+    },
+    {
+      "id": "fam12",
+      "category": "family_money",
+      "tags": [
+        "family",
+        "respect"
+      ],
+      "text_en": "Discuss money choices calmly; blame closes the conversation faster than any bill.",
+      "text_hi": "पैसे के फ़ैसलों पर शांति से बात करें; इल्ज़ाम बातचीत को सबसे जल्दी बंद कर देता है।",
+      "text_or": "ଟଙ୍କା ନିଷ୍ପତ୍ତି ଉପରେ ଶାନ୍ତିରେ ଆଲୋଚନା କରନ୍ତୁ; ଦୋଷାରୋପ କଥାବାର୍ତ୍ତାକୁ ସବୁଠାରୁ ଶୀଘ୍ର ବନ୍ଦ କରିଦିଏ।"
+    },
+    {
+      "id": "goal01",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "name"
+      ],
+      "text_en": "Give every goal a name, a price and a date; vague wishes rarely get funded.",
+      "text_hi": "हर लक्ष्य को नाम, रकम और तारीख़ दें; धुँधली इच्छाएँ शायद ही पूरी होती हैं।",
+      "text_or": "ପ୍ରତ୍ୟେକ ଲକ୍ଷ୍ୟକୁ ନାମ, ରାଶି ଓ ତାରିଖ ଦିଅନ୍ତୁ; ଅସ୍ପଷ୍ଟ ଇଚ୍ଛା କଦାପି ପୂରଣ ହୁଏ ନାହିଁ।",
+      "action": {
+        "type": "assets",
+        "label_en": "Open Wealth Hub",
+        "label_hi": "वेल्थ हब खोलें",
+        "label_or": "ୱେଲଥ୍ ହବ୍ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "goal02",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "monthly"
+      ],
+      "text_en": "Break a big goal into a monthly amount and check if it fits your budget.",
+      "text_hi": "बड़े लक्ष्य को मासिक रकम में बाँटें और देखें कि वह बजट में आता है या नहीं।",
+      "text_or": "ବଡ଼ ଲକ୍ଷ୍ୟକୁ ମାସିକ ରାଶିରେ ବିଭାଜନ କରନ୍ତୁ ଓ ତାହା ବଜେଟ୍‌ରେ ଫିଟ୍ ହେଉଛି କି ନାହିଁ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "goal03",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "progress"
+      ],
+      "text_en": "Look at goal progress weekly; small steady steps feel better than one big squeeze.",
+      "text_hi": "लक्ष्य की प्रगति हफ़्ते में देखें; छोटे नियमित कदम एक बड़े दबाव से बेहतर लगते हैं।",
+      "text_or": "ଲକ୍ଷ୍ୟର ପ୍ରଗତି ସପ୍ତାହରେ ଦେଖନ୍ତୁ; ଛୋଟ ନିୟମିତ ପାଦ ଗୋଟିଏ ବଡ଼ ଚାପଠାରୁ ଭଲ ଲାଗେ।"
+    },
+    {
+      "id": "goal04",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "priority"
+      ],
+      "text_en": "If you have several goals, rank them; fund the top one before the rest.",
+      "text_hi": "कई लक्ष्य हों तो उन्हें क्रम दें; बाकी से पहले ऊपर वाले को भरें।",
+      "text_or": "ଅନେକ ଲକ୍ଷ୍ୟ ଥିଲେ ସେଗୁଡ଼ିକୁ କ୍ରମରେ ସଜାଡ଼ନ୍ତୁ; ବାକି ସବୁ ପୂର୍ବରୁ ଉପରରଟିକୁ ଭରନ୍ତୁ।"
+    },
+    {
+      "id": "goal05",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "short"
+      ],
+      "text_en": "Save for a short-term goal in a safe place, not in something that can fall overnight.",
+      "text_hi": "छोटे समय के लक्ष्य की बचत सुरक्षित जगह करें, ऐसी चीज़ में नहीं जो रातोंरात गिर सके।",
+      "text_or": "ସ୍ୱଳ୍ପକାଳୀନ ଲକ୍ଷ୍ୟର ସଞ୍ଚୟ ନିରାପଦ ସ୍ଥାନରେ କରନ୍ତୁ, ରାତିହୁଏ ପଡ଼ିପାରୁଥିବା ଜିନିଷରେ ନୁହେଁ।"
+    },
+    {
+      "id": "goal06",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "review"
+      ],
+      "text_en": "Review goals every few months; drop or pause the ones that no longer matter.",
+      "text_hi": "कुछ महीनों में लक्ष्यों की समीक्षा करें; जो अब मायने नहीं रखते उन्हें हटाएँ या रोकें।",
+      "text_or": "କିଛି ମାସରେ ଲକ୍ଷ୍ୟ ସମୀକ୍ଷା କରନ୍ତୁ; ଯାହାର ଅର୍ଥ ଆଉ ନାହିଁ ସେଗୁଡ଼ିକୁ ବାଦ୍ ଦିଅନ୍ତୁ କିମ୍ବା ସ୍ଥଗିତ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "goal07",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "celebrate"
+      ],
+      "text_en": "Mark the day you reach a goal in a small way that does not undo the saving.",
+      "text_hi": "लक्ष्य पूरा होने के दिन छोटे से जश्न मनाएँ, ऐसा नहीं जो बचत उड़ा दे।",
+      "text_or": "ଲକ୍ଷ୍ୟ ପୂରଣ ଦିନ ଛୋଟ ଭାବରେ ଉତ୍ସବ ପାଳନ କରନ୍ତୁ, ଯାହା ସଞ୍ଚୟକୁ ଉଡ଼ାଇ ନ ଦିଏ।"
+    },
+    {
+      "id": "goal08",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "auto"
+      ],
+      "text_en": "Set a separate automatic transfer for each big goal so it does not depend on mood.",
+      "text_hi": "हर बड़े लक्ष्य के लिए अलग ऑटोमैटिक ट्रांसफ़र रखें, ताकि वह मूड पर निर्भर न रहे।",
+      "text_or": "ପ୍ରତ୍ୟେକ ବଡ଼ ଲକ୍ଷ୍ୟ ପାଇଁ ଅଲଗା ସ୍ୱୟଂଚାଳିତ ଟ୍ରାନ୍ସଫର୍ ରଖନ୍ତୁ, ଯାହା ମନସ୍ଥିତି ଉପରେ ନିର୍ଭର ନ କରେ।"
+    },
+    {
+      "id": "goal09",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "wheel"
+      ],
+      "text_en": "Before saving for a want, check it against your needs goals; balance keeps both alive.",
+      "text_hi": "शौक़ की बचत से पहले ज़रूरत वाले लक्ष्य देखें; संतुलन से दोनों सधते हैं।",
+      "text_or": "ଶୋଖିଆ ସଞ୍ଚୟ ପୂର୍ବରୁ ଆବଶ୍ୟକତାର ଲକ୍ଷ୍ୟ ଦେଖନ୍ତୁ; ସନ୍ତୁଳନ ଉଭୟଙ୍କୁ ସଜୀବ ରଖେ।"
+    },
+    {
+      "id": "goal10",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "sinking"
+      ],
+      "text_en": "For yearly bills like insurance, save a small amount each month in a sinking fund.",
+      "text_hi": "बीमा जैसे सालाना बिलों के लिए हर महीने थोड़ी रकम अलग कोष में बचाएँ।",
+      "text_or": "ବୀମା ଭଳି ବାର୍ଷିକ ବିଲ୍ ପାଇଁ ପ୍ରତି ମାସରେ ଅଳ୍ପ ରାଶି ଏକ ଅଲଗା ପାଣ୍ଠିରେ ସଞ୍ଚୟ କରନ୍ତୁ।"
+    },
+    {
+      "id": "goal11",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "family"
+      ],
+      "text_en": "Involve your family in a shared goal; visible progress keeps everyone motivated.",
+      "text_hi": "साझा लक्ष्य में परिवार को जोड़ें; दिखती प्रगति सबका हौसला बनाए रखती है।",
+      "text_or": "ସାଝା ଲକ୍ଷ୍ୟରେ ପରିବାରକୁ ସାମିଲ କରନ୍ତୁ; ଦେଖାଯାଉଥିବା ପ୍ରଗତି ସମସ୍ତଙ୍କ ଉତ୍ସାହ ବଜାୟ ରଖେ।"
+    },
+    {
+      "id": "goal12",
+      "category": "goals",
+      "tags": [
+        "goals",
+        "adjust"
+      ],
+      "text_en": "If a goal keeps slipping, change the date or the amount instead of giving up.",
+      "text_hi": "कोई लक्ष्य बार-बार चूक रहा हो तो हार मानने की जगह तारीख़ या रकम बदलें।",
+      "text_or": "କୌଣସି ଲକ୍ଷ୍ୟ ବାରମ୍ବାର ଖସୁଥିଲେ ହାର ମାନିବା ବଦଳେ ତାରିଖ କିମ୍ବା ରାଶି ବଦଳାନ୍ତୁ।"
+    },
+    {
+      "id": "win01",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "habit"
+      ],
+      "text_en": "A single tracked expense is already a win; consistency grows from there.",
+      "text_hi": "एक खर्च दर्ज करना भी जीत है; निरंतरता वहीं से बढ़ती है।",
+      "text_or": "ଗୋଟିଏ ଖର୍ଚ୍ଚ ଲେଖିବା ମଧ୍ୟ ବିଜୟ; ନିରନ୍ତରତା ସେଠାରୁ ବଢ଼େ।"
+    },
+    {
+      "id": "win02",
+      "category": "small_wins",
+      "tags": [
+        "context",
+        "motivation"
+      ],
+      "text_en": "Your logging streak is growing: a quick entry today keeps the chain unbroken.",
+      "text_hi": "आपकी एंट्री की लय बढ़ रही है: आज एक एंट्री करें, सिलसिला बना रहे।",
+      "text_or": "ଆପଣଙ୍କ ଏଣ୍ଟ୍ରିର ଧାରା ବଢ଼ୁଛି: ଆଜି ଗୋଟିଏ ଏଣ୍ଟ୍ରି କରନ୍ତୁ, ଶୃଙ୍ଖଳା ଅଟୁଟ ରହିବ।",
+      "condition": "streak_milestone"
+    },
+    {
+      "id": "win03",
+      "category": "small_wins",
+      "tags": [
+        "context",
+        "motivation"
+      ],
+      "text_en": "Look at how many days in a row you have tracked; that habit is real progress.",
+      "text_hi": "देखें आपने कितने दिन लगातार हिसाब रखा; यही आदत असली तरक्की है।",
+      "text_or": "ଦେଖନ୍ତୁ ଆପଣ କେତେ ଦିନ ଲଗାତାର ହିସାବ ରଖିଛନ୍ତି; ଏହି ଅଭ୍ୟାସ ହିଁ ପ୍ରକୃତ ପ୍ରଗତି।",
+      "condition": "streak_milestone"
+    },
+    {
+      "id": "win04",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "nospend"
+      ],
+      "text_en": "A no-spend day is not deprivation; it is a choice you made and kept.",
+      "text_hi": "बिना खर्च वाला दिन त्याग नहीं, आपका अपना लिया और निभाया फ़ैसला है।",
+      "text_or": "ଖର୍ଚ୍ଚହୀନ ଦିନ ବଞ୍ଚନା ନୁହେଁ, ଏହା ଆପଣ ନେଇଥିବା ଓ ପାଳିଥିବା ନିଷ୍ପତ୍ତି।"
+    },
+    {
+      "id": "win05",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "debt"
+      ],
+      "text_en": "Every EMI paid brings the loan closer to zero; notice the progress bar move.",
+      "text_hi": "हर भरी EMI ऋण को शून्य के करीब लाती है; प्रगति की पट्टी को देखें।",
+      "text_or": "ପ୍ରତ୍ୟେକ ଦିଆଯାଇଥିବା EMI ଋଣକୁ ଶୂନ୍ୟ ପାଖକୁ ନିଏ; ପ୍ରଗତି ପଟି ଘୁଞ୍ଚୁଥିବା ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "win06",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "compare"
+      ],
+      "text_en": "Compare yourself with last month, not with someone else's highlight reel.",
+      "text_hi": "अपनी तुलना पिछले महीने से करें, किसी और की चमकती तस्वीरों से नहीं।",
+      "text_or": "ନିଜକୁ ଗତ ମାସ ସହ ତୁଳନା କରନ୍ତୁ, ଅନ୍ୟର ଚମକୁଥିବା ଝଲକ ସହ ନୁହେଁ।"
+    },
+    {
+      "id": "win07",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "saving"
+      ],
+      "text_en": "A small saved amount on a low-income week still counts; do not dismiss it.",
+      "text_hi": "कम आमदनी वाले हफ़्ते में बची थोड़ी रकम भी मायने रखती है; उसे कम न आँकें।",
+      "text_or": "କମ୍ ଆୟର ସପ୍ତାହରେ ସଞ୍ଚିତ ଅଳ୍ପ ରାଶି ମଧ୍ୟ ଗଣନା ହୁଏ; ତାକୁ ତୁଚ୍ଛ ନ ଭାବନ୍ତୁ।"
+    },
+    {
+      "id": "win08",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "reset"
+      ],
+      "text_en": "A missed day of logging is normal; add today's entry and carry on without guilt.",
+      "text_hi": "एक दिन हिसाब न रखना सामान्य है; बिना अपराध-भाव के आज की एंट्री जोड़ें।",
+      "text_or": "ଗୋଟିଏ ଦିନ ହିସାବ ନ ରଖିବା ସ୍ୱାଭାବିକ; ଅପରାଧବୋଧ ବିନା ଆଜିର ଏଣ୍ଟ୍ରି ଯୋଡ଼ନ୍ତୁ।"
+    },
+    {
+      "id": "win09",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "family"
+      ],
+      "text_en": "Celebrate finishing a debt or a goal with a home-cooked meal, not a splurge.",
+      "text_hi": "कर्ज़ या लक्ष्य पूरा होने पर घर के खाने से जश्न मनाएँ, फ़िज़ूलखर्ची से नहीं।",
+      "text_or": "ଋଣ କିମ୍ବା ଲକ୍ଷ୍ୟ ପୂରଣର ଉତ୍ସବ ଘର ଖାଇବାରେ ପାଳନ କରନ୍ତୁ, ଫିଜୁଲଖର୍ଚ୍ଚରେ ନୁହେଁ।"
+    },
+    {
+      "id": "win10",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "learn"
+      ],
+      "text_en": "A mistake in your budget is information, not a verdict; adjust one number and continue.",
+      "text_hi": "बजट में ग़लती फ़ैसला नहीं, जानकारी है; एक आँकड़ा बदलें और आगे बढ़ें।",
+      "text_or": "ବଜେଟ୍‌ରେ ଭୁଲ ରାୟ ନୁହେଁ, ସୂଚନା; ଗୋଟିଏ ସଂଖ୍ୟା ବଦଳାଇ ଆଗକୁ ବଢ଼ନ୍ତୁ।"
+    },
+    {
+      "id": "win11",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "gratitude"
+      ],
+      "text_en": "Note one thing money already made possible for you this week; it builds calm.",
+      "text_hi": "इस हफ़्ते पैसे से जो एक चीज़ संभव हुई उसे याद रखें; इससे मन शांत रहता है।",
+      "text_or": "ଏହି ସପ୍ତାହରେ ଟଙ୍କାରେ ସମ୍ଭବ ହୋଇଥିବା ଗୋଟିଏ କଥା ମନେ ରଖନ୍ତୁ; ଏହା ମନକୁ ଶାନ୍ତ ରଖେ।"
+    },
+    {
+      "id": "win12",
+      "category": "small_wins",
+      "tags": [
+        "motivation",
+        "habit"
+      ],
+      "text_en": "Tie your money check-in to a daily ritual like morning tea, so it sticks.",
+      "text_hi": "पैसे का हिसाब देखने को सुबह की चाय जैसी रोज़ की आदत से जोड़ें, ताकि वह टिके।",
+      "text_or": "ଟଙ୍କାର ହିସାବ ଦେଖିବାକୁ ସକାଳ ଚା ଭଳି ଦୈନନ୍ଦିନ ଅଭ୍ୟାସ ସହ ଯୋଡ଼ନ୍ତୁ, ଯାହା ଫଳରେ ତାହା ଟିକିଏ ରହେ।"
+    },
+    {
+      "id": "app01",
+      "category": "app_howto",
+      "tags": [
+        "context",
+        "app"
+      ],
+      "text_en": "New to Dhan Diary? Add one expense from the + button to see the home screen come alive.",
+      "text_hi": "Dhan Diary में नए हैं? + बटन से एक खर्च जोड़ें और होम स्क्रीन को जीवंत होते देखें।",
+      "text_or": "Dhan Diaryରେ ନୂଆ କି? + ବଟନ୍‌ରୁ ଗୋଟିଏ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ ଓ ହୋମ ସ୍କ୍ରିନ୍ ସଜୀବ ହେଉଥିବା ଦେଖନ୍ତୁ।",
+      "condition": "first_week",
+      "action": {
+        "type": "quick_add",
+        "label_en": "Add an expense",
+        "label_hi": "खर्च जोड़ें",
+        "label_or": "ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app02",
+      "category": "app_howto",
+      "tags": [
+        "context",
+        "app"
+      ],
+      "text_en": "First week tip: set your monthly budget so the Safe to spend figure is accurate.",
+      "text_hi": "पहले हफ़्ते की सलाह: मासिक बजट तय करें, ताकि Safe to spend सही दिखे।",
+      "text_or": "ପ୍ରଥମ ସପ୍ତାହର ସୁପାରିଶ: ମାସିକ ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ, ଯାହା ଫଳରେ Safe to spend ସଠିକ୍ ଦେଖାଯାଏ।",
+      "condition": "first_week",
+      "action": {
+        "type": "budget",
+        "label_en": "Set a budget",
+        "label_hi": "बजट तय करें",
+        "label_or": "ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app03",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "budget"
+      ],
+      "text_en": "Set one overall budget first, then add category budgets where you tend to overspend.",
+      "text_hi": "पहले एक कुल बजट तय करें, फिर जहाँ ज़्यादा खर्च होता है वहाँ श्रेणी बजट जोड़ें।",
+      "text_or": "ପ୍ରଥମେ ଗୋଟିଏ ମୋଟ ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ, ତାପରେ ଅଧିକ ଖର୍ଚ୍ଚ ହେଉଥିବା ବର୍ଗରେ ବର୍ଗ ବଜେଟ୍ ଯୋଡ଼ନ୍ତୁ।",
+      "action": {
+        "type": "budget",
+        "label_en": "Set a budget",
+        "label_hi": "बजट तय करें",
+        "label_or": "ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app04",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "reminder"
+      ],
+      "text_en": "Add a reminder for rent, bills or SIPs so they show up on Home before they are due.",
+      "text_hi": "किराया, बिल या SIP का रिमाइंडर जोड़ें, ताकि देय होने से पहले होम पर दिखे।",
+      "text_or": "ଭାଡ଼ା, ବିଲ୍ କିମ୍ବା SIP ପାଇଁ ରିମାଇଣ୍ଡର ଯୋଡ଼ନ୍ତୁ, ଯାହା ଫଳରେ ଦେୟ ପୂର୍ବରୁ ହୋମରେ ଦେଖାଯାଏ।",
+      "action": {
+        "type": "reminder",
+        "label_en": "Add a reminder",
+        "label_hi": "रिमाइंडर जोड़ें",
+        "label_or": "ରିମାଇଣ୍ଡର ଯୋଡ଼ନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app05",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "loans"
+      ],
+      "text_en": "Add each loan in Loans and mark EMIs paid as you go; the schedule updates itself.",
+      "text_hi": "हर ऋण Loans में जोड़ें और EMI भरते जाएँ; अनुसूची खुद अपडेट होती है।",
+      "text_or": "ପ୍ରତ୍ୟେକ ଋଣ Loansରେ ଯୋଡ଼ନ୍ତୁ ଓ EMI ଦେବା ସହ ଟିକ୍ କରନ୍ତୁ; ସୂଚୀ ନିଜେ ଅପଡେଟ୍ ହୁଏ।",
+      "action": {
+        "type": "loans",
+        "label_en": "Open Loans",
+        "label_hi": "ऋण खोलें",
+        "label_or": "ଋଣ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app06",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "loans"
+      ],
+      "text_en": "Swipe a loan card left to delete it, or tap the trash icon; both ask first.",
+      "text_hi": "ऋण कार्ड को बाएँ स्वाइप करके या कूड़ेदान आइकन से हटाएँ; दोनों पहले पूछते हैं।",
+      "text_or": "ଋଣ କାର୍ଡକୁ ବାମକୁ ସ୍ୱାଇପ୍ କରି କିମ୍ବା ଅଳିଆ ଆଇକନ୍‌ରୁ ଡିଲିଟ୍ କରନ୍ତୁ; ଦୁଇଟି ପ୍ରଥମେ ପଚାରେ।",
+      "action": {
+        "type": "loans",
+        "label_en": "Open Loans",
+        "label_hi": "ऋण खोलें",
+        "label_or": "ଋଣ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app07",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "widget"
+      ],
+      "text_en": "Long-press the + button for voice entry, or tap it for the quick expense form.",
+      "text_hi": "+ बटन दबाए रखें तो बोलकर एंट्री करें, या टैप करें तो तेज़ खर्च फ़ॉर्म खुले।",
+      "text_or": "+ ବଟନ୍ ଦୀର୍ଘ ସମୟ ଦବାଇ ରଖିଲେ କଥା କହି ଏଣ୍ଟ୍ରି କରନ୍ତୁ, କିମ୍ବା ଟ୍ୟାପ୍ କଲେ ଶୀଘ୍ର ଖର୍ଚ୍ଚ ଫର୍ମ ଖୋଲେ।"
+    },
+    {
+      "id": "app08",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "search"
+      ],
+      "text_en": "Use the History tab to search past entries by note, category or amount.",
+      "text_hi": "History टैब में नोट, श्रेणी या रकम से पुरानी एंट्रियाँ खोजें।",
+      "text_or": "History ଟ୍ୟାବ୍‌ରେ ନୋଟ୍, ବର୍ଗ କିମ୍ବା ରାଶି ଦ୍ୱାରା ପୁରୁଣା ଏଣ୍ଟ୍ରି ଖୋଜନ୍ତୁ।",
+      "action": {
+        "type": "transactions",
+        "label_en": "Open History",
+        "label_hi": "हिस्ट्री खोलें",
+        "label_or": "ହିଷ୍ଟ୍ରି ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app09",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "privacy"
+      ],
+      "text_en": "Turn on Privacy mode from the eye icon on Home before opening the app in public.",
+      "text_hi": "सार्वजनिक जगह ऐप खोलने से पहले होम के आँख आइकन से Privacy mode चालू करें।",
+      "text_or": "ସାର୍ବଜନୀନ ସ୍ଥାନରେ ଆପ୍ ଖୋଲିବା ପୂର୍ବରୁ ହୋମର ଆଖି ଆଇକନ୍‌ରୁ Privacy mode ଚାଲୁ କରନ୍ତୁ।"
+    },
+    {
+      "id": "app10",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "reports"
+      ],
+      "text_en": "Open Reports each month to see where your money went before planning the next one.",
+      "text_hi": "हर महीने अगली योजना से पहले Reports खोलकर देखें कि पैसा कहाँ गया।",
+      "text_or": "ପ୍ରତି ମାସ ଆସନ୍ତା ଯୋଜନା ପୂର୍ବରୁ Reports ଖୋଲି ଦେଖନ୍ତୁ ଟଙ୍କା କେଉଁଠି ଗଲା।",
+      "action": {
+        "type": "reports",
+        "label_en": "Open Reports",
+        "label_hi": "रिपोर्ट खोलें",
+        "label_or": "ରିପୋର୍ଟ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "app11",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "backup"
+      ],
+      "text_en": "Export an encrypted backup from Settings now and then and store it somewhere safe.",
+      "text_hi": "समय-समय पर Settings से एन्क्रिप्टेड बैकअप एक्सपोर्ट करें और सुरक्षित जगह रखें।",
+      "text_or": "ସମୟେ ସମୟେ Settingsରୁ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ ଓ ନିରାପଦ ସ୍ଥାନରେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "app12",
+      "category": "app_howto",
+      "tags": [
+        "app",
+        "assets"
+      ],
+      "text_en": "Record fixed deposits, gold and investments in Wealth Hub to see your true net worth.",
+      "text_hi": "FD, सोना और निवेश Wealth Hub में दर्ज करें, ताकि असली नेट वर्थ दिखे।",
+      "text_or": "FD, ସୁନା ଓ ନିବେଶ Wealth Hubରେ ଲେଖନ୍ତୁ, ଯାହା ଫଳରେ ପ୍ରକୃତ ନେଟ୍ ୱର୍ଥ ଦେଖାଯାଏ।",
+      "action": {
+        "type": "assets",
+        "label_en": "Open Wealth Hub",
+        "label_hi": "वेल्थ हब खोलें",
+        "label_or": "ୱେଲଥ୍ ହବ୍ ଖୋଲନ୍ତୁ"
+      }
+    },
+    {
+      "id": "ins01",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "term"
+      ],
+      "text_en": "If someone depends on your income, a term life cover is the first protection to check.",
+      "text_hi": "अगर कोई आपकी आमदनी पर निर्भर है, तो टर्म जीवन बीमा सबसे पहले देखने लायक सुरक्षा है।",
+      "text_or": "କେହି ଆପଣଙ୍କ ଆୟ ଉପରେ ନିର୍ଭର କରୁଥିଲେ, ଟର୍ମ ଜୀବନ ବୀମା ପ୍ରଥମେ ଦେଖିବା ଯୋଗ୍ୟ ସୁରକ୍ଷା।"
+    },
+    {
+      "id": "ins02",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "health"
+      ],
+      "text_en": "Keep a family health cover and read what is excluded before you need a claim.",
+      "text_hi": "परिवार का स्वास्थ्य बीमा रखें और दावे की ज़रूरत से पहले देखें कि क्या शामिल नहीं है।",
+      "text_or": "ପରିବାରର ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ରଖନ୍ତୁ ଓ ଦାବି ଦରକାର ପୂର୍ବରୁ କଣ ବାଦ୍ ଅଛି ପଢ଼ନ୍ତୁ।"
+    },
+    {
+      "id": "ins03",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "disclosure"
+      ],
+      "text_en": "Disclose your health and habits truthfully in the proposal form; it protects your claim.",
+      "text_hi": "प्रस्ताव फ़ॉर्म में अपनी सेहत और आदतें सच-सच लिखें; यही दावे की रक्षा करता है।",
+      "text_or": "ପ୍ରସ୍ତାବ ଫର୍ମରେ ନିଜ ସ୍ୱାସ୍ଥ୍ୟ ଓ ଅଭ୍ୟାସ ସତ୍ୟରେ ଲେଖନ୍ତୁ; ଏହା ହିଁ ଦାବିକୁ ରକ୍ଷା କରେ।"
+    },
+    {
+      "id": "ins04",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "nominee"
+      ],
+      "text_en": "Update the nominee in every policy after marriage or a birth in the family.",
+      "text_hi": "शादी या घर में बच्चे के जन्म के बाद हर पॉलिसी में नॉमिनी अपडेट करें।",
+      "text_or": "ବିବାହ କିମ୍ବା ଘରେ ଶିଶୁ ଜନ୍ମ ପରେ ପ୍ରତ୍ୟେକ ପଲିସିରେ ନୋମିନି ଅପଡେଟ୍ କରନ୍ତୁ।"
+    },
+    {
+      "id": "ins05",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "cover"
+      ],
+      "text_en": "Choose the cover amount from your family's needs, not from the premium you feel like paying.",
+      "text_hi": "बीमा राशि परिवार की ज़रूरत से चुनें, अपनी मनपसंद प्रीमियम से नहीं।",
+      "text_or": "ବୀମା ରାଶି ପରିବାରର ଆବଶ୍ୟକତାରୁ ବାଛନ୍ତୁ, ମନପସନ୍ଦ ପ୍ରିମିୟମରୁ ନୁହେଁ।"
+    },
+    {
+      "id": "ins06",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "investment"
+      ],
+      "text_en": "Keep insurance and investing separate; a policy that promises both often does neither well.",
+      "text_hi": "बीमा और निवेश अलग रखें; दोनों का वादा करने वाली पॉलिसी अक्सर दोनों ठीक से नहीं करती।",
+      "text_or": "ବୀମା ଓ ନିବେଶ ଅଲଗା ରଖନ୍ତୁ; ଦୁଇଟିର ପ୍ରତିଶ୍ରୁତି ଦେଉଥିବା ପଲିସି ପ୍ରାୟତଃ ଦୁଇଟି ଭଲ କରେ ନାହିଁ।"
+    },
+    {
+      "id": "ins07",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "vehicle"
+      ],
+      "text_en": "Renew vehicle insurance on time; a lapse can make claims and legal driving costly.",
+      "text_hi": "वाहन बीमा समय पर नवीनीकृत करें; समाप्ति पर दावा और गाड़ी चलाना दोनों महँगे पड़ सकते हैं।",
+      "text_or": "ଯାନବାହନ ବୀମା ସମୟରେ ନବୀକରଣ କରନ୍ତୁ; ସମୟ ଚୁକିଲେ ଦାବି ଓ ଗାଡ଼ି ଚଳାଇବା ଦୁଇଟି ମହଙ୍ଗା ପଡ଼ିପାରେ।"
+    },
+    {
+      "id": "ins08",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "documents"
+      ],
+      "text_en": "Save policy numbers and the insurer helpline in one place for the whole family.",
+      "text_hi": "पॉलिसी नंबर और बीमा कंपनी का हेल्पलाइन नंबर पूरे परिवार के लिए एक जगह रखें।",
+      "text_or": "ପଲିସି ନମ୍ବର ଓ ବୀମା କମ୍ପାନୀର ହେଲ୍ପଲାଇନ୍ ନମ୍ବର ପୁରା ପରିବାର ପାଇଁ ଏକ ସ୍ଥାନରେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "ins09",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "claim"
+      ],
+      "text_en": "For a cashless claim, call the insurer desk before admission and note the reference.",
+      "text_hi": "कैशलेस दावे के लिए भर्ती से पहले बीमा कंपनी डेस्क को कॉल करें और संदर्भ संख्या लिखें।",
+      "text_or": "କ୍ୟାସଲେସ୍ ଦାବି ପାଇଁ ଭର୍ତ୍ତି ପୂର୍ବରୁ ବୀମା କମ୍ପାନୀ ଡେସ୍କକୁ କଲ୍ କରନ୍ତୁ ଓ ସନ୍ଦର୍ଭ ନମ୍ବର ଲେଖନ୍ତୁ।"
+    },
+    {
+      "id": "ins10",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "small"
+      ],
+      "text_en": "Do not buy many tiny policies; fewer adequate covers are easier to remember and claim.",
+      "text_hi": "ढेरों छोटी पॉलिसियाँ न लें; कम पर पर्याप्त कवर याद रखना और दावा करना आसान होता है।",
+      "text_or": "ଅନେକ ଛୋଟ ପଲିସି ନିଅନ୍ତୁ ନାହିଁ; କମ୍ କିନ୍ତୁ ଯଥେଷ୍ଟ କଭର ମନେ ରଖିବା ଓ ଦାବି କରିବା ସହଜ।"
+    },
+    {
+      "id": "ins11",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "terms",
+        "verify"
+      ],
+      "text_en": "IRDAI rules give a grace period of 15 days for monthly health premiums and 30 days for other modes.",
+      "text_hi": "IRDAI नियम मासिक स्वास्थ्य प्रीमियम पर 15 दिन और अन्य तरीकों पर 30 दिन की ग्रेस अवधि देते हैं।",
+      "text_or": "IRDAI ନିୟମ ମାସିକ ସ୍ୱାସ୍ଥ୍ୟ ପ୍ରିମିୟମ ଉପରେ 15 ଦିନ ଓ ଅନ୍ୟ ଉପାୟରେ 30 ଦିନର ଗ୍ରେସ୍ ଅବଧି ଦିଏ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "ins12",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "fraud"
+      ],
+      "text_en": "Buy policies only through licensed advisers or official insurer websites and keep the receipt.",
+      "text_hi": "पॉलिसी सिर्फ़ लाइसेंस प्राप्त सलाहकार या बीमा कंपनी की आधिकारिक वेबसाइट से लें और रसीद रखें।",
+      "text_or": "ପଲିସି କେବଳ ଲାଇସେନ୍ସପ୍ରାପ୍ତ ପରାମର୍ଶଦାତା କିମ୍ବା ବୀମା କମ୍ପାନୀର ଅଫିସିଆଲ ୱେବସାଇଟ୍‌ରୁ ନିଅନ୍ତୁ ଓ ରସିଦ ରଖନ୍ତୁ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "tax01",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "proofs"
+      ],
+      "text_en": "Keep a folder of tax-saving proofs as you pay them, not on the last filing day.",
+      "text_hi": "टैक्स बचत के सबूत भरते समय ही फ़ोल्डर में रखें, फ़ाइलिंग के आख़िरी दिन नहीं।",
+      "text_or": "କର ସଞ୍ଚୟର ପ୍ରମାଣ ଦେବା ସମୟରେ ହିଁ ଫୋଲଡରରେ ରଖନ୍ତୁ, ଫାଇଲିଂର ଶେଷ ଦିନରେ ନୁହେଁ।"
+    },
+    {
+      "id": "tax02",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "regime"
+      ],
+      "text_en": "Compare the old and new tax regimes with your own numbers before choosing one.",
+      "text_hi": "पुरानी और नई कर व्यवस्था में से एक चुनने से पहले अपने आँकड़ों से तुलना करें।",
+      "text_or": "ପୁରୁଣା ଓ ନୂଆ କର ବ୍ୟବସ୍ଥା ମଧ୍ୟରୁ ଗୋଟିଏ ବାଛିବା ପୂର୍ବରୁ ନିଜ ସଂଖ୍ୟା ସହ ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "tax03",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "form16"
+      ],
+      "text_en": "Check your annual tax statement against your salary slips before filing your return.",
+      "text_hi": "अपने वार्षिक कर विवरण को वेतन पर्चियों से मिलाकर देखें, रिटर्न भरने से पहले।",
+      "text_or": "ନିଜ ବାର୍ଷିକ କର ବିବରଣୀକୁ ଦରମା ସ୍ଲିପ୍ ସହ ମିଳାଇ ଦେଖନ୍ତୁ, ରିଟର୍ନ ଦାଖଲ ପୂର୍ବରୁ।"
+    },
+    {
+      "id": "tax04",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "bank"
+      ],
+      "text_en": "Report interest earned on savings accounts and fixed deposits; banks usually deduct tax at source.",
+      "text_hi": "बचत खाते और FD पर मिला ब्याज ज़रूर दिखाएँ; बैंक अक्सर स्रोत पर कर काटते हैं।",
+      "text_or": "ସଞ୍ଚୟ ଖାତା ଓ FDରୁ ମିଳିଥିବା ସୁଧ ନିଶ୍ଚୟ ଦେଖାନ୍ତୁ; ବ୍ୟାଙ୍କ ପ୍ରାୟତଃ ଉତ୍ସରେ କର କାଟେ।"
+    },
+    {
+      "id": "tax05",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "rent"
+      ],
+      "text_en": "If you pay rent, keep receipts and the agreement ready for your tax records.",
+      "text_hi": "किराया देते हैं तो रसीदें और किरायानामा टैक्स रिकॉर्ड के लिए तैयार रखें।",
+      "text_or": "ଭାଡ଼ା ଦିଅନ୍ତି କି, ତେବେ ରସିଦ ଓ ଚୁକ୍ତିପତ୍ର କର ରେକର୍ଡ ପାଇଁ ପ୍ରସ୍ତୁତ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "tax06",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "advance"
+      ],
+      "text_en": "If tax is deducted from your income, check whether you need to pay advance tax.",
+      "text_hi": "आमदनी से कर कटता है, तो देखें कि क्या आपको अग्रिम कर भरना है।",
+      "text_or": "ଆୟରୁ କର କଟୁଛି କି, ତେବେ ଆପଣଙ୍କୁ ଅଗ୍ରିମ କର ଦେବାକୁ ପଡ଼ିବ କି ନାହିଁ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "tax07",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "deductions"
+      ],
+      "text_en": "Before claiming a deduction, check that the investment matches the rule for that section.",
+      "text_hi": "किसी छूट का दावा करने से पहले देखें कि निवेश उस धारा के नियम से मेल खाता है।",
+      "text_or": "କୌଣସି ଛାଡ଼ ଦାବି କରିବା ପୂର୍ବରୁ ନିବେଶ ସେହି ଧାରାର ନିୟମ ସହ ମେଳ ଖାଉଛି କି ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "tax08",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "business"
+      ],
+      "text_en": "Keep business expenses separate from personal ones; it makes tax time far calmer.",
+      "text_hi": "व्यवसाय के खर्च निजी खर्चों से अलग रखें; टैक्स का समय बहुत शांत बीतेगा।",
+      "text_or": "ବ୍ୟବସାୟର ଖର୍ଚ୍ଚ ବ୍ୟକ୍ତିଗତ ଖର୍ଚ୍ଚଠାରୁ ଅଲଗା ରଖନ୍ତୁ; କର ସମୟ ବହୁତ ଶାନ୍ତ ହେବ।"
+    },
+    {
+      "id": "tax09",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "gst"
+      ],
+      "text_en": "If you run a small business, check whether GST registration applies before quoting tax invoices.",
+      "text_hi": "छोटा व्यवसाय चलाते हैं तो टैक्स इनवॉइस से पहले देखें कि GST रजिस्ट्रेशन लागू होता है या नहीं।",
+      "text_or": "ଛୋଟ ବ୍ୟବସାୟ କରୁଥିଲେ ଟ୍ୟାକ୍ସ ଇନଭଏସ୍ ପୂର୍ବରୁ GST ପଞ୍ଜୀକରଣ ଲାଗୁ ହୁଏ କି ନାହିଁ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "tax10",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "register"
+      ],
+      "text_en": "Check your tax filing portal details once a year for wrong address or old bank accounts.",
+      "text_hi": "साल में एक बार टैक्स पोर्टल पर पता और पुराने बैंक खाते की जानकारी ज़रूर जाँचें।",
+      "text_or": "ବର୍ଷରେ ଥରେ କର ପୋର୍ଟାଲରେ ଠିକଣା ଓ ପୁରୁଣା ବ୍ୟାଙ୍କ ଖାତାର ସୂଚନା ନିଶ୍ଚୟ ଯାଞ୍ଚ କରନ୍ତୁ।"
+    },
+    {
+      "id": "tax11",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "verify"
+      ],
+      "text_en": "Section 80C allows up to 1.5 lakh rupees of deduction a year under the old tax regime.",
+      "text_hi": "धारा 80C पुरानी कर व्यवस्था में साल में 1.5 लाख रुपये तक की छूट देती है।",
+      "text_or": "ଧାରା 80C ପୁରୁଣା କର ବ୍ୟବସ୍ଥାରେ ବର୍ଷକୁ 1.5 ଲକ୍ଷ ଟଙ୍କା ପର୍ଯ୍ୟନ୍ତ ଛାଡ଼ ଦିଏ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "tax12",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "verify"
+      ],
+      "text_en": "Salaried taxpayers without business income usually file their income tax return by 31 July.",
+      "text_hi": "व्यवसाय से आमदनी न रखने वाले वेतनभोगी आमतौर पर 31 जुलाई तक आयकर रिटर्न भरते हैं।",
+      "text_or": "ବ୍ୟବସାୟ ଆୟ ନଥିବା ଦରମାଭୋଗୀ ସାଧାରଣତଃ 31 ଜୁଲାଇ ପର୍ଯ୍ୟନ୍ତ ଆୟକର ରିଟର୍ନ ଦାଖଲ କରନ୍ତି।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "odi01",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "bazaar"
+      ],
+      "text_en": "At the local haat, compare prices across two stalls before you fill your bag.",
+      "text_hi": "स्थानीय हाट में झोला भरने से पहले दो दुकानों के दाम मिलाएँ।",
+      "text_or": "ସ୍ଥାନୀୟ ହାଟରେ ଝୁଲା ଭରିବା ପୂର୍ବରୁ ଦୁଇଟି ଦୁକାନର ଦର ମିଳାନ୍ତୁ।"
+    },
+    {
+      "id": "odi02",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "puja"
+      ],
+      "text_en": "For Durga Puja and Raja shopping, set the amount at home before stepping out.",
+      "text_hi": "दुर्गा पूजा और राजा की खरीदारी के लिए घर से निकलने से पहले रकम तय करें।",
+      "text_or": "ଦୁର୍ଗା ପୂଜା ଓ ରାଜା କ୍ରୟ ପାଇଁ ଘରୁ ବାହାରିବା ପୂର୍ବରୁ ରାଶି ସ୍ଥିର କରନ୍ତୁ।"
+    },
+    {
+      "id": "odi03",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "fish"
+      ],
+      "text_en": "Buying fresh fish or vegetables daily works out cheaper than letting them spoil.",
+      "text_hi": "रोज़ ताज़ी मछली या सब्ज़ी खरीदना खराब होने से बचाने से सस्ता पड़ता है।",
+      "text_or": "ପ୍ରତିଦିନ ତାଜା ମାଛ କିମ୍ବା ପନିପରିବା କିଣିବା ନଷ୍ଟ ହେବାରୁ ବଞ୍ଚାଇବାଠାରୁ ସସ୍ତା ପଡ଼େ।"
+    },
+    {
+      "id": "odi04",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "scooter"
+      ],
+      "text_en": "Keep a small repair fund for the scooter or cycle; brakes and tyres never fail on time.",
+      "text_hi": "स्कूटर या साइकिल की मरम्मत के लिए छोटा कोष रखें; ब्रेक और टायर समय देखकर खराब नहीं होते।",
+      "text_or": "ସ୍କୁଟର କିମ୍ବା ସାଇକେଲ ମରାମତି ପାଇଁ ଛୋଟ ପାଣ୍ଠି ରଖନ୍ତୁ; ବ୍ରେକ୍ ଓ ଟାୟାର ସମୟ ଦେଖି ଖରାପ ହୁଏ ନାହିଁ।"
+    },
+    {
+      "id": "odi05",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "monsoon"
+      ],
+      "text_en": "Before the rains, check roof and wiring and keep a little money for repairs.",
+      "text_hi": "बारिश से पहले छत और तारों की जाँच कराएँ और मरम्मत के लिए थोड़े पैसे रखें।",
+      "text_or": "ବର୍ଷା ପୂର୍ବରୁ ଛାତ ଓ ତାର ଯାଞ୍ଚ କରାନ୍ତୁ ଓ ମରାମତି ପାଇଁ ଅଳ୍ପ ଟଙ୍କା ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "odi06",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "puri"
+      ],
+      "text_en": "On a temple trip to Puri or Lingaraj, decide the offering budget before you leave.",
+      "text_hi": "पुरी या लिंगराज की यात्रा पर निकलने से पहले भेंट का बजट तय करें।",
+      "text_or": "ପୁରୀ କିମ୍ବା ଲିଙ୍ଗରାଜ ଯାତ୍ରାରେ ବାହାରିବା ପୂର୍ବରୁ ଭେଟିର ବଜେଟ୍ ସ୍ଥିର କରନ୍ତୁ।"
+    },
+    {
+      "id": "odi07",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "chitfund"
+      ],
+      "text_en": "Before joining a chit fund or committee, read the terms and know who holds the money.",
+      "text_hi": "चिट फंड या कमेटी में शामिल होने से पहले शर्तें पढ़ें और देखें कि पैसा किसके पास रहता है।",
+      "text_or": "ଚିଟ୍ ଫଣ୍ଡ କିମ୍ବା କମିଟିରେ ଯୋଗ ଦେବା ପୂର୍ବରୁ ନିୟମ ପଢ଼ନ୍ତୁ ଓ ଟଙ୍କା କାହା ପାଖରେ ରହେ ଜାଣନ୍ତୁ।"
+    },
+    {
+      "id": "odi08",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "bamboo"
+      ],
+      "text_en": "Local crafts and handloom make meaningful gifts and support village livelihoods.",
+      "text_hi": "स्थानीय हस्तशिल्प और हैंडलूम भेंट के लिए अर्थपूर्ण होते हैं और गाँवों को सहारा देते हैं।",
+      "text_or": "ସ୍ଥାନୀୟ ହସ୍ତଶିଳ୍ପ ଓ ହାଣ୍ଡଲୁମ୍ ଉପହାର ପାଇଁ ଅର୍ଥପୂର୍ଣ୍ଣ ଓ ଗାଁକୁ ସହାୟତା କରେ।"
+    },
+    {
+      "id": "odi09",
+      "category": "odisha_india",
+      "tags": [
+        "india",
+        "upi"
+      ],
+      "text_en": "Prefer paying with UPI at small shops so you have a record of every chai and snack.",
+      "text_hi": "छोटी दुकानों पर UPI से भुगतान करें, ताकि हर चाय और नाश्ते का रिकॉर्ड रहे।",
+      "text_or": "ଛୋଟ ଦୁକାନରେ UPIରେ ଦେୟ ଦିଅନ୍ତୁ, ଯାହା ଫଳରେ ପ୍ରତି ଚା ଓ ନାସ୍ତାର ରେକର୍ଡ ରହେ।"
+    },
+    {
+      "id": "odi10",
+      "category": "odisha_india",
+      "tags": [
+        "india",
+        "festival"
+      ],
+      "text_en": "Festival advance from your employer can be handy, but plan how you will repay it.",
+      "text_hi": "नियोक्ता से मिला त्योहार अग्रिम काम आता है, पर उसे लौटाने की योजना ज़रूर बनाएँ।",
+      "text_or": "ନିଯୁକ୍ତିଦାତାଙ୍କ ପର୍ବ ଅଗ୍ରିମ ସୁବିଧାଜନକ ହୋଇପାରେ, କିନ୍ତୁ ତାହା ଫେରାଇବାର ଯୋଜନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "odi11",
+      "category": "odisha_india",
+      "tags": [
+        "india",
+        "savings"
+      ],
+      "text_en": "Post office savings schemes are familiar in small towns; read the lock-in before choosing.",
+      "text_hi": "छोटे शहरों में डाकघर बचत योजनाएँ जानी-पहचानी हैं; चुनने से पहले लॉक-इन पढ़ें।",
+      "text_or": "ଛୋଟ ସହରରେ ଡାକଘର ସଞ୍ଚୟ ଯୋଜନା ପରିଚିତ; ବାଛିବା ପୂର୍ବରୁ ଲକ୍-ଇନ୍ ପଢ଼ନ୍ତୁ।"
+    },
+    {
+      "id": "odi12",
+      "category": "odisha_india",
+      "tags": [
+        "odisha",
+        "padma"
+      ],
+      "text_en": "If you buy silver for festivals like Dhanteras, compare the rate and making charge.",
+      "text_hi": "धनतेरस जैसे त्योहार पर चाँदी खरीदते हैं तो दर और मेकिंग चार्ज की तुलना करें।",
+      "text_or": "ଧନତେରସ ଭଳି ପର୍ବରେ ରୂପା କିଣିଲେ ଦର ଓ ତିଆରି ଖର୍ଚ୍ଚ ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "fact01",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "behaviour"
+      ],
+      "text_en": "Paying in cash feels more real to the brain than tapping a card or scanning a code.",
+      "text_hi": "कार्ड टैप या कोड स्कैन से ज़्यादा नकद देते समय दिमाग़ को खर्च असली लगता है।",
+      "text_or": "କାର୍ଡ ଟ୍ୟାପ୍ କିମ୍ବା କୋଡ୍ ସ୍କାନ୍ ଠାରୁ ନଗଦ ଦେବା ସମୟରେ ମସ୍ତିଷ୍କକୁ ଖର୍ଚ୍ଚ ଅଧିକ ପ୍ରକୃତ ଲାଗେ।"
+    },
+    {
+      "id": "fact02",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "compounding"
+      ],
+      "text_en": "Compounding is interest earning its own interest; time does most of the heavy lifting.",
+      "text_hi": "चक्रवृद्धि यानी ब्याज पर ब्याज; असली काम समय करता है।",
+      "text_or": "ଚକ୍ରବୃଦ୍ଧି ଅର୍ଥ ସୁଧ ଉପରେ ସୁଧ; ପ୍ରକୃତ କାମ ସମୟ କରେ।"
+    },
+    {
+      "id": "fact03",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "inflation"
+      ],
+      "text_en": "Inflation quietly shrinks what your money can buy; a fixed price today may not last.",
+      "text_hi": "महँगाई चुपचाप आपके पैसे की खरीद घटाती है; आज का तय दाम हमेशा नहीं टिकता।",
+      "text_or": "ମୁଦ୍ରାସ୍ଫୀତି ନୀରବରେ ଆପଣଙ୍କ ଟଙ୍କାର କ୍ରୟଶକ୍ତି କମାଏ; ଆଜିର ନିର୍ଦ୍ଦିଷ୍ଟ ଦାମ ସବୁବେଳେ ରହେ ନାହିଁ।"
+    },
+    {
+      "id": "fact04",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "loss"
+      ],
+      "text_en": "Losing some money hurts more than gaining the same amount feels good; that is loss aversion.",
+      "text_hi": "उतना ही पैसा कमाने की खुशी से ज़्यादा उसे गँवाने का दुख लगता है; इसे लॉस एवर्ज़न कहते हैं।",
+      "text_or": "ସେତେ ଟଙ୍କା ମିଳିବାର ଖୁସିଠାରୁ ତାହା ହରାଇବାର ଦୁଃଖ ଅଧିକ ଲାଗେ; ଏହାକୁ ଲସ୍ ଏଭର୍ସନ୍ କୁହାଯାଏ।"
+    },
+    {
+      "id": "fact05",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "budget"
+      ],
+      "text_en": "A budget is a plan for your money, not a restriction on your life.",
+      "text_hi": "बजट आपके पैसे की योजना है, आपकी ज़िंदगी पर पाबंदी नहीं।",
+      "text_or": "ବଜେଟ୍ ଆପଣଙ୍କ ଟଙ୍କାର ଯୋଜନା, ଆପଣଙ୍କ ଜୀବନ ଉପରେ ପ୍ରତିବନ୍ଧକ ନୁହେଁ।"
+    },
+    {
+      "id": "fact06",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "anchor"
+      ],
+      "text_en": "The first price you see works as an anchor; compare before trusting a discount.",
+      "text_hi": "सबसे पहले दिखी कीमत मन में छा जाती है; छूट पर भरोसे से पहले तुलना करें।",
+      "text_or": "ସବୁଠାରୁ ପ୍ରଥମେ ଦେଖିଥିବା ଦାମ ମନରେ ବସିଯାଏ; ରିହାତି ଉପରେ ଭରସା ପୂର୍ବରୁ ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "fact07",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "habits"
+      ],
+      "text_en": "Small repeated choices shape your money more than one rare big decision.",
+      "text_hi": "एक बड़े फ़ैसले से ज़्यादा रोज़ के छोटे फ़ैसले आपके पैसे का हाल बनाते हैं।",
+      "text_or": "ଗୋଟିଏ ବିରଳ ବଡ଼ ନିଷ୍ପତ୍ତିଠାରୁ ଦୈନନ୍ଦିନ ଛୋଟ ନିଷ୍ପତ୍ତି ଆପଣଙ୍କ ଟଙ୍କାର ହାଲ ତିଆରି କରେ।"
+    },
+    {
+      "id": "fact08",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "time"
+      ],
+      "text_en": "Saving early gives your money more time to grow than saving a larger sum later.",
+      "text_hi": "जल्दी बचत शुरू करना बाद में बड़ी रकम बचाने से ज़्यादा समय देता है।",
+      "text_or": "ଶୀଘ୍ର ସଞ୍ଚୟ ଆରମ୍ଭ କଲେ ପରେ ବଡ଼ ରାଶି ସଞ୍ଚୟଠାରୁ ଅଧିକ ସମୟ ମିଳେ।"
+    },
+    {
+      "id": "fact09",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "verify"
+      ],
+      "text_en": "The Reserve Bank of India issues currency notes and coins in India, while banks distribute them.",
+      "text_hi": "भारत में नोट और सिक्के भारतीय रिज़र्व बैंक जारी करता है, बैंक उन्हें बाँटते हैं।",
+      "text_or": "ଭାରତରେ ନୋଟ୍ ଓ ମୁଦ୍ରା ଭାରତୀୟ ରିଜର୍ଭ ବ୍ୟାଙ୍କ ଜାରି କରେ, ବ୍ୟାଙ୍କ ସେଗୁଡ଼ିକ ବାଣ୍ଟେ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "fact10",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "verify"
+      ],
+      "text_en": "Deposits in scheduled banks are insured by DICGC up to 5 lakh rupees per depositor per bank.",
+      "text_hi": "अनुसूचित बैंकों की जमा DICGC द्वारा प्रति जमाकर्ता प्रति बैंक 5 लाख रुपये तक बीमित हैं।",
+      "text_or": "ଅନୁସୂଚିତ ବ୍ୟାଙ୍କର ଜମା DICGC ଦ୍ୱାରା ପ୍ରତି ଜମାକାରୀ ପ୍ରତି ବ୍ୟାଙ୍କ 5 ଲକ୍ଷ ଟଙ୍କା ପର୍ଯ୍ୟନ୍ତ ବୀମିତ।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "fact11",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "risk"
+      ],
+      "text_en": "If a return seems too good to be true, the risk is probably just hidden from view.",
+      "text_hi": "रिटर्न अगर सच लगने से ज़्यादा अच्छा दिखे, तो जोखिम शायद छिपा हुआ है।",
+      "text_or": "ରିଟର୍ନ ସତ ମନେ ହେବାଠାରୁ ଅଧିକ ଭଲ ଦେଖାଯାଉଥିଲେ, ବିପଦ ନିଶ୍ଚୟ ଲୁଚିଥାଏ।"
+    },
+    {
+      "id": "fact12",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "prices"
+      ],
+      "text_en": "Prices ending in nine feel noticeably cheaper than the next round number.",
+      "text_hi": "नौ पर ख़त्म होने वाली कीमतें अगले पूरे अंक से काफ़ी सस्ती लगती हैं।",
+      "text_or": "ନଅରେ ଶେଷ ହେଉଥିବା ଦାମ ପରବର୍ତ୍ତୀ ପୂର୍ଣ୍ଣ ସଂଖ୍ୟାଠାରୁ ବହୁତ ସସ୍ତା ଲାଗେ।"
+    },
+    {
+      "id": "sal01",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "saving"
+      ],
+      "text_en": "Decide your savings amount from your salary, not from whatever is left at month end.",
+      "text_hi": "बचत की रकम महीने के आख़िर में बचे पैसे से नहीं, अपनी सैलरी से तय करें।",
+      "text_or": "ସଞ୍ଚୟର ରାଶି ମାସ ଶେଷରେ ବଞ୍ଚିଥିବା ଟଙ୍କାରୁ ନୁହେଁ, ନିଜ ଦରମାରୁ ସ୍ଥିର କରନ୍ତୁ।"
+    },
+    {
+      "id": "sal02",
+      "category": "salary_income",
+      "tags": [
+        "context",
+        "salary"
+      ],
+      "text_en": "Salary day: move your savings first, then pay bills and plan the rest of the month.",
+      "text_hi": "सैलरी आने के दिन: पहले बचत अलग करें, फिर बिल भरें और बाकी महीने की योजना बनाएँ।",
+      "text_or": "ଦରମା ଦିନ: ପ୍ରଥମେ ସଞ୍ଚୟ ଅଲଗା କରନ୍ତୁ, ତାପରେ ବିଲ୍ ଦିଅନ୍ତୁ ଓ ବାକି ମାସର ଯୋଜନା କରନ୍ତୁ।",
+      "condition": "salary_day"
+    },
+    {
+      "id": "sal03",
+      "category": "salary_income",
+      "tags": [
+        "context",
+        "salary"
+      ],
+      "text_en": "Your salary is in: set aside the EMI and rent amounts before any celebration spend.",
+      "text_hi": "सैलरी आ गई: किसी जश्न के खर्च से पहले EMI और किराए की रकम अलग रखें।",
+      "text_or": "ଦରମା ଆସିଗଲା: କୌଣସି ଉତ୍ସବ ଖର୍ଚ୍ଚ ପୂର୍ବରୁ EMI ଓ ଭାଡ଼ାର ରାଶି ଅଲଗା ରଖନ୍ତୁ।",
+      "condition": "salary_day"
+    },
+    {
+      "id": "sal04",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "slip"
+      ],
+      "text_en": "Read your salary slip every month; check deductions and reimbursements you may have missed.",
+      "text_hi": "हर महीने सैलरी स्लिप पढ़ें; कटौती और छूटे हुए भुगतान ज़रूर जाँचें।",
+      "text_or": "ପ୍ରତି ମାସ ଦରମା ସ୍ଲିପ୍ ପଢ଼ନ୍ତୁ; କଟିଥିବା ଓ ଛାଡ଼ି ହୋଇଥିବା ପ୍ରତିପୂରଣ ଯାଞ୍ଚ କରନ୍ତୁ।"
+    },
+    {
+      "id": "sal05",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "raise"
+      ],
+      "text_en": "When your salary rises, raise your savings by part of the increase before lifestyle does.",
+      "text_hi": "सैलरी बढ़े तो खर्च बढ़ने से पहले उसका कुछ हिस्सा बचत में जोड़ें।",
+      "text_or": "ଦରମା ବଢ଼ିଲେ ଖର୍ଚ୍ଚ ବଢ଼ିବା ପୂର୍ବରୁ ତାର କିଛି ଅଂଶ ସଞ୍ଚୟରେ ଯୋଡ଼ନ୍ତୁ।"
+    },
+    {
+      "id": "sal06",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "bonus"
+      ],
+      "text_en": "Treat a bonus as extra savings first and a treat second; both can happen.",
+      "text_hi": "बोनस को पहले अतिरिक्त बचत और फिर इनाम मानें; दोनों हो सकते हैं।",
+      "text_or": "ବୋନସ୍‌କୁ ପ୍ରଥମେ ଅତିରିକ୍ତ ସଞ୍ଚୟ ଓ ତାପରେ ପୁରସ୍କାର ଭାବନ୍ତୁ; ଦୁଇଟି ହୋଇପାରେ।"
+    },
+    {
+      "id": "sal07",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "irregular"
+      ],
+      "text_en": "If your income changes every month, budget from the lowest recent month.",
+      "text_hi": "आमदनी हर महीने बदलती हो तो बजट हाल के सबसे कम कमाई वाले महीने से बनाएँ।",
+      "text_or": "ଆୟ ପ୍ରତି ମାସ ବଦଳୁଥିଲେ ବଜେଟ୍ ନିକଟ ଅତୀତର ସବୁଠାରୁ କମ୍ ଆୟ ମାସରୁ କରନ୍ତୁ।"
+    },
+    {
+      "id": "sal08",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "multiple"
+      ],
+      "text_en": "When you have more than one income source, give each one a clear job.",
+      "text_hi": "आमदनी के एक से ज़्यादा स्रोत हों तो हर एक को साफ़ काम सौंपें।",
+      "text_or": "ଏକାଧିକ ଆୟ ଉତ୍ସ ଥିଲେ ପ୍ରତ୍ୟେକକୁ ସ୍ପଷ୍ଟ କାମ ଦିଅନ୍ତୁ।"
+    },
+    {
+      "id": "sal09",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "pf"
+      ],
+      "text_en": "Check your provident fund balance once a year and keep your nominee updated.",
+      "text_hi": "साल में एक बार भविष्य निधि का बैलेंस देखें और नॉमिनी अपडेट रखें।",
+      "text_or": "ବର୍ଷରେ ଥରେ ଭବିଷ୍ୟ ନିଧି ବାଲାନ୍ସ ଦେଖନ୍ତୁ ଓ ନୋମିନି ଅପଡେଟ୍ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "sal10",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "side"
+      ],
+      "text_en": "Before taking a side gig, check the time and costs it truly takes.",
+      "text_hi": "साइड इनकम शुरू करने से पहले उसमें लगने वाला समय और खर्च आँकें।",
+      "text_or": "ସାଇଡ୍ ଇନକମ୍ ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ ତାହାର ସମୟ ଓ ଖର୍ଚ୍ଚ ହିସାବ କରନ୍ତୁ।"
+    },
+    {
+      "id": "sal11",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "verify"
+      ],
+      "text_en": "Employees usually contribute 12 percent of basic pay to EPF, with the employer matching it.",
+      "text_hi": "कर्मचारी आमतौर पर मूल वेतन का 12 प्रतिशत EPF में देते हैं और नियोक्ता भी उतना जोड़ता है।",
+      "text_or": "କର୍ମଚାରୀ ସାଧାରଣତଃ ମୂଳ ଦରମାର 12 ପ୍ରତିଶତ EPFକୁ ଦିଅନ୍ତି ଓ ନିଯୁକ୍ତିଦାତା ମଧ୍ୟ ସେତେ ଯୋଡ଼ନ୍ତି।",
+      "verify_by": "2027-03-31"
+    },
+    {
+      "id": "sal12",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "variable"
+      ],
+      "text_en": "For a variable salary, build a buffer equal to a lean month before spending freely.",
+      "text_hi": "बदलती सैलरी हो तो खुलकर खर्च से पहले कम कमाई वाले महीने जितना बफ़र बनाएँ।",
+      "text_or": "ପରିବର୍ତ୍ତନଶୀଳ ଦରମା ଥିଲେ ମୁକ୍ତ ଭାବେ ଖର୍ଚ୍ଚ ପୂର୍ବରୁ କମ୍ ଆୟ ମାସ ପରିମିତ ବଫର୍ ତିଆରି କରନ୍ତୁ।"
+    },
+    {
+      "id": "shop01",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "offers"
+      ],
+      "text_en": "A discount on something you did not need is still money spent.",
+      "text_hi": "जिसकी ज़रूरत नहीं उस पर छूट भी खर्चा ही है।",
+      "text_or": "ଯାହାର ଆବଶ୍ୟକତା ନାହିଁ ତାହା ଉପରେ ରିହାତି ମଧ୍ୟ ଖର୍ଚ୍ଚ ହିଁ।"
+    },
+    {
+      "id": "shop02",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "quality"
+      ],
+      "text_en": "For things you use daily, quality often costs less over a year than repeated cheap buys.",
+      "text_hi": "रोज़ इस्तेमाल की चीज़ों में अच्छी गुणवत्ता साल भर में बार-बार सस्ता खरीदने से कम पड़ती है।",
+      "text_or": "ପ୍ରତିଦିନ ବ୍ୟବହାର ହେଉଥିବା ଜିନିଷରେ ଭଲ ଗୁଣବତ୍ତା ବର୍ଷକରେ ବାରମ୍ବାର ସସ୍ତା କିଣିବାଠାରୁ କମ୍ ପଡ଼େ।"
+    },
+    {
+      "id": "shop03",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "unit"
+      ],
+      "text_en": "Compare the price per gram or per litre, not just the packet price.",
+      "text_hi": "सिर्फ़ पैकेट का दाम नहीं, प्रति ग्राम या प्रति लीटर दाम की तुलना करें।",
+      "text_or": "କେବଳ ପ୍ୟାକେଟର ଦାମ ନୁହେଁ, ପ୍ରତି ଗ୍ରାମ କିମ୍ବା ପ୍ରତି ଲିଟର ଦାମ ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "shop04",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "sale"
+      ],
+      "text_en": "Before a big sale, decide what you need and the most you will pay for it.",
+      "text_hi": "बड़ी सेल से पहले तय करें कि क्या चाहिए और उसके लिए ज़्यादा से ज़्यादा कितना देंगे।",
+      "text_or": "ବଡ଼ ସେଲ୍ ପୂର୍ବରୁ ସ୍ଥିର କରନ୍ତୁ କଣ ଦରକାର ଓ ତାପାଇଁ ସର୍ବାଧିକ କେତେ ଦେବେ।"
+    },
+    {
+      "id": "shop05",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "emi"
+      ],
+      "text_en": "Do not buy an item on EMI if you would not buy it with cash today.",
+      "text_hi": "अगर आज नकद में नहीं खरीदते, तो उसी चीज़ को EMI पर भी न खरीदें।",
+      "text_or": "ଆଜି ନଗଦରେ ନ କିଣୁଥିଲେ, ସେହି ଜିନିଷକୁ EMIରେ ବି କିଣନ୍ତୁ ନାହିଁ।"
+    },
+    {
+      "id": "shop06",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "returns"
+      ],
+      "text_en": "Check the return window and warranty before opening the pack.",
+      "text_hi": "पैकेट खोलने से पहले वापसी की अवधि और वारंटी देखें।",
+      "text_or": "ପ୍ୟାକେଟ୍ ଖୋଲିବା ପୂର୍ବରୁ ଫେରସ୍ତ ଅବଧି ଓ ୱାରେଣ୍ଟି ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "shop07",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "cashback"
+      ],
+      "text_en": "Cashback is not a reason to buy; decide first, then see if cashback helps.",
+      "text_hi": "कैशबैक खरीदने की वजह नहीं; पहले तय करें, फिर देखें कि कैशबैक काम आता है क्या।",
+      "text_or": "କ୍ୟାସବ୍ୟାକ୍ କିଣିବାର କାରଣ ନୁହେଁ; ପ୍ରଥମେ ସ୍ଥିର କରନ୍ତୁ, ତାପରେ ଦେଖନ୍ତୁ କ୍ୟାସବ୍ୟାକ୍ ସାହାଯ୍ୟ କରେ କି।"
+    },
+    {
+      "id": "shop08",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "groceries"
+      ],
+      "text_en": "Check the kitchen stock before the monthly grocery run so you do not buy doubles.",
+      "text_hi": "महीने की राशन खरीद से पहले रसोई देखें, ताकि दो बार सामान न आए।",
+      "text_or": "ମାସିକ ରାସନ କ୍ରୟ ପୂର୍ବରୁ ରନ୍ଧନଶାଳା ଦେଖନ୍ତୁ, ଯାହା ଫଳରେ ଦୁଇଥର ସାମଗ୍ରୀ ନ ଆସେ।"
+    },
+    {
+      "id": "shop09",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "subscription"
+      ],
+      "text_en": "Share a family plan only with people who will actually pay their part.",
+      "text_hi": "फ़ैमिली प्लान सिर्फ़ उन्हीं के साथ साझा करें जो अपना हिस्सा सच में देंगे।",
+      "text_or": "ଫ୍ୟାମିଲି ପ୍ଲାନ୍ କେବଳ ସେମାନଙ୍କ ସହ ବାଣ୍ଟନ୍ତୁ ଯେଉଁମାନେ ନିଜ ଅଂଶ ସତରେ ଦେବେ।"
+    },
+    {
+      "id": "shop10",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "festival"
+      ],
+      "text_en": "When festive offers pile up, pick one need from the list and leave the rest for later.",
+      "text_hi": "त्योहार के ऑफ़र बढ़ें तो सूची से एक ज़रूरत चुनें और बाकी बाद के लिए छोड़ दें।",
+      "text_or": "ପର୍ବ ଅଫର ବଢ଼ିଲେ ତାଲିକାରୁ ଗୋଟିଏ ଆବଶ୍ୟକତା ବାଛନ୍ତୁ ଓ ବାକି ପରେ ପାଇଁ ଛାଡ଼ି ଦିଅନ୍ତୁ।"
+    },
+    {
+      "id": "shop11",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "delivery"
+      ],
+      "text_en": "Add delivery fees and handling charges to the price before comparing online deals.",
+      "text_hi": "ऑनलाइन डील की तुलना से पहले डिलीवरी और हैंडलिंग शुल्क जोड़कर देखें।",
+      "text_or": "ଅନଲାଇନ ଡିଲ୍ ତୁଳନା ପୂର୍ବରୁ ଡେଲିଭରୀ ଓ ହ୍ୟାଣ୍ଡଲିଂ ଶୁଳ୍କ ଯୋଡ଼ି ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "shop12",
+      "category": "shopping_smart",
+      "tags": [
+        "shopping",
+        "secondhand"
+      ],
+      "text_en": "For items used rarely, borrowing or buying second-hand is often the smartest choice.",
+      "text_hi": "कभी-कभार चलने वाली चीज़ों के लिए उधार लेना या पुराना खरीदना अक्सर समझदारी है।",
+      "text_or": "କ୍ୱଚିତ୍ ବ୍ୟବହାର ହେଉଥିବା ଜିନିଷ ପାଇଁ ଧାର ନେବା କିମ୍ବା ପୁରୁଣା କିଣିବା ପ୍ରାୟତଃ ସବୁଠାରୁ ବୁଦ୍ଧିମାନ ବାଛିବା।"
+    },
+    {
+      "id": "cc13",
+      "category": "credit_cards",
+      "tags": [
+        "card",
+        "reminder"
+      ],
+      "text_en": "Turn on bill alerts from your card app so a statement never slips past unnoticed.",
+      "text_hi": "कार्ड ऐप में बिल अलर्ट चालू रखें, ताकि कोई स्टेटमेंट बिना देखे न निकल जाए।",
+      "text_or": "କାର୍ଡ ଆପ୍‌ରେ ବିଲ୍ ଆଲର୍ଟ ଚାଲୁ ରଖନ୍ତୁ, ଯାହା ଫଳରେ କୌଣସି ଷ୍ଟେଟମେଣ୍ଟ ନ ଦେଖି ନିକଟି ନ ଯାଏ।"
+    },
+    {
+      "id": "upi12",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "payee"
+      ],
+      "text_en": "Check the payee name shown on the UPI app before you enter your PIN.",
+      "text_hi": "PIN डालने से पहले UPI ऐप पर दिख रहे प्राप्तकर्ता का नाम ज़रूर देखें।",
+      "text_or": "PIN ଦେବା ପୂର୍ବରୁ UPI ଆପ୍‌ରେ ଦେଖାଯାଉଥିବା ପ୍ରାପ୍ତକର୍ତ୍ତାଙ୍କ ନାମ ନିଶ୍ଚୟ ଦେଖନ୍ତୁ।"
+    },
+    {
+      "id": "upi13",
+      "category": "upi_safety",
+      "tags": [
+        "upi",
+        "phone"
+      ],
+      "text_en": "Keep your bank-registered mobile number active so OTPs reach only you.",
+      "text_hi": "बैंक में दर्ज मोबाइल नंबर चालू रखें, ताकि OTP सिर्फ़ आप तक पहुँचे।",
+      "text_or": "ବ୍ୟାଙ୍କରେ ଥିବା ମୋବାଇଲ ନମ୍ବର ସକ୍ରିୟ ରଖନ୍ତୁ, ଯାହା ଫଳରେ OTP କେବଳ ଆପଣଙ୍କ ପାଖକୁ ପହଞ୍ଚେ।"
+    },
+    {
+      "id": "gold13",
+      "category": "gold_fd",
+      "tags": [
+        "gold",
+        "loan"
+      ],
+      "text_en": "Before pledging gold for a loan, compare the interest, fees and repayment terms.",
+      "text_hi": "सोना गिरवी रखकर ऋण लेने से पहले ब्याज, शुल्क और चुकौती की शर्तें तुलना करें।",
+      "text_or": "ସୁନା ବନ୍ଧକ ରଖି ଋଣ ନେବା ପୂର୍ବରୁ ସୁଧ, ଶୁଳ୍କ ଓ ପରିଶୋଧ ନିୟମ ତୁଳନା କରନ୍ତୁ।"
+    },
+    {
+      "id": "ins13",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "parents"
+      ],
+      "text_en": "A health policy for your parents can shield your savings from sudden hospital bills.",
+      "text_hi": "माता-पिता का स्वास्थ्य बीमा आपकी बचत को अचानक आने वाले अस्पताल के बिलों से बचा सकता है।",
+      "text_or": "ପିତାମାତାଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ପଲିସି ଆପଣଙ୍କ ସଞ୍ଚୟକୁ ଆକସ୍ମିକ ହସ୍ପିଟାଲ ବିଲ୍‌ରୁ ରକ୍ଷା କରିପାରେ।"
+    },
+    {
+      "id": "ins14",
+      "category": "insurance_basics",
+      "tags": [
+        "insurance",
+        "emergency"
+      ],
+      "text_en": "Keep photos of your insurance cards and policy numbers in a secure folder for emergencies.",
+      "text_hi": "आपात स्थिति के लिए बीमा कार्ड और पॉलिसी नंबर की तस्वीरें सुरक्षित फ़ोल्डर में रखें।",
+      "text_or": "ଆପାତକାଳ ପାଇଁ ବୀମା କାର୍ଡ ଓ ପଲିସି ନମ୍ବରର ଫଟୋ ସୁରକ୍ଷିତ ଫୋଲଡରରେ ରଖନ୍ତୁ।"
+    },
+    {
+      "id": "tax13",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "deadline"
+      ],
+      "text_en": "File your return and pay any tax due on time to avoid interest and late fees.",
+      "text_hi": "ब्याज और विलंब शुल्क से बचने के लिए रिटर्न समय पर भरें और देय कर समय पर दें।",
+      "text_or": "ସୁଧ ଓ ବିଳମ୍ବ ଶୁଳ୍କରୁ ବଞ୍ଚିବା ପାଇଁ ରିଟର୍ନ ସମୟରେ ଦାଖଲ କରନ୍ତୁ ଓ ଦେୟ କର ସମୟରେ ଦିଅନ୍ତୁ।"
+    },
+    {
+      "id": "tax14",
+      "category": "tax_basics",
+      "tags": [
+        "tax",
+        "otp"
+      ],
+      "text_en": "Keep the mobile number linked to your tax portal active so you receive filing OTPs.",
+      "text_hi": "टैक्स पोर्टल से जुड़ा मोबाइल नंबर चालू रखें, ताकि फ़ाइलिंग OTP मिलते रहें।",
+      "text_or": "କର ପୋର୍ଟାଲ ସହ ଯୋଡ଼ିଥିବା ମୋବାଇଲ ନମ୍ବର ସକ୍ରିୟ ରଖନ୍ତୁ, ଯାହା ଫଳରେ ଫାଇଲିଂ OTP ମିଳେ।"
+    },
+    {
+      "id": "fact13",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "patience"
+      ],
+      "text_en": "Patience and time are the two investing tools everyone can use for free.",
+      "text_hi": "धैर्य और समय निवेश के दो औज़ार हैं जो हर कोई मुफ़्त में इस्तेमाल कर सकता है।",
+      "text_or": "ଧୈର୍ଯ୍ୟ ଓ ସମୟ ନିବେଶର ଦୁଇଟି ଉପକରଣ ଯାହା ସମସ୍ତେ ମାଗଣାରେ ବ୍ୟବହାର କରିପାରନ୍ତି।"
+    },
+    {
+      "id": "fact14",
+      "category": "money_facts",
+      "tags": [
+        "facts",
+        "windfall"
+      ],
+      "text_en": "A sudden windfall often makes people spend more than they planned; pause before deciding.",
+      "text_hi": "अचानक मिला पैसा अक्सर लोगों से योजना से ज़्यादा खर्च करा देता है; तय करने से पहले रुकें।",
+      "text_or": "ଆକସ୍ମିକ ଭାବେ ମିଳିଥିବା ଟଙ୍କା ଲୋକଙ୍କୁ ଯୋଜନାଠାରୁ ଅଧିକ ଖର୍ଚ୍ଚ କରାଇଦିଏ; ନିଷ୍ପତ୍ତି ପୂର୍ବରୁ ଅପେକ୍ଷା କରନ୍ତୁ।"
+    },
+    {
+      "id": "sal13",
+      "category": "salary_income",
+      "tags": [
+        "salary",
+        "automation"
+      ],
+      "text_en": "Set a fixed transfer for the day after your salary arrives so saving happens on its own.",
+      "text_hi": "सैलरी आने के अगले दिन तय ट्रांसफ़र लगाएँ, ताकि बचत अपने आप हो जाए।",
+      "text_or": "ଦରମା ଆସିବାର ପରଦିନ ନିର୍ଦ୍ଦିଷ୍ଟ ଟ୍ରାନ୍ସଫର୍ ସେଟ୍ କରନ୍ତୁ, ଯାହା ଫଳରେ ସଞ୍ଚୟ ନିଜେ ହୋଇଯାଏ।"
+    }
+  ]
+}

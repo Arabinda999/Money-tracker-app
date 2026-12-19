@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_info.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/platform/app_links.dart';
 import '../../core/platform/build_identity.dart';
 import '../../core/theme/app_theme.dart';
@@ -24,6 +25,7 @@ import '../net_worth/net_worth_screen.dart';
 import '../recurring_detection/recurring_detection_screen.dart';
 import '../subscription_audit/subscription_audit_screen.dart';
 import '../tax_saver/tax_saver_screen.dart';
+import '../tips/tip_card.dart';
 import '../onboarding/bootstrap_provider.dart';
 import '../reminders/reminders_providers.dart';
 import '../reports/export_service.dart';
@@ -148,6 +150,19 @@ class SettingsScreen extends ConsumerWidget {
               ),
               trailing: const Icon(Icons.add_to_home_screen_outlined),
               onTap: () => _pinWidget(context, ref),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: Icon(
+                Icons.lightbulb_outline_rounded,
+                color: scheme.primary,
+              ),
+              title: Text(AppStrings.of(context).text('tipsSettingsTitle')),
+              subtitle: Text(AppStrings.of(context).text('tipsSettingsSubtitle')),
+              trailing: const Icon(Icons.tune_rounded),
+              onTap: () => showTipSettingsSheet(context),
             ),
           ),
           const SizedBox(height: 16),
