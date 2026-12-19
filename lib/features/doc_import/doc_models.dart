@@ -81,11 +81,7 @@ class SourceSnippet {
   @override
   String toString() => text;
 
-  SourceSnippet copyWith({
-    String? text,
-    int? line,
-    int? pageNumber,
-  }) {
+  SourceSnippet copyWith({String? text, int? line, int? pageNumber}) {
     return SourceSnippet(
       text: text ?? this.text,
       line: line ?? this.line,
@@ -163,6 +159,7 @@ abstract final class DocFields {
   static const rateKind = 'rateKind';
   static const tenure = 'tenure';
   static const emi = 'emi';
+  static const firstEmiDate = 'firstEmiDate';
   static const startDate = 'startDate';
   static const dueDay = 'dueDay';
   static const processingFee = 'processingFee';
@@ -199,6 +196,10 @@ class LoanDraft {
   final RateKind? rateKind;
   final int? tenureMonths;
   final int? emiMinor;
+
+  /// The date printed as "First EMI Date", when the document states it. The
+  /// schedule can start on this exact date instead of guessing from [startDate].
+  final DateTime? firstEmiDate;
   final DateTime? startDate;
   final int? dueDay;
   final int? processingFeeMinor;
@@ -220,6 +221,7 @@ class LoanDraft {
     this.rateKind,
     this.tenureMonths,
     this.emiMinor,
+    this.firstEmiDate,
     this.startDate,
     this.dueDay,
     this.processingFeeMinor,
@@ -247,6 +249,7 @@ class LoanDraft {
     RateKind? rateKind,
     int? tenureMonths,
     int? emiMinor,
+    DateTime? firstEmiDate,
     DateTime? startDate,
     int? dueDay,
     int? processingFeeMinor,
@@ -268,6 +271,7 @@ class LoanDraft {
       rateKind: rateKind ?? this.rateKind,
       tenureMonths: tenureMonths ?? this.tenureMonths,
       emiMinor: emiMinor ?? this.emiMinor,
+      firstEmiDate: firstEmiDate ?? this.firstEmiDate,
       startDate: startDate ?? this.startDate,
       dueDay: dueDay ?? this.dueDay,
       processingFeeMinor: processingFeeMinor ?? this.processingFeeMinor,

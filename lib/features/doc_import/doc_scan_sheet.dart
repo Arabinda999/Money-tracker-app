@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/snack.dart';
 import '../settings/theme_controller.dart' show settingsStoreProvider;
 import 'ai_assist.dart';
 import 'attachment_store.dart';
@@ -26,11 +27,19 @@ class DocumentImportOutcome {
   final AssetDraft? asset;
   final StoredAttachment? attachment;
 
+  /// True when the user chose "Edit in form" on the review screen.
+  final bool editInForm;
+
+  /// Derived fields the user confirmed on the review screen.
+  final Set<String> verifiedDerived;
+
   const DocumentImportOutcome({
     required this.result,
     this.loan,
     this.asset,
     this.attachment,
+    this.editInForm = false,
+    this.verifiedDerived = const {},
   });
 }
 
@@ -99,9 +108,16 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialPastedText != null && widget.initialPastedText!.trim().isNotEmpty) {
+    if (widget.initialPastedText != null &&
+        widget.initialPastedText!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _extractAndReview([OcrPageText(text: widget.initialPastedText!, script: 'pasted', pageNumber: 1)]);
+        _extractAndReview([
+          OcrPageText(
+            text: widget.initialPastedText!,
+            script: 'pasted',
+            pageNumber: 1,
+          ),
+        ]);
       });
     }
   }
@@ -185,7 +201,8 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
             maxLines: 8,
             autofocus: true,
             decoration: const InputDecoration(
-              hintText: 'Paste the letter/statement text from email or WhatsApp…',
+              hintText:
+                  'Paste the letter/statement text from email or WhatsApp…',
               border: OutlineInputBorder(),
             ),
           ),
@@ -205,7 +222,9 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
     textCtrl.dispose();
 
     if (text != null && text.trim().isNotEmpty) {
-      await _extractAndReview([OcrPageText(text: text.trim(), script: 'pasted', pageNumber: 1)]);
+      await _extractAndReview([
+        OcrPageText(text: text.trim(), script: 'pasted', pageNumber: 1),
+      ]);
     }
   }
 
@@ -326,7 +345,17 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
       result: result,
       keepCopyAllowed: widget.keepCopyAllowed,
     );
-    if (outcome == null || !mounted) return;
+    if (!mounted) return;
+    if (outcome == null) {
+      // The only way out of the review without a result is the explicit close
+      // button (drag and barrier taps are disabled). Say so instead of leaving
+      // the user on a scan sheet that looks like nothing happened.
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack('Scan cancelled — nothing was added'),
+      );
+      return;
+    }
 
     StoredAttachment? attachment;
     if (outcome.keepCopy) {
@@ -361,6 +390,8 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
         loan: outcome.loan,
         asset: outcome.asset,
         attachment: attachment,
+        editInForm: outcome.editInForm,
+        verifiedDerived: outcome.verifiedDerived,
       ),
     );
     if (mounted) Navigator.of(context).pop();
@@ -473,8 +504,8 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                             ? 'Scan loan sanction letter'
                             : 'Scan asset document',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
@@ -518,11 +549,17 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.add_a_photo_outlined, color: scheme.primary),
+                                  Icon(
+                                    Icons.add_a_photo_outlined,
+                                    color: scheme.primary,
+                                  ),
                                   const SizedBox(height: 4),
                                   const Text(
                                     'Add page',
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -562,7 +599,11 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                                       shape: BoxShape.circle,
                                     ),
                                     padding: const EdgeInsets.all(4),
-                                    child: const Icon(Icons.close, size: 14, color: Colors.white),
+                                    child: const Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -572,14 +613,27 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                                   left: 4,
                                   right: 4,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: palette.warning.withValues(alpha: 0.9),
+                                      color: palette.warning.withValues(
+                                        alpha: 0.9,
+                                      ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      q.isBlurry ? 'Blurry' : (q.hasGlare ? 'Glare' : 'Quality issue'),
-                                      style: const TextStyle(fontSize: 9, color: Colors.black, fontWeight: FontWeight.bold),
+                                      q.isBlurry
+                                          ? 'Blurry'
+                                          : (q.hasGlare
+                                                ? 'Glare'
+                                                : 'Quality issue'),
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                       textAlign: TextAlign.center,
                                     ),
                                   ),
@@ -594,7 +648,9 @@ class _DocumentScanSheetState extends ConsumerState<DocumentScanSheet> {
                   FilledButton.icon(
                     onPressed: _startScanningStagedPages,
                     icon: const Icon(Icons.play_arrow),
-                    label: Text('Read ${_stagedPages.length} ${_stagedPages.length == 1 ? "page" : "pages"}'),
+                    label: Text(
+                      'Read ${_stagedPages.length} ${_stagedPages.length == 1 ? "page" : "pages"}',
+                    ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
