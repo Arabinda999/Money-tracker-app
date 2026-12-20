@@ -41,6 +41,14 @@ using a SQLite trigger to force the same FK/constraint failure, and the
 pre-fix missing `attachments` cascade is directly visible in the diff of
 `LoanRepository.deleteLoan`.
 
+Later, the shipped v2.1.0 release APK was exercised on an Android 15 x86_64
+emulator: creating a loan, deleting it from the trash icon (confirmation
+dialog with the keep/delete-EMI choice), Undo restoring it with totals
+intact, and a clean `adb logcat` (no `FATAL EXCEPTION` / `E/flutter`). That
+run did not contain a real imported broken loan or encrypted attachment, so
+the FK rollback and broken-loan repair remain covered by the automated tests
+listed above. See `docs/RELEASE_v2.1.0_CHECKLIST.md`.
+
 ## Fix
 
 - **Schema v16** (`Loans.deletedAt` nullable, additive, idempotent migration):
