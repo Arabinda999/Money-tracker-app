@@ -30,6 +30,31 @@ Completeness is **not** a claim of fluency or cultural fit.
   `lib/core/i18n/app_strings.dart`, keys starting `tips`), authored in the
   same pass and likewise pending native review.
 
+### Other v2.1.0 strings outside the tips catalog
+
+The same machine-assisted pass also added 27 UI strings for the v2.1.0 quick
+wins and loan-delete flows in `lib/core/i18n/app_strings.dart`. They are not
+part of `assets/tips/tips_v1.json` and are not covered by the catalog quality
+gate, but they carry the same status: usable drafts pending native review.
+
+- **Savings-rate card (5 keys):** `savingsRateTitle`, `savingsRateKept`,
+  `savingsRateKeptSub`, `savingsRateOver`, `savingsRateOverSub`.
+- **Round-up planner (8 keys):** `roundupTitle`, `roundupExplainer`,
+  `roundupThisMonth`, `roundupFromExpenses`, `roundupEmpty`,
+  `roundupCreateGoal`, `roundupGoalName`, `roundupStepSemantic`.
+- **Share monthly summary (14 keys):** `shareSummaryTooltip`,
+  `shareSummarySubject`, `shareSummaryHeader`, `shareSummarySpent`,
+  `shareSummaryIncome`, `shareSummarySaved`, `shareSummaryOverspent`,
+  `shareSummaryTopCategory`, `shareSummaryTopMerchant`,
+  `shareSummaryTxCount`, `shareSummaryDayCount`, `shareSummaryFooter`,
+  `shareSummaryEmpty`, `shareSummaryFailed`.
+- **Loan delete / broken-loan repair:** strings added with the Item 2 commit
+  (`a782405`), likewise en/hi/or drafts pending review.
+
+A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
+in English, Hindi and Odia and does not fall back to a key name; it does not
+and cannot judge translation quality.
+
 ## Known risk areas for reviewers
 
 1. **Financial terms** — EMI, SIP, UPI, OTP, FD, RD, TDS, ITR, KYC, PIN and
@@ -76,3 +101,4 @@ Completeness is **not** a claim of fluency or cultural fit.
 | Date | Locale | Scope | Reviewer | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-19 | `hi`, `or` | All 252 tips, categories, action labels, 22 UI strings | AI (machine-assisted) | Initial draft; **not native-reviewed** |
+| 2026-12-20 | `hi`, `or` | 27 quick-win UI strings (savings rate, round-up, share summary) + loan-delete strings | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested, quality not judged |
