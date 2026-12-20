@@ -85,10 +85,14 @@ void main() {
     WidgetTester tester, {
     double textScale = 1.0,
     bool inboxCapable = true,
+    Size size = const Size(420, 1400),
+    double paddingTop = 0,
   }) async {
-    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = FakeViewPadding(top: paddingTop);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.resetPadding);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -215,6 +219,45 @@ void main() {
     expect(greeting, hasLength(1));
 
     // No RenderFlex overflow or layout exceptions.
+    expect(tester.takeException(), isNull);
+
+    await unmount(tester);
+  });
+
+  testWidgets('top bar respects the status bar inset and stays pinned on scroll',
+      (tester) async {
+    await seedMonth();
+    await pumpHome(tester, size: const Size(360, 800), paddingTop: 28);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    final greetings = [
+      'Good morning,',
+      'Good afternoon,',
+      'Good evening,',
+      'Good night,',
+    ];
+    final greeting = greetings.firstWhere(
+      (g) => find.text(g).evaluate().isNotEmpty,
+    );
+    final before = tester.getTopLeft(find.text(greeting));
+    expect(before.dy, greaterThanOrEqualTo(28));
+
+    // The header sits in a real pinned, translucent top bar.
+    final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+    expect(appBar.pinned, isTrue);
+    expect(appBar.backgroundColor!.a, lessThan(1.0));
+
+    await tester.drag(
+      find.byType(CustomScrollView),
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    // Still under the status bar (not under the clock), still visible.
+    expect(find.text(greeting), findsOneWidget);
+    final after = tester.getTopLeft(find.text(greeting));
+    expect(after.dy, greaterThanOrEqualTo(28));
+    expect(after.dy, lessThan(before.dy + 1));
     expect(tester.takeException(), isNull);
 
     await unmount(tester);

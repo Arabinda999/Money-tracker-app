@@ -146,6 +146,12 @@ disabled or the condition is inactive, the tip is simply never picked.
   label, the tip text, optional action button, bookmark, share, settings and
   "Next tip". It caps text scaling at 1.35× inside the card so 200% font at
   360 dp stays inside the fixed height; the body ellipsizes at 3 lines.
+- **Placement**: the card sits on Home directly below the quick-tools row and
+  above the dashboard (not at the very bottom), so it mounts on the first
+  frame — cold-open rotation and the 4-hour timer run even when the rest of
+  Home is below the fold. Home's top bar is a pinned translucent `SliverAppBar`
+  that respects the status-bar inset, so the card and header never sit under
+  the clock.
 - TalkBack: the body is a button labelled with category + full tip text and
   the hint "Double tap for the next tip"; icon buttons and the action carry
   their own labels.

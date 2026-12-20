@@ -132,45 +132,29 @@ class _Body extends ConsumerWidget {
       children: [
         _SummaryHeader(d: d),
         const SizedBox(height: 18),
-        SectionHeader('Your loans',
-            trailing: TextButton.icon(
-              onPressed: () => LoanEditorSheet.show(context),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('Add',
-                  style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700)),
-            )),
+        // The FAB's chooser is the single primary add action on this screen:
+        // section headers and empty states carry guidance, not extra buttons.
+        const SectionHeader('Your loans'),
         if (d.isEmpty)
-          _SectionEmpty(
+          const _SectionEmpty(
             emoji: '🏦',
             title: 'No loans tracked',
             message:
                 'Add an EMI loan to see its full amortization schedule, track '
                 'payments and find out how much a prepayment saves.',
-            actionLabel: 'Add loan',
-            onAction: () => LoanEditorSheet.show(context),
           )
         else
           for (final card in d.loans) _LoanCard(card: card),
         const SizedBox(height: 14),
-        SectionHeader('Your cards',
-            trailing: TextButton.icon(
-              onPressed: () => CardEditorSheet.show(context),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('Add',
-                  style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700)),
-            )),
+        const SectionHeader('Your cards'),
         // Never gated on loans: the cards section always renders its own
-        // empty state and Add action.
+        // empty state.
         if (c == null || c.isEmpty)
-          _SectionEmpty(
+          const _SectionEmpty(
             emoji: '💳',
             title: 'No cards yet',
             message: 'Add a credit card to track bills, due dates and '
                 'utilization.',
-            actionLabel: 'Add credit card',
-            onAction: () => CardEditorSheet.show(context),
           )
         else ...[
           Padding(
@@ -208,20 +192,17 @@ class _Body extends ConsumerWidget {
 }
 
 /// Compact empty state used inside a section, so both "Your loans" and
-/// "Your cards" can show their own message and CTA side by side.
+/// "Your cards" can explain themselves. Adding happens through the screen's
+/// single FAB, never through a second button here.
 class _SectionEmpty extends StatelessWidget {
   final String emoji;
   final String title;
   final String message;
-  final String actionLabel;
-  final VoidCallback onAction;
 
   const _SectionEmpty({
     required this.emoji,
     required this.title,
     required this.message,
-    required this.actionLabel,
-    required this.onAction,
   });
 
   @override
@@ -258,12 +239,6 @@ class _SectionEmpty extends StatelessWidget {
               fontSize: 12.5,
               height: 1.35,
             ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: onAction,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(actionLabel),
           ),
         ],
       ),

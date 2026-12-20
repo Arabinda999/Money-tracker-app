@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -11,7 +13,9 @@ import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/models/roundup_plan.dart';
 import '../net_worth/net_worth_providers.dart';
+import 'roundup_providers.dart';
 
 /// Goals list + create wizard. Embedded inside the Assets Hub and also
 /// reachable from Home.
@@ -54,6 +58,8 @@ class GoalsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                const _RoundUpCard(),
                 const SizedBox(height: 12),
                 for (final g in rows) _GoalCard(item: g),
               ],
@@ -116,6 +122,8 @@ class _EmptyGoals extends StatelessWidget {
           icon: const Icon(Icons.add),
           label: const Text('Create a custom goal'),
         ),
+        const SizedBox(height: 18),
+        const _RoundUpCard(),
       ],
     );
   }
@@ -126,7 +134,17 @@ class GoalTemplate {
   final String emoji;
   final int targetMinor;
   final int months;
-  const GoalTemplate(this.name, this.emoji, this.targetMinor, this.months);
+
+  /// Optional pre-filled monthly contribution (round-up planner, templates).
+  final int? plannedMonthlyMinor;
+
+  const GoalTemplate(
+    this.name,
+    this.emoji,
+    this.targetMinor,
+    this.months, {
+    this.plannedMonthlyMinor,
+  });
 }
 
 const goalTemplates = [
@@ -136,6 +154,175 @@ const goalTemplates = [
   GoalTemplate('Car down payment', '🚗', 50000000, 24), // ₹5,00,000
   GoalTemplate('Home down payment', '🏠', 200000000, 60), // ₹20,00,000
 ];
+
+/// Finds spare change in this month's expenses: round each one up to the next
+/// ₹10/₹20/₹50 and offer to turn the total into a goal. A zero-friction way to
+/// start saving without changing any existing habit.
+class _RoundUpCard extends ConsumerStatefulWidget {
+  const _RoundUpCard();
+
+  @override
+  ConsumerState<_RoundUpCard> createState() => _RoundUpCardState();
+}
+
+class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
+  static const _prefsKey = 'roundup.step.v1';
+
+  int _stepMinor = RoundUpPlan.allowedStepsMinor.first;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = ref.read(prefsProvider).getInt(_prefsKey);
+    if (saved != null && RoundUpPlan.allowedStepsMinor.contains(saved)) {
+      _stepMinor = saved;
+    }
+  }
+
+  void _selectStep(int step) {
+    if (step == _stepMinor) return;
+    HapticFeedback.selectionClick();
+    setState(() => _stepMinor = step);
+    ref.read(prefsProvider).setInt(_prefsKey, step);
+  }
+
+  static String _stepLabel(int minor) => '₹${minor ~/ 100}';
+
+  void _createGoal(RoundUpPlan plan) {
+    HapticFeedback.selectionClick();
+    final strings = AppStrings.of(context);
+    openGoalWizard(
+      context,
+      ref,
+      template: GoalTemplate(
+        strings.roundupGoalName,
+        '🪙',
+        plan.annualTargetMinor,
+        12,
+        plannedMonthlyMinor: plan.wholeRupeeSavingsMinor,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = ref.watch(roundUpExpensesProvider);
+    // Wait for the first snapshot so the card never flashes "No spare change".
+    if (!rows.hasValue) return const SizedBox.shrink();
+    final plan = RoundUpPlan.fromExpenses(
+      rows.asData?.value ?? const <int>[],
+      stepMinor: _stepMinor,
+    );
+    final scheme = Theme.of(context).colorScheme;
+    final strings = AppStrings.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.savings_outlined, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.roundupTitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            strings.roundupExplainer,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 12.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final step in RoundUpPlan.allowedStepsMinor)
+                Tooltip(
+                  message: strings.roundupStepSemantic(_stepLabel(step)),
+                  child: ChoiceChip(
+                    label: Text(_stepLabel(step)),
+                    selected: step == _stepMinor,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => _selectStep(step),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (plan.hasSavings) ...[
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                AmountText(
+                  plan.savingsMinor,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(
+                    strings.roundupThisMonth,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              strings.roundupFromExpenses(plan.expenseCount),
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 11.5,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => _createGoal(plan),
+              icon: const Icon(Icons.flag_outlined, size: 18),
+              label: Text(strings.roundupCreateGoal),
+            ),
+          ] else
+            Text(
+              strings.roundupEmpty,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 class _GoalCard extends ConsumerWidget {
   final GoalWithSaved item;
@@ -445,6 +632,10 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
       _target.text = (t.targetMinor / 100).toStringAsFixed(0);
       _emoji = t.emoji;
       _deadline = DateTime.now().add(Duration(days: t.months * 30));
+      final monthly = t.plannedMonthlyMinor;
+      if (monthly != null && monthly > 0) {
+        _monthly.text = (monthly / 100).toStringAsFixed(0);
+      }
     }
   }
 
@@ -615,7 +806,17 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
           spacing: 6,
           runSpacing: 6,
           children: [
-            for (final e in const ['🎯', '🛟', '📱', '✈️', '🚗', '🏠', '🎓', '💍'])
+            for (final e in const [
+              '🎯',
+              '🛟',
+              '📱',
+              '✈️',
+              '🚗',
+              '🏠',
+              '🎓',
+              '💍',
+              '🪙',
+            ])
               ChoiceChip(
                 label: Text(e, style: const TextStyle(fontSize: 16)),
                 selected: _emoji == e,

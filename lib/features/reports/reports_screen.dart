@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/snack.dart';
 import '../../domain/models/report_math.dart';
 import 'export_sheet.dart';
 import 'export_service.dart';
+import 'month_summary_text.dart';
 import 'report_search_screen.dart';
 import 'report_widgets.dart';
 import 'reports_providers.dart';
@@ -135,12 +140,44 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
+  Future<void> _shareSummary() async {
+    HapticFeedback.selectionClick();
+    final month = ref.read(reportsMonthProvider);
+    final report = ref.read(monthReportProvider(month)).asData?.value;
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (report == null) return; // The action is only enabled once data is in.
+    if (!report.hasData) {
+      showSnack(messenger, snack(strings.shareSummaryEmpty));
+      return;
+    }
+    final text = buildMonthSummaryShareText(
+      report: report,
+      strings: strings,
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: text,
+          subject: strings.shareSummarySubject(
+            AppDate.fmtMonthYear(month),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) showSnack(messenger, snack(strings.shareSummaryFailed));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final view = ref.watch(reportsViewProvider);
     final month = ref.watch(reportsMonthProvider);
     final year = ref.watch(reportsYearProvider);
     final monthPage = _pageFor(month);
+    final strings = AppStrings.of(context);
+    // The share action stays disabled until the visible month has loaded.
+    final monthReady = ref.watch(monthReportProvider(month)).hasValue;
 
     // External month changes (arrow taps, year-chart jumps) move the pager.
     // The provider is the single source of truth: navigation only selects a
@@ -153,8 +190,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: const Text(
+          'Reports',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
+          if (view == ReportsView.monthly)
+            IconButton(
+              tooltip: strings.shareSummaryTooltip,
+              icon: const Icon(Icons.share_rounded),
+              onPressed: monthReady ? _shareSummary : null,
+            ),
           IconButton(
             tooltip: 'Search transactions',
             icon: const Icon(Icons.search_rounded),

@@ -207,8 +207,10 @@ void main() {
     );
     await pumpScreen(tester);
 
-    // The cards section's Add button (the loans section has its own).
-    await tester.tap(find.text('Add').last);
+    // Add via the FAB chooser (the screen's single primary add action).
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
     expect(find.text('Add card'), findsWidgets);
@@ -245,7 +247,10 @@ void main() {
 
     // Reopening the editor must see the freshly created account — the
     // accounts snapshot is invalidated on save, not only after a restart.
-    await tester.tap(find.text('Add').last);
+    await clearSnackbars(tester); // the "Card added" snackbar covers the FAB
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
     expect(find.text('Add card'), findsWidgets);
     // The new card account is offered (and is the only card account, so it

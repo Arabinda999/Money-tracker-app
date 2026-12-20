@@ -148,6 +148,53 @@ class AppStrings {
   String get monthStarts => _t('monthStarts');
   String get profileIncome => _t('profileIncome');
 
+  // Roadmap quick wins (v2.1.0)
+  String get savingsRateTitle => _t('savingsRateTitle');
+  String savingsRateKept(int pct) =>
+      _format(_t('savingsRateKept'), {'pct': '$pct'});
+  String savingsRateKeptSub(String saved, String income) => _format(
+      _t('savingsRateKeptSub'), {'saved': saved, 'income': income});
+  String savingsRateOver(int pct) =>
+      _format(_t('savingsRateOver'), {'pct': '$pct'});
+  String savingsRateOverSub(String income, String spent) => _format(
+      _t('savingsRateOverSub'), {'income': income, 'spent': spent});
+
+  String get roundupTitle => _t('roundupTitle');
+  String get roundupExplainer => _t('roundupExplainer');
+  String get roundupThisMonth => _t('roundupThisMonth');
+  String roundupFromExpenses(int count) =>
+      _format(_t('roundupFromExpenses'), {'count': '$count'});
+  String get roundupEmpty => _t('roundupEmpty');
+  String get roundupCreateGoal => _t('roundupCreateGoal');
+  String get roundupGoalName => _t('roundupGoalName');
+  String roundupStepSemantic(String amount) =>
+      _format(_t('roundupStepSemantic'), {'amount': amount});
+
+  String get shareSummaryTooltip => _t('shareSummaryTooltip');
+  String shareSummarySubject(String month) =>
+      _format(_t('shareSummarySubject'), {'month': month});
+  String shareSummaryHeader(String month) =>
+      _format(_t('shareSummaryHeader'), {'month': month});
+  String shareSummarySpent(String amount) =>
+      _format(_t('shareSummarySpent'), {'amount': amount});
+  String shareSummaryIncome(String amount) =>
+      _format(_t('shareSummaryIncome'), {'amount': amount});
+  String shareSummarySaved(String amount, int pct) =>
+      _format(_t('shareSummarySaved'), {'amount': amount, 'pct': '$pct'});
+  String shareSummaryOverspent(String amount) =>
+      _format(_t('shareSummaryOverspent'), {'amount': amount});
+  String shareSummaryTopCategory(String name, String amount) => _format(
+      _t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
+  String shareSummaryTopMerchant(String name, String amount) => _format(
+      _t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
+  String shareSummaryTxCount(int count) =>
+      _format(_t('shareSummaryTxCount'), {'count': '$count'});
+  String shareSummaryDayCount(int count) =>
+      _format(_t('shareSummaryDayCount'), {'count': '$count'});
+  String get shareSummaryFooter => _t('shareSummaryFooter');
+  String get shareSummaryEmpty => _t('shareSummaryEmpty');
+  String get shareSummaryFailed => _t('shareSummaryFailed');
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -495,6 +542,33 @@ const _english = <String, String>{
   'tipsShareSubject': 'Money tip from Dhan Diary',
   'tipsDisabledNote': 'Tips are off. Turn them on in Settings → Money tips.',
   'tipsShareFailed': 'Could not share this tip',
+  'savingsRateTitle': 'Savings rate',
+  'savingsRateKept': 'You kept {pct}% of your income',
+  'savingsRateKeptSub': '{saved} kept from {income} income',
+  'savingsRateOver': 'Spending went {pct}% past income',
+  'savingsRateOverSub': 'Income {income} · spent {spent}',
+  'roundupTitle': 'Round-up savings',
+  'roundupExplainer': 'Round up each expense this month and set aside the spare change.',
+  'roundupThisMonth': 'this month',
+  'roundupFromExpenses': 'from {count} expenses rounded up',
+  'roundupEmpty': 'No spare change yet. Add an expense and your round-up will show up here.',
+  'roundupCreateGoal': 'Make it a goal',
+  'roundupGoalName': 'Round-up savings',
+  'roundupStepSemantic': 'Round up to next {amount}',
+  'shareSummaryTooltip': 'Share monthly summary',
+  'shareSummarySubject': '{month} money summary',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'Spent: {amount}',
+  'shareSummaryIncome': 'Income: {amount}',
+  'shareSummarySaved': 'Saved: {amount} ({pct}% of income)',
+  'shareSummaryOverspent': 'Spent more than income by {amount}',
+  'shareSummaryTopCategory': 'Top category: {name} {amount}',
+  'shareSummaryTopMerchant': 'Top merchant: {name} {amount}',
+  'shareSummaryTxCount': '{count} entries',
+  'shareSummaryDayCount': '{count} active days',
+  'shareSummaryFooter': 'Shared from Dhan Diary',
+  'shareSummaryEmpty': 'Nothing to share for this month yet',
+  'shareSummaryFailed': 'Could not open share sheet',
 };
 
 const _hindi = <String, String>{
@@ -803,6 +877,33 @@ const _hindi = <String, String>{
   'tipsShareSubject': 'Dhan Diary से पैसे की सीख',
   'tipsDisabledNote': 'सीखें बंद हैं। Settings → Money tips में चालू करें।',
   'tipsShareFailed': 'यह सीख साझा नहीं हो सकी',
+  'savingsRateTitle': 'बचत दर',
+  'savingsRateKept': 'आपने अपनी आय का {pct}% बचाया',
+  'savingsRateKeptSub': '{income} आय में से {saved} बचाया',
+  'savingsRateOver': 'खर्च आय से {pct}% अधिक रहा',
+  'savingsRateOverSub': 'आय {income} · खर्च {spent}',
+  'roundupTitle': 'राउंड-अप बचत',
+  'roundupExplainer': 'इस महीने हर खर्च को अगले स्टेप तक पूरा करें और बचा हुआ पैसा अलग रखें।',
+  'roundupThisMonth': 'इस महीने',
+  'roundupFromExpenses': '{count} खर्चों के राउंड-अप से',
+  'roundupEmpty': 'अभी कोई बचत नहीं। खर्च जोड़ें और आपका राउंड-अप यहाँ दिखेगा।',
+  'roundupCreateGoal': 'इसे लक्ष्य बनाएँ',
+  'roundupGoalName': 'राउंड-अप बचत',
+  'roundupStepSemantic': 'अगले {amount} तक राउंड करें',
+  'shareSummaryTooltip': 'मासिक सारांश शेयर करें',
+  'shareSummarySubject': '{month} पैसों का सारांश',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'खर्च: {amount}',
+  'shareSummaryIncome': 'आय: {amount}',
+  'shareSummarySaved': 'बचत: {amount} (आय का {pct}%)',
+  'shareSummaryOverspent': 'आय से {amount} अधिक खर्च',
+  'shareSummaryTopCategory': 'सबसे बड़ी श्रेणी: {name} {amount}',
+  'shareSummaryTopMerchant': 'सबसे बड़ा व्यापारी: {name} {amount}',
+  'shareSummaryTxCount': '{count} प्रविष्टियाँ',
+  'shareSummaryDayCount': '{count} सक्रिय दिन',
+  'shareSummaryFooter': 'Dhan Diary से शेयर किया गया',
+  'shareSummaryEmpty': 'इस महीने के लिए अभी शेयर करने को कुछ नहीं',
+  'shareSummaryFailed': 'शेयर शीट नहीं खुल सकी',
 };
 
 const _odia = <String, String>{
@@ -1112,4 +1213,31 @@ const _odia = <String, String>{
   'tipsShareSubject': 'Dhan Diaryରୁ ଟଙ୍କାର ଶିକ୍ଷା',
   'tipsDisabledNote': 'ଶିକ୍ଷା ବନ୍ଦ ଅଛି। Settings → Money tipsରେ ଚାଲୁ କରନ୍ତୁ।',
   'tipsShareFailed': 'ଏହି ଶିକ୍ଷା ବାଣ୍ଟି ହେଲା ନାହିଁ',
+  'savingsRateTitle': 'ସଞ୍ଚୟ ହାର',
+  'savingsRateKept': 'ଆପଣ ନିଜ ଆୟର {pct}% ସଞ୍ଚୟ କରିଛନ୍ତି',
+  'savingsRateKeptSub': '{income} ଆୟରୁ {saved} ସଞ୍ଚୟ କରାଯାଇଛି',
+  'savingsRateOver': 'ଖର୍ଚ୍ଚ ଆୟଠାରୁ {pct}% ଅଧିକ ରହିଲା',
+  'savingsRateOverSub': 'ଆୟ {income} · ଖର୍ଚ୍ଚ {spent}',
+  'roundupTitle': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
+  'roundupExplainer': 'ଏହି ମାସର ପ୍ରତ୍ୟେକ ଖର୍ଚ୍ଚକୁ ପରବର୍ତ୍ତୀ ଷ୍ଟେପ୍ ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ ଅପ୍ କରି ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖନ୍ତୁ।',
+  'roundupThisMonth': 'ଏହି ମାସ',
+  'roundupFromExpenses': '{count} ଖର୍ଚ୍ଚର ରାଉଣ୍ଡ୍-ଅପ୍ ରୁ',
+  'roundupEmpty': 'ଏବେ କୌଣସି ବଞ୍ଚିଥିବା ପଇସା ନାହିଁ। ଏକ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ, ଆପଣଙ୍କ ରାଉଣ୍ଡ୍-ଅପ୍ ଏଠାରେ ଦେଖାଯିବ।',
+  'roundupCreateGoal': 'ଏହାକୁ ଲକ୍ଷ୍ୟ କରନ୍ତୁ',
+  'roundupGoalName': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
+  'roundupStepSemantic': 'ପରବର୍ତ୍ତୀ {amount} ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ କରନ୍ତୁ',
+  'shareSummaryTooltip': 'ମାସିକ ସାରାଂଶ ସେୟାର କରନ୍ତୁ',
+  'shareSummarySubject': '{month} ଟଙ୍କାର ସାରାଂଶ',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'ଖର୍ଚ୍ଚ: {amount}',
+  'shareSummaryIncome': 'ଆୟ: {amount}',
+  'shareSummarySaved': 'ସଞ୍ଚୟ: {amount} (ଆୟର {pct}%)',
+  'shareSummaryOverspent': 'ଆୟଠାରୁ {amount} ଅଧିକ ଖର୍ଚ୍ଚ',
+  'shareSummaryTopCategory': 'ସର୍ବାଧିକ ବର୍ଗ: {name} {amount}',
+  'shareSummaryTopMerchant': 'ସର୍ବାଧିକ ବ୍ୟବସାୟୀ: {name} {amount}',
+  'shareSummaryTxCount': '{count} ଏଣ୍ଟ୍ରି',
+  'shareSummaryDayCount': '{count} ସକ୍ରିୟ ଦିନ',
+  'shareSummaryFooter': 'Dhan Diary ରୁ ସେୟାର କରାଯାଇଛି',
+  'shareSummaryEmpty': 'ଏହି ମାସ ପାଇଁ ଏବେ ସେୟାର କରିବାକୁ କିଛି ନାହିଁ',
+  'shareSummaryFailed': 'ସେୟାର ସିଟ୍ ଖୋଲିପାରିଲା ନାହିଁ',
 };

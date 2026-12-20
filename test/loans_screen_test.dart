@@ -118,16 +118,23 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('empty state offers the add-loan CTA', (tester) async {
+  testWidgets('empty state points to the single FAB, not duplicate CTAs',
+      (tester) async {
     await pumpScreen(tester);
 
     expect(find.text('No loans tracked'), findsOneWidget);
-    expect(find.text('Add loan'), findsWidgets); // empty-state CTA (+ FAB)
+    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add loan'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Add credit card'), findsNothing);
+    expect(find.text('Add loan'), findsNothing);
+    expect(find.text('Add credit card'), findsNothing);
+    expect(find.text('Add'), findsNothing);
 
     await unmount(tester);
   });
 
-  testWidgets('empty tab shows both sections with their own Add CTAs',
+  testWidgets('empty tab shows both sections and one chooser FAB',
       (tester) async {
     await pumpScreen(tester);
 
@@ -136,9 +143,8 @@ void main() {
     expect(find.text('Your cards'), findsOneWidget);
     expect(find.text('No loans tracked'), findsOneWidget);
     expect(find.text('No cards yet'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Add loan'), findsOneWidget);
-    expect(
-        find.widgetWithText(FilledButton, 'Add credit card'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
 
     // The FAB is a chooser, not a loan-only shortcut.
     await tester.tap(find.byType(FloatingActionButton));
@@ -155,7 +161,9 @@ void main() {
       (tester) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Add credit card'));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
     await tester.enterText(
@@ -322,11 +330,12 @@ void main() {
       (tester) async {
     await pumpScreen(tester);
 
-    // The empty-state CTA opens the editor.
-    await tester.tap(find.text('Add loan').first);
+    // The FAB chooser is the single entry point to the loan editor.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Loan'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    expect(find.text('Add loan'), findsWidgets);
     expect(find.text('Lender / name'), findsOneWidget);
     expect(find.text('Monthly EMI'), findsOneWidget);
 
@@ -352,8 +361,8 @@ void main() {
       findsOneWidget,
     );
 
-    // Save via the keyed sheet button (the empty-state CTA behind the modal
-    // has the same label). It sits below the fold — scroll it into view.
+    // Save via the keyed sheet button (it sits below the fold — scroll it
+    // into view).
     await tester.ensureVisible(find.byKey(const Key('loan-editor-save')));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const Key('loan-editor-save')));
