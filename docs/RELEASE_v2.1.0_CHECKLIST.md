@@ -4,9 +4,11 @@ _Release: v2.1.0 (build 15), branch `feat/tips-loan-delete-roadmap`._
 
 This file records what was verified by automation in this workspace and the
 manual checks that still need a physical phone. **A physical phone was not
-attached to the build machine and the emulator was `adb unauthorized`, so the
-manual phone passes below are marked "pending on phone" rather than claimed as
-done.** Release-mode logcat capture is pending for the same reason.
+attached to the build machine**, so the phone passes below stay marked
+"pending on phone". An Android 15 x86_64 emulator (`flutter_emulator`, Play
+Store image, software GPU) was booted and used for release-build checks: see
+"Emulator verification" below. The earlier v2.0.0 attempt could not use an
+emulator because `adb` was `unauthorized`; this run retired that blocker.
 
 ## Automation run in this workspace
 
@@ -22,8 +24,91 @@ done.** Release-mode logcat capture is pending for the same reason.
       versionCode rule, cert SHA-256, SDKs, ABIs, not debuggable, AAB JAR
       signature)
 - [x] `SHA256SUMS.txt` generated in `dist/`
-- [ ] `adb install -r` over an installed v2.0.0 build — **pending on phone**
-- [ ] Manual checks below — **pending on phone**
+- [x] `scripts/test_install_matrix.sh` on a booted Android 15 x86_64
+      emulator (see below) — `RESULT: OK`
+- [ ] `adb install -r` on a physical phone over an installed v2.0.0-era build
+      — **pending on phone** (the emulator pass covered the same update path
+      with the actual release APKs; see the v2.0.0 asset note below)
+- [ ] Physical-phone checks below — **pending on phone**
+
+## Emulator verification (Android 15 x86_64, release APKs)
+
+Executed after publishing, against the exact `dist/` artifacts:
+
+- **Install matrix (`scripts/test_install_matrix.sh`)**:
+  - Update in place: previous sideload APK from the v2.0.0 release (which
+    actually reports `1.5.2` / versionCode `13`, see note below) installed and
+    launched, then `DhanDiary-sideload-v2.1.0-x86_64.apk` installed over it
+    with `adb install -r` → versionName `2.1.0`, versionCode `4015`
+    (`13 -> 4015`), app launched and came to the foreground.
+  - Fresh install of the new sideload APK → launched and foreground.
+  - Coexistence: `DhanDiary-play-v2.1.0.apk` (`com.dhandiary.app`, v15)
+    installed next to sideload (`com.dhandiary.app.sideload`, v4015); both
+    launched and came to the foreground.
+  - Note: the Play Store emulator image is not rootable, so the private
+    database hash across update could not be read; Android's package +
+    signature match preserved app data, and the app launched without a
+    migration crash. Installing the v2.1.0 sideload build over a real v2.0.0
+    install with seeded data still needs a phone (or a non-Play emulator image).
+- **Cold launch & logcat**: `am start -W` completed; `adb logcat` filtered for
+  `FATAL EXCEPTION`, `AndroidRuntime` and `E/flutter` contained no entries for
+  the app across onboarding, tip rotation, opening the loan editor, creating
+  and deleting a loan, and Undo. (One system-level "System UI isn't
+  responding" ANR dialog appeared on the slow software-GPU emulator during
+  first-run wizard input; it was System UI, not Dhan Diary.)
+- **Onboarding**: fresh install walked through the 3-step first-run wizard
+  (name + currency → step 2 → "Start tracking") and showed the "How updates
+  work" notice once; dismissing it reached Home.
+- **Item 1 on device**: Home showed the tip card ("Daily spending" / "For you
+  now" contextual tip). Tapping "Next tip" changed it to a "Credit cards" tip
+  and removed the "For you now" chip, confirming no consecutive contextual
+  picks. Bookmark, share, tune icons and "Next tip" are visible; card fits the
+  720×1280 (xhdpi, 360 dp wide) screen.
+- **Item 2 on device**: created "Test Loan" (₹50,000 @ 12% reducing, 6
+  months) via FAB → Loan; the card showed "0/6 paid" (never "All EMIs paid"),
+  Outstanding ₹50,000, Next EMI 5 Jan, Monthly EMI outflow ₹8,627. Trash icon
+  opened "Delete Test Loan?" with "This will remove: Loan and its amortisation
+  schedule", the default radio "Keep the EMI expenses I already recorded in
+  Transactions" (Recommended) and "Delete them too — 0 linked transaction(s)
+  will be removed". Confirming removed the loan, zeroed the totals immediately
+  and showed "… deleted" with an 8-second **Undo**. Re-created as "Quick
+  Loan", deleted, tapped Undo within the window → "Quick Loan restored", card
+  and totals (₹50,000, ₹8,627) back.
+- **Item 3 on device**: Home header ("Good afternoon, …") sits below the
+  status bar clock; after scrolling, the greeting stays pinned under the
+  status bar in the translucent top bar while the tip card and Dashboard
+  content scroll beneath it. Loans empty state shows both sections with the
+  single FAB and no duplicate "Add loan"/"Add credit card" buttons or header
+  "Add" shortcuts; the FAB opens the chooser (Loan, Credit card, Money lent,
+  Money borrowed).
+- **Not exercised on emulator**: broken-loan repair with a real imported ICICI
+  loan, attachment/blob cleanup, reminder alarm cancellation, language
+  switching and TalkBack/200%-font passes — these remain covered by automated
+  tests and the physical-phone checklist.
+
+## Important finding: the v2.0.0 release assets are stale
+
+While downloading the "previous" APK for the update test, the v2.0.0 GitHub
+release assets installed as **versionName `1.5.2`, versionCode `13`**, not
+`2.0.0` / `14`:
+
+- `app-sideload-release.apk` (119,811,718 bytes, SHA-256 `10dc27c9…bacb`):
+  `scripts/verify_apk.sh --version 2.0.0 --build 14` reports versionName
+  `1.5.2` and versionCode `13` (same signing key). It is a 1.5.2-era build
+  (an all-ABI universal), not the 2.0.0 code.
+- `app-play-release.apk` (7,620,216 bytes): also reports `1.5.2` / `13` and
+  has no arm64-v8a native code, so it is not a usable Play phone APK either.
+
+The likely cause is that the v2.0.0 release assets were uploaded from a stale
+local `build/` directory (renamed `app-*.apk` files) without a clean build or
+`verify_apk.sh` pass; the Release workflow stops early when signing secrets are
+absent. **Impact:** anyone who installed the v2.0.0 asset is actually running
+1.5.2+13 and has never received the 2.0.0 changes. **Remedy:** v2.1.0 was
+built after `flutter clean` and every artifact passed `verify_apk.sh`; its
+versionCode (`15` / `1015` / `2015` / `4015`) is higher than `13`, it uses the
+same certificate, and the install matrix above confirmed a clean in-place
+upgrade. Per release policy the published v2.0.0 assets were not deleted or
+overwritten; the issue is noted here and in the v2.1.0 release notes.
 
 ## Item 1 — Money tips card
 
