@@ -32,10 +32,12 @@ saving.
 
 ### Loans: reliable delete, broken-loan repair, correct figures
 
-- **Root cause** documented in `docs/LOAN_DELETE_ROOT_CAUSE.md`: delete could
-  fail silently when a loan had linked EMI expenses/schedules or a stale
-  provider state, and incomplete loans produced misleading 0-of-0 schedule
-  figures and "All EMIs paid" labels.
+- **Root cause** documented in `docs/LOAN_DELETE_ROOT_CAUSE.md`: deleting a
+  loan with an attached encrypted document hit a foreign-key violation
+  (`attachments.loanId` was never cleared), reminders were left orphaned, the
+  cascade was not transactional, and the unawaited call swallowed the
+  exception. Incomplete loans produced misleading "All EMIs paid" labels and
+  Monthly EMI outflow skipped schedule-less loans.
 - **Delete end to end**: trash icon (48 dp + tooltip), card swipe, long-press
   and detail overflow menu all open one confirmation dialog that explains what
   is removed and offers "Keep the EMI expenses I already recorded in
