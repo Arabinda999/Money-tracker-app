@@ -2,6 +2,94 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v2.1.0 (2026-12-20)
+
+Trust, polish and quick-wins release: money tips, reliable loan delete with
+undo, broken-loan repair and three small features that turn tracking into
+saving.
+
+### Money tips card (Home)
+
+- **252 original one-sentence money tips** in English, Hindi and Odia,
+  versioned in `assets/tips/tips_v1.json` across 20 categories. 240 are in the
+  default pool; 12 time-sensitive facts carry `verify_by` and stay out of the
+  default rotation until reviewed.
+- **Persisted shuffle-bag rotation**: no tip repeats until the whole cycle is
+  done, never the same tip twice in a row, and a 60-tip recent history is kept
+  across restarts. A fresh tip is picked on app open, on opening again after
+  4 hours, on pull-to-refresh, or by tapping the card / "Next tip".
+- **Transparent context rules** (at most 1 in 3 picks, never shaming): EMI or
+  card due within 3 days, budget over 80%, salary day, first week, festival
+  season, no entries today, streak milestones.
+- **Card UI**: category icon, fixed height, subtle cross-fade (disabled with
+  reduce motion), TalkBack label, 360 dp and 200% font safe, bookmark
+  favourites, optional deep-link action ("Set a budget", "Open Loans", ...),
+  share as a clean PNG image without buttons, and quiet settings (off,
+  categories, tip language) in Settings → Money tips.
+- **Docs and gates**: `docs/TIPS_GUIDE.md`, `docs/TIPS_TRANSLATION_REVIEW.md`
+  (all Hindi/Odia text is machine-assisted and pending native review), plus
+  automated catalog/shuffle-bag/context/widget tests.
+
+### Loans: reliable delete, broken-loan repair, correct figures
+
+- **Root cause** documented in `docs/LOAN_DELETE_ROOT_CAUSE.md`: delete could
+  fail silently when a loan had linked EMI expenses/schedules or a stale
+  provider state, and incomplete loans produced misleading 0-of-0 schedule
+  figures and "All EMIs paid" labels.
+- **Delete end to end**: trash icon (48 dp + tooltip), card swipe, long-press
+  and detail overflow menu all open one confirmation dialog that explains what
+  is removed and offers "Keep the EMI expenses I already recorded in
+  Transactions" (default) or "Delete them too". The delete runs in a single
+  database transaction with cascade, cancels scheduled reminders, removes
+  attachment files, invalidates providers immediately and shows a generic-free
+  specific error with "Copy diagnostics" if anything fails.
+- **8-second Undo** via `loans.deleted_at` soft delete (schema v16, migration
+  idempotent); purged after the undo window or after 30 days. Restore brings
+  back the loan, schedule and deleted EMI expenses.
+- **Broken loans**: incomplete loans show "This loan is incomplete — Fix"
+  which opens the prefilled editor and regenerates the schedule; incomplete
+  loans can still be deleted. New loans are prevented from being saved
+  incomplete.
+- **Correct figures**: a loan is never "All EMIs paid" when it has no schedule
+  or 0 of N paid — it shows "Schedule incomplete" or "0 of N paid". Monthly
+  EMI outflow sums active loans including stored EMIs with no schedule (with
+  a warning). Interest remaining and Payoff today use the same engine; Payoff
+  today shows the breakdown of outstanding + accrued interest + foreclosure
+  charges.
+
+### Roadmap and quick wins
+
+- **`docs/ROADMAP.md`**: honest product analysis, competitor gaps (Walnut,
+  Money Manager, Wallet by BudgetBakers, Splitwise, Fi, Jupiter, CRED),
+  RICE-scored backlog, three-release plan and success metrics.
+- **Savings-rate insight on Dashboard**: `(income − spent) / income` card with
+  factual tone for overspending, masked amounts in privacy mode, pure math and
+  tests.
+- **Round-up savings planner on Goals**: rounds this month's expenses up to
+  the next ₹10 / ₹20 / ₹50 (choice persisted), shows the spare change and
+  prefills a 12-month goal with the monthly amount.
+- **Share monthly summary from Reports**: shares a clean text summary (spend,
+  income, saved %, top category/merchant, entry count) using localised labels
+  and the system share sheet.
+- All new UI strings have English, Hindi and Odia entries; Hindi/Odia text is
+  machine-assisted and joins the native review list.
+
+### UI fixes
+
+- **Home top bar**: Home now uses a pinned, translucent status-bar-safe top
+  bar, so the header never scrolls under the clock and content scrolls beneath
+  it. Pull-to-refresh starts below the bar. Toolbar height grows with font
+  scale for 200% text safety. The money-tip card sits above the dashboard so
+  it mounts and rotates on the first frame.
+- **Loans**: removed the duplicate "Add loan" / "Add credit card" section
+  buttons (and per-section header "Add" shortcuts). The FAB chooser is now the
+  single primary add action on the screen.
+
+### Release
+
+- Version `2.1.0` (build `15`), same package IDs, flavors and signing key as
+  v2.0.0. Phone checklist and APK checksums are recorded with the release.
+
 ## v1.5.2 (2026-12-17)
 
 Install reliability, release hardening and build identity release.
