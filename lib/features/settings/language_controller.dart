@@ -23,5 +23,8 @@ class LanguageController extends Notifier<String> {
     if (!kOfferedLanguageCodes.contains(code)) return;
     state = code;
     await ref.read(settingsStoreProvider).setLanguageCode(code);
+    // Keep ThemeSettings.languageCode in sync so Profile's language subtitle
+    // and any theme-driven surface reflect the change immediately too.
+    await ref.read(themeControllerProvider.notifier).setLanguage(code);
   }
 }

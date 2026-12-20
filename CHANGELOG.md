@@ -2,6 +2,34 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## Unreleased — v2.2.0 (in progress)
+
+### Guided first-run onboarding (roadmap B4)
+
+- **Four-step first-run wizard** instead of landing on an empty Home: language
+  (English / हिन्दी / ଓଡ଼ିଆ, applies immediately and persists), name and
+  currency; monthly income and salary day (1–31); optional first overall
+  monthly budget and optional sample data; accent colour, theme, AMOLED and
+  privacy mode. Finishing writes only local state (profile, defaults, optional
+  budget, optional marked demo rows, `onboarded` flag); no schema migration and
+  no network access. See `docs/ONBOARDING_GUIDE.md`.
+- **Sample data is now explicit opt-in** (switch off by default) and, when
+  enabled after a real budget is set, demo seeding skips the overall budget and
+  any category envelope the user already budgets, so two active budgets never
+  compete for the same target.
+- **Validation and retry safety**: required name, positive income/budget when
+  filled (inline errors, clear on edit); finishing updates an existing profile
+  row on retry instead of duplicating it.
+- **Language switching fixed**: `languageControllerProvider.setLanguage` now
+  also updates `ThemeSettings.languageCode`, and the Settings language picker
+  uses that controller, so switching language updates the app locale
+  everywhere.
+- **Accessibility and localisation**: all 40 new `onb*` strings in en/hi/or
+  (Hindi/Odia machine-assisted, pending native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`); TalkBack step-progress live region and
+  accent labels; haptics on selection; reduce-motion aware transitions; 360 dp
+  at 200% text verified by widget test.
+
 ## v2.1.0 (2026-12-20)
 
 Trust, polish and quick-wins release: money tips, reliable loan delete with

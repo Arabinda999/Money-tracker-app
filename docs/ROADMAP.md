@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-20 (v2.1.0 planning cycle)_
+_Last updated: 2026-12-20 (v2.1.0 released; B4 onboarding built on `feat/guided-onboarding`, unreleased)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -43,8 +43,11 @@ what order), and how we will know whether it worked.
 - **Sharing is one-way.** CSV/PDF export and the new monthly text summary let
   a user send data out, but there is no way to track shared household expenses
   or split a bill inside the app.
-- **Onboarding is minimal.** A new user lands on Home with demo data / empty
-  states; budgets, goals and categories have to be discovered.
+- **Onboarding was minimal (fixed on an unreleased branch).** A new user used
+  to land on Home with demo data / empty states. Guided first-run onboarding
+  (language, name, income day, first budget, optional demo data) is built on
+  `feat/guided-onboarding` and awaiting its v2.2.0 release; see
+  `docs/ONBOARDING_GUIDE.md`.
 - **Metric visibility is limited by our own privacy promise.** Without
   analytics we cannot see in-app retention directly; we rely on Play Console
   aggregate data, moderated testers and voluntary feedback.
@@ -128,7 +131,7 @@ effort.
 
 | Rank | ID | Item | R | I | C | E (weeks) | RICE | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | Needs design/content care in 3 languages and must not slow cold start. Planned as the first item of v2.2.0. |
+| **Built, awaiting release** | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | 4-step wizard in en/hi/or, built on `feat/guided-onboarding` for v2.2.0 (`docs/ONBOARDING_GUIDE.md`). Only shown on first run, so cold start is unchanged. Demo data is explicit opt-in. |
 | 2 | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure math on existing daily spend; hide when <5 days of data; never present an estimate as fact. |
 | 3 | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Computed locally; no telemetry. Reuse dashboard period logic. |
 | 4 | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Uses existing loans/cards/reminder providers; read-only first. |
@@ -168,7 +171,8 @@ loss on upgrade from v2.0.0.
 
 Theme: help a new user reach their first useful insight in under two minutes.
 
-- Guided first-run onboarding (language, income day, first budget).
+- Guided first-run onboarding (language, income day, first budget) — built
+  on `feat/guided-onboarding`, awaiting release.
 - 30-day spending forecast and "What changed this month" recap.
 - Bill calendar month view.
 - Complete hi/or localisation of remaining surfaces + native translation
@@ -228,8 +232,11 @@ transactions to a server.
 ## 7. Risks and open questions
 
 - **Localisation debt:** partial hi/or coverage makes the language selector
-  show mixed screens. Fixing this is B4/v2.2 work; until then the selector
-  remains positioned as a preview for translated surfaces.
+  show mixed screens. Guided onboarding itself (B4) ships en/hi/or strings;
+  the guide/settings language switch now also updates the app locale and
+  `ThemeSettings` together. Completing the remaining older surfaces is B5/v2.2
+  work; until then the selector still shows mixed screens and remains
+  positioned as a preview for translated surfaces.
 - **Translation quality:** Hindi and Odia strings added for tips and v2.1.0
   quick wins are machine-assisted and flagged for native review in
   `docs/TIPS_TRANSLATION_REVIEW.md`; new v2.1.0 UI strings follow the same
