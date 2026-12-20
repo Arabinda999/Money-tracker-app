@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
@@ -27,6 +28,8 @@ import '../reminders/reminders_screen.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
+import '../tips/tip_card.dart';
+import '../tips/tips_controller.dart';
 import 'home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -38,75 +41,111 @@ class HomeScreen extends ConsumerWidget {
     final recent = ref.watch(recentTxProvider);
     final profile = ref.watch(profileProvider);
     final now = DateTime.now();
+    final scheme = Theme.of(context).colorScheme;
+    final topInset = MediaQuery.paddingOf(context).top;
+    // The header is a real title row, not just SafeArea padding: grow the
+    // toolbar with the text scale so a 200% font never clips the name.
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.5);
+    final barHeight = 64 + (textScale - 1) * 44;
 
     return Scaffold(
       body: RefreshIndicator(
+        // Pull-to-refresh starts below the pinned bar, not behind it.
+        edgeOffset: topInset + barHeight,
         onRefresh: () async {
           ref.invalidate(homeSummaryProvider);
           ref.invalidate(recentTxProvider);
           ref.invalidate(dashProvider);
+          // Pull-to-refresh also rotates the tip (no consecutive repeat).
+          await ref.read(tipsControllerProvider.notifier).next();
         },
-        child: ListView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: _Header(profile: profile.value, now: now),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              automaticallyImplyLeading: false,
+              toolbarHeight: barHeight,
+              titleSpacing: 16,
+              // Translucent so the page scrolls beneath the bar while the
+              // header stays readable and never collides with the clock.
+              backgroundColor: scheme.surface.withValues(alpha: 0.92),
+              surfaceTintColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              elevation: 0,
+              shape: Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.45),
+                  width: 0.5,
+                ),
               ),
+              systemOverlayStyle:
+                  Theme.of(context).brightness == Brightness.dark
+                      ? SystemUiOverlayStyle.light
+                      : SystemUiOverlayStyle.dark,
+              title: _Header(profile: profile.value, now: now),
             ),
-            const SizedBox(height: 12),
-            summary.when(
-              loading: () => const _SummarySkeleton(),
-              error: (e, _) => Text('Could not load summary: $e'),
-              data: (s) => _SafeToSpendHero(s: s),
-            ),
-            const SizedBox(height: 12),
-            const _ToolsRow(),
-            const SizedBox(height: 12),
-            const DashboardSection(),
-            const SizedBox(height: 12),
-            const _UpcomingStrip(),
-            const SizedBox(height: 8),
-            SectionHeader(
-              'Recent activity',
-              trailing: recent.maybeWhen(
-                data: (rows) => rows.isEmpty
-                    ? null
-                    : TextButton(
-                        onPressed: () =>
-                            ref.read(tabIndexProvider.notifier).goTo(1),
-                        child: const Text('See all'),
-                      ),
-                orElse: () => null,
-              ),
-            ),
-            recent.when(
-              loading: () => const _SummarySkeleton(),
-              error: (e, _) => Text('Could not load activity: $e'),
-              data: (rows) => rows.isEmpty
-                  ? EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: 'No transactions yet',
-                      message:
-                          'Tap the + button — adding an expense takes 3 taps and under 5 seconds.',
-                    )
-                  : Column(
-                      children: [
-                        for (final row in rows)
-                          _TxRow(
-                              item: row,
-                              onTap: () =>
-                                  QuickEntrySheet.show(context, editing: row)),
-                        const SizedBox(height: 4),
-                      ],
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              sliver: SliverList.list(
+                children: [
+                  summary.when(
+                    loading: () => const _SummarySkeleton(),
+                    error: (e, _) => Text('Could not load summary: $e'),
+                    data: (s) => _SafeToSpendHero(s: s),
+                  ),
+                  const SizedBox(height: 12),
+                  const _ToolsRow(),
+                  const SizedBox(height: 12),
+                  // Kept above the (tall) dashboard so it mounts on the first
+                  // frame: cold-open rotation and the 4-hour timer must run
+                  // even when the lower part of Home is still off-screen.
+                  const TipCardHost(),
+                  const SizedBox(height: 12),
+                  const DashboardSection(),
+                  const SizedBox(height: 12),
+                  const _UpcomingStrip(),
+                  const SizedBox(height: 8),
+                  SectionHeader(
+                    'Recent activity',
+                    trailing: recent.maybeWhen(
+                      data: (rows) => rows.isEmpty
+                          ? null
+                          : TextButton(
+                              onPressed: () =>
+                                  ref.read(tabIndexProvider.notifier).goTo(1),
+                              child: const Text('See all'),
+                            ),
+                      orElse: () => null,
                     ),
+                  ),
+                  recent.when(
+                    loading: () => const _SummarySkeleton(),
+                    error: (e, _) => Text('Could not load activity: $e'),
+                    data: (rows) => rows.isEmpty
+                        ? EmptyState(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'No transactions yet',
+                            message:
+                                'Tap the + button — adding an expense takes 3 taps and under 5 seconds.',
+                          )
+                        : Column(
+                            children: [
+                              for (final row in rows)
+                                _TxRow(
+                                    item: row,
+                                    onTap: () => QuickEntrySheet.show(
+                                        context,
+                                        editing: row)),
+                              const SizedBox(height: 4),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            _TipCard(now: now),
-            const SizedBox(height: 4),
           ],
         ),
       ),
@@ -212,41 +251,6 @@ class _RemindersBell extends ConsumerWidget {
         count: sections.dueCount,
         isLabelVisible: sections.dueCount > 0,
         child: const Icon(Icons.notifications_none_rounded),
-      ),
-    );
-  }
-}
-
-class _TipCard extends StatelessWidget {
-  final DateTime now;
-  const _TipCard({required this.now});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.lightbulb_outline_rounded, size: 20, color: palette.warning),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              dailyTip(now),
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

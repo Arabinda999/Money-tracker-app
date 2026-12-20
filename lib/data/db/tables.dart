@@ -177,6 +177,10 @@ class Loans extends Table {
   /// True for sample rows inserted by the demo-data toggle (removable).
   BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
+
+  /// Soft-delete tombstone. Non-null = removed from every view; purged after
+  /// the undo window (or at most 30 days). Kept for cloud-sync compatibility.
+  IntColumn get deletedAt => integer().nullable()();
 }
 
 class LoanInstallments extends Table {

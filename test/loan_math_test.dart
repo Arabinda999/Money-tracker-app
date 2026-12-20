@@ -388,6 +388,18 @@ void main() {
       // Principal + one month's interest (₹1,000) + 2% charge + GST.
       expect(payoff, greaterThan(base.balance + 100000));
       expect(payoff, lessThan(base.balance + 400000));
+      // The itemised breakdown sums to the headline (same engine).
+      final b = LoanMath.foreclosureBreakdown(
+        balanceMinor: base.balance,
+        annualRatePct: base.rate,
+        chargesPct: 2,
+        gstPct: 18,
+      );
+      expect(b.outstandingMinor, base.balance);
+      expect(b.accruedInterestMinor, 100000);
+      expect(b.chargesMinor, base.balance * 2 ~/ 100);
+      expect(b.gstMinor, (b.chargesMinor * 0.18).round());
+      expect(b.totalMinor, payoff);
     });
 
     test('zero extra is a no-op', () {

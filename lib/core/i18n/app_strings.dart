@@ -148,6 +148,53 @@ class AppStrings {
   String get monthStarts => _t('monthStarts');
   String get profileIncome => _t('profileIncome');
 
+  // Roadmap quick wins (v2.1.0)
+  String get savingsRateTitle => _t('savingsRateTitle');
+  String savingsRateKept(int pct) =>
+      _format(_t('savingsRateKept'), {'pct': '$pct'});
+  String savingsRateKeptSub(String saved, String income) => _format(
+      _t('savingsRateKeptSub'), {'saved': saved, 'income': income});
+  String savingsRateOver(int pct) =>
+      _format(_t('savingsRateOver'), {'pct': '$pct'});
+  String savingsRateOverSub(String income, String spent) => _format(
+      _t('savingsRateOverSub'), {'income': income, 'spent': spent});
+
+  String get roundupTitle => _t('roundupTitle');
+  String get roundupExplainer => _t('roundupExplainer');
+  String get roundupThisMonth => _t('roundupThisMonth');
+  String roundupFromExpenses(int count) =>
+      _format(_t('roundupFromExpenses'), {'count': '$count'});
+  String get roundupEmpty => _t('roundupEmpty');
+  String get roundupCreateGoal => _t('roundupCreateGoal');
+  String get roundupGoalName => _t('roundupGoalName');
+  String roundupStepSemantic(String amount) =>
+      _format(_t('roundupStepSemantic'), {'amount': amount});
+
+  String get shareSummaryTooltip => _t('shareSummaryTooltip');
+  String shareSummarySubject(String month) =>
+      _format(_t('shareSummarySubject'), {'month': month});
+  String shareSummaryHeader(String month) =>
+      _format(_t('shareSummaryHeader'), {'month': month});
+  String shareSummarySpent(String amount) =>
+      _format(_t('shareSummarySpent'), {'amount': amount});
+  String shareSummaryIncome(String amount) =>
+      _format(_t('shareSummaryIncome'), {'amount': amount});
+  String shareSummarySaved(String amount, int pct) =>
+      _format(_t('shareSummarySaved'), {'amount': amount, 'pct': '$pct'});
+  String shareSummaryOverspent(String amount) =>
+      _format(_t('shareSummaryOverspent'), {'amount': amount});
+  String shareSummaryTopCategory(String name, String amount) => _format(
+      _t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
+  String shareSummaryTopMerchant(String name, String amount) => _format(
+      _t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
+  String shareSummaryTxCount(int count) =>
+      _format(_t('shareSummaryTxCount'), {'count': '$count'});
+  String shareSummaryDayCount(int count) =>
+      _format(_t('shareSummaryDayCount'), {'count': '$count'});
+  String get shareSummaryFooter => _t('shareSummaryFooter');
+  String get shareSummaryEmpty => _t('shareSummaryEmpty');
+  String get shareSummaryFailed => _t('shareSummaryFailed');
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -439,6 +486,89 @@ const _english = <String, String>{
   'periodThisYear': 'This year',
   'periodAllTime': 'All time',
   'periodCustom': 'Custom range',
+  'undo': 'Undo',
+  'loanDeleteTooltip': 'Delete loan',
+  'loanDeleteTitle': 'Delete {name}?',
+  'loanDeleteIntro': 'This will remove:',
+  'loanDeleteItemSchedule': 'Loan and its amortisation schedule',
+  'loanDeleteItemScheduleIncomplete': 'Loan and its broken (empty) schedule',
+  'loanDeleteItemReminders': '{count} reminder(s) - scheduled alarms cancelled',
+  'loanDeleteItemAttachments': '{count} encrypted document copy(ies) - files deleted from this device',
+  'loanDeleteItemCharges': '{count} prepayment / charge record(s)',
+  'loanDeleteKeepEmi': 'Keep the EMI expenses I already recorded in Transactions',
+  'loanDeleteKeepEmiHint': 'Recommended - your spending history stays accurate',
+  'loanDeleteRemoveEmi': 'Delete them too',
+  'loanDeleteRemoveEmiHint': '{count} linked transaction(s) will be removed',
+  'loanDeleteConfirm': 'Delete loan',
+  'loanDeleteFailed': 'Could not delete loan',
+  'loanDeleteCopyDiagnostics': 'Copy diagnostics',
+  'loanDeleteErrorCopied': 'Diagnostics copied',
+  'loanAlreadyDeleted': 'This loan was already deleted',
+  'loanDeleted': '{name} deleted',
+  'loanRestored': '{name} restored',
+  'loanRestoreFailed': 'Could not restore loan',
+  'loanScheduleIncomplete': 'Schedule incomplete',
+  'loanAllEmisPaid': 'All EMIs paid',
+  'loanOverdue': 'Overdue',
+  'loanDueToday': 'Due today',
+  'loanNextEmi': 'Next EMI',
+  'loanIncompleteFix': 'This loan is incomplete - Fix',
+  'loanIncompleteHint': 'Its EMI schedule is missing or incomplete. Fix the details to rebuild it.',
+  'loanIncompleteEmiWarning': '{count} loan(s) have no schedule - monthly outflow uses their stored EMI',
+  'loanPayoffToday': 'Payoff today',
+  'loanAccruedInterest': 'Accrued interest',
+  'loanForeclosureCharges': 'Foreclosure charges (incl. GST)',
+  'loanMoreOptions': 'More options',
+  'editLoan': 'Edit loan',
+  'tipsTitle': 'Money tip',
+  'tipsNext': 'Next tip',
+  'tipsBookmarkAdd': 'Save to favourites',
+  'tipsBookmarkRemove': 'Remove from favourites',
+  'tipsShare': 'Share tip as image',
+  'tipsCardHint': 'Double tap for the next tip',
+  'tipsForYou': 'For you now',
+  'tipsSettingsTooltip': 'Tip settings',
+  'tipsSettingsTitle': 'Money tips',
+  'tipsSettingsSubtitle': 'A rotating money tip on Home',
+  'tipsEnabled': 'Show tips on Home',
+  'tipsLanguage': 'Tip language',
+  'tipsLangAuto': 'App language',
+  'tipsLangEnglish': 'English',
+  'tipsLangHindi': 'हिन्दी',
+  'tipsLangOdia': 'ଓଡ଼ିଆ',
+  'tipsCategories': 'Categories',
+  'tipsCategoriesHint': 'Pick which kinds of tips can appear. At least one stays on.',
+  'tipsShareFooter': 'Dhan Diary · private money diary',
+  'tipsShareSubject': 'Money tip from Dhan Diary',
+  'tipsDisabledNote': 'Tips are off. Turn them on in Settings → Money tips.',
+  'tipsShareFailed': 'Could not share this tip',
+  'savingsRateTitle': 'Savings rate',
+  'savingsRateKept': 'You kept {pct}% of your income',
+  'savingsRateKeptSub': '{saved} kept from {income} income',
+  'savingsRateOver': 'Spending went {pct}% past income',
+  'savingsRateOverSub': 'Income {income} · spent {spent}',
+  'roundupTitle': 'Round-up savings',
+  'roundupExplainer': 'Round up each expense this month and set aside the spare change.',
+  'roundupThisMonth': 'this month',
+  'roundupFromExpenses': 'from {count} expenses rounded up',
+  'roundupEmpty': 'No spare change yet. Add an expense and your round-up will show up here.',
+  'roundupCreateGoal': 'Make it a goal',
+  'roundupGoalName': 'Round-up savings',
+  'roundupStepSemantic': 'Round up to next {amount}',
+  'shareSummaryTooltip': 'Share monthly summary',
+  'shareSummarySubject': '{month} money summary',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'Spent: {amount}',
+  'shareSummaryIncome': 'Income: {amount}',
+  'shareSummarySaved': 'Saved: {amount} ({pct}% of income)',
+  'shareSummaryOverspent': 'Spent more than income by {amount}',
+  'shareSummaryTopCategory': 'Top category: {name} {amount}',
+  'shareSummaryTopMerchant': 'Top merchant: {name} {amount}',
+  'shareSummaryTxCount': '{count} entries',
+  'shareSummaryDayCount': '{count} active days',
+  'shareSummaryFooter': 'Shared from Dhan Diary',
+  'shareSummaryEmpty': 'Nothing to share for this month yet',
+  'shareSummaryFailed': 'Could not open share sheet',
 };
 
 const _hindi = <String, String>{
@@ -691,6 +821,89 @@ const _hindi = <String, String>{
   'periodThisYear': 'इस साल',
   'periodAllTime': 'सारा समय',
   'periodCustom': 'कस्टम अवधि',
+  'undo': 'पूर्ववत करें',
+  'loanDeleteTooltip': 'ऋण हटाएँ',
+  'loanDeleteTitle': '{name} हटाएँ?',
+  'loanDeleteIntro': 'यह हटाया जाएगा:',
+  'loanDeleteItemSchedule': 'ऋण और उसकी परिशोधन अनुसूची',
+  'loanDeleteItemScheduleIncomplete': 'ऋण और उसकी टूटी (खाली) अनुसूची',
+  'loanDeleteItemReminders': '{count} रिमाइंडर - तय किए गए अलार्म रद्द',
+  'loanDeleteItemAttachments': '{count} एन्क्रिप्टेड दस्तावेज़ प्रति - फ़ाइलें इस डिवाइस से हटाई जाएँगी',
+  'loanDeleteItemCharges': '{count} प्रीपेमेंट / शुल्क रिकॉर्ड',
+  'loanDeleteKeepEmi': 'Transactions में दर्ज EMI खर्च रखें',
+  'loanDeleteKeepEmiHint': 'अनुशंसित - आपका खर्च इतिहास सही रहता है',
+  'loanDeleteRemoveEmi': 'उन्हें भी हटाएँ',
+  'loanDeleteRemoveEmiHint': '{count} जुड़े लेन-देन हटा दिए जाएँगे',
+  'loanDeleteConfirm': 'ऋण हटाएँ',
+  'loanDeleteFailed': 'ऋण नहीं हटाया जा सका',
+  'loanDeleteCopyDiagnostics': 'डायग्नोस्टिक्स कॉपी करें',
+  'loanDeleteErrorCopied': 'डायग्नोस्टिक्स कॉपी हो गए',
+  'loanAlreadyDeleted': 'यह ऋण पहले ही हटाया जा चुका है',
+  'loanDeleted': '{name} हटाया गया',
+  'loanRestored': '{name} वापस आ गया',
+  'loanRestoreFailed': 'ऋण वापस नहीं लाया जा सका',
+  'loanScheduleIncomplete': 'अनुसूची अधूरी है',
+  'loanAllEmisPaid': 'सभी EMI चुकाए गए',
+  'loanOverdue': 'अतिदेय',
+  'loanDueToday': 'आज देय',
+  'loanNextEmi': 'अगली EMI',
+  'loanIncompleteFix': 'यह ऋण अधूरा है - ठीक करें',
+  'loanIncompleteHint': 'इसकी EMI अनुसूची गायब या अधूरी है। दोबारा बनाने के लिए विवरण ठीक करें।',
+  'loanIncompleteEmiWarning': '{count} ऋण की अनुसूची नहीं है - मासिक भुगतान में उनकी सहेजी EMI जोड़ी गई है',
+  'loanPayoffToday': 'आज का पूर्ण भुगतान',
+  'loanAccruedInterest': 'उपार्जित ब्याज',
+  'loanForeclosureCharges': 'फोरक्लोज़र शुल्क (GST सहित)',
+  'loanMoreOptions': 'अधिक विकल्प',
+  'editLoan': 'ऋण संपादित करें',
+  'tipsTitle': 'पैसे की सीख',
+  'tipsNext': 'अगली सीख',
+  'tipsBookmarkAdd': 'पसंदीदा में सहेजें',
+  'tipsBookmarkRemove': 'पसंदीदा से हटाएँ',
+  'tipsShare': 'सीख तस्वीर में साझा करें',
+  'tipsCardHint': 'अगली सीख के लिए दो बार टैप करें',
+  'tipsForYou': 'अभी आपके लिए',
+  'tipsSettingsTooltip': 'सीख सेटिंग',
+  'tipsSettingsTitle': 'पैसे की सीखें',
+  'tipsSettingsSubtitle': 'होम पर बदलती पैसे की सीख',
+  'tipsEnabled': 'होम पर सीख दिखाएँ',
+  'tipsLanguage': 'सीख की भाषा',
+  'tipsLangAuto': 'ऐप की भाषा',
+  'tipsLangEnglish': 'English',
+  'tipsLangHindi': 'हिन्दी',
+  'tipsLangOdia': 'ଓଡ଼ିଆ',
+  'tipsCategories': 'श्रेणियाँ',
+  'tipsCategoriesHint': 'चुनें कि किस तरह की सीखें आ सकती हैं। कम से कम एक चालू रहेगी।',
+  'tipsShareFooter': 'Dhan Diary · निजी पैसे की डायरी',
+  'tipsShareSubject': 'Dhan Diary से पैसे की सीख',
+  'tipsDisabledNote': 'सीखें बंद हैं। Settings → Money tips में चालू करें।',
+  'tipsShareFailed': 'यह सीख साझा नहीं हो सकी',
+  'savingsRateTitle': 'बचत दर',
+  'savingsRateKept': 'आपने अपनी आय का {pct}% बचाया',
+  'savingsRateKeptSub': '{income} आय में से {saved} बचाया',
+  'savingsRateOver': 'खर्च आय से {pct}% अधिक रहा',
+  'savingsRateOverSub': 'आय {income} · खर्च {spent}',
+  'roundupTitle': 'राउंड-अप बचत',
+  'roundupExplainer': 'इस महीने हर खर्च को अगले स्टेप तक पूरा करें और बचा हुआ पैसा अलग रखें।',
+  'roundupThisMonth': 'इस महीने',
+  'roundupFromExpenses': '{count} खर्चों के राउंड-अप से',
+  'roundupEmpty': 'अभी कोई बचत नहीं। खर्च जोड़ें और आपका राउंड-अप यहाँ दिखेगा।',
+  'roundupCreateGoal': 'इसे लक्ष्य बनाएँ',
+  'roundupGoalName': 'राउंड-अप बचत',
+  'roundupStepSemantic': 'अगले {amount} तक राउंड करें',
+  'shareSummaryTooltip': 'मासिक सारांश शेयर करें',
+  'shareSummarySubject': '{month} पैसों का सारांश',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'खर्च: {amount}',
+  'shareSummaryIncome': 'आय: {amount}',
+  'shareSummarySaved': 'बचत: {amount} (आय का {pct}%)',
+  'shareSummaryOverspent': 'आय से {amount} अधिक खर्च',
+  'shareSummaryTopCategory': 'सबसे बड़ी श्रेणी: {name} {amount}',
+  'shareSummaryTopMerchant': 'सबसे बड़ा व्यापारी: {name} {amount}',
+  'shareSummaryTxCount': '{count} प्रविष्टियाँ',
+  'shareSummaryDayCount': '{count} सक्रिय दिन',
+  'shareSummaryFooter': 'Dhan Diary से शेयर किया गया',
+  'shareSummaryEmpty': 'इस महीने के लिए अभी शेयर करने को कुछ नहीं',
+  'shareSummaryFailed': 'शेयर शीट नहीं खुल सकी',
 };
 
 const _odia = <String, String>{
@@ -944,4 +1157,87 @@ const _odia = <String, String>{
   'periodThisYear': 'ଏହି ବର୍ଷ',
   'periodAllTime': 'ସମସ୍ତ ସମୟ',
   'periodCustom': 'କଷ୍ଟମ ଅବଧି',
+  'undo': 'ପୂର୍ବବତ୍ କରନ୍ତୁ',
+  'loanDeleteTooltip': 'ଋଣ ଡିଲିଟ୍ କରନ୍ତୁ',
+  'loanDeleteTitle': '{name} ଡିଲିଟ୍ କରିବେ?',
+  'loanDeleteIntro': 'ଏହା ହଟାଯିବ:',
+  'loanDeleteItemSchedule': 'ଋଣ ଏବଂ ଏହାର ପରିଶୋଧନ ଅନୁସୂଚୀ',
+  'loanDeleteItemScheduleIncomplete': 'ଋଣ ଏବଂ ଏହାର ଭାଙ୍ଗିଯାଇଥିବା (ଖାଲି) ଅନୁସୂଚୀ',
+  'loanDeleteItemReminders': '{count} ରିମାଇଣ୍ଡର - ନିର୍ଧାରିତ ଆଲାର୍ମ ବାତିଲ୍',
+  'loanDeleteItemAttachments': '{count} ଏନକ୍ରିପ୍ଟେଡ୍ ଦସ୍ତାବିଜ କପି - ଫାଇଲ ଏହି ଡିଭାଇସରୁ ଡିଲିଟ୍ ହେବ',
+  'loanDeleteItemCharges': '{count} ପ୍ରିପେମେଣ୍ଟ / ଚାର୍ଜ ରେକର୍ଡ',
+  'loanDeleteKeepEmi': 'Transactions ରେ ରେକର୍ଡ ହୋଇଥିବା EMI ଖର୍ଚ୍ଚ ରଖନ୍ତୁ',
+  'loanDeleteKeepEmiHint': 'ସୁପାରିଶ - ଆପଣଙ୍କ ଖର୍ଚ୍ଚ ଇତିହାସ ସଠିକ୍ ରହେ',
+  'loanDeleteRemoveEmi': 'ସେଗୁଡ଼ିକୁ ମଧ୍ୟ ଡିଲିଟ୍ କରନ୍ତୁ',
+  'loanDeleteRemoveEmiHint': '{count} ସମ୍ପୃକ୍ତ ଲେନଦେନ ଡିଲିଟ୍ ହେବ',
+  'loanDeleteConfirm': 'ଋଣ ଡିଲିଟ୍ କରନ୍ତୁ',
+  'loanDeleteFailed': 'ଋଣ ଡିଲିଟ୍ ହୋଇପାରିଲା ନାହିଁ',
+  'loanDeleteCopyDiagnostics': 'ଡାଇଗ୍ନୋଷ୍ଟିକ୍ସ କପି କରନ୍ତୁ',
+  'loanDeleteErrorCopied': 'ଡାଇଗ୍ନୋଷ୍ଟିକ୍ସ କପି ହେଲା',
+  'loanAlreadyDeleted': 'ଏହି ଋଣ ପୂର୍ବରୁ ଡିଲିଟ୍ ହୋଇଛି',
+  'loanDeleted': '{name} ଡିଲିଟ୍ ହେଲା',
+  'loanRestored': '{name} ପୁନଃସ୍ଥାପିତ ହେଲା',
+  'loanRestoreFailed': 'ଋଣ ପୁନଃସ୍ଥାପନ ହୋଇପାରିଲା ନାହିଁ',
+  'loanScheduleIncomplete': 'ଅନୁସୂଚୀ ଅସମ୍ପୂର୍ଣ୍ଣ',
+  'loanAllEmisPaid': 'ସମସ୍ତ EMI ପରିଶୋଧ ହୋଇଛି',
+  'loanOverdue': 'ବିଳମ୍ବିତ',
+  'loanDueToday': 'ଆଜି ଦେୟ',
+  'loanNextEmi': 'ପରବର୍ତ୍ତୀ EMI',
+  'loanIncompleteFix': 'ଏହି ଋଣ ଅସମ୍ପୂର୍ଣ୍ଣ - ଠିକ୍ କରନ୍ତୁ',
+  'loanIncompleteHint': 'ଏହାର EMI ଅନୁସୂଚୀ ନାହିଁ କିମ୍ବା ଅସମ୍ପୂର୍ଣ୍ଣ। ପୁନଃ ତିଆରି ପାଇଁ ବିବରଣୀ ଠିକ୍ କରନ୍ତୁ।',
+  'loanIncompleteEmiWarning': '{count} ଋଣର ଅନୁସୂଚୀ ନାହିଁ - ମାସିକ ଭୁଗତାନରେ ସେମାନଙ୍କ ସଞ୍ଚିତ EMI ଯୋଡ଼ାଯାଇଛି',
+  'loanPayoffToday': 'ଆଜି ସମ୍ପୂର୍ଣ୍ଣ ପରିଶୋଧ',
+  'loanAccruedInterest': 'ସଞ୍ଚିତ ସୁଧ',
+  'loanForeclosureCharges': 'ଫୋରକ୍ଲୋଜର ଚାର୍ଜ (GST ସହିତ)',
+  'loanMoreOptions': 'ଅଧିକ ବିକଳ୍ପ',
+  'editLoan': 'ଋଣ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'tipsTitle': 'ଟଙ୍କାର ଶିକ୍ଷା',
+  'tipsNext': 'ପରବର୍ତ୍ତୀ ଶିକ୍ଷା',
+  'tipsBookmarkAdd': 'ପସନ୍ଦରେ ସାଇତନ୍ତୁ',
+  'tipsBookmarkRemove': 'ପସନ୍ଦରୁ ହଟାନ୍ତୁ',
+  'tipsShare': 'ଶିକ୍ଷା ଛବିରେ ବାଣ୍ଟନ୍ତୁ',
+  'tipsCardHint': 'ପରବର୍ତ୍ତୀ ଶିକ୍ଷା ପାଇଁ ଦୁଇଥର ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'tipsForYou': 'ବର୍ତ୍ତମାନ ଆପଣଙ୍କ ପାଇଁ',
+  'tipsSettingsTooltip': 'ଶିକ୍ଷା ସେଟିଂ',
+  'tipsSettingsTitle': 'ଟଙ୍କାର ଶିକ୍ଷା',
+  'tipsSettingsSubtitle': 'ହୋମରେ ବଦଳୁଥିବା ଟଙ୍କାର ଶିକ୍ଷା',
+  'tipsEnabled': 'ହୋମରେ ଶିକ୍ଷା ଦେଖାନ୍ତୁ',
+  'tipsLanguage': 'ଶିକ୍ଷାର ଭାଷା',
+  'tipsLangAuto': 'ଆପ୍ ଭାଷା',
+  'tipsLangEnglish': 'English',
+  'tipsLangHindi': 'हिन्दी',
+  'tipsLangOdia': 'ଓଡ଼ିଆ',
+  'tipsCategories': 'ବର୍ଗ',
+  'tipsCategoriesHint': 'କେଉଁ ପ୍ରକାର ଶିକ୍ଷା ଆସିପାରିବ ବାଛନ୍ତୁ। ଅନ୍ତତଃ ଗୋଟିଏ ଚାଲୁ ରହିବ।',
+  'tipsShareFooter': 'Dhan Diary · ବ୍ୟକ୍ତିଗତ ଟଙ୍କାର ଡାଏରୀ',
+  'tipsShareSubject': 'Dhan Diaryରୁ ଟଙ୍କାର ଶିକ୍ଷା',
+  'tipsDisabledNote': 'ଶିକ୍ଷା ବନ୍ଦ ଅଛି। Settings → Money tipsରେ ଚାଲୁ କରନ୍ତୁ।',
+  'tipsShareFailed': 'ଏହି ଶିକ୍ଷା ବାଣ୍ଟି ହେଲା ନାହିଁ',
+  'savingsRateTitle': 'ସଞ୍ଚୟ ହାର',
+  'savingsRateKept': 'ଆପଣ ନିଜ ଆୟର {pct}% ସଞ୍ଚୟ କରିଛନ୍ତି',
+  'savingsRateKeptSub': '{income} ଆୟରୁ {saved} ସଞ୍ଚୟ କରାଯାଇଛି',
+  'savingsRateOver': 'ଖର୍ଚ୍ଚ ଆୟଠାରୁ {pct}% ଅଧିକ ରହିଲା',
+  'savingsRateOverSub': 'ଆୟ {income} · ଖର୍ଚ୍ଚ {spent}',
+  'roundupTitle': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
+  'roundupExplainer': 'ଏହି ମାସର ପ୍ରତ୍ୟେକ ଖର୍ଚ୍ଚକୁ ପରବର୍ତ୍ତୀ ଷ୍ଟେପ୍ ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ ଅପ୍ କରି ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖନ୍ତୁ।',
+  'roundupThisMonth': 'ଏହି ମାସ',
+  'roundupFromExpenses': '{count} ଖର୍ଚ୍ଚର ରାଉଣ୍ଡ୍-ଅପ୍ ରୁ',
+  'roundupEmpty': 'ଏବେ କୌଣସି ବଞ୍ଚିଥିବା ପଇସା ନାହିଁ। ଏକ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ, ଆପଣଙ୍କ ରାଉଣ୍ଡ୍-ଅପ୍ ଏଠାରେ ଦେଖାଯିବ।',
+  'roundupCreateGoal': 'ଏହାକୁ ଲକ୍ଷ୍ୟ କରନ୍ତୁ',
+  'roundupGoalName': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
+  'roundupStepSemantic': 'ପରବର୍ତ୍ତୀ {amount} ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ କରନ୍ତୁ',
+  'shareSummaryTooltip': 'ମାସିକ ସାରାଂଶ ସେୟାର କରନ୍ତୁ',
+  'shareSummarySubject': '{month} ଟଙ୍କାର ସାରାଂଶ',
+  'shareSummaryHeader': 'Dhan Diary · {month}',
+  'shareSummarySpent': 'ଖର୍ଚ୍ଚ: {amount}',
+  'shareSummaryIncome': 'ଆୟ: {amount}',
+  'shareSummarySaved': 'ସଞ୍ଚୟ: {amount} (ଆୟର {pct}%)',
+  'shareSummaryOverspent': 'ଆୟଠାରୁ {amount} ଅଧିକ ଖର୍ଚ୍ଚ',
+  'shareSummaryTopCategory': 'ସର୍ବାଧିକ ବର୍ଗ: {name} {amount}',
+  'shareSummaryTopMerchant': 'ସର୍ବାଧିକ ବ୍ୟବସାୟୀ: {name} {amount}',
+  'shareSummaryTxCount': '{count} ଏଣ୍ଟ୍ରି',
+  'shareSummaryDayCount': '{count} ସକ୍ରିୟ ଦିନ',
+  'shareSummaryFooter': 'Dhan Diary ରୁ ସେୟାର କରାଯାଇଛି',
+  'shareSummaryEmpty': 'ଏହି ମାସ ପାଇଁ ଏବେ ସେୟାର କରିବାକୁ କିଛି ନାହିଁ',
+  'shareSummaryFailed': 'ସେୟାର ସିଟ୍ ଖୋଲିପାରିଲା ନାହିଁ',
 };

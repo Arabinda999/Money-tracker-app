@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -14,6 +16,7 @@ import '../../domain/models/enums.dart';
 import '../cards/card_detail_screen.dart';
 import '../cards/card_editor_sheet.dart';
 import '../cards/cards_providers.dart';
+import 'loan_delete_flow.dart';
 import 'loan_detail_screen.dart';
 import 'loan_editor_sheet.dart';
 import 'loans_providers.dart';
@@ -129,45 +132,29 @@ class _Body extends ConsumerWidget {
       children: [
         _SummaryHeader(d: d),
         const SizedBox(height: 18),
-        SectionHeader('Your loans',
-            trailing: TextButton.icon(
-              onPressed: () => LoanEditorSheet.show(context),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('Add',
-                  style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700)),
-            )),
+        // The FAB's chooser is the single primary add action on this screen:
+        // section headers and empty states carry guidance, not extra buttons.
+        const SectionHeader('Your loans'),
         if (d.isEmpty)
-          _SectionEmpty(
+          const _SectionEmpty(
             emoji: '🏦',
             title: 'No loans tracked',
             message:
                 'Add an EMI loan to see its full amortization schedule, track '
                 'payments and find out how much a prepayment saves.',
-            actionLabel: 'Add loan',
-            onAction: () => LoanEditorSheet.show(context),
           )
         else
           for (final card in d.loans) _LoanCard(card: card),
         const SizedBox(height: 14),
-        SectionHeader('Your cards',
-            trailing: TextButton.icon(
-              onPressed: () => CardEditorSheet.show(context),
-              icon: const Icon(Icons.add, size: 17),
-              label: const Text('Add',
-                  style: TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700)),
-            )),
+        const SectionHeader('Your cards'),
         // Never gated on loans: the cards section always renders its own
-        // empty state and Add action.
+        // empty state.
         if (c == null || c.isEmpty)
-          _SectionEmpty(
+          const _SectionEmpty(
             emoji: '💳',
             title: 'No cards yet',
             message: 'Add a credit card to track bills, due dates and '
                 'utilization.',
-            actionLabel: 'Add credit card',
-            onAction: () => CardEditorSheet.show(context),
           )
         else ...[
           Padding(
@@ -205,20 +192,17 @@ class _Body extends ConsumerWidget {
 }
 
 /// Compact empty state used inside a section, so both "Your loans" and
-/// "Your cards" can show their own message and CTA side by side.
+/// "Your cards" can explain themselves. Adding happens through the screen's
+/// single FAB, never through a second button here.
 class _SectionEmpty extends StatelessWidget {
   final String emoji;
   final String title;
   final String message;
-  final String actionLabel;
-  final VoidCallback onAction;
 
   const _SectionEmpty({
     required this.emoji,
     required this.title,
     required this.message,
-    required this.actionLabel,
-    required this.onAction,
   });
 
   @override
@@ -256,12 +240,6 @@ class _SectionEmpty extends StatelessWidget {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: onAction,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(actionLabel),
-          ),
         ],
       ),
     );
@@ -277,6 +255,7 @@ class _SummaryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final strings = AppStrings.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -353,6 +332,28 @@ class _SummaryHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (d.incompleteCount > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    size: 15, color: scheme.onPrimaryContainer),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    strings
+                        .text('loanIncompleteEmiWarning')
+                        .replaceAll('{count}', '${d.incompleteCount}'),
+                    style: TextStyle(
+                      color: scheme.onPrimaryContainer,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -388,27 +389,67 @@ class _LoanCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final s = card.summary;
-    final next = s.nextInstallment;
+    final strings = AppStrings.of(context);
+    final sum = card.summary;
+    final next = sum.nextInstallment;
 
-    // Next-due label; overdue rows are flagged red.
-    String dueLabel = 'All EMIs paid';
+    // Next-due label; broken loans never claim "All EMIs paid".
+    String dueLabel;
     Color? dueColor;
-    if (next != null) {
+    if (sum.incomplete) {
+      dueLabel = strings.text('loanScheduleIncomplete');
+      dueColor = AppColors.warning;
+    } else if (next != null) {
       final due = AppDate.parseKey(next.dueDate);
       final today = AppDate.civil(DateTime.now());
       if (due.isBefore(today)) {
-        dueLabel = 'Overdue · ${AppDate.fmtDateShort(due)}';
+        dueLabel = '${strings.text('loanOverdue')} · ${AppDate.fmtDateShort(due)}';
         dueColor = AppColors.danger;
       } else if (due == today) {
-        dueLabel = 'Due today · ${AppDate.fmtDateShort(due)}';
+        dueLabel = '${strings.text('loanDueToday')} · ${AppDate.fmtDateShort(due)}';
         dueColor = AppColors.warning;
       } else {
-        dueLabel = 'Next EMI ${AppDate.fmtDateShort(due)}';
+        dueLabel = '${strings.text('loanNextEmi')} ${AppDate.fmtDateShort(due)}';
       }
+    } else {
+      dueLabel = strings.text('loanAllEmisPaid');
     }
 
-    return Container(
+    void requestDelete() {
+      HapticFeedback.selectionClick();
+      confirmAndDeleteLoan(
+        context,
+        ref,
+        loanId: card.loan.id,
+        loanName: card.loan.name,
+      );
+    }
+
+    return Dismissible(
+      key: ValueKey('loan-dismiss-${card.loan.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        alignment: Alignment.centerRight,
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(Icons.delete_outline_rounded, color: scheme.onErrorContainer),
+      ),
+      confirmDismiss: (_) async {
+        await confirmAndDeleteLoan(
+          context,
+          ref,
+          loanId: card.loan.id,
+          loanName: card.loan.name,
+        );
+        // The stream removes the card after deletion; never let Dismissible
+        // also animate a stale row out.
+        return false;
+      },
+      child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
@@ -419,6 +460,7 @@ class _LoanCard extends ConsumerWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => LoanDetailScreen(loanId: card.loan.id),
         )),
+        onLongPress: requestDelete,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -450,19 +492,27 @@ class _LoanCard extends ConsumerWidget {
                         Text(
                           '$_typeLabel · ${card.loan.annualRatePct.toStringAsFixed(card.loan.annualRatePct == card.loan.annualRatePct.roundToDouble() ? 0 : 1)}% '
                           '${card.loan.rateKind == RateKind.reducing ? 'reducing' : 'flat'}'
-                          ' · ${s.paidCount}/${s.totalCount} paid',
+                          ' · ${sum.paidCount}/${sum.totalCount} paid',
                           style: TextStyle(
                               color: scheme.onSurfaceVariant, fontSize: 11.5),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Delete loan',
-                    icon: Icon(Icons.delete_outline,
-                        size: 20, color: scheme.onSurfaceVariant),
-                    onPressed: () => _deleteWithUndo(context, ref, card),
+                  const SizedBox(width: 4),
+                  Semantics(
+                    button: true,
+                    label: strings
+                        .text('loanDeleteTooltip')
+                        .replaceAll('{name}', card.loan.name),
+                    child: IconButton(
+                      tooltip: strings.text('loanDeleteTooltip'),
+                      constraints:
+                          const BoxConstraints.tightFor(width: 48, height: 48),
+                      icon: Icon(Icons.delete_outline,
+                          size: 20, color: scheme.onSurfaceVariant),
+                      onPressed: requestDelete,
+                    ),
                   ),
                 ],
               ),
@@ -476,7 +526,9 @@ class _LoanCard extends ConsumerWidget {
                     children: [
                       Container(color: scheme.surfaceContainerHighest),
                       FractionallySizedBox(
-                        widthFactor: card.progress.clamp(0.02, 1.0),
+                        widthFactor: card.progress <= 0
+                            ? 0
+                            : card.progress.clamp(0.02, 1.0),
                         child: Container(color: scheme.primary),
                       ),
                     ],
@@ -490,7 +542,7 @@ class _LoanCard extends ConsumerWidget {
                       style: TextStyle(
                           color: scheme.onSurfaceVariant, fontSize: 12)),
                   AmountText(
-                    s.outstandingMinor,
+                    sum.outstandingMinor,
                     style: const TextStyle(
                         fontSize: 13.5, fontWeight: FontWeight.w800),
                   ),
@@ -513,35 +565,9 @@ class _LoanCard extends ConsumerWidget {
           ),
         ),
       ),
+      ),
     );
   }
-}
-
-Future<void> _deleteWithUndo(
-  BuildContext context,
-  WidgetRef ref,
-  LoanCardData card,
-) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final repo = ref.read(loanRepoProvider);
-  final loan = await repo.loanById(card.loan.id);
-  if (loan == null) return; // already gone
-  final rows = await repo.installmentsOnce(card.loan.id);
-
-  await repo.deleteLoan(card.loan.id);
-  showSnack(
-    messenger,
-    snack(
-      '${card.loan.name} deleted',
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () async {
-          await repo.restoreLoan(loan, rows);
-          showSnack(messenger, snack('Loan restored'));
-        },
-      ),
-    ),
-  );
 }
 
 // ---------- card row (Phase 6) ----------

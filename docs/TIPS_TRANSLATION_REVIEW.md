@@ -1,0 +1,104 @@
+# Money Tips — Translation Review Status
+
+**Bottom line: every `text_hi` (Hindi) and `text_or` (Odia) string in
+`assets/tips/tips_v1.json` is machine-assisted (AI-generated) and has NOT yet
+been reviewed by a native speaker.** English (`text_en`) is the source of
+truth. Treat Hindi and Odia as usable drafts, not as professionally verified
+copy. The same applies to `label_hi` / `label_or` on categories and action
+buttons.
+
+## Scope
+
+| Locale | Field(s) | Count | Authoring | Native review |
+| --- | --- | --- | --- | --- |
+| `en` | `text_en`, `label_en`, `categories.*.label_en`, `action.label_en` | 252 tips + 20 categories + 15 action labels | Original, written for this app | Source of truth |
+| `hi` | `text_hi`, `label_hi`, `categories.*.label_hi`, `action.label_hi` | Same coverage (no empty strings) | Machine-assisted translation | **Pending** |
+| `or` | `text_or`, `label_or`, `categories.*.label_or`, `action.label_or` | Same coverage (no empty strings) | Machine-assisted translation | **Pending** |
+
+Every tip ships all three languages and every Hindi/Odia string is distinct
+from its English counterpart; the quality gate in
+`test/tips_catalog_test.dart` enforces completeness and script presence.
+Completeness is **not** a claim of fluency or cultural fit.
+
+## What was machine-translated
+
+- All 252 Hindi and 252 Odia tip sentences.
+- 20 category labels in both languages.
+- 15 deep-link action button labels (budget, loans, assets, reports,
+  transactions, reminder, quick add) in both languages.
+- The 22 UI strings used by the tip card and settings sheet (see
+  `lib/core/i18n/app_strings.dart`, keys starting `tips`), authored in the
+  same pass and likewise pending native review.
+
+### Other v2.1.0 strings outside the tips catalog
+
+The same machine-assisted pass also added 27 UI strings for the v2.1.0 quick
+wins and loan-delete flows in `lib/core/i18n/app_strings.dart`. They are not
+part of `assets/tips/tips_v1.json` and are not covered by the catalog quality
+gate, but they carry the same status: usable drafts pending native review.
+
+- **Savings-rate card (5 keys):** `savingsRateTitle`, `savingsRateKept`,
+  `savingsRateKeptSub`, `savingsRateOver`, `savingsRateOverSub`.
+- **Round-up planner (8 keys):** `roundupTitle`, `roundupExplainer`,
+  `roundupThisMonth`, `roundupFromExpenses`, `roundupEmpty`,
+  `roundupCreateGoal`, `roundupGoalName`, `roundupStepSemantic`.
+- **Share monthly summary (14 keys):** `shareSummaryTooltip`,
+  `shareSummarySubject`, `shareSummaryHeader`, `shareSummarySpent`,
+  `shareSummaryIncome`, `shareSummarySaved`, `shareSummaryOverspent`,
+  `shareSummaryTopCategory`, `shareSummaryTopMerchant`,
+  `shareSummaryTxCount`, `shareSummaryDayCount`, `shareSummaryFooter`,
+  `shareSummaryEmpty`, `shareSummaryFailed`.
+- **Loan delete / broken-loan repair:** strings added with the Item 2 commit
+  (`a782405`), likewise en/hi/or drafts pending review.
+
+A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
+in English, Hindi and Odia and does not fall back to a key name; it does not
+and cannot judge translation quality.
+
+## Known risk areas for reviewers
+
+1. **Financial terms** — EMI, SIP, UPI, OTP, FD, RD, TDS, ITR, KYC, PIN and
+   "DICGC"/"RBI" are often kept in Latin script in Hindi/Odia. Check whether a
+   local reader would prefer Devanagari/Odia script or a short gloss.
+2. **Regulator / legal / numeric facts** — 12 tips carry `verify_by`
+   (`2027-03-31`) and are excluded from the default rotation pool until both
+   the fact and its translation are re-checked: `debt13`, `cc12`, `inv13`,
+   `gold12`, `upi11`, `ins11`, `ins12`, `tax11`, `tax12`, `fact09`, `fact10`,
+   `sal11`. Re-verify the English fact first, then the translations.
+3. **Odisha-specific words** — `odisha_india` tips mention *haat*, Raja,
+   Raja-Rath Yatra season etc. A native Odia speaker should confirm tone and
+   spelling (ଓଡ଼ିଆ with the dot below ଡ଼).
+4. **Formality register** — Hindi uses respectful "आप" form; Odia uses the
+   standard respectful form. Check it stays consistent and non-judgmental.
+5. **Length** — Hindi/Odia are capped at 140 characters so 360 dp at 200% font
+   fits the fixed-height card; a native rewrite must stay under that cap.
+6. **Action labels** — button labels are capped at 32 characters; keep short
+   verbs in the imperative.
+
+## Review checklist (per string)
+
+- [ ] Meaning matches the English source, including its gentle, non-shaming
+      tone.
+- [ ] Natural grammar and spelling in the target script.
+- [ ] Financial terms are clear to a first-time user.
+- [ ] Length caps respected (tip ≤ 140 chars, action label ≤ 32 chars).
+- [ ] For `verify_by` tips: the underlying fact is re-checked and the date
+      advanced.
+
+## How to record a review
+
+1. Edit `assets/tips/tips_v1.json` with the reviewed text (never leave empty
+   strings; keep all three languages).
+2. Update this document: change the affected row(s) or add a line under
+   "Reviewer log" with the reviewer, date, locale and ids reviewed.
+3. Run `flutter test test/tips_catalog_test.dart` and `flutter analyze`.
+4. If Odia/Hindi text was reviewed and the English is unchanged, no
+   `verify_by` flag is needed; `verify_by` only tracks factual re-verification
+   of numeric/legal content.
+
+## Reviewer log
+
+| Date | Locale | Scope | Reviewer | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-19 | `hi`, `or` | All 252 tips, categories, action labels, 22 UI strings | AI (machine-assisted) | Initial draft; **not native-reviewed** |
+| 2026-12-20 | `hi`, `or` | 27 quick-win UI strings (savings rate, round-up, share summary) + loan-delete strings | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested, quality not judged |

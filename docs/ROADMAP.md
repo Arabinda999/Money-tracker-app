@@ -1,0 +1,244 @@
+# Dhan Diary — Product Roadmap
+
+_Last updated: 2026-12-20 (v2.1.0 planning cycle)_
+
+This document is intentionally short and honest. It records where the app
+really is, what the competition does better, what we will build next (and in
+what order), and how we will know whether it worked.
+
+---
+
+## 1. Where Dhan Diary stands today
+
+**What is already strong**
+
+- **Offline-first and private by construction.** No sign-in, no developer
+  backend, no ads, no analytics SDK. Records stay in the app-private SQLite
+  database (`allowBackup="false"`), backups are passphrase-encrypted
+  `.ambackup` files, and folder sync is credential-free and encrypted.
+- **Broad manual money toolkit.** 3-tap quick entry, envelopes and overall
+  budgets, EMI loans with amortisation and prepayment analysis, credit cards
+  with bills/utilization, gold, goals, net worth, assets, reminders, reports
+  with PDF/CSV export, CSV/PDF import, on-device document OCR and payment
+  message parsing (paste/share on Play; opt-in inbox scan on sideload).
+- **Full data ownership.** Local backup/restore, CSV export, delete-all-data
+  (including attachments and keys), and an undo snackbar for transactions.
+
+**What is still weak (candidly)**
+
+- **Home is dense and was not inset-safe.** The header used to scroll under
+  the system status bar and collide with the clock. Fixed in v2.1.0 with a
+  pinned translucent top bar.
+- **Not every screen is localised.** Navigation, quick entry, settings and the
+  new tips/goals/reports additions have en/hi/or strings, but older surfaces
+  (for example parts of Loans, Reports and Card editors) are still English.
+  The in-app language switcher is all-or-nothing, so mixed-language screens
+  remain visible.
+- **Advice is thin.** The app records and reports well, but does little to
+  help a user decide what to do next. The new savings-rate insight and
+  round-up planner are first steps; there is no forecasting or nudge engine.
+- **No automatic account or balance awareness.** Everything is manual or
+  imported. There is no bank balance sync, and that is a deliberate privacy
+  trade-off rather than an accident.
+- **Sharing is one-way.** CSV/PDF export and the new monthly text summary let
+  a user send data out, but there is no way to track shared household expenses
+  or split a bill inside the app.
+- **Onboarding is minimal.** A new user lands on Home with demo data / empty
+  states; budgets, goals and categories have to be discovered.
+- **Metric visibility is limited by our own privacy promise.** Without
+  analytics we cannot see in-app retention directly; we rely on Play Console
+  aggregate data, moderated testers and voluntary feedback.
+
+---
+
+## 2. Target user
+
+An Indian salaried or self-employed adult (25–45) who tracks money on an
+Android phone, receives salary once a month, pays EMIs and credit-card bills,
+uses UPI for most spending, and cares about privacy. Secondary user: a
+budget-conscious household member who wants a simple shared view without
+connecting a bank account.
+
+**Non-negotiable product rules**
+
+1. Adding an expense stays **under 5 seconds and 3 taps**.
+2. Offline-first: every core flow works with no network. No sign-in, no ads.
+3. Money math lives in one tested library; no floating-point rupee totals.
+4. No shaming copy, no streak guilt, no dark patterns.
+5. Data leaves the device only when the user explicitly exports or shares it.
+6. Every new surface ships with en/hi/or strings, TalkBack labels, 360 dp and
+   200% font checks, and respects reduce-motion.
+
+---
+
+## 3. Competitor gaps
+
+Observed from public positioning and common user expectations; not a feature
+audit of every tier. "Gap for us" means what a user coming from that app would
+miss, or what we can credibly do better.
+
+| App | What they do well | Where they fall short for our user | Gap for Dhan Diary / opportunity |
+| --- | --- | --- | --- |
+| **Walnut** | SMS-based automatic expense capture, bill reminders, split expenses, loans/cards on Android | Cloud account required; SMS parsing and cloud storage raise privacy concerns; less depth for manual loan schedules, prepayment and offline use | Match the "it just captures spends" feeling on sideload with on-device parsing, and win on privacy + EMI depth. Our Play build needs paste/share import to stay compliant. |
+| **Money Manager** | Simple manual double-entry style tracking, desktop companion, long track record | Dated UX, weak Indian EMI/card/goal specifics, no on-device SMS or document import | Faster entry, better Indian money maths (reducing/flat EMI, foreclosure, gold), and modern accessibility. |
+| **Wallet by BudgetBakers** | Bank connections, multi-currency accounts, strong budgeting and reports | Subscription for pro features, bank aggregation depends on third parties/network, account required | Own your data locally with no subscription lock-in; add clearer forecasts and month recaps without bank credentials. |
+| **Splitwise** | Shared expenses, groups, settle-up, receipts | Not a personal finance app; no budgets, assets, loans/EMIs or net worth | A future offline "shared expenses" ledger for households/friends could cover the common case without a social network. |
+| **Fi** | Neobank experience, salary-account view, automated insights, savings tools | Tied to Fi's banking/account aggregation and cloud; not a neutral diary for cash/other banks | Provide "safe to spend"/savings-rate guidance locally on whatever data the user already tracks. |
+| **Jupiter** | UPI-first neobank, rewards, spend insights, goal pots | Needs account/UPI linkage; cloud; incentives around spending | "Found money" (round-up planner) and goals without opening a new account or linking UPI. |
+| **CRED** | Credit-card bill management, rewards, payment reminders | Credit-card-only, cloud, payment/rewards centric; not a full expense diary | Keep deep card bill/utilization tracking local; do not chase payments/rewards. |
+
+**Where we can win:** privacy-first offline depth + Indian money maths +
+fast manual capture + honest guidance. **Where we should not compete:** bank
+aggregation, bill payments, rewards marketplaces, social feeds.
+
+---
+
+## 4. RICE-scored backlog
+
+Scoring: **RICE = (Reach × Impact × Confidence) ÷ Effort**.
+
+- **Reach (1–10):** share of active users who would touch it each quarter.
+- **Impact (0.25–3):** expected lift in the north-star or retention for those
+  users (1 = moderate, 2 = high, 3 = massive).
+- **Confidence (0.5–1.0):** how sure we are about reach/impact.
+- **Effort (person-weeks):** implementation + tests + en/hi/or strings +
+  accessibility review.
+- RICE is a prioritisation aid, not a promise. Items that risk privacy, cold
+  start or entry speed are rejected regardless of score.
+
+### 4.1 Shipped in v2.1.0 (top 3 low-effort, high-impact picks)
+
+| ID | Item | R | I | C | E (weeks) | RICE | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | **Savings-rate insight on Dashboard** — `(income − spent) / income` card with factual tone, deficit handled without shaming, privacy-masked amounts | 8 | 2.0 | 0.9 | 0.5 | **28.8** | Shipped |
+| A3 | **Share monthly summary as text** — clean share sheet text from Reports, localised labels, no data leaves device unless tapped | 4 | 1.5 | 0.8 | 0.4 | **12.0** | Shipped |
+| A2 | **Round-up savings planner on Goals** — rounds this month's expenses to next ₹10/₹20/₹50 (step persisted), shows spare change and prefills a 12-month goal | 5 | 2.5 | 0.8 | 1.0 | **10.0** | Shipped |
+
+Why these three: all are **≤1 person-week**, need **no new permissions or
+backend**, reuse existing tested data (`DashData`, transaction rows,
+`monthReportProvider`), work offline, and directly address "the app records but
+does not help me save". Other high-RICE ideas were already built in earlier
+releases (no-spend insights, category donut, top categories, duplicate
+transaction, last-month budget hint, login streak, subscription audit, bill
+split, dashboard section), so they were excluded from this cycle. A1, A3 and
+A2 are the three highest-scoring items that are both unbuilt and ≤1 week of
+effort.
+
+### 4.2 Remaining backlog (ranked by RICE)
+
+| Rank | ID | Item | R | I | C | E (weeks) | RICE | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | Needs design/content care in 3 languages and must not slow cold start. Planned as the first item of v2.2.0. |
+| 2 | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure math on existing daily spend; hide when <5 days of data; never present an estimate as fact. |
+| 3 | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Computed locally; no telemetry. Reuse dashboard period logic. |
+| 4 | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Uses existing loans/cards/reminder providers; read-only first. |
+| 5 | B6 | **UPI autopay / mandate tracker** (from imported statements + manual add) | 6 | 2.0 | 0.7 | 2.5 | **3.4** | Distinct from existing subscription audit; avoid duplicate detection logic. |
+| 6 | B5 | **Finish hi/or localisation** of remaining surfaces and run native review | 9 | 1.5 | 0.8 | 4.0 | **2.7** | Required before release notes claim "available in Hindi and Odia". |
+| 7 | B7 | **Round-up reminders** ("set aside ₹X this week") | 3 | 2.0 | 0.6 | 2.0 | **1.8** | Only after the round-up planner proves useful; no automatic debits. |
+| 8 | B10 | **Multi-device sync pairing UX** (QR/key exchange on top of encrypted folder sync) | 3 | 2.5 | 0.7 | 4.0 | **1.3** | Strong privacy-preserving sync story, small reach. |
+| 9 | B9 | **Investment / MF price tracking** (manual folio + optional daily NAV fetch) | 4 | 2.5 | 0.6 | 6.0 | **1.0** | Network fetch conflicts with the offline promise; needs opt-in and caching. |
+| 10 | B11 | **Bank account aggregation (AA)** | 9 | 3.0 | 0.4 | 12.0 | **0.9** | High compliance, cost and privacy risk. Evaluate only as explicit opt-in later; never default. |
+| 11 | B8 | **Offline shared-expense ledger** for households/friends (Splitwise gap) | 4 | 2.0 | 0.6 | 6.0 | **0.8** | Encrypted local share files or folder sync; no accounts or social graph. |
+
+**Not doing now:** ads, credit-card bill payment, rewards, lending, social
+feeds, cloud storage of plaintext data, dark-pattern streaks.
+
+---
+
+## 5. Three-release plan
+
+### v2.1.0 — Trust, polish and quick wins (current release)
+
+Theme: make the existing app trustworthy and give users one clear next step.
+
+- Reliable loan delete (single transaction, undo, broken-loan repair) and
+  corrected loan/card totals (see `docs/LOAN_DELETE_ROOT_CAUSE.md`).
+- Home money-tips card: 252-tip multilingual catalog, persisted shuffle bag,
+  context rules, quiet settings, share-as-image
+  (`docs/TIPS_GUIDE.md`, `docs/TIPS_TRANSLATION_REVIEW.md`).
+- Quick wins A1 savings-rate insight, A2 round-up planner, A3 shareable
+  monthly summary.
+- UI fixes: pinned status-bar-safe Home top bar; Loans has one primary add
+  action (FAB chooser) instead of duplicate section CTAs.
+
+Exit criteria: all tests green, release-mode phone checklist passed, no data
+loss on upgrade from v2.0.0.
+
+### v2.2.0 — Activation and habit (next, ~6–8 weeks)
+
+Theme: help a new user reach their first useful insight in under two minutes.
+
+- Guided first-run onboarding (language, income day, first budget).
+- 30-day spending forecast and "What changed this month" recap.
+- Bill calendar month view.
+- Complete hi/or localisation of remaining surfaces + native translation
+  review; accessibility sweep (TalkBack labels, 200% font, 360 dp) on all
+  screens touched.
+- Success gate: D7 retention +5 pp and median entries per active week ≥3 in
+  the moderated test group.
+
+### v2.3.0 — Saving and sharing (following quarter)
+
+Theme: turn tracking into outcomes and let households share without accounts.
+
+- Round-up reminders / optional weekly save prompt; goal contribution streaks
+  shown factually (no shaming).
+- Offline shared-expense ledger / settle-up for households and friends.
+- Improved encrypted multi-device sync pairing UX.
+- Only if privacy review passes: opt-in investment price refresh.
+- Success gate: ≥15% of goal owners create a round-up goal; export/share
+  usage up; crash-free sessions ≥99.5%.
+
+### v3.0+ — Deliberate evaluation only
+
+- Account aggregation (AA) or any network price/bank feed requires a written
+  privacy + compliance review, explicit consent, and an offline mode that
+  remains fully functional. No cloud custody of plaintext data.
+
+---
+
+## 6. Success metrics
+
+Because Dhan Diary has no analytics SDK, metrics come from (a) Play Console
+aggregate and Android vitals, (b) moderated tester cohorts with written
+consent, and (c) voluntary feedback. If we ever add local counters, they stay
+on-device and are shared only with explicit opt-in.
+
+**North-star:** weekly active users who record **≥3 entries per week**.
+
+| Metric | Why it matters | Baseline (v2.0.0 planning) | v2.2.0 target |
+| --- | --- | --- | --- |
+| D1 / D7 / D30 retention | Habit formation | Not measured (no telemetry); to be baselined in first moderated cohort | D7 +5 pp; D30 ≥20% |
+| Entries per active week | Core value of a diary | Estimated low single digits; to be measured | Median ≥3, p75 ≥7 |
+| Time to add an expense | Product rule (<5 s, 3 taps) | Manual stopwatch in usability sessions | ≤5 s for 9/10 tasks |
+| First-session setup | Budget/goal/income set in first session | Not measured | ≥40% of new users set income day or a budget |
+| Tip card engagement | Is guidance welcome, not noisy | New in v2.1.0 | ≥25% tap "Next" or a tip action; <10% disable tips |
+| Goal creation | Savings action | Tracked in cohort survey | ≥20% of active users own a goal; round-up goals ≥15% of goal owners |
+| Share/export usage | Word-of-mouth loop | Not measured | ≥10% of monthly actives share/export in a month |
+| Crash-free users | Trust | Tracked by Play vitals | ≥99.5% |
+| Cold start | Must not regress | Regression-tested in QA | ≤2.5 s on a mid-range phone |
+| APK size | Direct-download friction | Reported per release | No unexplained growth >3% per release |
+
+**Anti-metrics we refuse to optimise:** time-in-app, daily notification taps,
+streak length at the cost of guilt, or anything that requires sending
+transactions to a server.
+
+---
+
+## 7. Risks and open questions
+
+- **Localisation debt:** partial hi/or coverage makes the language selector
+  show mixed screens. Fixing this is B4/v2.2 work; until then the selector
+  remains positioned as a preview for translated surfaces.
+- **Translation quality:** Hindi and Odia strings added for tips and v2.1.0
+  quick wins are machine-assisted and flagged for native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`; new v2.1.0 UI strings follow the same
+  rule and should join that review before release notes claim full support.
+- **Privacy vs automation:** the competitor gap on automatic capture can only
+  be closed on-device (sideload SMS parsing) or via explicit user paste/share
+  (Play). Any cloud or AA step needs a separate review.
+- **Test device coverage:** release-mode phone checks still need a physical
+  device; emulator logcat is unavailable when adb is unauthorised (see
+  `docs/LOAN_DELETE_ROOT_CAUSE.md`).
+- **Measurement:** without telemetry, retention claims must stay modest and
+  be backed by tester cohorts, not vanity numbers.

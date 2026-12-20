@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
+import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/features/goals/goals_screen.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
 
@@ -76,6 +77,60 @@ void main() {
     final rows = await db.select(db.goals).get();
     expect(rows, hasLength(1));
     expect(rows.single.targetMinor, 30000000);
+    await unmount(tester);
+  });
+
+  testWidgets('round-up card finds spare change and prefills a goal',
+      (tester) async {
+    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await seedBasic(db);
+    final now = DateTime.now();
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 12500, // ₹125 -> ₹130 at ₹10 step
+      accountId: 1,
+      categoryId: 1,
+      at: now,
+    );
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 3400, // ₹34 -> ₹40 at ₹10 step
+      accountId: 1,
+      categoryId: 1,
+      at: now,
+    );
+
+    await pump(tester);
+
+    expect(find.text('Round-up savings'), findsOneWidget);
+    expect(find.text('₹10'), findsOneWidget);
+    expect(find.text('₹20'), findsOneWidget);
+    expect(find.text('₹50'), findsOneWidget);
+    expect(find.text('₹11'), findsOneWidget);
+    expect(find.text('from 2 expenses rounded up'), findsOneWidget);
+
+    await tester.tap(find.text('₹20'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('₹21'), findsOneWidget);
+
+    await tester.tap(find.text('Make it a goal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('New goal'), findsOneWidget);
+
+    final stepOne = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(stepOne[0].controller!.text, 'Round-up savings');
+    expect(stepOne[1].controller!.text, '252'); // ₹21 × 12 months
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    final stepTwo = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(stepTwo[2].controller!.text, '21');
+
     await unmount(tester);
   });
 

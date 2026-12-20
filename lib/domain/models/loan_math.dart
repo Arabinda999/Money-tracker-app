@@ -142,6 +142,26 @@ class LoanCostSummary {
 /// Pure, testable loan maths. The data layer feeds raw numbers; this file
 /// never touches the database.
 ///
+/// Itemised "close the loan today" quote. Every component comes from the
+/// same [LoanMath.foreclosureBreakdown] call, so the headline and the
+/// breakdown can never disagree.
+class PayoffBreakdown {
+  final int outstandingMinor;
+  final int accruedInterestMinor;
+  final int chargesMinor;
+  final int gstMinor;
+
+  const PayoffBreakdown({
+    required this.outstandingMinor,
+    required this.accruedInterestMinor,
+    required this.chargesMinor,
+    required this.gstMinor,
+  });
+
+  int get totalMinor =>
+      outstandingMinor + accruedInterestMinor + chargesMinor + gstMinor;
+}
+
 /// Money = int minor units (paise). EMIs are whole rupees by default (bank
 /// style), and the final instalment is always trimmed so the schedule lands
 /// on exactly zero principal.
@@ -482,17 +502,43 @@ class LoanMath {
 
   /// What it costs to close the loan today: outstanding principal + one
   /// month's accrued interest + foreclosure charges + GST on those charges.
+  static PayoffBreakdown foreclosureBreakdown({
+    required int balanceMinor,
+    required double annualRatePct,
+    double chargesPct = 0,
+    double gstPct = 18,
+  }) {
+    if (balanceMinor <= 0) {
+      return const PayoffBreakdown(
+        outstandingMinor: 0,
+        accruedInterestMinor: 0,
+        chargesMinor: 0,
+        gstMinor: 0,
+      );
+    }
+    final accrued = _roundToPaise(balanceMinor * _monthlyRate(annualRatePct));
+    final charges = _roundToPaise(balanceMinor * chargesPct / 100);
+    final gst = _roundToPaise(charges * gstPct / 100);
+    return PayoffBreakdown(
+      outstandingMinor: balanceMinor,
+      accruedInterestMinor: accrued,
+      chargesMinor: charges,
+      gstMinor: gst,
+    );
+  }
+
   static int foreclosurePayoff({
     required int balanceMinor,
     required double annualRatePct,
     double chargesPct = 0,
     double gstPct = 18,
   }) {
-    if (balanceMinor <= 0) return 0;
-    final accrued = _roundToPaise(balanceMinor * _monthlyRate(annualRatePct));
-    final charges = _roundToPaise(balanceMinor * chargesPct / 100);
-    final gst = _roundToPaise(charges * gstPct / 100);
-    return balanceMinor + accrued + charges + gst;
+    return foreclosureBreakdown(
+      balanceMinor: balanceMinor,
+      annualRatePct: annualRatePct,
+      chargesPct: chargesPct,
+      gstPct: gstPct,
+    ).totalMinor;
   }
 
   /// Total interest in a schedule.

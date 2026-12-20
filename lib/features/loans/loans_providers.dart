@@ -28,13 +28,18 @@ class LoansViewData {
   /// Total still owed across active loans.
   final int totalOutstandingMinor;
 
-  /// Sum of the next EMIs (one per loan with an unpaid schedule).
+  /// Sum of the next EMIs across active loans. A broken loan with no
+  /// schedule contributes its stored `emiMinor` (never silently zero).
   final int monthlyEmiMinor;
+
+  /// Active loans missing a usable schedule / core terms.
+  final int incompleteCount;
 
   const LoansViewData({
     required this.loans,
     required this.totalOutstandingMinor,
     required this.monthlyEmiMinor,
+    this.incompleteCount = 0,
   });
 
   bool get isEmpty => loans.isEmpty;
@@ -60,12 +65,22 @@ Stream<LoansViewData> _loansStream(
     final cards = [for (final s in summaries) LoanCardData(s)];
     final outstanding =
         cards.fold<int>(0, (sum, c) => sum + c.outstandingMinor);
-    final monthlyEmi = cards.fold<int>(
-        0, (sum, c) => sum + (c.summary.nextInstallment?.emiMinor ?? 0));
+    final active = [
+      for (final c in cards)
+        if (c.loan.status == LoanStatus.active) c,
+    ];
+    // Next unpaid EMI; when the schedule is missing (broken loan) fall back
+    // to the stored EMI so the monthly outflow never under-reports.
+    final monthlyEmi = active.fold<int>(
+      0,
+      (sum, c) => sum + (c.summary.nextInstallment?.emiMinor ?? c.loan.emiMinor),
+    );
+    final incomplete = cards.where((c) => c.summary.incomplete).length;
     return LoansViewData(
       loans: cards,
       totalOutstandingMinor: outstanding,
       monthlyEmiMinor: monthlyEmi,
+      incompleteCount: incomplete,
     );
   }
 
@@ -95,8 +110,12 @@ class LoanDetailData {
   final int paidCount;
   final int totalCount;
 
-  /// First unpaid row, or null when the loan is fully paid.
+  /// First unpaid row, or null when the loan is fully paid / has no schedule.
   final LoanInstallment? nextInstallment;
+
+  /// No usable schedule or missing core terms. UI must never call this
+  /// "All EMIs paid"; it gets the incomplete banner + Fix action instead.
+  final bool incomplete;
 
   const LoanDetailData({
     required this.loan,
@@ -106,9 +125,12 @@ class LoanDetailData {
     required this.paidCount,
     required this.totalCount,
     required this.nextInstallment,
+    this.incomplete = false,
   });
 
   double get progress => totalCount == 0 ? 0 : paidCount / totalCount;
+
+  bool get allPaid => !incomplete && totalCount > 0 && paidCount == totalCount;
 
   /// Principal already settled (EMI principal parts + prepayments).
   int get principalPaidMinor => rows
@@ -129,12 +151,15 @@ class LoanDetailData {
   int get interestTotalMinor => interestPaidMinor + interestRemainingMinor;
 
   /// What it costs to close today: outstanding principal + one month's
-  /// interest (foreclosure charges are quoted in the prepay sheet).
-  int get payoffMinor =>
-      LoanMath.foreclosurePayoff(
+  /// accrued interest + foreclosure charges + GST. Built from the same
+  /// breakdown the Payoff-today line itemises.
+  PayoffBreakdown get payoffBreakdown => LoanMath.foreclosureBreakdown(
         balanceMinor: outstandingMinor,
         annualRatePct: loan.annualRatePct,
+        chargesPct: loan.foreclosureChargesPct,
       );
+
+  int get payoffMinor => payoffBreakdown.totalMinor;
 
   /// Effective rate for flat loans (the honest reducing-equivalent).
   double get effectiveRatePct => LoanMath.effectiveAnnualRatePct(
@@ -179,6 +204,7 @@ Stream<LoanDetailData?> _loanDetailStream(
       paidCount: paid.length,
       totalCount: rows.length,
       nextInstallment: unpaid.isEmpty ? null : unpaid.first,
+      incomplete: loanIsIncomplete(loan, rows),
     );
   }
 

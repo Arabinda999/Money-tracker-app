@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -248,6 +249,41 @@ void main() {
     await tester.tap(find.text('CSV'));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
     expect(find.text('Spreadsheet-ready CSV'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('share monthly summary sends a clean text summary',
+      (tester) async {
+    setPhoneSize(tester);
+    await seedMonth(db);
+    await pumpReports(tester);
+
+    const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(shareChannel, null));
+    Map<dynamic, dynamic>? shareArgs;
+    messenger.setMockMethodCallHandler(shareChannel, (call) async {
+      shareArgs = call.arguments as Map<dynamic, dynamic>?;
+      return 'dev.fluttercommunity.plus/share/success';
+    });
+
+    await tester.tap(find.byTooltip('Share monthly summary'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(shareArgs, isNotNull, reason: 'share channel was invoked');
+    final text = shareArgs!['text'] as String;
+    expect(
+      text,
+      contains('Dhan Diary · ${AppDate.fmtMonthYear(DateTime.now())}'),
+    );
+    expect(text, contains('Spent: ₹1,590'));
+    expect(text, contains('Income: ₹5,000'));
+    expect(text, contains('Saved: ₹3,410 (68% of income)'));
+    expect(text, contains('Top category: Food ₹1,250'));
+    expect(text, contains('3 entries'));
+    expect(shareArgs!['subject'], contains('money summary'));
 
     await unmount(tester);
   });

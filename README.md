@@ -36,7 +36,16 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 ## Features
 
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
-- **Loans & EMIs**: amortisation, prepayments, reminders, EMI cross-check.
+- **Money tips on Home**: 252 original tips in English, Hindi and Odia with
+  persisted shuffle-bag rotation, context rules, favourites, share-as-image
+  and quiet settings. See [`docs/TIPS_GUIDE.md`](docs/TIPS_GUIDE.md).
+- **Savings-rate insight** on the dashboard, **round-up savings planner** on
+  Goals (turn this month's spare change into a goal) and **shareable monthly
+  summary text** from Reports. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- **Loans & EMIs**: amortisation, prepayments, reminders, EMI cross-check,
+  reliable delete with 8-second Undo, broken-loan repair and payoff breakdown
+  (outstanding + accrued interest + foreclosure charges). See
+  [`docs/LOAN_DELETE_ROOT_CAUSE.md`](docs/LOAN_DELETE_ROOT_CAUSE.md).
 - **Credit cards**: statements, bills, payment tracking.
 - **Reminders** with Android notifications (Mark paid / Snooze / Open).
 - **Reports**: spending heat-map, PDF/CSV export.
@@ -74,13 +83,13 @@ flutter run --flavor sideload        # or: flutter run --flavor play
 ## Download
 
 - **Direct APK (sideload build):** download
-  `DhanDiary-sideload-v1.5.2-arm64-v8a.apk` from the
+  `DhanDiary-sideload-v2.1.0-arm64-v8a.apk` from the
   [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest)
-  (or `DhanDiary-sideload-v1.5.2-universal.apk` if you are unsure of your
+  (or `DhanDiary-sideload-v2.1.0-universal.apk` if you are unsure of your
   phone's CPU). Both are signed with the same release key as earlier releases
   and install over an older sideload build without losing data.
 - **Google Play:** the Play build (`com.dhandiary.app`) declares no SMS
-  permissions. Play artifacts (`DhanDiary-play-v1.5.2.aab` / `.apk`) are also
+  permissions. Play artifacts (`DhanDiary-play-v2.1.0.aab` / `.apk`) are also
   attached to each GitHub Release for transparency.
 - **Checksums:** every release includes `SHA256SUMS.txt`; verify the APK hash
   before installing. If Android says "App not installed", the download is

@@ -77,6 +77,69 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('savings-rate insight uses income and spending for the period',
+      (tester) async {
+    final now = DateTime.now();
+    await addTx(
+      db,
+      kind: TxKind.income,
+      amountMinor: 500000, // ₹5,000
+      accountId: 2,
+      categoryId: 3,
+      at: now,
+    );
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 200000, // ₹2,000
+      accountId: 1,
+      categoryId: 1,
+      at: now,
+    );
+
+    await pumpSection(tester);
+
+    expect(find.text('Savings rate'), findsOneWidget);
+    expect(find.text('You kept 60% of your income'), findsOneWidget);
+    expect(find.text('₹3,000 kept from ₹5,000 income'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('savings-rate insight masks its figures in privacy mode',
+      (tester) async {
+    final now = DateTime.now();
+    await addTx(
+      db,
+      kind: TxKind.income,
+      amountMinor: 500000,
+      accountId: 2,
+      categoryId: 3,
+      at: now,
+    );
+    await addTx(
+      db,
+      kind: TxKind.expense,
+      amountMinor: 200000,
+      accountId: 1,
+      categoryId: 1,
+      at: now,
+    );
+
+    await pumpSection(tester);
+    final ctx = tester.element(find.byType(DashboardSection));
+    ProviderScope.containerOf(ctx)
+        .read(themeControllerProvider.notifier)
+        .setPrivacy(true);
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    expect(find.text('You kept 60% of your income'), findsOneWidget);
+    expect(find.text('₹3,000 kept from ₹5,000 income'), findsNothing);
+    expect(find.text('₹•••• kept from ₹•••• income'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
   testWidgets('switching to Today filters to today only', (tester) async {
     await addTx(db,
         kind: TxKind.expense, amountMinor: 12500, accountId: 1, categoryId: 1);

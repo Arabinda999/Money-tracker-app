@@ -22,8 +22,9 @@ void main() {
   tearDown(() => db.close());
 
   /// ₹1,00,000 @ 12% reducing, 12 months, starting this month, due on 5th.
-  Future<int> seedLoan({int? accountId}) => repo.createLoan(
-        name: 'HDFC Personal',
+  Future<int> seedLoan({int? accountId, String name = 'HDFC Personal'}) =>
+      repo.createLoan(
+        name: name,
         type: LoanType.personal,
         principalMinor: 10000000,
         annualRatePct: 12,
@@ -233,21 +234,176 @@ void main() {
     expect((await repo.loanById(id))!.status, LoanStatus.active);
   });
 
-  test('deleteLoan cascades installments; restore brings both back',
+  test('deleteLoan soft-deletes, cascades and restore brings all back',
+      () async {
+    final id = await seedLoan(accountId: 1);
+    await repo.markPaid(id, 1); // creates a linked EMI expense
+    await repo.applyPrepay(id, 200000); // creates prepayment + expense
+    await db.into(db.attachments).insert(AttachmentsCompanion.insert(
+          loanId: Value(id),
+          filePath: '/tmp/fake-encrypted-doc.enc',
+          kind: const Value(3),
+          label: const Value('Scanned loan document'),
+          createdAt: 1,
+        ));
+    await db.into(db.reminders).insert(RemindersCompanion.insert(
+          title: 'EMI reminder',
+          kind: ReminderKind.loanEmi,
+          linkType: const Value('loan'),
+          linkId: Value(id),
+          dueDate: '2026-12-05',
+          createdAt: 1,
+        ));
+    final beforeRows = await repo.installmentsOnce(id);
+    final beforePrepay = await repo.prepaymentsOnce(id);
+    final beforeTx = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id) & t.deletedAt.isNull()))
+        .get();
+    expect(beforeTx, hasLength(2));
+
+    final payload = await repo.deleteLoan(id);
+    expect(payload, isNotNull);
+    expect(payload!.transactionsDeleted, isFalse);
+    expect(payload.installments, hasLength(beforeRows.length));
+    expect(await repo.loanById(id), isNull); // hidden immediately
+    expect(await repo.loansOnce(), isEmpty);
+    expect(await repo.installmentsOnce(id), isEmpty);
+    expect(await repo.prepaymentsOnce(id), isEmpty);
+    expect(await (db.select(db.attachments)).get(), isEmpty);
+    expect(await (db.select(db.reminders)).get(), isEmpty);
+    // Kept expenses stay in history, unlinked from the deleted loan.
+    final kept = await (db.select(db.transactions)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    expect(kept, hasLength(2));
+    expect(kept.every((t) => t.loanId == null), isTrue);
+    // Tombstone is still there for sync/undo.
+    expect(await repo.deletedLoanById(id), isNotNull);
+
+    final restored = await repo.restoreLoan(payload);
+    expect(restored, isTrue);
+    expect(await repo.loansOnce(), hasLength(1));
+    expect(await repo.installmentsOnce(id), hasLength(beforeRows.length));
+    expect(await repo.prepaymentsOnce(id), hasLength(beforePrepay.length));
+    expect(await (db.select(db.attachments)).get(), hasLength(1));
+    expect(await (db.select(db.reminders)).get(), hasLength(1));
+    final relinked = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id) & t.deletedAt.isNull()))
+        .get();
+    expect(relinked, hasLength(2));
+  });
+
+  test('deleteLinkedTransactions soft-deletes them; undo revives them',
+      () async {
+    final id = await seedLoan(accountId: 1);
+    await repo.markPaid(id, 1);
+    final payload = await repo.deleteLoan(id, deleteLinkedTransactions: true);
+    expect(payload!.transactionsDeleted, isTrue);
+    // Still present as tombstones, hidden by deleted_at.
+    final all = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id)))
+        .get();
+    expect(all, hasLength(1));
+    expect(all.single.deletedAt, isNotNull);
+    expect(await repo.loansOnce(), isEmpty);
+
+    await repo.restoreLoan(payload);
+    final revived = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id)))
+        .get();
+    expect(revived, hasLength(1));
+    expect(revived.single.deletedAt, isNull);
+  });
+
+  test('broken loan (no schedule) can be deleted and its schedule repaired',
+      () async {
+    final brokenId = await db.into(db.loans).insert(LoansCompanion.insert(
+          name: 'Broken ICICI',
+          type: LoanType.personal,
+          principalMinor: 5000000,
+          annualRatePct: const Value(11.5),
+          rateKind: const Value(RateKind.reducing),
+          tenureMonths: 24,
+          emiMinor: const Value(235000),
+          startDate: '2026-01-10',
+          dueDay: const Value(10),
+          createdAt: 1,
+        ));
+    final broken = (await repo.loanById(brokenId))!;
+    final summary = await repo.summaryOnce(broken);
+    expect(summary.incomplete, isTrue);
+    expect(summary.totalCount, 0);
+    expect(summary.allPaid, isFalse);
+
+    // Broken loan is deletable even with zero installments.
+    final payload = await repo.deleteLoan(brokenId);
+    expect(payload, isNotNull);
+    expect(payload!.installments, isEmpty);
+    expect(await repo.loansOnce(), isEmpty);
+    await repo.restoreLoan(payload);
+    expect((await repo.loansOnce()).single.name, 'Broken ICICI');
+
+    // Fix path: saving the editor calls updateLoan -> rebuilds schedule.
+    await repo.updateLoan(
+      (await repo.loanById(brokenId))!,
+      name: 'Broken ICICI',
+      type: LoanType.personal,
+      principalMinor: 5000000,
+      annualRatePct: 11.5,
+      rateKind: RateKind.reducing,
+      tenureMonths: 24,
+      startDate: DateTime(2026, 1, 10),
+      dueDay: 10,
+    );
+    final repairedRows = await repo.installmentsOnce(brokenId);
+    expect(repairedRows, hasLength(24));
+    expect((await repo.loanById(brokenId))!.emiMinor, greaterThan(0));
+    final repairedSummary =
+        await repo.summaryOnce((await repo.loanById(brokenId))!);
+    expect(repairedSummary.incomplete, isFalse);
+    expect(repairedSummary.totalCount, 24);
+  });
+
+  test('failed delete rolls back every change (no partial delete)', () async {
+    final id = await seedLoan(accountId: 1);
+    await repo.markPaid(id, 1);
+    await db.into(db.attachments).insert(AttachmentsCompanion.insert(
+          loanId: Value(id),
+          filePath: '/tmp/fake.enc',
+          createdAt: 1,
+        ));
+    await db.customStatement(
+      "CREATE TRIGGER fail_attachment_delete BEFORE DELETE ON attachments "
+      "BEGIN SELECT RAISE(ABORT, 'forced attachment failure'); END;",
+    );
+    await expectLater(repo.deleteLoan(id), throwsA(isA<Exception>()));
+    // Everything is exactly as before.
+    expect(await repo.loansOnce(), hasLength(1));
+    expect(await repo.installmentsOnce(id), hasLength(12));
+    expect(await (db.select(db.attachments)).get(), hasLength(1));
+    expect(await (db.select(db.transactions)).get(), hasLength(1));
+    expect(await (db.select(db.prefs)).get(), isEmpty);
+    expect((await repo.loansOnce()).single.deletedAt, isNull);
+  });
+
+  test('purgeDeletedLoans only removes tombstones older than 30 days',
       () async {
     final id = await seedLoan();
-    final loan = (await repo.loanById(id))!;
-    final rows = await repo.installmentsOnce(id);
+    final now = DateTime(2026, 12, 19, 12);
+    await repo.deleteLoan(id, now: now.subtract(const Duration(days: 31)));
+    expect(await repo.loansOnce(), isEmpty);
+    final purged = await repo.purgeDeletedLoans(now: now);
+    expect(purged, [id]);
+    expect(await repo.deletedLoanById(id), isNull);
 
-    await repo.deleteLoan(id);
-    expect(await repo.loanById(id), isNull);
-    expect(await repo.installmentsOnce(id), isEmpty);
-
-    await repo.restoreLoan(loan, rows);
-    final all = await repo.loansOnce();
-    expect(all, hasLength(1));
-    expect(all.single.name, 'HDFC Personal');
-    expect(await repo.installmentsOnce(all.single.id), hasLength(12));
+    final id2 = await seedLoan(name: 'Second');
+    await repo.deleteLoan(id2, now: now.subtract(const Duration(days: 2)));
+    // purge helper default, explicit now 30-day cutoff
+    final purged2 = await repo.purgeDeletedLoans(now: now);
+    expect(purged2, isEmpty);
+    expect(await repo.deletedLoanById(id2), isNotNull);
+    expect(await repo.purgeDeletedLoan(id2), isTrue);
+    expect(await repo.purgeDeletedLoan(id2), isFalse);
   });
 
   test('watchLoans emits on writes', () async {

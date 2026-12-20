@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
@@ -230,6 +231,26 @@ class BudgetRepository {
       db.into(db.budgets).insert(b.toCompanion(true));
 }
 
+/// True when a loan cannot be rendered as a reliable amortization plan:
+/// no schedule, or missing tenure / principal / first-EMI date.
+///
+/// Broken loans must still be viewable, fixable (edit regenerates the
+/// schedule) and deletable — never hidden or silently treated as paid.
+bool loanIsIncomplete(Loan loan, List<LoanInstallment> rows) {
+  if (rows.isEmpty) return true;
+  if (loan.principalMinor <= 0 || loan.tenureMonths <= 0) return true;
+  if (loan.startDate.trim().isEmpty ||
+      DateTime.tryParse(loan.startDate) == null) {
+    return true;
+  }
+  if (loan.dueDay < 1 || loan.dueDay > 31) return true;
+  if (rows.first.dueDate.trim().isEmpty ||
+      DateTime.tryParse(rows.first.dueDate) == null) {
+    return true;
+  }
+  return false;
+}
+
 /// Loan view of one loan + its derived numbers (computed, not stored).
 class LoanSummary {
   final Loan loan;
@@ -242,6 +263,9 @@ class LoanSummary {
   final int paidAmountMinor; // EMI parts + extras actually paid
   final LoanInstallment? nextInstallment; // first unpaid, by seq
 
+  /// No usable schedule, or core terms missing. Never show "All EMIs paid".
+  final bool incomplete;
+
   const LoanSummary({
     required this.loan,
     required this.outstandingMinor,
@@ -249,10 +273,45 @@ class LoanSummary {
     required this.totalCount,
     required this.paidAmountMinor,
     required this.nextInstallment,
+    this.incomplete = false,
   });
 
   double get progressFraction =>
       totalCount == 0 ? 0 : paidCount / totalCount;
+
+  bool get allPaid => !incomplete && totalCount > 0 && paidCount == totalCount;
+}
+
+/// Everything needed to undo a soft delete. Captured inside the delete
+/// transaction so a failure rolls back with no partial state.
+class LoanDeletePayload {
+  final Loan loan;
+  final List<LoanInstallment> installments;
+  final List<LoanPrepayment> prepayments;
+  final List<Attachment> attachments;
+  final List<Reminder> reminders;
+  final List<Transaction> transactions;
+
+  /// True when linked transactions were also removed (soft-deleted).
+  final bool transactionsDeleted;
+  final int deletedAtMs;
+
+  const LoanDeletePayload({
+    required this.loan,
+    required this.installments,
+    required this.prepayments,
+    required this.attachments,
+    required this.reminders,
+    required this.transactions,
+    required this.transactionsDeleted,
+    required this.deletedAtMs,
+  });
+
+  int get reminderCount => reminders.length;
+  int get attachmentCount => attachments.length;
+  int get chargeRecordCount => prepayments.length;
+  int get transactionCount => transactions.length;
+  int get installmentCount => installments.length;
 }
 
 class LoanRepository {
@@ -261,20 +320,28 @@ class LoanRepository {
 
   // ---------- reads ----------
 
-  /// All loans, newest first. A plain stream is fine: it backs the master
-  /// loans provider (never awaited inside a compute cycle).
-  Stream<List<Loan>> watchLoans() =>
-      (db.select(db.loans)..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
-          .watch();
+  /// All active (non-deleted) loans, newest first.
+  Stream<List<Loan>> watchLoans() => (db.select(db.loans)
+        ..where((l) => l.deletedAt.isNull())
+        ..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
+      .watch();
 
   /// One-shot fetch for compute cycles (mirrors the budget repository rule:
   /// no live `watch()` queries opened per cycle — `tableUpdates` re-runs it).
-  Future<List<Loan>> loansOnce() =>
-      (db.select(db.loans)..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
-          .get();
+  Future<List<Loan>> loansOnce() => (db.select(db.loans)
+        ..where((l) => l.deletedAt.isNull())
+        ..orderBy([(l) => OrderingTerm.desc(l.createdAt)]))
+      .get();
 
-  Future<Loan?> loanById(int id) =>
-      (db.select(db.loans)..where((l) => l.id.equals(id))).getSingleOrNull();
+  /// Visible loan by id (null for deleted / missing).
+  Future<Loan?> loanById(int id) => (db.select(db.loans)
+        ..where((l) => l.id.equals(id) & l.deletedAt.isNull()))
+      .getSingleOrNull();
+
+  /// Soft-deleted tombstone lookup (used by purge / diagnostics).
+  Future<Loan?> deletedLoanById(int id) => (db.select(db.loans)
+        ..where((l) => l.id.equals(id) & l.deletedAt.isNotNull()))
+      .getSingleOrNull();
 
   /// One-shot: a loan's installments in schedule order.
   Future<List<LoanInstallment>> installmentsOnce(int loanId) =>
@@ -314,6 +381,7 @@ class LoanRepository {
       totalCount: rows.length,
       paidAmountMinor: paidAmount,
       nextInstallment: unpaid.isEmpty ? null : unpaid.first,
+      incomplete: loanIsIncomplete(loan, rows),
     );
   }
 
@@ -393,10 +461,11 @@ class LoanRepository {
     final unpaid = [
       for (final r in rows) if (r.status != InstallmentStatus.paid) r,
     ];
+    final broken = rows.isEmpty;
     final paidCount = rows.length - unpaid.length;
     final outstanding = principalMinor - _settledPrincipalMinor(rows);
     final remaining = tenureMonths - paidCount;
-    final emi = unpaid.isEmpty
+    final emi = rows.isNotEmpty && unpaid.isEmpty
         ? loan.emiMinor // everything settled — keep the historical EMI
         : LoanMath.emiMinor(
             principalMinor: outstanding,
@@ -431,9 +500,20 @@ class LoanRepository {
             : const Value.absent(),
       ),
     );
-    if (unpaid.isEmpty) return emi; // nothing to regenerate
+    if (unpaid.isEmpty && !broken) return emi; // fully paid, nothing to regen
 
     final updated = (await loanById(loan.id))!;
+    if (broken) {
+      // Repair path: a loan with no schedule at all (e.g. a broken import).
+      // Rebuild the whole plan from the freshly saved terms.
+      if (outstanding <= 0) {
+        await _closeIfSettled(updated);
+        return emi;
+      }
+      await _writeSchedule(updated, _firstDue(startDate, dueDay),
+          startSeq: 1, balanceMinor: outstanding);
+      return emi;
+    }
     final first = unpaid.first;
     // Drop the whole unpaid tail (including any planned prepayment on the
     // first unpaid row) and rebuild it from the new terms.
@@ -677,58 +757,235 @@ class LoanRepository {
         .write(const LoansCompanion(status: Value(LoanStatus.active)));
   }
 
-  /// Hard delete with cascade — undo restores loan + installments + marks
-  /// nothing (recorded EMI expense transactions are kept: they are history;
-  /// their loanId stamp is cleared so the foreign key lets the loan go).
-  Future<void> deleteLoan(int id) async {
-    await (db.update(db.transactions)..where((t) => t.loanId.equals(id)))
-        .write(const TransactionsCompanion(loanId: Value(null)));
-    await (db.delete(db.loanPrepayments)
-          ..where((p) => p.loanId.equals(id)))
-        .go();
-    await (db.delete(db.loanInstallments)
-          ..where((i) => i.loanId.equals(id)))
-        .go();
-    await (db.delete(db.loans)..where((l) => l.id.equals(id))).go();
-  }
+  /// Soft-deletes a loan and cascades inside ONE database transaction.
+  ///
+  /// Removes the schedule, prepayment/charge records, encrypted document
+  /// rows and reminders linked to this loan. Linked transactions are either
+  /// kept in history (their `loanId` stamp is cleared, default) or
+  /// soft-deleted too. The loan row itself stays as a `deleted_at` tombstone
+  /// so Undo can restore it (and sync can carry the tombstone).
+  ///
+  /// Any failure rolls the whole transaction back — never a half-deleted
+  /// loan. Attachment files are handled by the caller after this commits.
+  Future<LoanDeletePayload?> deleteLoan(
+    int id, {
+    bool deleteLinkedTransactions = false,
+    DateTime? now,
+  }) {
+    final deletedAt = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    return db.transaction(() async {
+      final loan = await loanById(id);
+      if (loan == null) return null;
 
-  /// Undo payload for [deleteLoan]: re-inserts the loan (fresh id) and its
-  /// installments pointing at the new id — no stale-id collisions when other
-  /// rows were created in between.
-  Future<void> restoreLoan(Loan loan, List<LoanInstallment> rows) async {
-    final newId = await db.into(db.loans).insert(LoansCompanion.insert(
-          name: loan.name,
-          type: loan.type,
-          principalMinor: loan.principalMinor,
-          annualRatePct: Value(loan.annualRatePct),
-          rateKind: Value(loan.rateKind),
-          tenureMonths: loan.tenureMonths,
-          emiMinor: Value(loan.emiMinor),
-          startDate: loan.startDate,
-          dueDay: Value(loan.dueDay),
-          accountId: Value(loan.accountId),
-          status: Value(loan.status),
-          notes: Value(loan.notes),
-          isDemo: Value(loan.isDemo),
-          createdAt: loan.createdAt,
-        ));
-    for (final r in rows) {
-      await db.into(db.loanInstallments).insert(
-            LoanInstallmentsCompanion.insert(
-              loanId: newId,
-              seq: r.seq,
-              dueDate: r.dueDate,
-              emiMinor: r.emiMinor,
-              principalPartMinor: r.principalPartMinor,
-              interestPartMinor: r.interestPartMinor,
-              extraPaidMinor: Value(r.extraPaidMinor),
-              status: Value(r.status),
-              paidOn: Value(r.paidOn),
-              isDemo: Value(r.isDemo),
+      final installments = await installmentsOnce(id);
+      final prepayments = await prepaymentsOnce(id);
+      final attachments = await (db.select(db.attachments)
+            ..where((a) => a.loanId.equals(id)))
+          .get();
+      final reminders = await (db.select(db.reminders)
+            ..where((r) => r.linkType.equals('loan') & r.linkId.equals(id)))
+          .get();
+      final txs = await (db.select(db.transactions)
+            ..where((t) => t.loanId.equals(id) & t.deletedAt.isNull()))
+          .get();
+
+      // Keep the file paths in Prefs so a crash before the trash-file rename
+      // (or before purge) can still clean up every encrypted blob.
+      await db.into(db.prefs).insertOnConflictUpdate(
+            PrefsCompanion.insert(
+              key: 'loan_trash_$id',
+              value: jsonEncode({
+                'deletedAt': deletedAt,
+                'files': [for (final a in attachments) a.filePath],
+              }),
             ),
           );
+
+      // Tombstone the loan first: every read filters deleted_at IS NULL.
+      await (db.update(db.loans)..where((l) => l.id.equals(id))).write(
+        LoansCompanion(deletedAt: Value(deletedAt)),
+      );
+
+      await (db.delete(db.loanInstallments)
+            ..where((i) => i.loanId.equals(id)))
+          .go();
+      await (db.delete(db.loanPrepayments)
+            ..where((p) => p.loanId.equals(id)))
+          .go();
+      await (db.delete(db.attachments)..where((a) => a.loanId.equals(id)))
+          .go();
+      await (db.delete(db.reminders)
+            ..where((r) => r.linkType.equals('loan') & r.linkId.equals(id)))
+          .go();
+
+      if (deleteLinkedTransactions) {
+        await (db.update(db.transactions)
+              ..where((t) => t.loanId.equals(id) & t.deletedAt.isNull()))
+            .write(TransactionsCompanion(
+          deletedAt: Value(deletedAt),
+          updatedAt: Value(deletedAt),
+        ));
+      } else {
+        await (db.update(db.transactions)
+              ..where((t) => t.loanId.equals(id) & t.deletedAt.isNull()))
+            .write(TransactionsCompanion(
+          loanId: const Value(null),
+          updatedAt: Value(deletedAt),
+        ));
+      }
+
+      return LoanDeletePayload(
+        loan: loan,
+        installments: installments,
+        prepayments: prepayments,
+        attachments: attachments,
+        reminders: reminders,
+        transactions: txs,
+        transactionsDeleted: deleteLinkedTransactions,
+        deletedAtMs: deletedAt,
+      );
+    });
+  }
+
+  /// Undo for [deleteLoan]. Restores the same loan row (clears the
+  /// tombstone), then puts every child row and transaction link back inside
+  /// one transaction. Safe to call only while the tombstone still exists.
+  Future<bool> restoreLoan(LoanDeletePayload payload) {
+    return db.transaction(() async {
+      final loan = payload.loan;
+      final tombstone = await deletedLoanById(loan.id);
+      if (tombstone == null) return false;
+
+      await (db.update(db.loans)..where((l) => l.id.equals(loan.id))).write(
+        const LoansCompanion(deletedAt: Value(null)),
+      );
+      // Nothing below should exist after a clean delete; clear defensively so
+      // a retried undo cannot create duplicate schedule rows.
+      await (db.delete(db.loanInstallments)
+            ..where((i) => i.loanId.equals(loan.id)))
+          .go();
+      await (db.delete(db.loanPrepayments)
+            ..where((p) => p.loanId.equals(loan.id)))
+          .go();
+
+      for (final r in payload.installments) {
+        await db.into(db.loanInstallments).insert(
+              LoanInstallmentsCompanion.insert(
+                loanId: loan.id,
+                seq: r.seq,
+                dueDate: r.dueDate,
+                emiMinor: r.emiMinor,
+                principalPartMinor: r.principalPartMinor,
+                interestPartMinor: r.interestPartMinor,
+                extraPaidMinor: Value(r.extraPaidMinor),
+                status: Value(r.status),
+                paidOn: Value(r.paidOn),
+                isDemo: Value(r.isDemo),
+              ),
+            );
+      }
+      for (final p in payload.prepayments) {
+        await db.into(db.loanPrepayments).insert(
+              LoanPrepaymentsCompanion.insert(
+                loanId: loan.id,
+                dateKey: p.dateKey,
+                amountMinor: p.amountMinor,
+                chargesMinor: Value(p.chargesMinor),
+                gstMinor: Value(p.gstMinor),
+                mode: p.mode,
+                note: Value(p.note),
+                isDemo: Value(p.isDemo),
+                createdAt: p.createdAt,
+              ),
+            );
+      }
+      for (final a in payload.attachments) {
+        await db.into(db.attachments).insert(
+              AttachmentsCompanion.insert(
+                transactionId: Value(a.transactionId),
+                loanId: Value(loan.id),
+                goalId: Value(a.goalId),
+                assetId: Value(a.assetId),
+                filePath: a.filePath,
+                kind: Value(a.kind),
+                label: Value(a.label),
+                mimeType: Value(a.mimeType),
+                byteSize: Value(a.byteSize),
+                createdAt: a.createdAt,
+              ),
+            );
+      }
+      for (final r in payload.reminders) {
+        await db
+            .into(db.reminders)
+            .insert(r.toCompanion(true), mode: InsertMode.insertOrReplace);
+      }
+      for (final t in payload.transactions) {
+        await (db.update(db.transactions)..where((x) => x.id.equals(t.id)))
+            .write(TransactionsCompanion(
+          loanId: Value(loan.id),
+          deletedAt: const Value(null),
+          updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ));
+      }
+      await (db.delete(db.prefs)..where((p) => p.key.equals('loan_trash_${loan.id}')))
+          .go();
+      return true;
+    });
+  }
+
+  /// Permanently removes one soft-deleted tombstone (after the 8-second undo
+  /// window closes or the user dismisses the snackbar). Returns true when a
+  /// row was purged. Never touches a visible loan.
+  Future<bool> purgeDeletedLoan(int id) async {
+    final n = await (db.delete(db.loans)
+          ..where((l) => l.id.equals(id) & l.deletedAt.isNotNull()))
+        .go();
+    return n > 0;
+  }
+
+  /// Purges tombstones older than [olderThan] (default 30 days) and returns
+  /// their ids so the caller can remove any quarantined attachment files.
+  Future<List<int>> purgeDeletedLoans({
+    Duration olderThan = const Duration(days: 30),
+    DateTime? now,
+  }) {
+    return db.transaction(() async {
+      final cutoff =
+          (now ?? DateTime.now()).subtract(olderThan).millisecondsSinceEpoch;
+      final old = await (db.select(db.loans)
+            ..where((l) => l.deletedAt.isNotNull() & l.deletedAt.isSmallerOrEqualValue(cutoff)))
+          .get();
+      final ids = <int>[];
+      for (final l in old) {
+        final n = await (db.delete(db.loans)
+              ..where((x) => x.id.equals(l.id) & x.deletedAt.isNotNull()))
+            .go();
+        if (n > 0) ids.add(l.id);
+      }
+      return ids;
+    });
+  }
+
+  /// Reads the trash manifest stored at delete time (paths of encrypted
+  /// attachment files that were moved aside).
+  Future<List<String>> trashedFilesFor(int loanId) async {
+    final row = await (db.select(db.prefs)
+          ..where((p) => p.key.equals('loan_trash_$loanId')))
+        .getSingleOrNull();
+    if (row == null) return const [];
+    try {
+      final map = jsonDecode(row.value) as Map<String, dynamic>;
+      return [for (final f in (map['files'] as List? ?? const [])) '$f'];
+    } catch (_) {
+      return const [];
     }
   }
+
+  /// Removes a trash manifest once its files are gone.
+  Future<void> clearTrashManifest(int loanId) =>
+      (db.delete(db.prefs)..where((p) => p.key.equals('loan_trash_$loanId')))
+          .go();
 
   // ---------- internals ----------
 

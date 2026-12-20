@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/providers.dart';
+import '../../domain/models/savings_insight.dart';
 import '../settings/theme_controller.dart';
 import 'dashboard_providers.dart';
 
@@ -214,6 +216,11 @@ class _DashCard extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              _SavingsRateCard(
+                incomeMinor: d.incomeMinor,
+                spentMinor: d.spentMinor,
+              ),
             ],
             if (!d.hasSpend) ...[
               const SizedBox(height: 8),
@@ -230,6 +237,105 @@ class _DashCard extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Savings-rate insight: `(income − spent) / income`, shown only when the
+/// period actually has income. The tone is factual, never shaming: an
+/// overspent period says how far past income it went and shows both figures.
+class _SavingsRateCard extends ConsumerWidget {
+  final int incomeMinor;
+  final int spentMinor;
+  const _SavingsRateCard({
+    required this.incomeMinor,
+    required this.spentMinor,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final insight = SavingsInsight.from(
+      incomeMinor: incomeMinor,
+      spentMinor: spentMinor,
+    );
+    if (!insight.hasIncome) return const SizedBox.shrink();
+
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final strings = AppStrings.of(context);
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
+    final toneColor = switch (insight.tone) {
+      SavingsTone.healthy => palette.success,
+      SavingsTone.steady => scheme.onSurfaceVariant,
+      SavingsTone.deficit => palette.warning,
+      SavingsTone.unknown => scheme.onSurfaceVariant,
+    };
+    String money(int minor) =>
+        privacy ? '₹••••' : Money.inr(minor, withSymbol: true);
+
+    final headline = insight.isDeficit
+        ? strings.savingsRateOver(insight.overPct)
+        : strings.savingsRateKept(insight.keptPct);
+    final detail = insight.isDeficit
+        ? strings.savingsRateOverSub(
+            money(insight.incomeMinor),
+            money(insight.spentMinor),
+          )
+        : strings.savingsRateKeptSub(
+            money(insight.savedMinor),
+            money(insight.incomeMinor),
+          );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: toneColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: toneColor.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.savings_outlined, size: 18, color: toneColor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.savingsRateTitle,
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  headline,
+                  style: TextStyle(
+                    color: toneColor,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

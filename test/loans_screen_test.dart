@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,11 +10,24 @@ import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/domain/models/loan_math.dart';
+import 'package:dhan_diary/features/loans/loan_delete_service.dart';
 import 'package:dhan_diary/features/loans/loan_detail_screen.dart';
 import 'package:dhan_diary/features/loans/loans_cards_screen.dart';
+import 'package:dhan_diary/features/loans/loans_providers.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 import 'db_helper.dart';
+
+/// Simulates a storage failure while previewing a delete, so the UI must
+/// surface a specific error + diagnostics instead of failing silently.
+class _FailingDeleteService extends LoanDeleteService {
+  _FailingDeleteService({required super.db, required super.repo});
+
+  @override
+  Future<LoanDeletePreview?> preview(int loanId) async {
+    throw StateError('simulated disk failure');
+  }
+}
 
 /// Phase 5 Loans screen: renders the summary header + loan cards from a
 /// seeded db, opens the detail schedule, masks in privacy mode, and creates
@@ -45,7 +59,10 @@ void main() {
         accountId: 1,
       );
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    LoanDeleteService? deleteService,
+  }) async {
     tester.view.physicalSize = const Size(420, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -56,6 +73,8 @@ void main() {
       overrides: [
         dbProvider.overrideWithValue(db),
         prefsProvider.overrideWithValue(prefs),
+        if (deleteService != null)
+          loanDeleteServiceProvider.overrideWithValue(deleteService),
       ],
       child: const MaterialApp(home: Scaffold(body: LoansCardsScreen())),
     ));
@@ -69,9 +88,12 @@ void main() {
 
   /// Expires any auto-dismissing snackbars so no timer leaks into teardown.
   Future<void> clearSnackbars(WidgetTester tester) async {
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
   }
+
+  /// Finds the trash icon button for the single seeded loan card.
+  Finder trashButton() => find.byTooltip('Delete loan');
 
   testWidgets('renders header and loan card with progress', (tester) async {
     await seedLoan();
@@ -96,16 +118,23 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('empty state offers the add-loan CTA', (tester) async {
+  testWidgets('empty state points to the single FAB, not duplicate CTAs',
+      (tester) async {
     await pumpScreen(tester);
 
     expect(find.text('No loans tracked'), findsOneWidget);
-    expect(find.text('Add loan'), findsWidgets); // empty-state CTA (+ FAB)
+    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add loan'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Add credit card'), findsNothing);
+    expect(find.text('Add loan'), findsNothing);
+    expect(find.text('Add credit card'), findsNothing);
+    expect(find.text('Add'), findsNothing);
 
     await unmount(tester);
   });
 
-  testWidgets('empty tab shows both sections with their own Add CTAs',
+  testWidgets('empty tab shows both sections and one chooser FAB',
       (tester) async {
     await pumpScreen(tester);
 
@@ -114,9 +143,8 @@ void main() {
     expect(find.text('Your cards'), findsOneWidget);
     expect(find.text('No loans tracked'), findsOneWidget);
     expect(find.text('No cards yet'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Add loan'), findsOneWidget);
-    expect(
-        find.widgetWithText(FilledButton, 'Add credit card'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
 
     // The FAB is a chooser, not a loan-only shortcut.
     await tester.tap(find.byType(FloatingActionButton));
@@ -133,7 +161,9 @@ void main() {
       (tester) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Add credit card'));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Credit card'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
     await tester.enterText(
@@ -300,11 +330,12 @@ void main() {
       (tester) async {
     await pumpScreen(tester);
 
-    // The empty-state CTA opens the editor.
-    await tester.tap(find.text('Add loan').first);
+    // The FAB chooser is the single entry point to the loan editor.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Loan'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    expect(find.text('Add loan'), findsWidgets);
     expect(find.text('Lender / name'), findsOneWidget);
     expect(find.text('Monthly EMI'), findsOneWidget);
 
@@ -330,8 +361,8 @@ void main() {
       findsOneWidget,
     );
 
-    // Save via the keyed sheet button (the empty-state CTA behind the modal
-    // has the same label). It sits below the fold — scroll it into view.
+    // Save via the keyed sheet button (it sits below the fold — scroll it
+    // into view).
     await tester.ensureVisible(find.byKey(const Key('loan-editor-save')));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const Key('loan-editor-save')));
@@ -345,24 +376,200 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('delete shows Undo and restoring brings the loan back',
+  testWidgets('trash opens confirm dialog; cancel keeps; confirm + Undo works',
       (tester) async {
     await seedLoan();
     await pumpScreen(tester);
 
-    await tester.tap(find.byTooltip('Delete loan'));
+    // Cancel keeps the loan untouched.
+    await tester.tap(trashButton());
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Delete HDFC Personal?'), findsOneWidget);
+    expect(find.text('This will remove:'), findsOneWidget);
+    expect(find.text('Keep the EMI expenses I already recorded in Transactions'),
+        findsOneWidget);
+    expect(find.text('Delete them too'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('HDFC Personal'), findsOneWidget);
+    expect((await repo.loansOnce()), hasLength(1));
+
+    // Confirm deletes, shows Undo for 8 seconds, and restores on Undo.
+    await tester.tap(trashButton());
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.byKey(const Key('loan-delete-confirm')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
     expect(find.text('HDFC Personal deleted'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     expect(find.text('No loans tracked'), findsOneWidget);
+    expect(await repo.loansOnce(), isEmpty);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    expect(find.text('Loan restored'), findsOneWidget);
+    expect(find.text('HDFC Personal restored'), findsOneWidget);
     expect(find.text('HDFC Personal'), findsOneWidget);
     expect((await repo.loansOnce()), hasLength(1));
+    expect(await repo.installmentsOnce((await repo.loansOnce()).single.id),
+        hasLength(12));
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('delete them too removes linked EMI expenses; Undo revives them',
+      (tester) async {
+    final id = await seedLoan();
+    await repo.markPaid(id, 1);
+    final linked = await (db.select(db.transactions)
+          ..where((t) => t.loanId.equals(id)))
+        .get();
+    expect(linked, hasLength(1));
+
+    await pumpScreen(tester);
+    await tester.tap(trashButton());
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Delete them too'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+    await tester.tap(find.byKey(const Key('loan-delete-confirm')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(await repo.loansOnce(), isEmpty);
+    // Linked expense is soft-deleted (hidden) rather than hard-deleted.
+    final hidden = await (db.select(db.transactions)
+          ..where((t) => t.id.equals(linked.single.id)))
+        .getSingle();
+    expect(hidden.deletedAt, isNotNull);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    final revived = await (db.select(db.transactions)
+          ..where((t) => t.id.equals(linked.single.id)))
+        .getSingle();
+    expect(revived.deletedAt, isNull);
+    expect(revived.loanId, id);
+    expect(await repo.loansOnce(), hasLength(1));
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('failed delete shows specific error + Copy diagnostics',
+      (tester) async {
+    await seedLoan();
+    await pumpScreen(
+      tester,
+      deleteService: _FailingDeleteService(db: db, repo: repo),
+    );
+
+    await tester.tap(trashButton());
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.textContaining('simulated disk failure'), findsOneWidget);
+    expect(find.text('Copy diagnostics'), findsOneWidget);
+    // Nothing was removed.
+    expect((await repo.loansOnce()), hasLength(1));
+    expect(find.text('HDFC Personal'), findsOneWidget);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('swipe and long-press open the same confirm dialog',
+      (tester) async {
+    await seedLoan();
+    await pumpScreen(tester);
+
+    await tester.drag(find.text('HDFC Personal'), const Offset(-400, 0));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('Delete HDFC Personal?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect((await repo.loansOnce()), hasLength(1));
+
+    await tester.longPress(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Delete HDFC Personal?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('loan-delete-confirm')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('HDFC Personal deleted'), findsOneWidget);
+    expect(await repo.loansOnce(), isEmpty);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('detail overflow menu deletes and returns to the list',
+      (tester) async {
+    await seedLoan();
+    await pumpScreen(tester);
+    await tester.tap(find.text('HDFC Personal'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.byType(LoanDetailScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Delete loan'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Delete HDFC Personal?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('loan-delete-confirm')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.byType(LoanDetailScreen), findsNothing);
+    expect(find.text('HDFC Personal deleted'), findsOneWidget);
+    expect(await repo.loansOnce(), isEmpty);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('broken loan: incomplete labels, EMI warning, Fix rebuilds it',
+      (tester) async {
+    final id = await db.into(db.loans).insert(LoansCompanion.insert(
+          name: 'Broken ICICI',
+          type: LoanType.personal,
+          principalMinor: 5000000,
+          annualRatePct: const Value(11.5),
+          rateKind: const Value(RateKind.reducing),
+          tenureMonths: 24,
+          emiMinor: const Value(235000),
+          startDate: '2026-01-10',
+          dueDay: const Value(10),
+          createdAt: 1,
+        ));
+    await pumpScreen(tester);
+
+    // Card never claims "All EMIs paid" for an empty schedule.
+    expect(find.text('All EMIs paid'), findsNothing);
+    expect(find.text('Schedule incomplete'), findsOneWidget);
+    expect(find.textContaining('monthly outflow uses their stored EMI'),
+        findsOneWidget);
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(LoansCardsScreen)));
+    final view = await container.read(loansViewProvider.future);
+    expect(view.incompleteCount, 1);
+    expect(view.monthlyEmiMinor, 235000);
+
+    await tester.tap(find.text('Broken ICICI'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('This loan is incomplete - Fix'), findsOneWidget);
+    expect(find.textContaining('All EMIs paid'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('loan-incomplete-fix')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    // Prefilled editor opens with the broken loan's terms.
+    expect(find.widgetWithText(TextField, 'Lender / name'), findsOneWidget);
+    expect(find.text('Broken ICICI'), findsWidgets);
+
+    await tester.ensureVisible(find.byKey(const Key('loan-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('loan-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(await repo.installmentsOnce(id), hasLength(24));
+    expect(find.text('This loan is incomplete - Fix'), findsNothing);
+    expect(find.textContaining('0/24 EMIs paid'), findsOneWidget);
 
     await clearSnackbars(tester);
     await unmount(tester);

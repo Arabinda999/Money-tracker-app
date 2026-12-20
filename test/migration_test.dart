@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(15));
+    expect(testDb.schemaVersion, equals(16));
 
     testDb.close();
   });
 
-  test('database schema version is 15', () {
+  test('database schema version is 16', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(15));
+    expect(testDb.schemaVersion, equals(16));
 
     testDb.close();
   });
@@ -83,7 +83,7 @@ void main() {
   });
 
   test(
-    'upgrading a v10 database adds loan charge columns and current schema (10 -> 15)',
+    'upgrading a v10 database adds loan charge columns and current schema (10 -> 16)',
     () async {
       final dir = await Directory.systemTemp.createTemp('amb_migration_');
       final file = File('${dir.path}/v10.sqlite');
@@ -213,7 +213,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 15);
+      expect(version.data['user_version'], 16);
     },
   );
 
@@ -334,6 +334,51 @@ void main() {
           'sync_snapshots',
         ]),
       );
+    },
+  );
+
+  test(
+    'v16 adds loan deleted_at tombstone without touching existing loans',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_loan_tomb_');
+      final file = File('${dir.path}/v15.sqlite');
+
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      // Simulate a v15 database: remove the new column physically.
+      await seed.customStatement('ALTER TABLE loans DROP COLUMN deleted_at');
+      await seed.customStatement(
+        'INSERT INTO loans (id, name, type, principal_minor, annual_rate_pct, '
+        'rate_kind, tenure_months, emi_minor, start_date, due_day, account_id, '
+        'status, notes, is_demo, created_at) '
+        "VALUES (7, 'Legacy Loan', 1, 5000000, 11.5, 0, 24, 235000, "
+        "'2026-01-10', 10, NULL, 0, NULL, 0, 1)",
+      );
+      await seed.customStatement('PRAGMA user_version = 15');
+      await seed.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+
+      final cols = await upgraded
+          .customSelect('PRAGMA table_info(loans)')
+          .get();
+      expect(
+        cols.map((c) => c.data['name']).toSet(),
+        contains('deleted_at'),
+      );
+      final row = await upgraded
+          .customSelect('SELECT name, deleted_at FROM loans WHERE id = 7')
+          .getSingle();
+      expect(row.data['name'], 'Legacy Loan');
+      expect(row.data['deleted_at'], isNull);
+      final version = await upgraded
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.data['user_version'], 16);
     },
   );
 }
