@@ -35,6 +35,9 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 
 ## Features
 
+- **Guided first-run onboarding** (unreleased, on `feat/guided-onboarding`):
+  language, name, income day, optional first budget and optional sample data
+  in four short steps. See [`docs/ONBOARDING_GUIDE.md`](docs/ONBOARDING_GUIDE.md).
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
 - **Money tips on Home**: 252 original tips in English, Hindi and Odia with
   persisted shuffle-bag rotation, context rules, favourites, share-as-image
@@ -162,7 +165,8 @@ docs/            compliance, build, schema and launch docs
 
 ## Documentation
 
-- [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md) — SMS policy, data safety, permissions.
+- [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md) - SMS policy, data safety, permissions.
+- [`docs/ONBOARDING_GUIDE.md`](docs/ONBOARDING_GUIDE.md) - guided first-run setup, data written, demo opt-in, accessibility and phone checklist.
 - [`docs/DATA_BACKUP_AND_IMPORT.md`](docs/DATA_BACKUP_AND_IMPORT.md) — v1/v2 `.ambackup` format, restore safety, CSV/PDF import, phone checklist.
 - [`docs/DOCUMENT_IMPORT.md`](docs/DOCUMENT_IMPORT.md) — on-device OCR and PDF statement extraction.
 - [`docs/INSTALL.md`](docs/INSTALL.md) — install/update guide, "Why did my install fail?" table, phone checklist.

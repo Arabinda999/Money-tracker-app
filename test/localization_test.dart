@@ -48,6 +48,19 @@ void main() {
     );
 
     test(
+      'setLanguage updates the app locale and ThemeSettings together',
+      () async {
+        if (!kEnablePartialLocalization) return;
+        final container = await _containerWithLanguage('en');
+        await container
+            .read(languageControllerProvider.notifier)
+            .setLanguage('or');
+        expect(container.read(languageControllerProvider), 'or');
+        expect(container.read(themeControllerProvider).languageCode, 'or');
+      },
+    );
+
+    test(
       'setLanguage cannot switch away from English while disabled',
       () async {
         final container = await _containerWithLanguage('en');

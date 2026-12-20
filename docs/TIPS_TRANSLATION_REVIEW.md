@@ -51,6 +51,40 @@ gate, but they carry the same status: usable drafts pending native review.
 - **Loan delete / broken-loan repair:** strings added with the Item 2 commit
   (`a782405`), likewise en/hi/or drafts pending review.
 
+### Guided onboarding strings (roadmap B4 / v2.2.0, `feat/guided-onboarding`)
+
+The 40 `onb*` UI strings used by the first-run wizard in
+`lib/features/onboarding/onboarding_screen.dart` were authored in the same
+machine-assisted pass; Hindi and Odia are usable drafts pending native review.
+
+- **Step chrome and errors (8 keys):** `onbStepOf`, `onbContinue`, `onbBack`,
+  `onbStartTracking`, `onbFinishFailed`, `onbNameRequired`, `onbBudgetInvalid`,
+  `onbIncomeInvalid`.
+- **Step 1 language and identity (7 keys):** `onbLanguage`, `onbNamaste`,
+  `onbWelcome`, `onbYourName`, `onbNameHint`, `onbCurrency`,
+  `onbCurrencyInr`.
+- **Step 2 money rhythm (8 keys):** `onbRhythmTitle`, `onbRhythmSubtitle`,
+  `onbMonthlyIncomeOptional`, `onbIncomeHint`, `onbMonthStartsOn`, `onbDay`,
+  `onbDayValue`, `onbFirstDay`.
+- **Step 3 first plan and sample data (6 keys):** `onbPlanTitle`,
+  `onbPlanSubtitle`, `onbFirstBudgetLabel`, `onbBudgetHint`, `onbDemoTitle`,
+  `onbDemoSubtitle`.
+- **Step 4 look and feel (11 keys):** `onbStyleTitle`, `onbStyleSubtitle`,
+  `onbTheme`, `onbThemeSystem`, `onbThemeLight`, `onbThemeDark`,
+  `onbAmoledTitle`, `onbAmoledSubtitle`, `onbPrivacyTitle`,
+  `onbPrivacySubtitle`, `onbAccentLabel`.
+
+Notes for reviewers:
+
+- The English uses a warm, non-shaming register ("One small plan", "Your money
+  rhythm"); keep Hindi/Odia equally gentle and informal-respectful.
+- Currency label `₹  INR (Rupee)` is intentionally explicit; confirm whether
+  local readers prefer the short form.
+- `onbBudgetInvalid` and `onbIncomeInvalid` are short inline field errors, not
+  shaming copy.
+- `onbDay` / `onbDayValue` / `onbFirstDay` sit next to a 1–31 slider; keep
+  "Day" consistent with the month-start wording on Home.
+
 A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
 in English, Hindi and Odia and does not fall back to a key name; it does not
 and cannot judge translation quality.
@@ -102,3 +136,4 @@ and cannot judge translation quality.
 | --- | --- | --- | --- | --- |
 | 2026-12-19 | `hi`, `or` | All 252 tips, categories, action labels, 22 UI strings | AI (machine-assisted) | Initial draft; **not native-reviewed** |
 | 2026-12-20 | `hi`, `or` | 27 quick-win UI strings (savings rate, round-up, share summary) + loan-delete strings | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested, quality not judged |
+| 2026-12-20 | `hi`, `or` | 40 guided-onboarding `onb*` UI strings (B4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/onboarding_screen_test.dart`, quality not judged |

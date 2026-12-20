@@ -440,20 +440,35 @@ class DemoDataService {
   }
 
   /// Overall + per-category demo envelopes (removed together with the rows).
+  ///
+  /// Never shadows a real budget the user already set: if an active non-demo
+  /// overall budget exists, no demo overall row is added, and a demo envelope
+  /// is skipped for any category that already has a real active envelope.
+  /// Otherwise the app would hold two active budgets for the same target.
   Future<void> _seedDemoBudgets(Map<String, int> catIds, int nowMs) async {
+    final real = await (db.select(
+      db.budgets,
+    )..where((b) => b.isActive.equals(true) & b.isDemo.equals(false))).get();
+    final hasRealOverall = real.any((b) => b.categoryId == null);
+    final realEnvelopeCategories = real
+        .map((b) => b.categoryId)
+        .whereType<int>()
+        .toSet();
     await db.batch((b) {
-      b.insert(
-        db.budgets,
-        BudgetsCompanion.insert(
-          categoryId: const Value(null),
-          amountMinor: _demoOverallBudgetMinor,
-          isDemo: const Value(true),
-          createdAt: nowMs,
-        ),
-      );
+      if (!hasRealOverall) {
+        b.insert(
+          db.budgets,
+          BudgetsCompanion.insert(
+            categoryId: const Value(null),
+            amountMinor: _demoOverallBudgetMinor,
+            isDemo: const Value(true),
+            createdAt: nowMs,
+          ),
+        );
+      }
       for (final (name, rupees, roll) in _demoBudgets) {
         final id = catIds[name];
-        if (id == null) continue;
+        if (id == null || realEnvelopeCategories.contains(id)) continue;
         b.insert(
           db.budgets,
           BudgetsCompanion.insert(

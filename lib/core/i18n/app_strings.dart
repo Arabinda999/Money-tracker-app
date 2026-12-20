@@ -152,12 +152,12 @@ class AppStrings {
   String get savingsRateTitle => _t('savingsRateTitle');
   String savingsRateKept(int pct) =>
       _format(_t('savingsRateKept'), {'pct': '$pct'});
-  String savingsRateKeptSub(String saved, String income) => _format(
-      _t('savingsRateKeptSub'), {'saved': saved, 'income': income});
+  String savingsRateKeptSub(String saved, String income) =>
+      _format(_t('savingsRateKeptSub'), {'saved': saved, 'income': income});
   String savingsRateOver(int pct) =>
       _format(_t('savingsRateOver'), {'pct': '$pct'});
-  String savingsRateOverSub(String income, String spent) => _format(
-      _t('savingsRateOverSub'), {'income': income, 'spent': spent});
+  String savingsRateOverSub(String income, String spent) =>
+      _format(_t('savingsRateOverSub'), {'income': income, 'spent': spent});
 
   String get roundupTitle => _t('roundupTitle');
   String get roundupExplainer => _t('roundupExplainer');
@@ -183,10 +183,10 @@ class AppStrings {
       _format(_t('shareSummarySaved'), {'amount': amount, 'pct': '$pct'});
   String shareSummaryOverspent(String amount) =>
       _format(_t('shareSummaryOverspent'), {'amount': amount});
-  String shareSummaryTopCategory(String name, String amount) => _format(
-      _t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
-  String shareSummaryTopMerchant(String name, String amount) => _format(
-      _t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
+  String shareSummaryTopCategory(String name, String amount) =>
+      _format(_t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
+  String shareSummaryTopMerchant(String name, String amount) =>
+      _format(_t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
   String shareSummaryTxCount(int count) =>
       _format(_t('shareSummaryTxCount'), {'count': '$count'});
   String shareSummaryDayCount(int count) =>
@@ -194,6 +194,49 @@ class AppStrings {
   String get shareSummaryFooter => _t('shareSummaryFooter');
   String get shareSummaryEmpty => _t('shareSummaryEmpty');
   String get shareSummaryFailed => _t('shareSummaryFailed');
+
+  // Guided first-run onboarding (roadmap B4 / v2.2.0)
+  String onbStepOf(int current, int total) =>
+      _format(_t('onbStepOf'), {'current': '$current', 'total': '$total'});
+  String get onbLanguage => _t('onbLanguage');
+  String get onbNamaste => _t('onbNamaste');
+  String get onbWelcome => _t('onbWelcome');
+  String get onbYourName => _t('onbYourName');
+  String get onbNameHint => _t('onbNameHint');
+  String get onbNameRequired => _t('onbNameRequired');
+  String get onbCurrency => _t('onbCurrency');
+  String get onbCurrencyInr => _t('onbCurrencyInr');
+  String get onbContinue => _t('onbContinue');
+  String get onbBack => _t('onbBack');
+  String get onbStartTracking => _t('onbStartTracking');
+  String get onbRhythmTitle => _t('onbRhythmTitle');
+  String get onbRhythmSubtitle => _t('onbRhythmSubtitle');
+  String get onbMonthlyIncomeOptional => _t('onbMonthlyIncomeOptional');
+  String get onbIncomeHint => _t('onbIncomeHint');
+  String get onbIncomeInvalid => _t('onbIncomeInvalid');
+  String get onbMonthStartsOn => _t('onbMonthStartsOn');
+  String get onbDay => _t('onbDay');
+  String onbDayValue(int day) => _format(_t('onbDayValue'), {'day': '$day'});
+  String get onbFirstDay => _t('onbFirstDay');
+  String get onbPlanTitle => _t('onbPlanTitle');
+  String get onbPlanSubtitle => _t('onbPlanSubtitle');
+  String get onbFirstBudgetLabel => _t('onbFirstBudgetLabel');
+  String get onbBudgetHint => _t('onbBudgetHint');
+  String get onbBudgetInvalid => _t('onbBudgetInvalid');
+  String get onbDemoTitle => _t('onbDemoTitle');
+  String get onbDemoSubtitle => _t('onbDemoSubtitle');
+  String get onbStyleTitle => _t('onbStyleTitle');
+  String get onbStyleSubtitle => _t('onbStyleSubtitle');
+  String get onbTheme => _t('onbTheme');
+  String get onbThemeSystem => _t('onbThemeSystem');
+  String get onbThemeLight => _t('onbThemeLight');
+  String get onbThemeDark => _t('onbThemeDark');
+  String get onbAmoledTitle => _t('onbAmoledTitle');
+  String get onbAmoledSubtitle => _t('onbAmoledSubtitle');
+  String get onbPrivacyTitle => _t('onbPrivacyTitle');
+  String get onbPrivacySubtitle => _t('onbPrivacySubtitle');
+  String onbAccentLabel(int n) => _format(_t('onbAccentLabel'), {'n': '$n'});
+  String get onbFinishFailed => _t('onbFinishFailed');
 
   String _format(String template, Map<String, String> params) {
     var result = template;
@@ -493,9 +536,11 @@ const _english = <String, String>{
   'loanDeleteItemSchedule': 'Loan and its amortisation schedule',
   'loanDeleteItemScheduleIncomplete': 'Loan and its broken (empty) schedule',
   'loanDeleteItemReminders': '{count} reminder(s) - scheduled alarms cancelled',
-  'loanDeleteItemAttachments': '{count} encrypted document copy(ies) - files deleted from this device',
+  'loanDeleteItemAttachments':
+      '{count} encrypted document copy(ies) - files deleted from this device',
   'loanDeleteItemCharges': '{count} prepayment / charge record(s)',
-  'loanDeleteKeepEmi': 'Keep the EMI expenses I already recorded in Transactions',
+  'loanDeleteKeepEmi':
+      'Keep the EMI expenses I already recorded in Transactions',
   'loanDeleteKeepEmiHint': 'Recommended - your spending history stays accurate',
   'loanDeleteRemoveEmi': 'Delete them too',
   'loanDeleteRemoveEmiHint': '{count} linked transaction(s) will be removed',
@@ -513,8 +558,10 @@ const _english = <String, String>{
   'loanDueToday': 'Due today',
   'loanNextEmi': 'Next EMI',
   'loanIncompleteFix': 'This loan is incomplete - Fix',
-  'loanIncompleteHint': 'Its EMI schedule is missing or incomplete. Fix the details to rebuild it.',
-  'loanIncompleteEmiWarning': '{count} loan(s) have no schedule - monthly outflow uses their stored EMI',
+  'loanIncompleteHint':
+      'Its EMI schedule is missing or incomplete. Fix the details to rebuild it.',
+  'loanIncompleteEmiWarning':
+      '{count} loan(s) have no schedule - monthly outflow uses their stored EMI',
   'loanPayoffToday': 'Payoff today',
   'loanAccruedInterest': 'Accrued interest',
   'loanForeclosureCharges': 'Foreclosure charges (incl. GST)',
@@ -537,7 +584,8 @@ const _english = <String, String>{
   'tipsLangHindi': 'हिन्दी',
   'tipsLangOdia': 'ଓଡ଼ିଆ',
   'tipsCategories': 'Categories',
-  'tipsCategoriesHint': 'Pick which kinds of tips can appear. At least one stays on.',
+  'tipsCategoriesHint':
+      'Pick which kinds of tips can appear. At least one stays on.',
   'tipsShareFooter': 'Dhan Diary · private money diary',
   'tipsShareSubject': 'Money tip from Dhan Diary',
   'tipsDisabledNote': 'Tips are off. Turn them on in Settings → Money tips.',
@@ -548,10 +596,12 @@ const _english = <String, String>{
   'savingsRateOver': 'Spending went {pct}% past income',
   'savingsRateOverSub': 'Income {income} · spent {spent}',
   'roundupTitle': 'Round-up savings',
-  'roundupExplainer': 'Round up each expense this month and set aside the spare change.',
+  'roundupExplainer':
+      'Round up each expense this month and set aside the spare change.',
   'roundupThisMonth': 'this month',
   'roundupFromExpenses': 'from {count} expenses rounded up',
-  'roundupEmpty': 'No spare change yet. Add an expense and your round-up will show up here.',
+  'roundupEmpty':
+      'No spare change yet. Add an expense and your round-up will show up here.',
   'roundupCreateGoal': 'Make it a goal',
   'roundupGoalName': 'Round-up savings',
   'roundupStepSemantic': 'Round up to next {amount}',
@@ -569,6 +619,52 @@ const _english = <String, String>{
   'shareSummaryFooter': 'Shared from Dhan Diary',
   'shareSummaryEmpty': 'Nothing to share for this month yet',
   'shareSummaryFailed': 'Could not open share sheet',
+  // Guided first-run onboarding (roadmap B4 / v2.2.0)
+  'onbStepOf': 'Step {current} of {total}',
+  'onbLanguage': 'Language',
+  'onbNamaste': 'Namaste 👋',
+  'onbWelcome':
+      'Welcome to your private money diary. Everything stays on this device.',
+  'onbYourName': 'Your name',
+  'onbNameHint': 'Your name',
+  'onbNameRequired': 'Please tell us your name',
+  'onbCurrency': 'Currency',
+  'onbCurrencyInr': '₹  INR (Rupee)',
+  'onbContinue': 'Continue',
+  'onbBack': 'Back',
+  'onbStartTracking': 'Start tracking',
+  'onbRhythmTitle': 'Your money rhythm 📅',
+  'onbRhythmSubtitle':
+      'We count your month from salary day to salary day, not the 1st.',
+  'onbMonthlyIncomeOptional': 'Monthly income (optional)',
+  'onbIncomeHint': 'e.g. 45,000',
+  'onbIncomeInvalid': 'Enter a valid income amount',
+  'onbMonthStartsOn': 'Month starts on',
+  'onbDay': 'Day',
+  'onbDayValue': 'Day {day}',
+  'onbFirstDay': '1st',
+  'onbPlanTitle': 'One small plan 💰',
+  'onbPlanSubtitle':
+      'Set a monthly budget now, or skip it. You can add envelopes later.',
+  'onbFirstBudgetLabel': 'Monthly budget (optional)',
+  'onbBudgetHint': 'e.g. 30,000',
+  'onbBudgetInvalid': 'Enter a valid budget amount',
+  'onbDemoTitle': 'Add sample data',
+  'onbDemoSubtitle':
+      'See charts and reports with realistic sample entries. Sample data is marked and can be removed anytime without touching your own entries.',
+  'onbStyleTitle': 'Make it yours 🎨',
+  'onbStyleSubtitle':
+      'Pick an accent — it applies instantly. You can change everything later in Settings.',
+  'onbTheme': 'Theme',
+  'onbThemeSystem': 'System',
+  'onbThemeLight': 'Light',
+  'onbThemeDark': 'Dark',
+  'onbAmoledTitle': 'AMOLED black',
+  'onbAmoledSubtitle': 'True black in dark mode — saves battery',
+  'onbPrivacyTitle': 'Privacy mode',
+  'onbPrivacySubtitle': 'Hide amounts until you tap to reveal',
+  'onbAccentLabel': 'Accent colour {n}',
+  'onbFinishFailed': 'Could not finish setup. Please try again.',
 };
 
 const _hindi = <String, String>{
@@ -828,7 +924,8 @@ const _hindi = <String, String>{
   'loanDeleteItemSchedule': 'ऋण और उसकी परिशोधन अनुसूची',
   'loanDeleteItemScheduleIncomplete': 'ऋण और उसकी टूटी (खाली) अनुसूची',
   'loanDeleteItemReminders': '{count} रिमाइंडर - तय किए गए अलार्म रद्द',
-  'loanDeleteItemAttachments': '{count} एन्क्रिप्टेड दस्तावेज़ प्रति - फ़ाइलें इस डिवाइस से हटाई जाएँगी',
+  'loanDeleteItemAttachments':
+      '{count} एन्क्रिप्टेड दस्तावेज़ प्रति - फ़ाइलें इस डिवाइस से हटाई जाएँगी',
   'loanDeleteItemCharges': '{count} प्रीपेमेंट / शुल्क रिकॉर्ड',
   'loanDeleteKeepEmi': 'Transactions में दर्ज EMI खर्च रखें',
   'loanDeleteKeepEmiHint': 'अनुशंसित - आपका खर्च इतिहास सही रहता है',
@@ -848,8 +945,10 @@ const _hindi = <String, String>{
   'loanDueToday': 'आज देय',
   'loanNextEmi': 'अगली EMI',
   'loanIncompleteFix': 'यह ऋण अधूरा है - ठीक करें',
-  'loanIncompleteHint': 'इसकी EMI अनुसूची गायब या अधूरी है। दोबारा बनाने के लिए विवरण ठीक करें।',
-  'loanIncompleteEmiWarning': '{count} ऋण की अनुसूची नहीं है - मासिक भुगतान में उनकी सहेजी EMI जोड़ी गई है',
+  'loanIncompleteHint':
+      'इसकी EMI अनुसूची गायब या अधूरी है। दोबारा बनाने के लिए विवरण ठीक करें।',
+  'loanIncompleteEmiWarning':
+      '{count} ऋण की अनुसूची नहीं है - मासिक भुगतान में उनकी सहेजी EMI जोड़ी गई है',
   'loanPayoffToday': 'आज का पूर्ण भुगतान',
   'loanAccruedInterest': 'उपार्जित ब्याज',
   'loanForeclosureCharges': 'फोरक्लोज़र शुल्क (GST सहित)',
@@ -872,7 +971,8 @@ const _hindi = <String, String>{
   'tipsLangHindi': 'हिन्दी',
   'tipsLangOdia': 'ଓଡ଼ିଆ',
   'tipsCategories': 'श्रेणियाँ',
-  'tipsCategoriesHint': 'चुनें कि किस तरह की सीखें आ सकती हैं। कम से कम एक चालू रहेगी।',
+  'tipsCategoriesHint':
+      'चुनें कि किस तरह की सीखें आ सकती हैं। कम से कम एक चालू रहेगी।',
   'tipsShareFooter': 'Dhan Diary · निजी पैसे की डायरी',
   'tipsShareSubject': 'Dhan Diary से पैसे की सीख',
   'tipsDisabledNote': 'सीखें बंद हैं। Settings → Money tips में चालू करें।',
@@ -883,7 +983,8 @@ const _hindi = <String, String>{
   'savingsRateOver': 'खर्च आय से {pct}% अधिक रहा',
   'savingsRateOverSub': 'आय {income} · खर्च {spent}',
   'roundupTitle': 'राउंड-अप बचत',
-  'roundupExplainer': 'इस महीने हर खर्च को अगले स्टेप तक पूरा करें और बचा हुआ पैसा अलग रखें।',
+  'roundupExplainer':
+      'इस महीने हर खर्च को अगले स्टेप तक पूरा करें और बचा हुआ पैसा अलग रखें।',
   'roundupThisMonth': 'इस महीने',
   'roundupFromExpenses': '{count} खर्चों के राउंड-अप से',
   'roundupEmpty': 'अभी कोई बचत नहीं। खर्च जोड़ें और आपका राउंड-अप यहाँ दिखेगा।',
@@ -904,6 +1005,52 @@ const _hindi = <String, String>{
   'shareSummaryFooter': 'Dhan Diary से शेयर किया गया',
   'shareSummaryEmpty': 'इस महीने के लिए अभी शेयर करने को कुछ नहीं',
   'shareSummaryFailed': 'शेयर शीट नहीं खुल सकी',
+  // Guided first-run onboarding (roadmap B4 / v2.2.0)
+  'onbStepOf': 'चरण {current} / {total}',
+  'onbLanguage': 'भाषा',
+  'onbNamaste': 'नमस्ते 👋',
+  'onbWelcome':
+      'आपकी निजी पैसों की डायरी में स्वागत है। सारा डेटा इसी फ़ोन में रहता है।',
+  'onbYourName': 'आपका नाम',
+  'onbNameHint': 'आपका नाम',
+  'onbNameRequired': 'कृपया अपना नाम बताएँ',
+  'onbCurrency': 'मुद्रा',
+  'onbCurrencyInr': '₹  INR (रुपया)',
+  'onbContinue': 'आगे बढ़ें',
+  'onbBack': 'पीछे',
+  'onbStartTracking': 'ट्रैकिंग शुरू करें',
+  'onbRhythmTitle': 'आपकी पैसों की लय 📅',
+  'onbRhythmSubtitle':
+      'हम आपका महीना वेतन के दिन से वेतन के दिन तक गिनते हैं, 1 तारीख से नहीं।',
+  'onbMonthlyIncomeOptional': 'मासिक आय (वैकल्पिक)',
+  'onbIncomeHint': 'जैसे 45,000',
+  'onbIncomeInvalid': 'सही आय राशि दर्ज करें',
+  'onbMonthStartsOn': 'महीना शुरू होता है',
+  'onbDay': 'दिन',
+  'onbDayValue': 'दिन {day}',
+  'onbFirstDay': '1 तारीख',
+  'onbPlanTitle': 'एक छोटी योजना 💰',
+  'onbPlanSubtitle':
+      'अभी मासिक बजट तय करें या छोड़ दें। लिफ़ाफ़े बाद में जोड़ सकते हैं।',
+  'onbFirstBudgetLabel': 'मासिक बजट (वैकल्पिक)',
+  'onbBudgetHint': 'जैसे 30,000',
+  'onbBudgetInvalid': 'सही बजट राशि दर्ज करें',
+  'onbDemoTitle': 'नमूना डेटा जोड़ें',
+  'onbDemoSubtitle':
+      'वास्तविक जैसे नमूना लेन-देन से चार्ट और रिपोर्ट देखें। नमूना डेटा पर निशान रहता है और आपके अपने डेटा को छुए बिना कभी भी हटाया जा सकता है।',
+  'onbStyleTitle': 'इसे अपना बनाएँ 🎨',
+  'onbStyleSubtitle':
+      'एक रंग चुनें — यह तुरंत लागू होगा। बाकी सब कुछ बाद में सेटिंग्स से बदल सकते हैं।',
+  'onbTheme': 'थीम',
+  'onbThemeSystem': 'सिस्टम',
+  'onbThemeLight': 'हल्का',
+  'onbThemeDark': 'गहरा',
+  'onbAmoledTitle': 'AMOLED काला',
+  'onbAmoledSubtitle': 'डार्क मोड में पूरा काला — बैटरी बचाता है',
+  'onbPrivacyTitle': 'प्राइवेसी मोड',
+  'onbPrivacySubtitle': 'देखने के लिए टैप करने तक राशि छिपाएँ',
+  'onbAccentLabel': 'रंग {n}',
+  'onbFinishFailed': 'सेटअप पूरा नहीं हो सका। कृपया फिर कोशिश करें।',
 };
 
 const _odia = <String, String>{
@@ -1162,9 +1309,11 @@ const _odia = <String, String>{
   'loanDeleteTitle': '{name} ଡିଲିଟ୍ କରିବେ?',
   'loanDeleteIntro': 'ଏହା ହଟାଯିବ:',
   'loanDeleteItemSchedule': 'ଋଣ ଏବଂ ଏହାର ପରିଶୋଧନ ଅନୁସୂଚୀ',
-  'loanDeleteItemScheduleIncomplete': 'ଋଣ ଏବଂ ଏହାର ଭାଙ୍ଗିଯାଇଥିବା (ଖାଲି) ଅନୁସୂଚୀ',
+  'loanDeleteItemScheduleIncomplete':
+      'ଋଣ ଏବଂ ଏହାର ଭାଙ୍ଗିଯାଇଥିବା (ଖାଲି) ଅନୁସୂଚୀ',
   'loanDeleteItemReminders': '{count} ରିମାଇଣ୍ଡର - ନିର୍ଧାରିତ ଆଲାର୍ମ ବାତିଲ୍',
-  'loanDeleteItemAttachments': '{count} ଏନକ୍ରିପ୍ଟେଡ୍ ଦସ୍ତାବିଜ କପି - ଫାଇଲ ଏହି ଡିଭାଇସରୁ ଡିଲିଟ୍ ହେବ',
+  'loanDeleteItemAttachments':
+      '{count} ଏନକ୍ରିପ୍ଟେଡ୍ ଦସ୍ତାବିଜ କପି - ଫାଇଲ ଏହି ଡିଭାଇସରୁ ଡିଲିଟ୍ ହେବ',
   'loanDeleteItemCharges': '{count} ପ୍ରିପେମେଣ୍ଟ / ଚାର୍ଜ ରେକର୍ଡ',
   'loanDeleteKeepEmi': 'Transactions ରେ ରେକର୍ଡ ହୋଇଥିବା EMI ଖର୍ଚ୍ଚ ରଖନ୍ତୁ',
   'loanDeleteKeepEmiHint': 'ସୁପାରିଶ - ଆପଣଙ୍କ ଖର୍ଚ୍ଚ ଇତିହାସ ସଠିକ୍ ରହେ',
@@ -1184,8 +1333,10 @@ const _odia = <String, String>{
   'loanDueToday': 'ଆଜି ଦେୟ',
   'loanNextEmi': 'ପରବର୍ତ୍ତୀ EMI',
   'loanIncompleteFix': 'ଏହି ଋଣ ଅସମ୍ପୂର୍ଣ୍ଣ - ଠିକ୍ କରନ୍ତୁ',
-  'loanIncompleteHint': 'ଏହାର EMI ଅନୁସୂଚୀ ନାହିଁ କିମ୍ବା ଅସମ୍ପୂର୍ଣ୍ଣ। ପୁନଃ ତିଆରି ପାଇଁ ବିବରଣୀ ଠିକ୍ କରନ୍ତୁ।',
-  'loanIncompleteEmiWarning': '{count} ଋଣର ଅନୁସୂଚୀ ନାହିଁ - ମାସିକ ଭୁଗତାନରେ ସେମାନଙ୍କ ସଞ୍ଚିତ EMI ଯୋଡ଼ାଯାଇଛି',
+  'loanIncompleteHint':
+      'ଏହାର EMI ଅନୁସୂଚୀ ନାହିଁ କିମ୍ବା ଅସମ୍ପୂର୍ଣ୍ଣ। ପୁନଃ ତିଆରି ପାଇଁ ବିବରଣୀ ଠିକ୍ କରନ୍ତୁ।',
+  'loanIncompleteEmiWarning':
+      '{count} ଋଣର ଅନୁସୂଚୀ ନାହିଁ - ମାସିକ ଭୁଗତାନରେ ସେମାନଙ୍କ ସଞ୍ଚିତ EMI ଯୋଡ଼ାଯାଇଛି',
   'loanPayoffToday': 'ଆଜି ସମ୍ପୂର୍ଣ୍ଣ ପରିଶୋଧ',
   'loanAccruedInterest': 'ସଞ୍ଚିତ ସୁଧ',
   'loanForeclosureCharges': 'ଫୋରକ୍ଲୋଜର ଚାର୍ଜ (GST ସହିତ)',
@@ -1208,7 +1359,8 @@ const _odia = <String, String>{
   'tipsLangHindi': 'हिन्दी',
   'tipsLangOdia': 'ଓଡ଼ିଆ',
   'tipsCategories': 'ବର୍ଗ',
-  'tipsCategoriesHint': 'କେଉଁ ପ୍ରକାର ଶିକ୍ଷା ଆସିପାରିବ ବାଛନ୍ତୁ। ଅନ୍ତତଃ ଗୋଟିଏ ଚାଲୁ ରହିବ।',
+  'tipsCategoriesHint':
+      'କେଉଁ ପ୍ରକାର ଶିକ୍ଷା ଆସିପାରିବ ବାଛନ୍ତୁ। ଅନ୍ତତଃ ଗୋଟିଏ ଚାଲୁ ରହିବ।',
   'tipsShareFooter': 'Dhan Diary · ବ୍ୟକ୍ତିଗତ ଟଙ୍କାର ଡାଏରୀ',
   'tipsShareSubject': 'Dhan Diaryରୁ ଟଙ୍କାର ଶିକ୍ଷା',
   'tipsDisabledNote': 'ଶିକ୍ଷା ବନ୍ଦ ଅଛି। Settings → Money tipsରେ ଚାଲୁ କରନ୍ତୁ।',
@@ -1219,10 +1371,12 @@ const _odia = <String, String>{
   'savingsRateOver': 'ଖର୍ଚ୍ଚ ଆୟଠାରୁ {pct}% ଅଧିକ ରହିଲା',
   'savingsRateOverSub': 'ଆୟ {income} · ଖର୍ଚ୍ଚ {spent}',
   'roundupTitle': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
-  'roundupExplainer': 'ଏହି ମାସର ପ୍ରତ୍ୟେକ ଖର୍ଚ୍ଚକୁ ପରବର୍ତ୍ତୀ ଷ୍ଟେପ୍ ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ ଅପ୍ କରି ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖନ୍ତୁ।',
+  'roundupExplainer':
+      'ଏହି ମାସର ପ୍ରତ୍ୟେକ ଖର୍ଚ୍ଚକୁ ପରବର୍ତ୍ତୀ ଷ୍ଟେପ୍ ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ ଅପ୍ କରି ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖନ୍ତୁ।',
   'roundupThisMonth': 'ଏହି ମାସ',
   'roundupFromExpenses': '{count} ଖର୍ଚ୍ଚର ରାଉଣ୍ଡ୍-ଅପ୍ ରୁ',
-  'roundupEmpty': 'ଏବେ କୌଣସି ବଞ୍ଚିଥିବା ପଇସା ନାହିଁ। ଏକ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ, ଆପଣଙ୍କ ରାଉଣ୍ଡ୍-ଅପ୍ ଏଠାରେ ଦେଖାଯିବ।',
+  'roundupEmpty':
+      'ଏବେ କୌଣସି ବଞ୍ଚିଥିବା ପଇସା ନାହିଁ। ଏକ ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ, ଆପଣଙ୍କ ରାଉଣ୍ଡ୍-ଅପ୍ ଏଠାରେ ଦେଖାଯିବ।',
   'roundupCreateGoal': 'ଏହାକୁ ଲକ୍ଷ୍ୟ କରନ୍ତୁ',
   'roundupGoalName': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
   'roundupStepSemantic': 'ପରବର୍ତ୍ତୀ {amount} ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ କରନ୍ତୁ',
@@ -1240,4 +1394,50 @@ const _odia = <String, String>{
   'shareSummaryFooter': 'Dhan Diary ରୁ ସେୟାର କରାଯାଇଛି',
   'shareSummaryEmpty': 'ଏହି ମାସ ପାଇଁ ଏବେ ସେୟାର କରିବାକୁ କିଛି ନାହିଁ',
   'shareSummaryFailed': 'ସେୟାର ସିଟ୍ ଖୋଲିପାରିଲା ନାହିଁ',
+  // Guided first-run onboarding (roadmap B4 / v2.2.0)
+  'onbStepOf': 'ପାଦ {current} / {total}',
+  'onbLanguage': 'ଭାଷା',
+  'onbNamaste': 'ନମସ୍କାର 👋',
+  'onbWelcome': 'ଆପଣଙ୍କ ନିଜସ୍ୱ ଟଙ୍କା ଡାୟାରୀକୁ ସ୍ୱାଗତ। ସବୁକିଛି ଏହି ଫୋନରେ ରହେ।',
+  'onbYourName': 'ଆପଣଙ୍କ ନାମ',
+  'onbNameHint': 'ଆପଣଙ୍କ ନାମ',
+  'onbNameRequired': 'ଦୟାକରି ଆପଣଙ୍କ ନାମ କୁହନ୍ତୁ',
+  'onbCurrency': 'ମୁଦ୍ରା',
+  'onbCurrencyInr': '₹  INR (ଟଙ୍କା)',
+  'onbContinue': 'ଆଗକୁ',
+  'onbBack': 'ପଛକୁ',
+  'onbStartTracking': 'ଟ୍ରାକିଂ ଆରମ୍ଭ କରନ୍ତୁ',
+  'onbRhythmTitle': 'ଆପଣଙ୍କ ଟଙ୍କାର ଗତି 📅',
+  'onbRhythmSubtitle':
+      'ଆମେ ଆପଣଙ୍କ ମାସକୁ ଦରମା ଦିନରୁ ଦରମା ଦିନ ପର୍ଯ୍ୟନ୍ତ ଗଣୁ, 1 ତାରିଖରୁ ନୁହେଁ।',
+  'onbMonthlyIncomeOptional': 'ମାସିକ ଆୟ (ଇଚ୍ଛାଧୀନ)',
+  'onbIncomeHint': 'ଯଥା 45,000',
+  'onbIncomeInvalid': 'ଠିକ୍ ଆୟ ପରିମାଣ ଦାଖଲ କରନ୍ତୁ',
+  'onbMonthStartsOn': 'ମାସ ଆରମ୍ଭ ହୁଏ',
+  'onbDay': 'ଦିନ',
+  'onbDayValue': 'ଦିନ {day}',
+  'onbFirstDay': '1 ତାରିଖ',
+  'onbPlanTitle': 'ଏକ ଛୋଟ ଯୋଜନା 💰',
+  'onbPlanSubtitle':
+      'ବର୍ତ୍ତମାନ ମାସିକ ବଜେଟ୍ ସେଟ୍ କରନ୍ତୁ କିମ୍ବା ଛାଡ଼ିଦିଅନ୍ତୁ। ଲିଫାଫା ପରେ ଯୋଡ଼ିପାରିବେ।',
+  'onbFirstBudgetLabel': 'ମାସିକ ବଜେଟ୍ (ଇଚ୍ଛାଧୀନ)',
+  'onbBudgetHint': 'ଯଥା 30,000',
+  'onbBudgetInvalid': 'ଠିକ୍ ବଜେଟ୍ ପରିମାଣ ଦାଖଲ କରନ୍ତୁ',
+  'onbDemoTitle': 'ନମୁନା ଡାଟା ଯୋଡ଼ନ୍ତୁ',
+  'onbDemoSubtitle':
+      'ବାସ୍ତବ ପରି ନମୁନା ଏଣ୍ଟ୍ରି ସହ ଚାର୍ଟ ଓ ରିପୋର୍ଟ ଦେଖନ୍ତୁ। ନମୁନା ଡାଟା ଚିହ୍ନିତ ରହେ ଏବଂ ଆପଣଙ୍କ ନିଜ ଡାଟାକୁ ନଛୁଇଁ ଯେକୌଣସି ସମୟରେ ହଟାଯାଇପାରେ।',
+  'onbStyleTitle': 'ଏହାକୁ ନିଜର କରନ୍ତୁ 🎨',
+  'onbStyleSubtitle':
+      'ଏକ ରଙ୍ଗ ବାଛନ୍ତୁ — ଏହା ସଙ୍ଗେ ସଙ୍ଗେ ଲାଗୁ ହୁଏ। ବାକି ସବୁ ପରେ ସେଟିଂସରୁ ବଦଳାଇପାରିବେ।',
+  'onbTheme': 'ଥିମ୍',
+  'onbThemeSystem': 'ସିଷ୍ଟମ୍',
+  'onbThemeLight': 'ଉଜ୍ଜ୍ୱଳ',
+  'onbThemeDark': 'ଅନ୍ଧାର',
+  'onbAmoledTitle': 'AMOLED କଳା',
+  'onbAmoledSubtitle': 'ଡାର୍କ ମୋଡରେ ପୂରା କଳା — ବ୍ୟାଟେରୀ ବଞ୍ଚାଏ',
+  'onbPrivacyTitle': 'ପ୍ରାଇଭେସି ମୋଡ୍',
+  'onbPrivacySubtitle': 'ଦେଖିବା ପାଇଁ ଟ୍ୟାପ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ରାଶି ଲୁଚାନ୍ତୁ',
+  'onbAccentLabel': 'ରଙ୍ଗ {n}',
+  'onbFinishFailed':
+      'ସେଟଅପ୍ ସମାପ୍ତ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
 };

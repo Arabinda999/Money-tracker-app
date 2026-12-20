@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dhan_diary/core/formatting/app_date.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/repositories/demo_data_service.dart';
+import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/data/repositories/seed_service.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 
@@ -247,6 +248,56 @@ void main() {
 
       await svc.remove();
       expect(await demoBudgetCount(), 0);
+    },
+  );
+
+  test(
+    'demo budgets never duplicate a real overall budget or real envelope',
+    () async {
+      final repo = BudgetRepository(db);
+      await repo.upsert(
+        categoryId: null,
+        amountMinor: 2500000,
+        rollover: false,
+      );
+      final food = await idOfCategory(db, 'Food & Dining');
+      await repo.upsert(categoryId: food, amountMinor: 500000, rollover: false);
+
+      await svc.load();
+
+      // The user's overall budget stays the only active overall budget.
+      final overalls = await (db.select(
+        db.budgets,
+      )..where((b) => b.isActive.equals(true) & b.categoryId.isNull())).get();
+      expect(overalls, hasLength(1));
+      expect(overalls.single.isDemo, isFalse);
+      expect(overalls.single.amountMinor, 2500000);
+
+      // The real Food envelope likewise stays alone; other demo envelopes
+      // are still seeded.
+      final foodBudgets =
+          await (db.select(db.budgets)..where(
+                (b) => b.isActive.equals(true) & b.categoryId.equals(food),
+              ))
+              .get();
+      expect(foodBudgets, hasLength(1));
+      expect(foodBudgets.single.isDemo, isFalse);
+      expect(foodBudgets.single.amountMinor, 500000);
+
+      final demoBudgets = await (db.select(
+        db.budgets,
+      )..where((b) => b.isDemo.equals(true))).get();
+      expect(demoBudgets, isNotEmpty);
+      expect(demoBudgets.any((b) => b.categoryId == null), isFalse);
+      expect(demoBudgets.any((b) => b.categoryId == food), isFalse);
+
+      // Turning demo off removes only the demo budgets; the real ones remain.
+      await svc.remove();
+      final remaining = await (db.select(
+        db.budgets,
+      )..where((b) => b.isActive.equals(true))).get();
+      expect(remaining, hasLength(2));
+      expect(remaining.every((b) => !b.isDemo), isTrue);
     },
   );
 

@@ -22,6 +22,7 @@ import '../reminders/reminders_providers.dart';
 import '../reports/export_service.dart';
 import '../reports/export_sheet.dart';
 import '../security/security_settings.dart';
+import '../settings/language_controller.dart';
 import '../settings/theme_controller.dart';
 
 /// Profile page: avatar hero navigation, photo picker/crop, money profile,
@@ -913,7 +914,7 @@ class _PreferencesSection extends ConsumerWidget {
               leading: const Icon(Icons.check, color: Colors.green),
               title: const Text('English'),
               onTap: () {
-                ref.read(themeControllerProvider.notifier).setLanguage('en');
+                ref.read(languageControllerProvider.notifier).setLanguage('en');
                 Navigator.pop(context);
               },
             ),
@@ -921,7 +922,7 @@ class _PreferencesSection extends ConsumerWidget {
               leading: const Icon(Icons.check, color: Colors.green),
               title: const Text('हिन्दी'),
               onTap: () {
-                ref.read(themeControllerProvider.notifier).setLanguage('hi');
+                ref.read(languageControllerProvider.notifier).setLanguage('hi');
                 Navigator.pop(context);
               },
             ),
@@ -929,7 +930,7 @@ class _PreferencesSection extends ConsumerWidget {
               leading: const Icon(Icons.check, color: Colors.green),
               title: const Text('ଓଡ଼ିଆ'),
               onTap: () {
-                ref.read(themeControllerProvider.notifier).setLanguage('or');
+                ref.read(languageControllerProvider.notifier).setLanguage('or');
                 Navigator.pop(context);
               },
             ),
