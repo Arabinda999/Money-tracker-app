@@ -108,6 +108,31 @@ A parity test (`test/spend_forecast_test.dart`) ensures every forecast key
 exists in English, Hindi and Odia and does not fall back to a key name; it does
 not and cannot judge translation quality.
 
+### Month recap strings (roadmap B2 / v2.2.0, `feat/month-recap`)
+
+The 6 `recap*` UI strings used by the Home "What changed this month" card were
+authored in the same machine-assisted pass; Hindi and Odia are usable drafts
+pending native review.
+
+- `recapTitle`, `recapBasis` (`{days}`), `recapMore` (`{amount}`),
+  `recapLess` (`{amount}`), `recapUncategorised`, `recapSemanticRow` (`{name}`,
+  `{change}`).
+
+Notes for reviewers:
+
+- Tone must stay factual and non-judgemental: "more" and "less" describe the
+  comparison, not good/bad spending. Do not add warning or scolding words.
+- `recapSemanticRow` combines a category name with `recapMore`/`recapLess`,
+  e.g. "Food: ₹1,200 more than the same days last month". Check word order and
+  the comparison phrase ("same days last month") read naturally in both
+  languages and still make sense when the amount is masked as `₹••••`.
+- `recapUncategorised` is the fallback label for spend without a category; it
+  should match the wording already used elsewhere for uncategorised spend.
+
+A parity test (`test/month_recap_test.dart`) ensures every recap key exists in
+English, Hindi and Odia, substitutes its placeholders and contains no shaming
+words in English; it does not and cannot judge translation quality.
+
 A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
 in English, Hindi and Odia and does not fall back to a key name; it does not
 and cannot judge translation quality.
@@ -161,3 +186,4 @@ and cannot judge translation quality.
 | 2026-12-20 | `hi`, `or` | 27 quick-win UI strings (savings rate, round-up, share summary) + loan-delete strings | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested, quality not judged |
 | 2026-12-20 | `hi`, `or` | 40 guided-onboarding `onb*` UI strings (B4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/onboarding_screen_test.dart`, quality not judged |
 | 2026-12-20 | `hi`, `or` | 6 spending-forecast `forecast*` UI strings (B1) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/spend_forecast_test.dart`, quality not judged |
+| 2026-12-21 | `hi`, `or` | 6 month-recap `recap*` UI strings (B2) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/month_recap_test.dart`, quality not judged |

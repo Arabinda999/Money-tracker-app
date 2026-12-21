@@ -15,6 +15,7 @@ import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart' show TxWithRefs;
 import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
+import '../../domain/models/month_recap.dart';
 import '../../domain/models/reminder_math.dart';
 import '../../domain/models/spend_forecast.dart';
 import '../../domain/services/greeting.dart';
@@ -41,6 +42,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(homeSummaryProvider);
+    final recap = ref.watch(monthRecapProvider).asData?.value;
     final recent = ref.watch(recentTxProvider);
     final profile = ref.watch(profileProvider);
     final now = DateTime.now();
@@ -59,6 +61,7 @@ class HomeScreen extends ConsumerWidget {
         edgeOffset: topInset + barHeight,
         onRefresh: () async {
           ref.invalidate(homeSummaryProvider);
+          ref.invalidate(monthRecapProvider);
           ref.invalidate(recentTxProvider);
           ref.invalidate(dashProvider);
           // Pull-to-refresh also rotates the tip (no consecutive repeat).
@@ -101,6 +104,10 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   const _ToolsRow(),
+                  if (recap != null) ...[
+                    const SizedBox(height: 12),
+                    _MonthRecapCard(recap: recap),
+                  ],
                   const SizedBox(height: 12),
                   // Kept above the (tall) dashboard so it mounts on the first
                   // frame: cold-open rotation and the 4-hour timer must run
@@ -525,6 +532,177 @@ class _ForecastLine extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "What changed this month" recap (roadmap B2).
+///
+/// Read-only card comparing category spending with the same days last month.
+/// Factual tone only: arrows and amounts, no red/green judgement and no
+/// "overspending" wording. Respects privacy mode and hides itself whenever
+/// [MonthRecap.maybe] returns null (never rendered empty).
+class _MonthRecapCard extends ConsumerWidget {
+  final MonthRecap recap;
+  const _MonthRecapCard({required this.recap});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.compare_arrows_rounded,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  t.recapTitle,
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            t.recapBasis(recap.daysCompared),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 11.5,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final shift in recap.shifts)
+            _RecapRow(shift: shift, privacy: privacy),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecapRow extends StatelessWidget {
+  final CategoryShift shift;
+  final bool privacy;
+  const _RecapRow({required this.shift, required this.privacy});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final rawName = shift.categoryName?.trim();
+    final name = (rawName == null || rawName.isEmpty)
+        ? t.recapUncategorised
+        : rawName;
+    final rawEmoji = shift.categoryEmoji?.trim();
+    final emoji = (rawEmoji == null || rawEmoji.isEmpty) ? '❔' : rawEmoji;
+    final amount = privacy ? '₹••••' : Money.inr(shift.absDeltaMinor);
+    final more = shift.deltaMinor > 0;
+    final change = more ? t.recapMore(amount) : t.recapLess(amount);
+    return Semantics(
+      container: true,
+      label: t.recapSemanticRow(name, change),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                emoji,
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(fontSize: 17),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Text(
+                  name,
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(
+                        more
+                            ? Icons.arrow_upward_rounded
+                            : Icons.arrow_downward_rounded,
+                        size: 14,
+                        color: more ? scheme.onSurfaceVariant : scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Flexible(
+                      child: Text(
+                        change,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

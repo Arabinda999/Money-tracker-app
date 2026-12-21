@@ -252,6 +252,17 @@ class AppStrings {
     {'elapsed': '$elapsed', 'total': '$total'},
   );
 
+  // "What changed this month" recap (roadmap B2 / v2.2.0)
+  String get recapTitle => _t('recapTitle');
+  String recapBasis(int days) => _format(_t('recapBasis'), {'days': '$days'});
+  String recapMore(String amount) =>
+      _format(_t('recapMore'), {'amount': amount});
+  String recapLess(String amount) =>
+      _format(_t('recapLess'), {'amount': amount});
+  String get recapUncategorised => _t('recapUncategorised');
+  String recapSemanticRow(String name, String change) =>
+      _format(_t('recapSemanticRow'), {'name': name, 'change': change});
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -688,6 +699,13 @@ const _english = <String, String>{
   'forecastSheetExplain':
       'Spending so far ÷ days elapsed × days in the month. It assumes the same pace continues and is only an estimate.',
   'forecastSheetRow': 'Based on {elapsed} of {total} days',
+  // "What changed this month" recap (roadmap B2 / v2.2.0)
+  'recapTitle': 'What changed this month',
+  'recapBasis': 'First {days} days vs same days last month',
+  'recapMore': '{amount} more',
+  'recapLess': '{amount} less',
+  'recapUncategorised': 'Uncategorised',
+  'recapSemanticRow': '{name}: {change} than the same days last month',
 };
 
 const _hindi = <String, String>{
@@ -1083,6 +1101,13 @@ const _hindi = <String, String>{
   'forecastSheetExplain':
       'अब तक का ख़र्च ÷ बीते दिन × महीने के कुल दिन। यह मान लेता है कि यही रफ़्तार जारी रहेगी; यह केवल एक अंदाज़ा है।',
   'forecastSheetRow': '{elapsed} में से {total} दिनों के आधार पर',
+  // "What changed this month" recap (roadmap B2 / v2.2.0)
+  'recapTitle': 'इस महीने क्या बदला',
+  'recapBasis': 'पहले {days} दिन, पिछले महीने के इन्हीं दिनों की तुलना में',
+  'recapMore': '{amount} ज़्यादा',
+  'recapLess': '{amount} कम',
+  'recapUncategorised': 'बिना श्रेणी',
+  'recapSemanticRow': '{name}: पिछले महीने के इन्हीं दिनों से {change}',
 };
 
 const _odia = <String, String>{
@@ -1481,4 +1506,11 @@ const _odia = <String, String>{
   'forecastSheetExplain':
       'ଏପର୍ଯ୍ୟନ୍ତ ଖର୍ଚ୍ଚ ÷ ବିତିଥିବା ଦିନ × ମାସର ମୋଟ ଦିନ। ଏହା ଧରିନିଏ ଯେ ସେହି ଗତି ଜାରି ରହିବ; ଏହା କେବଳ ଏକ ଅନୁମାନ।',
   'forecastSheetRow': '{elapsed} ମଧ୍ୟରୁ {total} ଦିନ ଆଧାରରେ',
+  // "What changed this month" recap (roadmap B2 / v2.2.0)
+  'recapTitle': 'ଏହି ମାସରେ କଣ ବଦଳିଲା',
+  'recapBasis': 'ପ୍ରଥମ {days} ଦିନ, ଗତ ମାସର ସେହି ଦିନଗୁଡ଼ିକ ତୁଳନାରେ',
+  'recapMore': '{amount} ଅଧିକ',
+  'recapLess': '{amount} କମ୍',
+  'recapUncategorised': 'ବର୍ଗଭୁକ୍ତ ନୁହେଁ',
+  'recapSemanticRow': '{name}: ଗତ ମାସର ସେହି ଦିନଗୁଡ଼ିକ ତୁଳନାରେ {change}',
 };
