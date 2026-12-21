@@ -12,6 +12,7 @@ import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/domain/models/home_summary.dart';
+import 'package:dhan_diary/domain/models/month_recap.dart';
 import 'package:dhan_diary/features/budgets/budgets_screen.dart';
 import 'package:dhan_diary/features/home/home_providers.dart';
 import 'package:dhan_diary/features/home/home_screen.dart';
@@ -88,6 +89,7 @@ void main() {
     Size size = const Size(420, 1400),
     double paddingTop = 0,
     HomeSummary? summaryOverride,
+    MonthRecap? recapOverride,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -118,6 +120,11 @@ void main() {
             homeSummaryProvider.overrideWith(
               (ref) => Stream.value(summaryOverride),
             ),
+          // Default to "no recap" so older tests are isolated from the real
+          // date-dependent comparison; recap tests pass a fixed recap.
+          monthRecapProvider.overrideWith(
+            (ref) => Stream.value(recapOverride),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.light(const Color(0xFF5B63F3)),
@@ -442,6 +449,131 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Estimate from 10 days so far'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  // ---- "What changed this month" recap card (roadmap B2) ------------------
+  //
+  // Fixed recap objects keep these tests independent of the real device date;
+  // the window math itself is covered in test/month_recap_test.dart.
+  const sampleRecap = MonthRecap(
+    daysCompared: 10,
+    shifts: [
+      CategoryShift(
+        categoryName: 'Food',
+        categoryEmoji: '🍽️',
+        currentMinor: 600000,
+        previousMinor: 400000,
+      ),
+      CategoryShift(
+        categoryName: 'Transport',
+        categoryEmoji: '🚌',
+        currentMinor: 100000,
+        previousMinor: 300000,
+      ),
+      CategoryShift(
+        categoryName: null,
+        categoryEmoji: null,
+        currentMinor: 0,
+        previousMinor: 80000,
+      ),
+    ],
+  );
+
+  testWidgets('recap card lists factual shifts with TalkBack labels', (
+    tester,
+  ) async {
+    await pumpHome(tester, recapOverride: sampleRecap);
+
+    expect(find.text('What changed this month'), findsOneWidget);
+    expect(
+      find.text('First 10 days vs same days last month'),
+      findsOneWidget,
+    );
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('₹2,000 more'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('₹2,000 less'), findsOneWidget);
+    expect(find.text('Uncategorised'), findsOneWidget);
+    expect(find.text('₹800 less'), findsOneWidget);
+
+    // TalkBack reads each row as one factual sentence.
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(
+        'Food: ₹2,000 more than the same days last month',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Transport: ₹2,000 less than the same days last month',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Uncategorised: ₹800 less than the same days last month',
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+
+    await unmount(tester);
+  });
+
+  testWidgets('recap card is hidden when there is nothing to compare', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    expect(find.text('What changed this month'), findsNothing);
+    expect(find.textContaining('vs same days last month'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('privacy mode masks recap amounts in text and TalkBack', (
+    tester,
+  ) async {
+    await pumpHome(tester, recapOverride: sampleRecap);
+    expect(find.text('₹2,000 more'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Privacy mode'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('₹2,000 more'), findsNothing);
+    expect(find.text('₹2,000 less'), findsNothing);
+    expect(find.text('₹800 less'), findsNothing);
+    expect(find.text('₹•••• more'), findsOneWidget);
+    expect(find.text('₹•••• less'), findsNWidgets(2));
+
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(
+        'Food: ₹•••• more than the same days last month',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'₹2,000.*same days last month')),
+      findsNothing,
+    );
+    semantics.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('recap card fits 360dp at 200% text without overflow', (
+    tester,
+  ) async {
+    await pumpHome(
+      tester,
+      textScale: 2.0,
+      size: const Size(360, 2400),
+      recapOverride: sampleRecap,
+    );
+    expect(find.text('What changed this month'), findsOneWidget);
+    expect(find.text('₹2,000 more'), findsOneWidget);
+    expect(find.text('₹800 less'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });

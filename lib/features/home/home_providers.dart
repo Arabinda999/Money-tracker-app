@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
+import '../../domain/models/month_recap.dart';
 
 /// Reactive month summary: recomputes whenever transactions change.
 final homeSummaryProvider = StreamProvider<HomeSummary>((ref) {
@@ -60,6 +61,59 @@ Stream<HomeSummary> _summaryStream(AppDatabase db, Ref ref) async* {
     yield await compute();
   }
 }
+
+/// "What changed this month" recap (roadmap B2): compares category spending
+/// for the elapsed days of this financial month with the same days of the
+/// previous financial month. Null while loading, on error, or when there is
+/// not enough like-for-like data to say anything (see [MonthRecap]).
+final monthRecapProvider = StreamProvider<MonthRecap?>((ref) {
+  final db = ref.watch(dbProvider);
+  final profileRepo = ref.read(profileRepoProvider);
+  final repo = ref.read(transactionRepoProvider);
+
+  Future<MonthRecap?> compute() async {
+    final now = DateTime.now();
+    final profile = await profileRepo.current();
+    final range = MonthRecapRange.forDate(
+      incomeDay: profile?.incomeDay ?? 1,
+      now: now,
+    );
+    if (range == null) return null;
+    final current = await repo.spendByCategory(
+      range.currentStartKey,
+      range.currentEndKey,
+    );
+    final previous = await repo.spendByCategory(
+      range.previousStartKey,
+      range.previousEndKey,
+    );
+    List<CategoryAmount> map(List<CategorySpend> rows) => [
+      for (final row in rows)
+        CategoryAmount(
+          categoryId: row.category?.id,
+          name: row.category?.name,
+          emoji: row.category?.emoji,
+          totalMinor: row.totalMinor,
+        ),
+    ];
+    return MonthRecap.maybe(
+      current: map(current),
+      previous: map(previous),
+      daysCompared: range.daysCompared,
+    );
+  }
+
+  Stream<MonthRecap?> stream() async* {
+    yield await compute();
+    await for (final _ in db.tableUpdates(
+      TableUpdateQuery.onAllTables({db.transactions, db.categories}),
+    )) {
+      yield await compute();
+    }
+  }
+
+  return stream();
+});
 
 /// Committed outflows still due in the remaining part of the financial month:
 /// unpaid loan EMIs, unpaid card statements, and standalone reminders. Card-

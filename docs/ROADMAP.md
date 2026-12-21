@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-21 (v2.1.0 released; B4 onboarding and B1 spending forecast merged to `main`, awaiting the v2.2.0 release)_
+_Last updated: 2026-12-21 (v2.1.0 released; B4 onboarding and B1 spending forecast merged to `main`; B2 month recap built on `feat/month-recap` — all awaiting the v2.2.0 release)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -132,7 +132,7 @@ effort.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Merged, awaiting release** | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | 4-step wizard in en/hi/or, merged to `main` for v2.2.0 (`docs/ONBOARDING_GUIDE.md`). Only shown on first run, so cold start is unchanged. Demo data is explicit opt-in. |
 | **Merged, awaiting release** | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure linear pace on existing daily spend, merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Hidden in the first 4 elapsed days, on the last day of the window, and when nothing is spent; always labelled "≈ / estimate", never stated as fact. |
-| 3 | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Computed locally; no telemetry. Reuse dashboard period logic. |
+| **Built, awaiting release** | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Home card only (no reminder in this pass), built on `feat/month-recap` for v2.2.0 (`docs/CALCULATIONS.md`). Like-for-like days vs last month; top 3 shifts ≥₹500 and ≥20%; hidden with <5 days, no baseline or no real shift. Computed locally; no telemetry. |
 | 4 | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Uses existing loans/cards/reminder providers; read-only first. |
 | 5 | B6 | **UPI autopay / mandate tracker** (from imported statements + manual add) | 6 | 2.0 | 0.7 | 2.5 | **3.4** | Distinct from existing subscription audit; avoid duplicate detection logic. |
 | 6 | B5 | **Finish hi/or localisation** of remaining surfaces and run native review | 9 | 1.5 | 0.8 | 4.0 | **2.7** | Required before release notes claim "available in Hindi and Odia". |
@@ -173,7 +173,8 @@ Theme: help a new user reach their first useful insight in under two minutes.
 - Guided first-run onboarding (language, income day, first budget) — merged
   to `main`, awaiting release.
 - 30-day spending forecast — merged to `main`, awaiting release — and
-  "What changed this month" recap.
+  "What changed this month" recap — built on `feat/month-recap`, awaiting
+  release.
 - Bill calendar month view.
 - Complete hi/or localisation of remaining surfaces + native translation
   review; accessibility sweep (TalkBack labels, 200% font, 360 dp) on all
@@ -238,10 +239,10 @@ transactions to a server.
   work; until then the selector still shows mixed screens and remains
   positioned as a preview for translated surfaces.
 - **Translation quality:** Hindi and Odia strings added for tips, v2.1.0
-  quick wins, guided onboarding and the spending forecast are machine-assisted
-  and flagged for native review in `docs/TIPS_TRANSLATION_REVIEW.md`; new UI
-  strings follow the same rule and should join that review before release
-  notes claim full support.
+  quick wins, guided onboarding, the spending forecast and the month recap are
+  machine-assisted and flagged for native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`; new UI strings follow the same rule and
+  should join that review before release notes claim full support.
 - **Privacy vs automation:** the competitor gap on automatic capture can only
   be closed on-device (sideload SMS parsing) or via explicit user paste/share
   (Play). Any cloud or AA step needs a separate review.

@@ -187,3 +187,56 @@ Phone checklist (pending, release mode):
       the breakdown sheet scrolls and shows the formula and basis.
 - [ ] Cold start and Home scrolling show no jank or extra queries; no network
       activity.
+
+## Month recap ("What changed this month")
+
+Home-card recap comparing category spending with the same days of the previous
+financial month (roadmap B2). Pure model in
+`lib/domain/models/month_recap.dart`; no forecasting or projection.
+
+```
+D          = elapsed days of the current financial month so far,
+             capped by the previous financial month's length
+range      = first D days of the current financial month
+previous   = first D days of the previous financial month
+delta(cat) = spend_now(cat) - spend_prev(cat)
+```
+
+- Uses the same salary-day financial month as safe-to-spend; both sides always
+  cover the same number of days. Example: on 31 March 2026 (31 elapsed days,
+  February had 28) `D = 28`: first 28 days of March vs all of February.
+- A category is shown only when `|delta| >= ₹500` **and** (`prev = 0` or
+  `|delta| >= 20% × prev`). At most 3 categories, largest absolute change
+  first; ties sorted by category name. Categories that did not move enough
+  are left out.
+- The whole card is hidden when:
+  - `D < 5` (fewer than 5 days to compare),
+  - total spending is 0 on either side (no baseline, or nothing to recap),
+  - no category clears the thresholds.
+- Tone is factual, not judgemental: rows show the category, an up/down arrow
+  and "₹X more" / "₹Y less"; no "overspent", "warning" or red/green verdict.
+  Uncategorised spend shows as the localised "Uncategorised".
+- Respects privacy mode (`₹••••` in rows and TalkBack), ships `recap*` strings
+  in en/hi/or (Hindi/Odia machine-assisted, pending native review) and reads
+  each row as one TalkBack sentence ("Food: ₹1,200 more than the same days
+  last month").
+- The optional local reminder mentioned in the roadmap is intentionally not
+  included in this iteration: the Home card is the only surface, so no
+  notification permission or extra noise is added. Offline, no telemetry; the
+  card recomputes from transactions and categories on normal database updates.
+
+Phone checklist (pending, release mode):
+
+- [ ] Card appears after the 5th day of the financial month when a category
+      moved by at least ₹500 (and 20% vs last month), top 3 only.
+- [ ] Hidden in the first 4 days, when last month has no spending, or when no
+      category moves enough.
+- [ ] Basis line says the right number of days, including a custom salary day
+      and a 31-day month vs February.
+- [ ] Privacy mode masks all "more/less" amounts and TalkBack does not read
+      the real amounts.
+- [ ] Switch to हिंदी/ଓଡ଼ିଆ: card title, basis, rows and TalkBack row labels
+      are translated (other Home strings may stay English until B5).
+- [ ] 360 dp at 200% font: rows wrap without overflow; long category names and
+      "Uncategorised" remain readable.
+- [ ] No jank or extra network calls on Home; pull-to-refresh updates the card.

@@ -47,6 +47,23 @@ All notable changes to Dhan Diary will be documented in this file.
   native review); TalkBack reads the estimate as one labelled sentence; hero
   line wraps at 360 dp / 200% text; breakdown sheet scrolls.
 
+### "What changed this month" recap card (roadmap B2)
+
+- **Factual category-shift card on Home**: compares category spending for the
+  elapsed days of this financial month (salary-day window) with the same
+  number of days last month, capped by the shorter previous month. Shows up to
+  3 categories that moved by at least ₹500 and, when last month was non-zero,
+  at least 20%. Pure model in `lib/domain/models/month_recap.dart`; computed
+  locally from existing transactions, no telemetry, no network.
+- **Hidden when meaningless**: fewer than 5 days to compare, no spending on
+  either side, or no category clearing the thresholds. No overall-spending
+  verdict and no overspending/warning copy; rows say "₹X more" / "₹Y less"
+  with neutral icons. See `docs/CALCULATIONS.md`.
+- **Privacy, localisation, accessibility**: amounts masked as `₹••••` in
+  privacy mode (text and TalkBack); 6 new `recap*` strings in en/hi/or
+  (Hindi/Odia machine-assisted, pending native review); each row is one
+  TalkBack sentence; 360 dp / 200% text verified by widget test.
+
 ## v2.1.0 (2026-12-20)
 
 Trust, polish and quick-wins release: money tips, reliable loan delete with
