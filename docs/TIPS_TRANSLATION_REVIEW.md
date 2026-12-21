@@ -85,6 +85,29 @@ Notes for reviewers:
 - `onbDay` / `onbDayValue` / `onbFirstDay` sit next to a 1–31 slider; keep
   "Day" consistent with the month-start wording on Home.
 
+### Spending forecast strings (roadmap B1 / v2.2.0, `feat/spend-forecast`)
+
+The 6 `forecast*` UI strings used by the Home hero estimate and its breakdown
+section were authored in the same machine-assisted pass; Hindi and Odia are
+usable drafts pending native review. English text keeps the word "estimate"
+and the "≈" sign so the figure is never presented as fact.
+
+- `forecastAtPace` (`{amount}`), `forecastBasis` (`{days}`),
+  `forecastSemantic` (`{amount}`, `{days}`), `forecastSheetTitle`,
+  `forecastSheetExplain`, `forecastSheetRow` (`{elapsed}`, `{total}`).
+
+Notes for reviewers:
+
+- "At this pace" is a gentle, factual phrase - keep it free of judgement and
+  avoid words that sound like a warning or a promise.
+- `forecastSheetExplain` contains the formula in words (spending so far ÷ days
+  elapsed × days in the month) and must keep the "only an estimate" caveat.
+- Keep the "≈" sign in `forecastAtPace` so the number is visibly approximate.
+
+A parity test (`test/spend_forecast_test.dart`) ensures every forecast key
+exists in English, Hindi and Odia and does not fall back to a key name; it does
+not and cannot judge translation quality.
+
 A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
 in English, Hindi and Odia and does not fall back to a key name; it does not
 and cannot judge translation quality.
@@ -137,3 +160,4 @@ and cannot judge translation quality.
 | 2026-12-19 | `hi`, `or` | All 252 tips, categories, action labels, 22 UI strings | AI (machine-assisted) | Initial draft; **not native-reviewed** |
 | 2026-12-20 | `hi`, `or` | 27 quick-win UI strings (savings rate, round-up, share summary) + loan-delete strings | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested, quality not judged |
 | 2026-12-20 | `hi`, `or` | 40 guided-onboarding `onb*` UI strings (B4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/onboarding_screen_test.dart`, quality not judged |
+| 2026-12-20 | `hi`, `or` | 6 spending-forecast `forecast*` UI strings (B1) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/spend_forecast_test.dart`, quality not judged |

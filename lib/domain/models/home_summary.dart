@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../core/formatting/app_date.dart';
+import 'spend_forecast.dart';
 
 /// Pure, testable month summary math. The data layer feeds raw sums; this
 /// class never touches the database.
@@ -32,6 +33,11 @@ class HomeSummary {
   /// Amount the user wants to keep as savings (from settings). Defaults to 0.
   final int savingsTargetMinor;
 
+  /// Month-end spending estimate from the pace so far (B1). Null when there
+  /// is not enough data (fewer than 5 elapsed days, last day of the window,
+  /// or nothing spent yet).
+  final SpendForecast? forecast;
+
   const HomeSummary({
     required this.incomeMinor,
     required this.expenseMinor,
@@ -43,6 +49,7 @@ class HomeSummary {
     this.openingBalanceMinor = 0,
     this.committedMinor = 0,
     this.savingsTargetMinor = 0,
+    this.forecast,
   });
 
   int get savingsMinor => incomeMinor - expenseMinor;
@@ -80,17 +87,23 @@ class HomeSummary {
     int committedMinor = 0,
     int savingsTargetMinor = 0,
   }) {
+    final daysElapsed = window.daysElapsed(now);
     return HomeSummary(
       incomeMinor: incomeMinor,
       expenseMinor: expenseMinor,
       budgetMinor: overallBudgetMinor ?? 0,
       hasBudget: overallBudgetMinor != null && overallBudgetMinor > 0,
-      daysElapsed: window.daysElapsed(now),
+      daysElapsed: daysElapsed,
       daysLeft: window.daysLeft(now),
       monthLabel: AppDate.fmtMonthYear(window.start),
       openingBalanceMinor: openingBalanceMinor,
       committedMinor: committedMinor,
       savingsTargetMinor: savingsTargetMinor,
+      forecast: SpendForecast.maybe(
+        spentMinor: expenseMinor,
+        daysElapsed: daysElapsed,
+        totalDays: window.lengthDays,
+      ),
     );
   }
 }

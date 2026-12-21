@@ -238,6 +238,20 @@ class AppStrings {
   String onbAccentLabel(int n) => _format(_t('onbAccentLabel'), {'n': '$n'});
   String get onbFinishFailed => _t('onbFinishFailed');
 
+  // Spending forecast (roadmap B1 / v2.2.0)
+  String forecastAtPace(String amount) =>
+      _format(_t('forecastAtPace'), {'amount': amount});
+  String forecastBasis(int days) =>
+      _format(_t('forecastBasis'), {'days': '$days'});
+  String forecastSemantic(String amount, int days) =>
+      _format(_t('forecastSemantic'), {'amount': amount, 'days': '$days'});
+  String get forecastSheetTitle => _t('forecastSheetTitle');
+  String get forecastSheetExplain => _t('forecastSheetExplain');
+  String forecastSheetRow(int elapsed, int total) => _format(
+    _t('forecastSheetRow'),
+    {'elapsed': '$elapsed', 'total': '$total'},
+  );
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -665,6 +679,15 @@ const _english = <String, String>{
   'onbPrivacySubtitle': 'Hide amounts until you tap to reveal',
   'onbAccentLabel': 'Accent colour {n}',
   'onbFinishFailed': 'Could not finish setup. Please try again.',
+  // Spending forecast on the Home hero (roadmap B1 / v2.2.0)
+  'forecastAtPace': 'At this pace, month-end spend ≈ {amount}',
+  'forecastBasis': 'Estimate from {days} days so far',
+  'forecastSemantic':
+      'Spending forecast (estimate): at this pace, month-end spend is about {amount}, based on {days} days so far.',
+  'forecastSheetTitle': 'Spending forecast (estimate)',
+  'forecastSheetExplain':
+      'Spending so far ÷ days elapsed × days in the month. It assumes the same pace continues and is only an estimate.',
+  'forecastSheetRow': 'Based on {elapsed} of {total} days',
 };
 
 const _hindi = <String, String>{
@@ -1051,6 +1074,15 @@ const _hindi = <String, String>{
   'onbPrivacySubtitle': 'देखने के लिए टैप करने तक राशि छिपाएँ',
   'onbAccentLabel': 'रंग {n}',
   'onbFinishFailed': 'सेटअप पूरा नहीं हो सका। कृपया फिर कोशिश करें।',
+  // Spending forecast on the Home hero (roadmap B1 / v2.2.0)
+  'forecastAtPace': 'इस रफ़्तार से महीने के आख़िर तक ख़र्च ≈ {amount}',
+  'forecastBasis': 'अब तक के {days} दिनों से अनुमान',
+  'forecastSemantic':
+      'ख़र्च का अनुमान: इस रफ़्तार से महीने के आख़िर तक ख़र्च लगभग {amount}, अब तक के {days} दिनों के आधार पर।',
+  'forecastSheetTitle': 'ख़र्च का अनुमान (अंदाज़ा)',
+  'forecastSheetExplain':
+      'अब तक का ख़र्च ÷ बीते दिन × महीने के कुल दिन। यह मान लेता है कि यही रफ़्तार जारी रहेगी; यह केवल एक अंदाज़ा है।',
+  'forecastSheetRow': '{elapsed} में से {total} दिनों के आधार पर',
 };
 
 const _odia = <String, String>{
@@ -1440,4 +1472,13 @@ const _odia = <String, String>{
   'onbAccentLabel': 'ରଙ୍ଗ {n}',
   'onbFinishFailed':
       'ସେଟଅପ୍ ସମାପ୍ତ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  // Spending forecast on the Home hero (roadmap B1 / v2.2.0)
+  'forecastAtPace': 'ଏହି ଗତିରେ ମାସ ଶେଷ ସୁଦ୍ଧା ଖର୍ଚ୍ଚ ≈ {amount}',
+  'forecastBasis': 'ଏପର୍ଯ୍ୟନ୍ତ {days} ଦିନରୁ ଅନୁମାନ',
+  'forecastSemantic':
+      'ଖର୍ଚ୍ଚ ଅନୁମାନ: ଏହି ଗତିରେ ମାସ ଶେଷ ସୁଦ୍ଧା ଖର୍ଚ୍ଚ ପ୍ରାୟ {amount}, ଏପର୍ଯ୍ୟନ୍ତ {days} ଦିନ ଆଧାରରେ।',
+  'forecastSheetTitle': 'ଖର୍ଚ୍ଚ ଅନୁମାନ (ଅନୁମାନିତ)',
+  'forecastSheetExplain':
+      'ଏପର୍ଯ୍ୟନ୍ତ ଖର୍ଚ୍ଚ ÷ ବିତିଥିବା ଦିନ × ମାସର ମୋଟ ଦିନ। ଏହା ଧରିନିଏ ଯେ ସେହି ଗତି ଜାରି ରହିବ; ଏହା କେବଳ ଏକ ଅନୁମାନ।',
+  'forecastSheetRow': '{elapsed} ମଧ୍ୟରୁ {total} ଦିନ ଆଧାରରେ',
 };

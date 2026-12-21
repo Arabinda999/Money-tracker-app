@@ -146,3 +146,44 @@ safe/day  = max(0, remaining) / max(1, daysLeft)
 The financial month starts on the profile's salary day (default 1 = calendar
 month). `daysLeft` **includes today**: on 6 Dec in a calendar month there are
 26 spending days (6–31 Dec inclusive).
+
+## Spending forecast (estimate)
+
+Shown on the Home hero as "At this pace, month-end spend ≈ ₹X" (roadmap B1).
+
+```
+projected = spentSoFar × daysInWindow / daysElapsed
+```
+
+- Uses the same financial-month window as safe-to-spend (profile salary day,
+  default 1 = calendar month). `daysElapsed` includes today.
+- Rounded to the nearest paise with integer arithmetic:
+  `(spent × total + elapsed ~/ 2) ~/ elapsed`.
+- Shown only when **all** of these hold:
+  - `daysElapsed ≥ 5` (fewer than 5 elapsed days of data is too noisy),
+  - `daysElapsed < daysInWindow` (on the last day the month is already over),
+  - `spentSoFar > 0` (nothing spent yet means there is no pace to project).
+- It is an estimate, never a statement of fact: the hero line uses "≈" with
+  the sub-line "Estimate from N days so far", the safe-to-spend breakdown
+  sheet repeats the formula and basis, and TalkBack reads
+  "Spending forecast (estimate): at this pace, month-end spend is about …".
+- Respects privacy mode (amount masked as `₹••••`) and ships en/hi/or strings
+  (`forecast*` keys; Hindi/Odia machine-assisted, pending native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`).
+- No trend, seasonality, salary or committed-outflow modelling: it is pure
+  linear pace on existing daily spend. Offline, no new queries on the Home
+  path (computed from the summary's existing totals).
+
+Phone checklist (pending, release mode):
+
+- [ ] Forecast appears from the 5th day of the financial (salary-day) month
+      when there is spending, and disappears on the last day of the window.
+- [ ] Hidden when nothing has been spent yet; hidden in the first 4 days.
+- [ ] Privacy mode masks the forecast amount (`₹••••`) until revealed.
+- [ ] Switch to हिन्दी/ଓଡ଼ିଆ: the forecast line is translated and TalkBack
+      announces the estimate sentence (surrounding hero labels remain English
+      until B5).
+- [ ] 360 dp at 200% font: the forecast line wraps cleanly inside the hero;
+      the breakdown sheet scrolls and shows the formula and basis.
+- [ ] Cold start and Home scrolling show no jank or extra queries; no network
+      activity.

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/profile_avatar.dart';
@@ -14,6 +16,7 @@ import '../../data/repositories/transaction_repository.dart' show TxWithRefs;
 import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
 import '../../domain/models/reminder_math.dart';
+import '../../domain/models/spend_forecast.dart';
 import '../../domain/services/greeting.dart';
 import '../profile/profile_page.dart';
 import '../settings/settings_screen.dart';
@@ -45,8 +48,9 @@ class HomeScreen extends ConsumerWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     // The header is a real title row, not just SafeArea padding: grow the
     // toolbar with the text scale so a 200% font never clips the name.
-    final textScale =
-        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.5);
+    final textScale = MediaQuery.textScalerOf(
+      context,
+    ).scale(1.0).clamp(1.0, 2.5);
     final barHeight = 64 + (textScale - 1) * 44;
 
     return Scaffold(
@@ -82,8 +86,8 @@ class HomeScreen extends ConsumerWidget {
               ),
               systemOverlayStyle:
                   Theme.of(context).brightness == Brightness.dark
-                      ? SystemUiOverlayStyle.light
-                      : SystemUiOverlayStyle.dark,
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
               title: _Header(profile: profile.value, now: now),
             ),
             SliverPadding(
@@ -134,10 +138,12 @@ class HomeScreen extends ConsumerWidget {
                             children: [
                               for (final row in rows)
                                 _TxRow(
-                                    item: row,
-                                    onTap: () => QuickEntrySheet.show(
-                                        context,
-                                        editing: row)),
+                                  item: row,
+                                  onTap: () => QuickEntrySheet.show(
+                                    context,
+                                    editing: row,
+                                  ),
+                                ),
                               const SizedBox(height: 4),
                             ],
                           ),
@@ -172,9 +178,9 @@ class _Header extends ConsumerWidget {
     return Row(
       children: [
         GestureDetector(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage())),
           // ProfileAvatar renders the Hero itself (heroTag), so don't wrap it.
           child: ProfileAvatar(
             profile: profile,
@@ -205,9 +211,9 @@ class _Header extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                    ),
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
               ),
             ],
           ),
@@ -244,9 +250,9 @@ class _RemindersBell extends ConsumerWidget {
     final sections = ReminderSections.from(rows, DateTime.now());
     return IconButton(
       tooltip: 'Reminders',
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const RemindersScreen()),
-      ),
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen())),
       icon: Badge.count(
         count: sections.dueCount,
         isLabelVisible: sections.dueCount > 0,
@@ -296,10 +302,10 @@ class _SafeToSpendHero extends StatelessWidget {
     // Color coding: green if positive, amber if low, red if zero/negative.
     final safeColor = safe > 0
         ? (hasBudget
-            ? (safe * daysLeft >= s.budgetMinor * 0.3
-                ? palette.success
-                : palette.warning)
-            : palette.success)
+              ? (safe * daysLeft >= s.budgetMinor * 0.3
+                    ? palette.success
+                    : palette.warning)
+              : palette.success)
         : palette.danger;
 
     return Material(
@@ -308,140 +314,220 @@ class _SafeToSpendHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: () => _showBreakdown(context, s),
         child: Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: safeColor.withAlpha(60)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: "Safe to spend" + budget status chip
-          Row(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: safeColor.withAlpha(60)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+              // Header: "Safe to spend" + budget status chip
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
-                          child: Text(
-                            'Safe to spend',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: scheme.onSurfaceVariant,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Safe to spend',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 14,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 14,
-                          color: scheme.onSurfaceVariant,
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '₹${(safe / 100).toStringAsFixed(0)}',
+                                style: TextStyle(
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -1.0,
+                                  color: safeColor,
+                                  fontFeatures: AppType.moneyFeatures,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '/day',
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '₹${(safe / 100).toStringAsFixed(0)}',
-                            style: TextStyle(
-                              fontSize: 36,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1.0,
-                              color: safeColor,
-                              fontFeatures: AppType.moneyFeatures,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '/day',
-                            style: TextStyle(
-                              color: scheme.onSurfaceVariant,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                  ),
+                  if (hasBudget) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: safeColor.withAlpha(20),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: safeColor.withAlpha(80)),
+                      ),
+                      child: Text(
+                        '${s.daysLeft} days left',
+                        style: TextStyle(
+                          color: safeColor,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
-              if (hasBudget) ...[
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: safeColor.withAlpha(20),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: safeColor.withAlpha(80)),
-                  ),
-                  child: Text(
-                    '${s.daysLeft} days left',
-                    style: TextStyle(
-                      color: safeColor,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(height: 16),
+              // Mini stats row
+              Row(
+                children: [
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Income',
+                      value: s.incomeMinor,
+                      icon: Icons.arrow_downward_rounded,
+                      iconColor: palette.success,
                     ),
                   ),
-                ),
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Spent',
+                      value: s.expenseMinor,
+                      icon: Icons.arrow_upward_rounded,
+                      iconColor: palette.danger,
+                    ),
+                  ),
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Savings',
+                      value: s.savingsMinor,
+                      icon: Icons.savings_outlined,
+                      iconColor: s.savingsMinor >= 0
+                          ? palette.success
+                          : palette.danger,
+                    ),
+                  ),
+                  if (hasBudget)
+                    Expanded(
+                      child: _MiniStat(
+                        label: 'Budget left',
+                        value: (s.budgetMinor - s.expenseMinor).clamp(
+                          0,
+                          s.budgetMinor,
+                        ),
+                        icon: Icons.account_balance_wallet_outlined,
+                        iconColor: safeColor,
+                      ),
+                    ),
+                ],
+              ),
+              if (s.forecast case final f?) ...[
+                const SizedBox(height: 14),
+                _ForecastLine(forecast: f),
               ],
             ],
           ),
-          const SizedBox(height: 16),
-          // Mini stats row
-          Row(
-            children: [
-              Expanded(
-                child: _MiniStat(
-                  label: 'Income',
-                  value: s.incomeMinor,
-                  icon: Icons.arrow_downward_rounded,
-                  iconColor: palette.success,
-                ),
-              ),
-              Expanded(
-                child: _MiniStat(
-                  label: 'Spent',
-                  value: s.expenseMinor,
-                  icon: Icons.arrow_upward_rounded,
-                  iconColor: palette.danger,
-                ),
-              ),
-              Expanded(
-                child: _MiniStat(
-                  label: 'Savings',
-                  value: s.savingsMinor,
-                  icon: Icons.savings_outlined,
-                  iconColor:
-                      s.savingsMinor >= 0 ? palette.success : palette.danger,
-                ),
-              ),
-              if (hasBudget)
-                Expanded(
-                  child: _MiniStat(
-                    label: 'Budget left',
-                    value: (s.budgetMinor - s.expenseMinor).clamp(0, s.budgetMinor),
-                    icon: Icons.account_balance_wallet_outlined,
-                    iconColor: safeColor,
-                  ),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// "At this pace" month-end estimate (roadmap B1).
+///
+/// Purely informational and always labelled as an estimate ("≈" + a basis
+/// line naming the days used). Sits inside the hero's InkWell, so tapping it
+/// opens the same breakdown sheet, which spells out the formula. Respects
+/// privacy mode and reads as one TalkBack sentence.
+class _ForecastLine extends ConsumerWidget {
+  final SpendForecast forecast;
+  const _ForecastLine({required this.forecast});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
+    final amount = privacy ? '₹••••' : Money.inr(forecast.projectedMinor);
+    return Semantics(
+      label: t.forecastSemantic(amount, forecast.daysElapsed),
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                Icons.trending_up_rounded,
+                size: 16,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.forecastAtPace(amount),
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    t.forecastBasis(forecast.daysElapsed),
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 11.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -457,31 +543,29 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
     sheetAnimationStyle: AppMotion.sheet(context),
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
+      final t = AppStrings.of(context);
       Widget row(String label, int value, {bool negative = false}) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: 13.5,
-                    ),
-                  ),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 13.5,
                 ),
-                AmountText(
-                  negative ? -value : value,
-                  withSign: negative,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-      return Padding(
+            AmountText(
+              negative ? -value : value,
+              withSign: negative,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+      return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -492,10 +576,9 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
                 Expanded(
                   child: Text(
                     'How safe-to-spend is calculated',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -521,8 +604,11 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
               row('Opening balance', s.openingBalanceMinor),
             row('Spent', s.expenseMinor, negative: true),
             if (s.committedMinor > 0)
-              row('Committed (EMIs, cards, bills)', s.committedMinor,
-                  negative: true),
+              row(
+                'Committed (EMIs, cards, bills)',
+                s.committedMinor,
+                negative: true,
+              ),
             if (s.savingsTargetMinor > 0)
               row('Savings target', s.savingsTargetMinor, negative: true),
             const Divider(height: 24),
@@ -576,6 +662,54 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
                 ),
               ],
             ),
+            if (s.forecast case final f?) ...[
+              const Divider(height: 24),
+              Text(
+                t.forecastSheetTitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t.forecastSheetExplain,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      t.forecastSheetRow(f.daysElapsed, f.totalDays),
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '≈ ',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Flexible(
+                    child: AmountText(
+                      f.projectedMinor,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       );
@@ -645,44 +779,37 @@ class _ToolsRow extends ConsumerWidget {
     final palette = AppPalette.of(context);
     // The Play build has no SMS permission, so the same sheet is a paste
     // importer. Label it honestly instead of offering a scan that cannot run.
-    final importOnly = ref.watch(smsInboxCapabilityProvider).asData?.value == false;
+    final importOnly =
+        ref.watch(smsInboxCapabilityProvider).asData?.value == false;
 
     final tools = [
       _ToolItem(
         label: 'Add expense',
         icon: Icons.add_circle_outline_rounded,
         color: scheme.primary,
-        onTap: () => QuickEntrySheet.show(
-          context,
-          initialKind: TxKind.expense,
-        ),
+        onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.expense),
       ),
       _ToolItem(
         label: 'Add income',
         icon: Icons.add_circle_outline_rounded,
         color: palette.success,
-        onTap: () => QuickEntrySheet.show(
-          context,
-          initialKind: TxKind.income,
-        ),
+        onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.income),
       ),
       _ToolItem(
         label: importOnly ? 'Import SMS' : 'Scan SMS',
-        icon: importOnly
-            ? Icons.content_paste_go_rounded
-            : Icons.sms_outlined,
+        icon: importOnly ? Icons.content_paste_go_rounded : Icons.sms_outlined,
         color: palette.warning,
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen()),
-        ),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen())),
       ),
       _ToolItem(
         label: 'Budgets',
         icon: Icons.account_balance_wallet_outlined,
         color: palette.gold,
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const BudgetsScreen()),
-        ),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const BudgetsScreen())),
       ),
     ];
 
@@ -780,9 +907,9 @@ class _ToolItem extends StatelessWidget {
 class _UpcomingStrip extends ConsumerWidget {
   const _UpcomingStrip();
 
-  void _open(BuildContext context) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const RemindersScreen()),
-      );
+  void _open(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen()));
 
   Future<void> _markHandled(
     BuildContext context,
@@ -838,8 +965,11 @@ class _UpcomingStrip extends ConsumerWidget {
                   ),
                 ),
               ),
-              Icon(Icons.add_alert_outlined,
-                  size: 18, color: scheme.onSurfaceVariant),
+              Icon(
+                Icons.add_alert_outlined,
+                size: 18,
+                color: scheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -854,9 +984,9 @@ class _UpcomingStrip extends ConsumerWidget {
           'Upcoming',
           trailing: TextButton(
             onPressed: () => _open(context),
-            child: Text(upcoming.length > 3
-                ? 'See all ${upcoming.length}'
-                : 'See all'),
+            child: Text(
+              upcoming.length > 3 ? 'See all ${upcoming.length}' : 'See all',
+            ),
           ),
         ),
         for (final reminder in shown)
@@ -940,7 +1070,7 @@ class _DueRow extends StatelessWidget {
                         overdue
                             ? '$label · ${reminder.kind.label}'
                             : '${label.replaceFirst('Due ', '')}'
-                                ' · ${ReminderMath.formatTime(reminder.dueTime)}',
+                                  ' · ${ReminderMath.formatTime(reminder.dueTime)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -948,8 +1078,9 @@ class _DueRow extends StatelessWidget {
                               ? palette.danger
                               : scheme.onSurfaceVariant,
                           fontSize: 11.5,
-                          fontWeight:
-                              overdue ? FontWeight.w600 : FontWeight.w400,
+                          fontWeight: overdue
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                         ),
                       ),
                     ],
@@ -1001,11 +1132,17 @@ class _TxRow extends StatelessWidget {
     final iconColor = cat != null
         ? Color(cat.colorValue)
         : acc != null
-            ? Color(acc.colorValue)
-            : scheme.primary;
+        ? Color(acc.colorValue)
+        : scheme.primary;
     final title = tx.merchant?.isNotEmpty == true
         ? tx.merchant!
-        : cat?.name ?? tx.note ?? (isTransfer ? 'Transfer' : isIncome ? 'Income' : 'Expense');
+        : cat?.name ??
+              tx.note ??
+              (isTransfer
+                  ? 'Transfer'
+                  : isIncome
+                  ? 'Income'
+                  : 'Expense');
     final subtitle =
         '${acc?.name ?? ''}  •  ${AppDate.keyToShort(tx.dateKey)}${isTransfer ? '  ⇄' : ''}';
 
@@ -1035,13 +1172,19 @@ class _TxRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.5,
+                    ),
                   ),
                   Text(
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),

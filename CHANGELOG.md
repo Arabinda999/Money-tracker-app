@@ -30,6 +30,23 @@ All notable changes to Dhan Diary will be documented in this file.
   accent labels; haptics on selection; reduce-motion aware transitions; 360 dp
   at 200% text verified by widget test.
 
+### 30-day spending forecast on the Home hero (roadmap B1)
+
+- **"At this pace" month-end estimate** on the Home hero: projects the current
+  financial month's spending from the pace so far
+  (`spent × daysInMonth / daysElapsed`, same salary-day window as
+  safe-to-spend). Labelled as an estimate ("≈" + "Estimate from N days so
+  far") and never stated as fact; the safe-to-spend breakdown sheet explains
+  the formula and basis. See `docs/CALCULATIONS.md`.
+- **Honest visibility rules**: hidden in the first 4 elapsed days (needs at
+  least 5 days of data), on the last day of the window, and when nothing has
+  been spent yet. Pure model in `lib/domain/models/spend_forecast.dart`, no
+  new queries or network access.
+- **Privacy, localisation, accessibility**: masked as `₹••••` in privacy mode;
+  6 new `forecast*` strings in en/hi/or (Hindi/Odia machine-assisted, pending
+  native review); TalkBack reads the estimate as one labelled sentence; hero
+  line wraps at 360 dp / 200% text; breakdown sheet scrolls.
+
 ## v2.1.0 (2026-12-20)
 
 Trust, polish and quick-wins release: money tips, reliable loan delete with
