@@ -55,7 +55,12 @@ void main() {
   });
 
   test('never negative: overspent budget → 0 per day', () {
-    final s = _make(income: 1000000, expense: 4000000, budget: 2000000, nowDay: 14);
+    final s = _make(
+      income: 1000000,
+      expense: 4000000,
+      budget: 2000000,
+      nowDay: 14,
+    );
     expect(s.safePerDayMinor, 0);
     expect(s.budgetUsage, greaterThan(1));
   });
@@ -81,12 +86,24 @@ void main() {
     });
 
     test('Feb 28 (non-leap) → 1 day left on 28th', () {
-      final s = _make(income: 1000000, expense: 0, nowDay: 28, month: 2, year: 2026);
+      final s = _make(
+        income: 1000000,
+        expense: 0,
+        nowDay: 28,
+        month: 2,
+        year: 2026,
+      );
       expect(s.daysLeft, 1);
     });
 
     test('Feb 29 (leap 2028) is a valid last day', () {
-      final s = _make(income: 1000000, expense: 0, nowDay: 29, month: 2, year: 2028);
+      final s = _make(
+        income: 1000000,
+        expense: 0,
+        nowDay: 29,
+        month: 2,
+        year: 2028,
+      );
       expect(s.daysLeft, 1);
     });
 
@@ -140,5 +157,36 @@ void main() {
     expect(window.containsKey('2026-10-24'), isFalse);
     expect(window.containsKey('2026-10-26'), isTrue);
     expect(window.containsKey('2026-11-20'), isTrue);
+  });
+
+  group('spend forecast on summary', () {
+    test('computed from pace so far in a 30-day month', () {
+      // 10 Nov 2026, spent ₹10,000 → pace ₹1,000/day → ₹30,000 by month end.
+      final s = _make(income: 0, expense: 1000000, nowDay: 10);
+      expect(s.forecast, isNotNull);
+      expect(s.forecast!.daysElapsed, 10);
+      expect(s.forecast!.totalDays, 30);
+      expect(s.forecast!.projectedMinor, 3000000);
+    });
+
+    test('hidden before 5 elapsed days and on the last day', () {
+      expect(_make(income: 0, expense: 100000, nowDay: 4).forecast, isNull);
+      expect(_make(income: 0, expense: 100000, nowDay: 5).forecast, isNotNull);
+      expect(_make(income: 0, expense: 100000, nowDay: 30).forecast, isNull);
+    });
+
+    test('hidden when nothing was spent', () {
+      expect(_make(income: 5000000, expense: 0, nowDay: 14).forecast, isNull);
+    });
+
+    test('uses the custom salary-day window', () {
+      // startDay 25, 10 Nov 2026: window 25 Oct → 25 Nov (31 days), elapsed 17.
+      final s = _make(income: 0, expense: 850000, nowDay: 10, startDay: 25);
+      expect(s.forecast, isNotNull);
+      expect(s.forecast!.daysElapsed, 17);
+      expect(s.forecast!.totalDays, 31);
+      // ₹8,500 / 17 * 31 = ₹15,500.
+      expect(s.forecast!.projectedMinor, 1550000);
+    });
   });
 }

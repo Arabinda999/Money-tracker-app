@@ -38,6 +38,9 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 - **Guided first-run onboarding** (unreleased, on `feat/guided-onboarding`):
   language, name, income day, optional first budget and optional sample data
   in four short steps. See [`docs/ONBOARDING_GUIDE.md`](docs/ONBOARDING_GUIDE.md).
+- **30-day spending forecast** (unreleased, on `feat/spend-forecast`): a
+  clearly labelled monthly estimate on the Home hero, hidden until 5 days of
+  spending data exist. See [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
 - **Money tips on Home**: 252 original tips in English, Hindi and Odia with
   persisted shuffle-bag rotation, context rules, favourites, share-as-image

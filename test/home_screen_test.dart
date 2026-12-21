@@ -5,12 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:dhan_diary/core/formatting/app_date.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/domain/models/home_summary.dart';
 import 'package:dhan_diary/features/budgets/budgets_screen.dart';
+import 'package:dhan_diary/features/home/home_providers.dart';
 import 'package:dhan_diary/features/home/home_screen.dart';
 import 'package:dhan_diary/features/quick_entry/quick_entry_sheet.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
@@ -74,12 +77,9 @@ void main() {
     );
   }
 
-  Future<void> setOverallBudget(int minor) =>
-      BudgetRepository(db).upsert(
-        categoryId: null,
-        amountMinor: minor,
-        rollover: false,
-      );
+  Future<void> setOverallBudget(int minor) => BudgetRepository(
+    db,
+  ).upsert(categoryId: null, amountMinor: minor, rollover: false);
 
   Future<void> pumpHome(
     WidgetTester tester, {
@@ -87,6 +87,7 @@ void main() {
     bool inboxCapable = true,
     Size size = const Size(420, 1400),
     double paddingTop = 0,
+    HomeSummary? summaryOverride,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -113,6 +114,10 @@ void main() {
               File('assets/tips/tips_v1.json').readAsStringSync(),
             ),
           ),
+          if (summaryOverride != null)
+            homeSummaryProvider.overrideWith(
+              (ref) => Stream.value(summaryOverride),
+            ),
         ],
         child: MaterialApp(
           theme: AppTheme.light(const Color(0xFF5B63F3)),
@@ -154,8 +159,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('Play build labels the SMS tool as import, not scan',
-      (tester) async {
+  testWidgets('Play build labels the SMS tool as import, not scan', (
+    tester,
+  ) async {
     await pumpHome(tester, inboxCapable: false);
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
@@ -183,8 +189,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('empty month still renders the hero and the tools row',
-      (tester) async {
+  testWidgets('empty month still renders the hero and the tools row', (
+    tester,
+  ) async {
     await pumpHome(tester);
 
     expect(find.text('Safe to spend'), findsOneWidget);
@@ -224,44 +231,43 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('top bar respects the status bar inset and stays pinned on scroll',
-      (tester) async {
-    await seedMonth();
-    await pumpHome(tester, size: const Size(360, 800), paddingTop: 28);
-    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+  testWidgets(
+    'top bar respects the status bar inset and stays pinned on scroll',
+    (tester) async {
+      await seedMonth();
+      await pumpHome(tester, size: const Size(360, 800), paddingTop: 28);
+      await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    final greetings = [
-      'Good morning,',
-      'Good afternoon,',
-      'Good evening,',
-      'Good night,',
-    ];
-    final greeting = greetings.firstWhere(
-      (g) => find.text(g).evaluate().isNotEmpty,
-    );
-    final before = tester.getTopLeft(find.text(greeting));
-    expect(before.dy, greaterThanOrEqualTo(28));
+      final greetings = [
+        'Good morning,',
+        'Good afternoon,',
+        'Good evening,',
+        'Good night,',
+      ];
+      final greeting = greetings.firstWhere(
+        (g) => find.text(g).evaluate().isNotEmpty,
+      );
+      final before = tester.getTopLeft(find.text(greeting));
+      expect(before.dy, greaterThanOrEqualTo(28));
 
-    // The header sits in a real pinned, translucent top bar.
-    final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
-    expect(appBar.pinned, isTrue);
-    expect(appBar.backgroundColor!.a, lessThan(1.0));
+      // The header sits in a real pinned, translucent top bar.
+      final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+      expect(appBar.pinned, isTrue);
+      expect(appBar.backgroundColor!.a, lessThan(1.0));
 
-    await tester.drag(
-      find.byType(CustomScrollView),
-      const Offset(0, -600),
-    );
-    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
-    // Still under the status bar (not under the clock), still visible.
-    expect(find.text(greeting), findsOneWidget);
-    final after = tester.getTopLeft(find.text(greeting));
-    expect(after.dy, greaterThanOrEqualTo(28));
-    expect(after.dy, lessThan(before.dy + 1));
-    expect(tester.takeException(), isNull);
+      // Still under the status bar (not under the clock), still visible.
+      expect(find.text(greeting), findsOneWidget);
+      final after = tester.getTopLeft(find.text(greeting));
+      expect(after.dy, greaterThanOrEqualTo(28));
+      expect(after.dy, lessThan(before.dy + 1));
+      expect(tester.takeException(), isNull);
 
-    await unmount(tester);
-  });
+      await unmount(tester);
+    },
+  );
 
   testWidgets('money tip shows on Home and pull-to-refresh rotates it '
       'without a consecutive repeat', (tester) async {
@@ -269,8 +275,9 @@ void main() {
     await pumpHome(tester);
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(TipCardHost)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TipCardHost)),
+    );
     final first = container.read(tipsControllerProvider).tip;
     expect(first, isNotNull);
     expect(find.text(first!.textFor('en')), findsOneWidget);
@@ -307,6 +314,135 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
     expect(find.byType(BudgetsScreen), findsOneWidget);
 
+    await unmount(tester);
+  });
+
+  // ---- Spending forecast on the hero (roadmap B1) -------------------------
+  //
+  // The provider is overridden with a fixed-date summary so these tests are
+  // independent of the real device date (day 1-4 or month-end would hide it).
+  HomeSummary forecastSummary({
+    required DateTime now,
+    required int expenseMinor,
+    int incomeMinor = 0,
+  }) {
+    final window = MonthWindow.fromCustomStart(1, now);
+    return HomeSummary.compute(
+      incomeMinor: incomeMinor,
+      expenseMinor: expenseMinor,
+      overallBudgetMinor: null,
+      window: window,
+      now: now,
+    );
+  }
+
+  testWidgets('hero shows a labelled month-end estimate once 5+ days have '
+      'data, and the breakdown explains it', (tester) async {
+    // 10 Nov 2026 (30-day month), spent ₹10,000 → pace ₹1,000/day →
+    // month-end estimate ₹30,000.
+    final summary = forecastSummary(
+      now: DateTime(2026, 11, 10, 19),
+      expenseMinor: 1000000,
+    );
+    expect(summary.forecast!.projectedMinor, 3000000);
+    await pumpHome(tester, summaryOverride: summary);
+
+    // Never presented as fact: "≈" plus a basis line naming the days used.
+    expect(
+      find.text('At this pace, month-end spend ≈ ₹30,000'),
+      findsOneWidget,
+    );
+    expect(find.text('Estimate from 10 days so far'), findsOneWidget);
+
+    // TalkBack reads the estimate as one labelled sentence.
+    final semantics = tester.ensureSemantics();
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          r'Spending forecast \(estimate\): at this pace, month-end '
+          r'spend is about ₹30,000, based on 10 days so far\.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+
+    // Tapping the hero opens the breakdown with the formula and basis.
+    await tester.tap(find.text('Safe to spend'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Spending forecast (estimate)'), findsOneWidget);
+    expect(
+      find.textContaining('Spending so far ÷ days elapsed'),
+      findsOneWidget,
+    );
+    expect(find.text('Based on 10 of 30 days'), findsOneWidget);
+    expect(find.text('₹30,000'), findsWidgets);
+
+    await unmount(tester);
+  });
+
+  testWidgets('hero hides the estimate before 5 days of data or with no '
+      'spending', (tester) async {
+    final early = forecastSummary(
+      now: DateTime(2026, 11, 4, 19),
+      expenseMinor: 1000000,
+    );
+    expect(early.forecast, isNull);
+    await pumpHome(tester, summaryOverride: early);
+    expect(find.textContaining('At this pace'), findsNothing);
+    expect(find.textContaining('Estimate from'), findsNothing);
+    await unmount(tester);
+
+    final empty = forecastSummary(
+      now: DateTime(2026, 11, 10, 19),
+      expenseMinor: 0,
+      incomeMinor: 5000000,
+    );
+    expect(empty.forecast, isNull);
+    await pumpHome(tester, summaryOverride: empty);
+    expect(find.textContaining('At this pace'), findsNothing);
+    expect(find.textContaining('Estimate from'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('privacy mode masks the forecast amount', (tester) async {
+    final summary = forecastSummary(
+      now: DateTime(2026, 11, 10, 19),
+      expenseMinor: 1000000,
+    );
+    await pumpHome(tester, summaryOverride: summary);
+    expect(
+      find.text('At this pace, month-end spend ≈ ₹30,000'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Privacy mode'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.text('At this pace, month-end spend ≈ ₹••••'), findsOneWidget);
+    expect(find.text('At this pace, month-end spend ≈ ₹30,000'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('forecast line fits 360dp at 200% text without overflow', (
+    tester,
+  ) async {
+    final summary = forecastSummary(
+      now: DateTime(2026, 11, 10, 19),
+      expenseMinor: 1000000,
+    );
+    await pumpHome(
+      tester,
+      textScale: 2.0,
+      size: const Size(360, 800),
+      summaryOverride: summary,
+    );
+    expect(
+      find.text('At this pace, month-end spend ≈ ₹30,000'),
+      findsOneWidget,
+    );
+    expect(find.text('Estimate from 10 days so far'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await unmount(tester);
   });
 }
