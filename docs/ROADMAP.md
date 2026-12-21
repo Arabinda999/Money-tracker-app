@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-20 (v2.1.0 released; B4 onboarding on `feat/guided-onboarding` and B1 spending forecast on `feat/spend-forecast`, both unreleased)_
+_Last updated: 2026-12-21 (v2.1.0 released; B4 onboarding and B1 spending forecast merged to `main`, awaiting the v2.2.0 release)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -43,11 +43,10 @@ what order), and how we will know whether it worked.
 - **Sharing is one-way.** CSV/PDF export and the new monthly text summary let
   a user send data out, but there is no way to track shared household expenses
   or split a bill inside the app.
-- **Onboarding was minimal (fixed on an unreleased branch).** A new user used
-  to land on Home with demo data / empty states. Guided first-run onboarding
-  (language, name, income day, first budget, optional demo data) is built on
-  `feat/guided-onboarding` and awaiting its v2.2.0 release; see
-  `docs/ONBOARDING_GUIDE.md`.
+- **Onboarding was minimal (fixed in the v2.2.0 work).** A new user used to
+  land on Home with demo data / empty states. Guided first-run onboarding
+  (language, name, income day, first budget, optional demo data) is merged and
+  awaiting its v2.2.0 release; see `docs/ONBOARDING_GUIDE.md`.
 - **Metric visibility is limited by our own privacy promise.** Without
   analytics we cannot see in-app retention directly; we rely on Play Console
   aggregate data, moderated testers and voluntary feedback.
@@ -131,8 +130,8 @@ effort.
 
 | Rank | ID | Item | R | I | C | E (weeks) | RICE | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Built, awaiting release** | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | 4-step wizard in en/hi/or, built on `feat/guided-onboarding` for v2.2.0 (`docs/ONBOARDING_GUIDE.md`). Only shown on first run, so cold start is unchanged. Demo data is explicit opt-in. |
-| **Built, awaiting release** | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure linear pace on existing daily spend, built on `feat/spend-forecast` for v2.2.0 (`docs/CALCULATIONS.md`). Hidden in the first 4 elapsed days, on the last day of the window, and when nothing is spent; always labelled "≈ / estimate", never stated as fact. |
+| **Merged, awaiting release** | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | 4-step wizard in en/hi/or, merged to `main` for v2.2.0 (`docs/ONBOARDING_GUIDE.md`). Only shown on first run, so cold start is unchanged. Demo data is explicit opt-in. |
+| **Merged, awaiting release** | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure linear pace on existing daily spend, merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Hidden in the first 4 elapsed days, on the last day of the window, and when nothing is spent; always labelled "≈ / estimate", never stated as fact. |
 | 3 | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Computed locally; no telemetry. Reuse dashboard period logic. |
 | 4 | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Uses existing loans/cards/reminder providers; read-only first. |
 | 5 | B6 | **UPI autopay / mandate tracker** (from imported statements + manual add) | 6 | 2.0 | 0.7 | 2.5 | **3.4** | Distinct from existing subscription audit; avoid duplicate detection logic. |
@@ -171,10 +170,10 @@ loss on upgrade from v2.0.0.
 
 Theme: help a new user reach their first useful insight in under two minutes.
 
-- Guided first-run onboarding (language, income day, first budget) — built
-  on `feat/guided-onboarding`, awaiting release.
-- 30-day spending forecast — built on `feat/spend-forecast`, awaiting
-  release — and "What changed this month" recap.
+- Guided first-run onboarding (language, income day, first budget) — merged
+  to `main`, awaiting release.
+- 30-day spending forecast — merged to `main`, awaiting release — and
+  "What changed this month" recap.
 - Bill calendar month view.
 - Complete hi/or localisation of remaining surfaces + native translation
   review; accessibility sweep (TalkBack labels, 200% font, 360 dp) on all
