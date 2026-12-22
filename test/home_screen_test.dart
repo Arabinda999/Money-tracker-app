@@ -17,6 +17,7 @@ import 'package:dhan_diary/features/budgets/budgets_screen.dart';
 import 'package:dhan_diary/features/home/home_providers.dart';
 import 'package:dhan_diary/features/home/home_screen.dart';
 import 'package:dhan_diary/features/quick_entry/quick_entry_sheet.dart';
+import 'package:dhan_diary/features/reminders/bill_calendar_screen.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
 import 'package:dhan_diary/features/sms_capture/sms_capture_providers.dart';
 import 'package:dhan_diary/features/sms_capture/sms_reader.dart';
@@ -575,6 +576,24 @@ void main() {
     expect(find.text('₹2,000 more'), findsOneWidget);
     expect(find.text('₹800 less'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('upcoming strip calendar action opens the bill calendar', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    expect(find.byType(BillCalendarScreen), findsNothing);
+
+    await tester.tap(find.byTooltip('Bill calendar'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    expect(find.byType(BillCalendarScreen), findsOneWidget);
+    expect(find.text('Bill calendar'), findsOneWidget);
+    expect(
+      find.text('No EMIs, card bills or reminders due this month.'),
+      findsOneWidget,
+    );
     await unmount(tester);
   });
 }

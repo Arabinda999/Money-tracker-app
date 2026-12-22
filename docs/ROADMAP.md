@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-21 (v2.1.0 released; B4 onboarding, B1 spending forecast and B2 month recap merged to `main`, awaiting the v2.2.0 release)_
+_Last updated: 2026-12-21 (v2.1.0 released; B4 onboarding, B1 spending forecast and B2 month recap merged to `main`; B3 bill calendar built on `feat/bill-calendar` — all awaiting the v2.2.0 release)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -133,7 +133,7 @@ effort.
 | **Merged, awaiting release** | B4 | **Guided first-run onboarding** (language, income day, first budget, optional demo data) | 10 | 2.0 | 0.8 | 2.0 | **8.0** | 4-step wizard in en/hi/or, merged to `main` for v2.2.0 (`docs/ONBOARDING_GUIDE.md`). Only shown on first run, so cold start is unchanged. Demo data is explicit opt-in. |
 | **Merged, awaiting release** | B1 | **30-day spending forecast** on the Home hero ("at this pace, month-end spend is ₹X") | 7 | 2.0 | 0.7 | 1.5 | **6.5** | Pure linear pace on existing daily spend, merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Hidden in the first 4 elapsed days, on the last day of the window, and when nothing is spent; always labelled "≈ / estimate", never stated as fact. |
 | **Merged, awaiting release** | B2 | **"What changed this month" recap** (optional local reminder / Home card comparing category shifts) | 7 | 1.5 | 0.7 | 1.5 | **4.9** | Home card only (no reminder in this pass), merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Like-for-like days vs last month; top 3 shifts ≥₹500 and ≥20%; hidden with <5 days, no baseline or no real shift. Computed locally; no telemetry. |
-| 4 | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Uses existing loans/cards/reminder providers; read-only first. |
+| **Built, awaiting release** | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Read-only month grid merging unpaid loan EMIs, unpaid card statement balances and active standalone reminders, built on `feat/bill-calendar` for v2.2.0 (`docs/CALCULATIONS.md`). Linked loan/card reminders are skipped to avoid double counting; opened from Home's Upcoming strip and the Reminders menu. Computed locally; no telemetry. |
 | 5 | B6 | **UPI autopay / mandate tracker** (from imported statements + manual add) | 6 | 2.0 | 0.7 | 2.5 | **3.4** | Distinct from existing subscription audit; avoid duplicate detection logic. |
 | 6 | B5 | **Finish hi/or localisation** of remaining surfaces and run native review | 9 | 1.5 | 0.8 | 4.0 | **2.7** | Required before release notes claim "available in Hindi and Odia". |
 | 7 | B7 | **Round-up reminders** ("set aside ₹X this week") | 3 | 2.0 | 0.6 | 2.0 | **1.8** | Only after the round-up planner proves useful; no automatic debits. |
@@ -174,7 +174,7 @@ Theme: help a new user reach their first useful insight in under two minutes.
   to `main`, awaiting release.
 - 30-day spending forecast — merged to `main`, awaiting release — and
   "What changed this month" recap — merged to `main`, awaiting release.
-- Bill calendar month view.
+- Bill calendar month view — built on `feat/bill-calendar`, awaiting release.
 - Complete hi/or localisation of remaining surfaces + native translation
   review; accessibility sweep (TalkBack labels, 200% font, 360 dp) on all
   screens touched.
@@ -238,8 +238,8 @@ transactions to a server.
   work; until then the selector still shows mixed screens and remains
   positioned as a preview for translated surfaces.
 - **Translation quality:** Hindi and Odia strings added for tips, v2.1.0
-  quick wins, guided onboarding, the spending forecast and the month recap are
-  machine-assisted and flagged for native review in
+  quick wins, guided onboarding, the spending forecast, the month recap and
+  the bill calendar are machine-assisted and flagged for native review in
   `docs/TIPS_TRANSLATION_REVIEW.md`; new UI strings follow the same rule and
   should join that review before release notes claim full support.
 - **Privacy vs automation:** the competitor gap on automatic capture can only

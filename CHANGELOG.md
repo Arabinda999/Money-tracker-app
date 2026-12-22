@@ -64,6 +64,24 @@ All notable changes to Dhan Diary will be documented in this file.
   (Hindi/Odia machine-assisted, pending native review); each row is one
   TalkBack sentence; 360 dp / 200% text verified by widget test.
 
+### Bill calendar month view (roadmap B3)
+
+- **Read-only month grid** of unpaid loan EMIs, unpaid card statement balances
+  and active standalone reminders, opened from the Home "Upcoming" strip
+  calendar action or the Reminders "More" menu. Tap a day to see what is due
+  on it; month arrows move across months, and returning to the current month
+  selects today. See `docs/CALCULATIONS.md`.
+- **No double counting, no edits**: reminders linked to a loan or card are
+  skipped because the EMI / card statement row already covers that due date.
+  No new tables or migrations; card statements are materialised by the existing
+  idempotent refresh.
+- **Privacy, localisation, accessibility**: past unpaid entries show an
+  "Overdue" label; privacy mode masks amounts in rows and TalkBack; 15 new
+  `bill*` strings in en/hi/or (Hindi/Odia machine-assisted, pending native
+  review); each day cell and bill row has a full TalkBack label; selection
+  haptics; route transitions honour reduce-motion; 360 dp / 200% text verified
+  by widget test.
+
 ## v2.1.0 (2026-12-20)
 
 Trust, polish and quick-wins release: money tips, reliable loan delete with

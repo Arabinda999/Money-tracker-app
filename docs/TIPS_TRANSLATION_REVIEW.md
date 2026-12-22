@@ -137,6 +137,37 @@ A parity test (`test/roadmap_strings_test.dart`) ensures every new key exists
 in English, Hindi and Odia and does not fall back to a key name; it does not
 and cannot judge translation quality.
 
+### Bill calendar strings (roadmap B3 / v2.2.0, `feat/bill-calendar`)
+
+The 15 `bill*` UI strings used by the read-only bill calendar screen and its
+entry points were authored in the same machine-assisted pass; Hindi and Odia
+are usable drafts pending native review.
+
+- `billCalendarTitle`, `billCalendarIntro`, `billCalendarPrevMonth`,
+  `billCalendarNextMonth`, `billCalendarToday` (`{date}`), `billCalendarOn`
+  (`{date}`), `billCalendarNothingOnDay`, `billCalendarEmptyMonth`,
+  `billCalendarLoadFailed`, `billKindEmi`, `billKindCard`,
+  `billKindReminder`, `billOverdue`, `billDayHas` (`{n}`), `billDayNone`.
+
+Notes for reviewers:
+
+- "EMI" stays in Latin script in Hindi/Odia, matching the rest of the app;
+  check whether a short gloss helps first-time readers.
+- `billDayHas` and `billDayNone` are spoken after the date in a day-cell label
+  ("21 Dec 2026: 3 due" / "21 Dec 2026: nothing due"); check the colon pause
+  and word order read naturally.
+- `billCalendarOn` is the selected-day heading for past/future dates
+  ("Due 20 Dec 2026"); `billCalendarToday` is used when the selected day is
+  today.
+- "Overdue" is factual, not scolding; keep the registered form consistent
+  with the existing overdue wording on the Reminders screen.
+- Grid weekday and date names come from the shared `AppDate` formatter and
+  remain English until B5; do not add duplicate date tables for this screen.
+
+A parity test (`test/bill_calendar_test.dart`) ensures every bill-calendar key
+exists in English, Hindi and Odia, substitutes its placeholders and contains
+no leftover key names; it does not and cannot judge translation quality.
+
 ## Known risk areas for reviewers
 
 1. **Financial terms** — EMI, SIP, UPI, OTP, FD, RD, TDS, ITR, KYC, PIN and
@@ -187,3 +218,4 @@ and cannot judge translation quality.
 | 2026-12-20 | `hi`, `or` | 40 guided-onboarding `onb*` UI strings (B4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/onboarding_screen_test.dart`, quality not judged |
 | 2026-12-20 | `hi`, `or` | 6 spending-forecast `forecast*` UI strings (B1) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/spend_forecast_test.dart`, quality not judged |
 | 2026-12-21 | `hi`, `or` | 6 month-recap `recap*` UI strings (B2) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/month_recap_test.dart`, quality not judged |
+| 2026-12-21 | `hi`, `or` | 15 bill-calendar `bill*` UI strings (B3) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/bill_calendar_test.dart`, quality not judged |
