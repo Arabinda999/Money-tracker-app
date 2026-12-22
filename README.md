@@ -45,7 +45,7 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
   card comparing category spending with the same days last month, only when a
   category moved by at least ₹500 and 20%; factual tone, no shaming. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **Bill calendar month view** (unreleased, on `feat/bill-calendar`): unpaid
+- **Bill calendar month view** (unreleased, merged to `main`): unpaid
   EMIs, card bills and active reminders on one read-only month grid, opened
   from Home's Upcoming strip or the Reminders menu. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
