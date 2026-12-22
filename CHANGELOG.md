@@ -64,6 +64,34 @@ All notable changes to Dhan Diary will be documented in this file.
   (Hindi/Odia machine-assisted, pending native review); each row is one
   TalkBack sentence; 360 dp / 200% text verified by widget test.
 
+### UPI autopay / mandate tracker (roadmap B6)
+
+- **Local mandate list** under Settings → Automation → "UPI autopay": add a
+  merchant/biller manually (amount optional), frequency (monthly, quarterly,
+  half-yearly, yearly) and anchor date; next debit is derived without drift so
+  month-end anchors clamp in shorter months and return afterwards. See
+  `docs/CALCULATIONS.md`.
+- **Review-only suggestions from imported statements**: existing imported
+  expense rows with explicit whole-word autopay markers (`autopay`, `mandate`,
+  `e-mandate`, `NACH`, `ECS`, `standing instruction`) are grouped per merchant;
+  "Track" opens the editor prefilled and "Dismiss" stays dismissed on this
+  device. Tracked and dismissed merchants are filtered out, nothing is
+  auto-tracked, and the existing subscription audit / recurring detection is
+  not reused or duplicated.
+- **Pause, resume, edit, delete with confirmation**: active mandates sort by
+  next debit, paused mandates stay in a separate list; the summary shows
+  active count, monthly equivalent and next debit.
+- **Schema and storage**: additive Drift table `upi_mandates` (schema v17,
+  migration creates the table only if missing; no existing rows touched).
+  Local only; no network, banking credentials or UPI IDs; carried by existing
+  encrypted backup/restore and folder-sync snapshots, cleared by wipe-all and
+  demo cleanup.
+- **Privacy, localisation, accessibility**: privacy mode masks mandate and
+  suggestion amounts (`₹••••`) in text and TalkBack; 48 new `upi*` strings in
+  en/hi/or (Hindi/Odia machine-assisted, pending native review); TalkBack
+  labels for cards and merchant-qualified actions; selection haptics; editor
+  sheet honours reduce-motion; 360 dp at 200% text verified by widget test.
+
 ### Bill calendar month view (roadmap B3)
 
 - **Read-only month grid** of unpaid loan EMIs, unpaid card statement balances

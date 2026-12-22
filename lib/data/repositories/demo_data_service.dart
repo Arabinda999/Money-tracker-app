@@ -735,9 +735,12 @@ class DemoDataService {
   /// Removes every demo row. Real data is never touched — demo *accounts*
   /// (e.g. 'Axis Card') are deleted only when no real row references them.
   Future<void> removeRows() async {
-    // Reminders are standalone (no foreign keys) — remove them first so a
-    // demo toggle never leaves stale alarms behind.
+    // Reminders and UPI mandates are standalone (no foreign keys) - remove
+    // them first so a demo toggle never leaves stale rows behind.
     await (db.delete(db.reminders)..where((r) => r.isDemo.equals(true))).go();
+    await (db.delete(
+      db.upiMandates,
+    )..where((m) => m.isDemo.equals(true))).go();
 
     // Gold rows reference accounts, so they must go before demo accounts.
     await (db.delete(

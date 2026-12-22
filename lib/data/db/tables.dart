@@ -470,6 +470,34 @@ class Assets extends Table {
   IntColumn get updatedAt => integer()();
 }
 
+/// UPI autopay / mandate tracker rows (schema v17, roadmap B6).
+///
+/// Separate from recurring/subscription detection: a row exists only because
+/// the user added it manually or confirmed an explicit autopay marker from an
+/// imported statement narration. No bank credentials or UPI IDs are stored.
+class UpiMandates extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get merchant => text()();
+  IntColumn get amountMinor => integer().withDefault(const Constant(0))();
+  IntColumn get frequency =>
+      intEnum<MandateFrequency>().withDefault(const Constant(0))();
+
+  /// Reference debit date (`yyyy-MM-dd`). Its day-of-month is the anchor and
+  /// is clamped for shorter months, so 31 Jan - 28/29 Feb - 31 Mar.
+  TextColumn get anchorDateKey => text()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  /// True when tracked from an imported-statement suggestion.
+  BoolColumn get isFromStatement =>
+      boolean().withDefault(const Constant(false))();
+
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  BoolColumn get isDemo => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
 /// Generic key-value prefs (things that live with the data, not the device).
 class Prefs extends Table {
   TextColumn get key => text()();

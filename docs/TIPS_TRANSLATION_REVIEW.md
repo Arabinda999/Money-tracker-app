@@ -168,6 +168,58 @@ A parity test (`test/bill_calendar_test.dart`) ensures every bill-calendar key
 exists in English, Hindi and Odia, substitutes its placeholders and contains
 no leftover key names; it does not and cannot judge translation quality.
 
+### UPI autopay / mandate tracker strings (roadmap B6 / v2.2.0, `feat/upi-mandate-tracker`)
+
+The 48 `upi*` UI strings used by the mandate tracker screen, editor sheet and
+Settings entry were authored in the same machine-assisted pass; Hindi and Odia
+are usable drafts pending native review.
+
+- `upiMandatesTitle`, `upiMandatesSettingsSubtitle`, `upiMandatesIntro`,
+  `upiMandatesAdd`, `upiMandatesSuggestionsTitle` (`{n}`),
+  `upiMandatesSuggestionsHint`, `upiTrack`, `upiFromStatement`,
+  `upiMandatesSummaryActive`, `upiMandatesSummaryMonthly`,
+  `upiMandatesSummaryNext`, `upiMandatesNoneScheduled`,
+  `upiMandatesNextOn` (`{date}`), `upiMandatesPausedLabel`,
+  `upiMandatesActiveSection`, `upiMandatesPausedSection`,
+  `upiMandatesEmptyTitle`, `upiMandatesEmptyMessage`,
+  `upiMandatesLoadFailed`, `upiMandatesPause`, `upiMandatesResume`,
+  `upiMandatesEdit`, `upiMandatesFrequencyMonthly`,
+  `upiMandatesFrequencyQuarterly`, `upiMandatesFrequencyHalfYearly`,
+  `upiMandatesFrequencyYearly`, `upiMandatesEditorNew`,
+  `upiMandatesEditorEdit`, `upiMandatesMerchantLabel`,
+  `upiMandatesMerchantHint`, `upiMandatesAmountLabel`,
+  `upiMandatesFrequencyLabel`, `upiMandatesAnchorLabel`,
+  `upiMandatesActiveSwitch`, `upiMandatesActiveOn`, `upiMandatesActiveOff`,
+  `upiMandatesNoteLabel`, `upiMandatesNoteHint`,
+  `upiMandatesMerchantRequired`, `upiMandatesSaveFailed`,
+  `upiMandatesSaved`, `upiMandatesUpdated`, `upiMandatesDeleted`,
+  `upiMandatesPausedToast`, `upiMandatesResumedToast`,
+  `upiSuggestionDismissed`, `upiMandatesDeleteConfirmTitle`,
+  `upiMandatesDeleteConfirmBody`.
+
+Notes for reviewers:
+
+- "UPI", "EMI", "NACH" and "ECS" style financial acronyms are kept in Latin
+  script, matching the rest of the app; check whether the surrounding wording
+  makes them clear to first-time readers.
+- `upiMandatesSuggestionsTitle` is a section heading with a count
+  ("From your statements (3)"); check the word order and bracket style read
+  naturally as a heading.
+- `upiMandatesIntro` explains that suggestions come only from explicit autopay
+  words and nothing is tracked until the user chooses; keep that privacy
+  promise and the non-judgemental tone intact.
+- `upiMandatesDeleteConfirmBody` clarifies that imported statements are not
+  changed; check the reassurance is clear.
+- "Track" / "Dismiss" / "Pause" / "Resume" / "Edit" buttons are read with
+  the merchant name after them in TalkBack ("Pause Airtel"); make sure the
+  short verb forms sound natural when followed by a name.
+- Date values come from the shared `AppDate` formatter and the anchor picker
+  uses the platform date picker; both may remain English until B5.
+
+A parity test (`test/upi_mandate_test.dart`) ensures every `upi*` key exists
+in English, Hindi and Odia, substitutes its placeholders and contains no
+leftover key names; it does not and cannot judge translation quality.
+
 ## Known risk areas for reviewers
 
 1. **Financial terms** — EMI, SIP, UPI, OTP, FD, RD, TDS, ITR, KYC, PIN and
@@ -219,3 +271,4 @@ no leftover key names; it does not and cannot judge translation quality.
 | 2026-12-20 | `hi`, `or` | 6 spending-forecast `forecast*` UI strings (B1) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/spend_forecast_test.dart`, quality not judged |
 | 2026-12-21 | `hi`, `or` | 6 month-recap `recap*` UI strings (B2) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/month_recap_test.dart`, quality not judged |
 | 2026-12-21 | `hi`, `or` | 15 bill-calendar `bill*` UI strings (B3) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/bill_calendar_test.dart`, quality not judged |
+| 2026-12-22 | `hi`, `or` | 48 UPI mandate-tracker `upi*` UI strings (B6) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/upi_mandate_test.dart`, quality not judged |

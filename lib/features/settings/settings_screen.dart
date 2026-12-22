@@ -26,6 +26,7 @@ import '../recurring_detection/recurring_detection_screen.dart';
 import '../subscription_audit/subscription_audit_screen.dart';
 import '../tax_saver/tax_saver_screen.dart';
 import '../tips/tip_card.dart';
+import '../upi_mandates/upi_mandate_tracker_screen.dart';
 import '../onboarding/bootstrap_provider.dart';
 import '../reminders/reminders_providers.dart';
 import '../reports/export_service.dart';
@@ -317,6 +318,22 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SubscriptionAuditScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.autorenew_rounded,
+                    color: scheme.primary,
+                  ),
+                  title: Text(AppStrings.of(context).upiMandatesTitle),
+                  subtitle: Text(
+                    AppStrings.of(context).upiMandatesSettingsSubtitle,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UpiMandateTrackerScreen(),
                     ),
                   ),
                 ),

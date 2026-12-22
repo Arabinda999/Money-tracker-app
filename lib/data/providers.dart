@@ -12,6 +12,7 @@ import 'repositories/repositories.dart';
 import 'repositories/recurring_detection_service.dart';
 import 'repositories/tax_saver_service.dart';
 import 'repositories/transaction_repository.dart';
+import 'repositories/upi_mandate_repository.dart';
 import 'repositories/seed_service.dart';
 import 'repositories/gold_repository.dart';
 import '../domain/services/net_worth_service.dart';
@@ -53,6 +54,8 @@ final billSplitRepoProvider =
     Provider((ref) => BillSplitRepository(ref.watch(dbProvider)));
 final goldRepoProvider =
     Provider((ref) => GoldRepository(ref.watch(dbProvider)));
+final upiMandateRepoProvider =
+    Provider((ref) => UpiMandateRepository(ref.watch(dbProvider)));
 final assetRepoProvider =
     Provider((ref) => AssetRepository(ref.watch(dbProvider)));
 final goalRepoProvider =

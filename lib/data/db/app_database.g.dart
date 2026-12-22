@@ -16923,6 +16923,675 @@ class GoldHoldingsCompanion extends UpdateCompanion<GoldHolding> {
   }
 }
 
+class $UpiMandatesTable extends UpiMandates
+    with TableInfo<$UpiMandatesTable, UpiMandate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UpiMandatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _merchantMeta = const VerificationMeta(
+    'merchant',
+  );
+  @override
+  late final GeneratedColumn<String> merchant = GeneratedColumn<String>(
+    'merchant',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MandateFrequency, int> frequency =
+      GeneratedColumn<int>(
+        'frequency',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<MandateFrequency>($UpiMandatesTable.$converterfrequency);
+  static const VerificationMeta _anchorDateKeyMeta = const VerificationMeta(
+    'anchorDateKey',
+  );
+  @override
+  late final GeneratedColumn<String> anchorDateKey = GeneratedColumn<String>(
+    'anchor_date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isFromStatementMeta = const VerificationMeta(
+    'isFromStatement',
+  );
+  @override
+  late final GeneratedColumn<bool> isFromStatement = GeneratedColumn<bool>(
+    'is_from_statement',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_from_statement" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isDemoMeta = const VerificationMeta('isDemo');
+  @override
+  late final GeneratedColumn<bool> isDemo = GeneratedColumn<bool>(
+    'is_demo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_demo" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    merchant,
+    amountMinor,
+    frequency,
+    anchorDateKey,
+    note,
+    isActive,
+    isFromStatement,
+    isDemo,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'upi_mandates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UpiMandate> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('merchant')) {
+      context.handle(
+        _merchantMeta,
+        merchant.isAcceptableOrUnknown(data['merchant']!, _merchantMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_merchantMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('anchor_date_key')) {
+      context.handle(
+        _anchorDateKeyMeta,
+        anchorDateKey.isAcceptableOrUnknown(
+          data['anchor_date_key']!,
+          _anchorDateKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_anchorDateKeyMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('is_from_statement')) {
+      context.handle(
+        _isFromStatementMeta,
+        isFromStatement.isAcceptableOrUnknown(
+          data['is_from_statement']!,
+          _isFromStatementMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_demo')) {
+      context.handle(
+        _isDemoMeta,
+        isDemo.isAcceptableOrUnknown(data['is_demo']!, _isDemoMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UpiMandate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UpiMandate(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      merchant: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merchant'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      frequency: $UpiMandatesTable.$converterfrequency.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}frequency'],
+        )!,
+      ),
+      anchorDateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor_date_key'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      isFromStatement: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_from_statement'],
+      )!,
+      isDemo: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_demo'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UpiMandatesTable createAlias(String alias) {
+    return $UpiMandatesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MandateFrequency, int, int> $converterfrequency =
+      const EnumIndexConverter<MandateFrequency>(MandateFrequency.values);
+}
+
+class UpiMandate extends DataClass implements Insertable<UpiMandate> {
+  final int id;
+  final String merchant;
+  final int amountMinor;
+  final MandateFrequency frequency;
+
+  /// Reference debit date (`yyyy-MM-dd`). Its day-of-month is the anchor and
+  /// is clamped for shorter months, so 31 Jan - 28/29 Feb - 31 Mar.
+  final String anchorDateKey;
+  final String? note;
+  final bool isActive;
+
+  /// True when tracked from an imported-statement suggestion.
+  final bool isFromStatement;
+
+  /// True for sample rows inserted by the demo-data toggle (removable).
+  final bool isDemo;
+  final int createdAt;
+  final int updatedAt;
+  const UpiMandate({
+    required this.id,
+    required this.merchant,
+    required this.amountMinor,
+    required this.frequency,
+    required this.anchorDateKey,
+    this.note,
+    required this.isActive,
+    required this.isFromStatement,
+    required this.isDemo,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['merchant'] = Variable<String>(merchant);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    {
+      map['frequency'] = Variable<int>(
+        $UpiMandatesTable.$converterfrequency.toSql(frequency),
+      );
+    }
+    map['anchor_date_key'] = Variable<String>(anchorDateKey);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['is_from_statement'] = Variable<bool>(isFromStatement);
+    map['is_demo'] = Variable<bool>(isDemo);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  UpiMandatesCompanion toCompanion(bool nullToAbsent) {
+    return UpiMandatesCompanion(
+      id: Value(id),
+      merchant: Value(merchant),
+      amountMinor: Value(amountMinor),
+      frequency: Value(frequency),
+      anchorDateKey: Value(anchorDateKey),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      isActive: Value(isActive),
+      isFromStatement: Value(isFromStatement),
+      isDemo: Value(isDemo),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UpiMandate.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UpiMandate(
+      id: serializer.fromJson<int>(json['id']),
+      merchant: serializer.fromJson<String>(json['merchant']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      frequency: $UpiMandatesTable.$converterfrequency.fromJson(
+        serializer.fromJson<int>(json['frequency']),
+      ),
+      anchorDateKey: serializer.fromJson<String>(json['anchorDateKey']),
+      note: serializer.fromJson<String?>(json['note']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      isFromStatement: serializer.fromJson<bool>(json['isFromStatement']),
+      isDemo: serializer.fromJson<bool>(json['isDemo']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'merchant': serializer.toJson<String>(merchant),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'frequency': serializer.toJson<int>(
+        $UpiMandatesTable.$converterfrequency.toJson(frequency),
+      ),
+      'anchorDateKey': serializer.toJson<String>(anchorDateKey),
+      'note': serializer.toJson<String?>(note),
+      'isActive': serializer.toJson<bool>(isActive),
+      'isFromStatement': serializer.toJson<bool>(isFromStatement),
+      'isDemo': serializer.toJson<bool>(isDemo),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  UpiMandate copyWith({
+    int? id,
+    String? merchant,
+    int? amountMinor,
+    MandateFrequency? frequency,
+    String? anchorDateKey,
+    Value<String?> note = const Value.absent(),
+    bool? isActive,
+    bool? isFromStatement,
+    bool? isDemo,
+    int? createdAt,
+    int? updatedAt,
+  }) => UpiMandate(
+    id: id ?? this.id,
+    merchant: merchant ?? this.merchant,
+    amountMinor: amountMinor ?? this.amountMinor,
+    frequency: frequency ?? this.frequency,
+    anchorDateKey: anchorDateKey ?? this.anchorDateKey,
+    note: note.present ? note.value : this.note,
+    isActive: isActive ?? this.isActive,
+    isFromStatement: isFromStatement ?? this.isFromStatement,
+    isDemo: isDemo ?? this.isDemo,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UpiMandate copyWithCompanion(UpiMandatesCompanion data) {
+    return UpiMandate(
+      id: data.id.present ? data.id.value : this.id,
+      merchant: data.merchant.present ? data.merchant.value : this.merchant,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      anchorDateKey: data.anchorDateKey.present
+          ? data.anchorDateKey.value
+          : this.anchorDateKey,
+      note: data.note.present ? data.note.value : this.note,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      isFromStatement: data.isFromStatement.present
+          ? data.isFromStatement.value
+          : this.isFromStatement,
+      isDemo: data.isDemo.present ? data.isDemo.value : this.isDemo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiMandate(')
+          ..write('id: $id, ')
+          ..write('merchant: $merchant, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('frequency: $frequency, ')
+          ..write('anchorDateKey: $anchorDateKey, ')
+          ..write('note: $note, ')
+          ..write('isActive: $isActive, ')
+          ..write('isFromStatement: $isFromStatement, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    merchant,
+    amountMinor,
+    frequency,
+    anchorDateKey,
+    note,
+    isActive,
+    isFromStatement,
+    isDemo,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UpiMandate &&
+          other.id == this.id &&
+          other.merchant == this.merchant &&
+          other.amountMinor == this.amountMinor &&
+          other.frequency == this.frequency &&
+          other.anchorDateKey == this.anchorDateKey &&
+          other.note == this.note &&
+          other.isActive == this.isActive &&
+          other.isFromStatement == this.isFromStatement &&
+          other.isDemo == this.isDemo &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UpiMandatesCompanion extends UpdateCompanion<UpiMandate> {
+  final Value<int> id;
+  final Value<String> merchant;
+  final Value<int> amountMinor;
+  final Value<MandateFrequency> frequency;
+  final Value<String> anchorDateKey;
+  final Value<String?> note;
+  final Value<bool> isActive;
+  final Value<bool> isFromStatement;
+  final Value<bool> isDemo;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  const UpiMandatesCompanion({
+    this.id = const Value.absent(),
+    this.merchant = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.anchorDateKey = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.isFromStatement = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UpiMandatesCompanion.insert({
+    this.id = const Value.absent(),
+    required String merchant,
+    this.amountMinor = const Value.absent(),
+    this.frequency = const Value.absent(),
+    required String anchorDateKey,
+    this.note = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.isFromStatement = const Value.absent(),
+    this.isDemo = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+  }) : merchant = Value(merchant),
+       anchorDateKey = Value(anchorDateKey),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<UpiMandate> custom({
+    Expression<int>? id,
+    Expression<String>? merchant,
+    Expression<int>? amountMinor,
+    Expression<int>? frequency,
+    Expression<String>? anchorDateKey,
+    Expression<String>? note,
+    Expression<bool>? isActive,
+    Expression<bool>? isFromStatement,
+    Expression<bool>? isDemo,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (merchant != null) 'merchant': merchant,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (frequency != null) 'frequency': frequency,
+      if (anchorDateKey != null) 'anchor_date_key': anchorDateKey,
+      if (note != null) 'note': note,
+      if (isActive != null) 'is_active': isActive,
+      if (isFromStatement != null) 'is_from_statement': isFromStatement,
+      if (isDemo != null) 'is_demo': isDemo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UpiMandatesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? merchant,
+    Value<int>? amountMinor,
+    Value<MandateFrequency>? frequency,
+    Value<String>? anchorDateKey,
+    Value<String?>? note,
+    Value<bool>? isActive,
+    Value<bool>? isFromStatement,
+    Value<bool>? isDemo,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+  }) {
+    return UpiMandatesCompanion(
+      id: id ?? this.id,
+      merchant: merchant ?? this.merchant,
+      amountMinor: amountMinor ?? this.amountMinor,
+      frequency: frequency ?? this.frequency,
+      anchorDateKey: anchorDateKey ?? this.anchorDateKey,
+      note: note ?? this.note,
+      isActive: isActive ?? this.isActive,
+      isFromStatement: isFromStatement ?? this.isFromStatement,
+      isDemo: isDemo ?? this.isDemo,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (merchant.present) {
+      map['merchant'] = Variable<String>(merchant.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<int>(
+        $UpiMandatesTable.$converterfrequency.toSql(frequency.value),
+      );
+    }
+    if (anchorDateKey.present) {
+      map['anchor_date_key'] = Variable<String>(anchorDateKey.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (isFromStatement.present) {
+      map['is_from_statement'] = Variable<bool>(isFromStatement.value);
+    }
+    if (isDemo.present) {
+      map['is_demo'] = Variable<bool>(isDemo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiMandatesCompanion(')
+          ..write('id: $id, ')
+          ..write('merchant: $merchant, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('frequency: $frequency, ')
+          ..write('anchorDateKey: $anchorDateKey, ')
+          ..write('note: $note, ')
+          ..write('isActive: $isActive, ')
+          ..write('isFromStatement: $isFromStatement, ')
+          ..write('isDemo: $isDemo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PrefsTable extends Prefs with TableInfo<$PrefsTable, Pref> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -20402,6 +21071,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NetWorthSnapshotsTable netWorthSnapshots =
       $NetWorthSnapshotsTable(this);
   late final $GoldHoldingsTable goldHoldings = $GoldHoldingsTable(this);
+  late final $UpiMandatesTable upiMandates = $UpiMandatesTable(this);
   late final $PrefsTable prefs = $PrefsTable(this);
   late final $SyncRecordsTable syncRecords = $SyncRecordsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
@@ -20458,6 +21128,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billSplitMembers,
     netWorthSnapshots,
     goldHoldings,
+    upiMandates,
     prefs,
     syncRecords,
     syncOutbox,
@@ -34343,6 +35014,330 @@ typedef $$GoldHoldingsTableProcessedTableManager =
       GoldHolding,
       PrefetchHooks Function({bool accountId})
     >;
+typedef $$UpiMandatesTableCreateCompanionBuilder =
+    UpiMandatesCompanion Function({
+      Value<int> id,
+      required String merchant,
+      Value<int> amountMinor,
+      Value<MandateFrequency> frequency,
+      required String anchorDateKey,
+      Value<String?> note,
+      Value<bool> isActive,
+      Value<bool> isFromStatement,
+      Value<bool> isDemo,
+      required int createdAt,
+      required int updatedAt,
+    });
+typedef $$UpiMandatesTableUpdateCompanionBuilder =
+    UpiMandatesCompanion Function({
+      Value<int> id,
+      Value<String> merchant,
+      Value<int> amountMinor,
+      Value<MandateFrequency> frequency,
+      Value<String> anchorDateKey,
+      Value<String?> note,
+      Value<bool> isActive,
+      Value<bool> isFromStatement,
+      Value<bool> isDemo,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+    });
+
+class $$UpiMandatesTableFilterComposer
+    extends Composer<_$AppDatabase, $UpiMandatesTable> {
+  $$UpiMandatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get merchant => $composableBuilder(
+    column: $table.merchant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MandateFrequency, MandateFrequency, int>
+  get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get anchorDateKey => $composableBuilder(
+    column: $table.anchorDateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFromStatement => $composableBuilder(
+    column: $table.isFromStatement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UpiMandatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UpiMandatesTable> {
+  $$UpiMandatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get merchant => $composableBuilder(
+    column: $table.merchant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get anchorDateKey => $composableBuilder(
+    column: $table.anchorDateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFromStatement => $composableBuilder(
+    column: $table.isFromStatement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDemo => $composableBuilder(
+    column: $table.isDemo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UpiMandatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UpiMandatesTable> {
+  $$UpiMandatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get merchant =>
+      $composableBuilder(column: $table.merchant, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<MandateFrequency, int> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<String> get anchorDateKey => $composableBuilder(
+    column: $table.anchorDateKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFromStatement => $composableBuilder(
+    column: $table.isFromStatement,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDemo =>
+      $composableBuilder(column: $table.isDemo, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UpiMandatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UpiMandatesTable,
+          UpiMandate,
+          $$UpiMandatesTableFilterComposer,
+          $$UpiMandatesTableOrderingComposer,
+          $$UpiMandatesTableAnnotationComposer,
+          $$UpiMandatesTableCreateCompanionBuilder,
+          $$UpiMandatesTableUpdateCompanionBuilder,
+          (
+            UpiMandate,
+            BaseReferences<_$AppDatabase, $UpiMandatesTable, UpiMandate>,
+          ),
+          UpiMandate,
+          PrefetchHooks Function()
+        > {
+  $$UpiMandatesTableTableManager(_$AppDatabase db, $UpiMandatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UpiMandatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UpiMandatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UpiMandatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> merchant = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<MandateFrequency> frequency = const Value.absent(),
+                Value<String> anchorDateKey = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<bool> isFromStatement = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => UpiMandatesCompanion(
+                id: id,
+                merchant: merchant,
+                amountMinor: amountMinor,
+                frequency: frequency,
+                anchorDateKey: anchorDateKey,
+                note: note,
+                isActive: isActive,
+                isFromStatement: isFromStatement,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String merchant,
+                Value<int> amountMinor = const Value.absent(),
+                Value<MandateFrequency> frequency = const Value.absent(),
+                required String anchorDateKey,
+                Value<String?> note = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<bool> isFromStatement = const Value.absent(),
+                Value<bool> isDemo = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+              }) => UpiMandatesCompanion.insert(
+                id: id,
+                merchant: merchant,
+                amountMinor: amountMinor,
+                frequency: frequency,
+                anchorDateKey: anchorDateKey,
+                note: note,
+                isActive: isActive,
+                isFromStatement: isFromStatement,
+                isDemo: isDemo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UpiMandatesTable, UpiMandate>(table),
+                  BaseReferences<_$AppDatabase, $UpiMandatesTable, UpiMandate>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UpiMandatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UpiMandatesTable,
+      UpiMandate,
+      $$UpiMandatesTableFilterComposer,
+      $$UpiMandatesTableOrderingComposer,
+      $$UpiMandatesTableAnnotationComposer,
+      $$UpiMandatesTableCreateCompanionBuilder,
+      $$UpiMandatesTableUpdateCompanionBuilder,
+      (
+        UpiMandate,
+        BaseReferences<_$AppDatabase, $UpiMandatesTable, UpiMandate>,
+      ),
+      UpiMandate,
+      PrefetchHooks Function()
+    >;
 typedef $$PrefsTableCreateCompanionBuilder =
     PrefsCompanion Function({
       required String key,
@@ -36187,6 +37182,8 @@ class $AppDatabaseManager {
       $$NetWorthSnapshotsTableTableManager(_db, _db.netWorthSnapshots);
   $$GoldHoldingsTableTableManager get goldHoldings =>
       $$GoldHoldingsTableTableManager(_db, _db.goldHoldings);
+  $$UpiMandatesTableTableManager get upiMandates =>
+      $$UpiMandatesTableTableManager(_db, _db.upiMandates);
   $$PrefsTableTableManager get prefs =>
       $$PrefsTableTableManager(_db, _db.prefs);
   $$SyncRecordsTableTableManager get syncRecords =>

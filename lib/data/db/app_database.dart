@@ -54,6 +54,7 @@ QueryExecutor openConnection() {
     BillSplitMembers,
     NetWorthSnapshots,
     GoldHoldings,
+    UpiMandates,
     Prefs,
     SyncRecords,
     SyncOutbox,
@@ -67,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -210,6 +211,18 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(loans, loans.deletedAt);
         }
       }
+      if (from < 17) {
+        // UPI autopay / mandate tracker (roadmap B6): a new additive table, no
+        // existing rows are touched. The table check keeps this idempotent
+        // for restored backups/snapshots whose user_version lags the schema.
+        final mandateTables = await customSelect(
+          "SELECT name FROM sqlite_master "
+          "WHERE type = 'table' AND name = 'upi_mandates'",
+        ).get();
+        if (mandateTables.isEmpty) {
+          await m.createTable(upiMandates);
+        }
+      }
     },
     beforeOpen: (_) async {
       // Runs on drift's background isolate — SQL statements only, never
@@ -242,6 +255,7 @@ class AppDatabase extends _$AppDatabase {
       b.deleteAll(billSplits);
       b.deleteAll(netWorthSnapshots);
       b.deleteAll(goldHoldings);
+      b.deleteAll(upiMandates);
       b.deleteAll(categories);
       b.deleteAll(accounts);
       b.deleteAll(tags);

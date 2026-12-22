@@ -20,6 +20,8 @@ class SettingsStore {
   static const _kSmsAutoScan = 'sms_auto_scan';
   static const _kSmsBackgroundCapture = 'sms_background_capture';
   static const _kDismissedRecurringPatterns = 'dismissed_recurring_patterns_v1';
+  static const _kDismissedMandateSuggestions =
+      'dismissed_mandate_suggestions_v1';
   static const _kDocAiConsent = 'doc_ai_consent';
   static const _kSyncEnabled = 'sync_enabled';
   static const _kSyncFolder = 'sync_folder';
@@ -117,6 +119,44 @@ class SettingsStore {
 
   Future<void> clearDismissedRecurringPatterns() async {
     await sp.remove(_kDismissedRecurringPatterns);
+  }
+
+  /// Dismissed statement-derived UPI mandate suggestions, stored as a JSON
+  /// array of normalized merchant keys (device-local, never leaves the phone).
+  Set<String> get dismissedMandateSuggestions {
+    final json = sp.getString(_kDismissedMandateSuggestions);
+    if (json == null || json.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is List) {
+        return decoded
+            .whereType<String>()
+            .map((s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' '))
+            .where((s) => s.isNotEmpty)
+            .toSet();
+      }
+    } catch (_) {
+      // Corrupt value: treat as no dismissals rather than hiding every
+      // suggestion or crashing the tracker.
+    }
+    return {};
+  }
+
+  Future<void> addDismissedMandateSuggestion(String merchantKey) async {
+    final key = merchantKey.trim().toLowerCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+    if (key.isEmpty) return;
+    final keys = dismissedMandateSuggestions..add(key);
+    await sp.setString(
+      _kDismissedMandateSuggestions,
+      jsonEncode(keys.toList()..sort()),
+    );
+  }
+
+  Future<void> clearDismissedMandateSuggestions() async {
+    await sp.remove(_kDismissedMandateSuggestions);
   }
 
   Future<void> resetAll() async {

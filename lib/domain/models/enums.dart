@@ -137,6 +137,9 @@ enum DepositPayout { cumulative, payout }
 enum DepositCompounding { monthly, quarterly, halfYearly, yearly, atMaturity }
 
 
+/// How often a UPI autopay mandate debits. Stored by index - append only.
+enum MandateFrequency { monthly, quarterly, halfYearly, yearly }
+
 extension TxKindX on TxKind {
   bool get isExpense => this == TxKind.expense;
   bool get isIncome => this == TxKind.income;

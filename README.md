@@ -49,6 +49,11 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
   EMIs, card bills and active reminders on one read-only month grid, opened
   from Home's Upcoming strip or the Reminders menu. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
+- **UPI autopay / mandate tracker** (unreleased, merged to `main`): track
+  autopay mandates manually or review suggestions from imported statement rows
+  with explicit autopay words, with next debit dates, monthly equivalent,
+  pause/resume and privacy masking. See
+  [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
 - **Money tips on Home**: 252 original tips in English, Hindi and Odia with
   persisted shuffle-bag rotation, context rules, favourites, share-as-image
