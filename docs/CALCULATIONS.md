@@ -241,6 +241,87 @@ Phone checklist (pending, release mode):
       "Uncategorised" remain readable.
 - [ ] No jank or extra network calls on Home; pull-to-refresh updates the card.
 
+## UPI autopay / mandate tracker
+
+Local tracker for UPI autopay mandates, separate from the subscription audit
+and recurring-pattern detection (roadmap B6). Pure scheduling/suggestion logic
+lives in `lib/domain/models/upi_mandate.dart`; stored rows live in the
+additive `upi_mandates` table (schema v17) via
+`UpiMandateRepository`.
+
+```
+frequency monthsPerCycle: monthly = 1, quarterly = 3,
+                          half-yearly = 6, yearly = 12
+cycleDate(anchor, f, k)  = anchor month + k * monthsPerCycle(f),
+                           same anchor day-of-month clamped to the target
+                           month length (31 Jan -> 28/29 Feb -> 31 Mar -> 30 Apr)
+nextDebitOnOrAfter       = first cycleDate on or after the reference civil day;
+                           the anchor itself if it is today or later
+monthlyEquivalentMinor   = round(amountMinor / monthsPerCycle(f)), 0 if amount <= 0
+```
+
+- The summary's monthly equivalent and the "next debit" row use only
+  **active** mandates. Paused mandates are kept in a separate list (sorted by
+  merchant name); active mandates sort by next debit date, then merchant and
+  id. Editing or pausing never deletes a row; deletion asks for confirmation
+  and never touches imported transactions.
+- **Suggestions** are review-only and come solely from existing imported
+  expense transactions (`source = import`, `kind = expense`, `deletedAt` null,
+  `amountMinor > 0`). A row qualifies only when the note or merchant contains
+  an explicit whole-word autopay marker: `autopay`, `auto pay`/`auto-pay`/
+  `autopay`, `emandate`/`e-mandate`, `mandate`, `nach`, `ecs` or
+  `standing instruction`. There is **no** interval clustering, frequency
+  inference or amount-history analysis, so this intentionally does not reuse
+  or duplicate `RecurringDetectionService` / `SubscriptionAuditor`.
+- One suggestion is shown per normalized merchant (trimmed, lowercased,
+  single-spaced), using the latest matching transaction date (ties: higher
+  transaction id) for its amount. Merchants already tracked (active or
+  paused) or dismissed are filtered out. Suggestions are never auto-tracked:
+  "Track" opens the editor prefilled (still unsaved until the user adds it)
+  and marks the row "From statement"; "Dismiss" persists the normalized
+  merchant in local `SharedPreferences` (`dismissed_mandate_suggestions_v1`)
+  so it stays hidden across restarts until prefs are cleared.
+- **Storage and privacy**: the tracker makes no network calls and stores no
+  bank credentials, UPI IDs or account numbers. The `upi_mandates` table is
+  local by default and is carried by the existing encrypted backup/restore
+  and folder-sync snapshots like other non-`sync_*` tables; it is not part of
+  the sync entity allowlist. `wipeAllData()` clears it, and sample rows are
+  marked `isDemo` for demo cleanup. Privacy mode masks mandate and suggestion
+  amounts as `₹••••` in visible text and TalkBack labels.
+- **Localisation and accessibility**: 48 `upi*` UI strings ship in en/hi/or
+  (Hindi/Odia machine-assisted, pending native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`). Active/paused cards and suggestions
+  expose full TalkBack labels (amounts masked in privacy mode) and
+  merchant-qualified actions ("Pause Airtel", "Edit Airtel", "Track Zomato",
+  "Dismiss Zomato"). Selection haptics are used on actions and the editor
+  sheet honours `AppMotion.sheet` reduce-motion. Entry point: Settings →
+  Automation → "UPI autopay".
+
+Phone checklist (pending, release mode):
+
+- [ ] Settings → Automation → "UPI autopay" opens the tracker; empty state
+      shows only when there are no tracked or suggested mandates.
+- [ ] Manual add: blank merchant is rejected; amount is optional; frequency
+      and anchor date save; the row appears under Active with the right next
+      debit date; a month-end anchor (31 Jan) clamps in February and returns
+      to 31 March.
+- [ ] Import a statement row whose note contains an explicit word such as
+      `AUTOPAY`/`NACH`/`mandate`; it appears under suggestions. Rows without
+      an explicit word do not. Track opens prefilled and saves as "From
+      statement"; Dismiss hides the suggestion after restarting the app.
+- [ ] Pause/resume moves the row between sections and updates the summary's
+      active count, monthly equivalent and next debit; edit updates fields;
+      delete asks for confirmation and leaves imported transactions intact.
+- [ ] Privacy mode masks mandate and suggestion amounts in both text and
+      TalkBack; no real amount is read aloud.
+- [ ] Switch to हिंदी/ଓଡ଼ିଆ: tracker title, summary, suggestions, cards, editor
+      and dialogs are translated (system date picker/date formatting may stay
+      English until B5); TalkBack reads card and action labels sensibly.
+- [ ] 360 dp at 200% font: summary, suggestion cards, mandate cards and the
+      editor sheet scroll/wrap without overflow.
+- [ ] No network activity; adding/editing/pausing a mandate survives restart
+      and appears in an encrypted backup/restore.
+
 ## Bill calendar month view
 
 Read-only month grid of unpaid EMIs, unpaid card bills and active reminders

@@ -28,16 +28,16 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(16));
+    expect(testDb.schemaVersion, equals(17));
 
     testDb.close();
   });
 
-  test('database schema version is 16', () {
+  test('database schema version is 17', () {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(16));
+    expect(testDb.schemaVersion, equals(17));
 
     testDb.close();
   });
@@ -83,7 +83,7 @@ void main() {
   });
 
   test(
-    'upgrading a v10 database adds loan charge columns and current schema (10 -> 16)',
+    'upgrading a v10 database adds loan charge columns and current schema (10 -> 17)',
     () async {
       final dir = await Directory.systemTemp.createTemp('amb_migration_');
       final file = File('${dir.path}/v10.sqlite');
@@ -213,7 +213,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 16);
+      expect(version.data['user_version'], 17);
     },
   );
 
@@ -378,7 +378,72 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 16);
+      expect(version.data['user_version'], 17);
+    },
+  );
+
+  test(
+    'v17 adds the UPI mandates table without touching existing rows',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_upi_mandate_mig_');
+      final file = File('${dir.path}/v16.sqlite');
+
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      // Simulate a v16 database: remove the new table physically.
+      await seed.customStatement('DROP TABLE upi_mandates');
+      await seed.customStatement(
+        'INSERT INTO accounts (id, name, type, opening_balance_minor, emoji, '
+        'color_value, sort_order, is_archived, is_demo, created_at) '
+        "VALUES (1, 'Cash', 0, 0, 'C', 0, 0, 0, 0, 0)",
+      );
+      await seed.customStatement('PRAGMA user_version = 16');
+      await seed.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+
+      final tables = await upgraded
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name = 'upi_mandates'",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final cols = await upgraded
+          .customSelect('PRAGMA table_info(upi_mandates)')
+          .get();
+      expect(
+        cols.map((c) => c.data['name']).toSet(),
+        containsAll([
+          'id',
+          'merchant',
+          'amount_minor',
+          'frequency',
+          'anchor_date_key',
+          'note',
+          'is_active',
+          'is_from_statement',
+          'is_demo',
+          'created_at',
+          'updated_at',
+        ]),
+      );
+
+      // Existing rows survive the upgrade.
+      final row = await upgraded
+          .customSelect('SELECT name FROM accounts WHERE id = 1')
+          .getSingle();
+      expect(row.data['name'], 'Cash');
+
+      final version = await upgraded
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.data['user_version'], 17);
     },
   );
 }

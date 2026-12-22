@@ -1,4 +1,4 @@
-# Database Schema (Drift/SQLite, schemaVersion = 6)
+# Database Schema (Drift/SQLite, schemaVersion = 17)
 
 Conventions:
 - Money = **int minor units (paise)**.
@@ -27,6 +27,11 @@ Conventions:
 | person_ledger / person_ledger_entries | personName, direction(lent/borrowed), amountMinor, dueDate / partial repayments | "money I lent/borrowed" (deferred) |
 | bill_splits / bill_split_members | title, total, payerAccount / member name, shareMinor, isPaid | shared expenses (deferred) |
 | net_worth_snapshots | dateKey (unique), assetsMinor, liabilitiesMinor | monthly trend |
+| gold_holdings | dateKey, purity, grams, purchasePricePerGramMinor, makingChargesMinor, accountId, isSold, soldDateKey, soldPricePerGramMinor, isDemo | `idx_gold_sold_created (isSold, createdAt)`; value = grams × rate(purity) − making charges if sold |
+| loan_prepayments | loanId, dateKey, amountMinor, chargesMinor, gstMinor, mode, note, isDemo | immutable prepayment/foreclosure audit trail |
+| assets | name, type, investedMinor, currentValueMinor, startDateKey, maturityDateKey, annualRatePct, compounding, payout, monthlyInstallmentMinor, tenureMonths, units, notes, photoPath, accountId, reminderEnabled, includeInNetWorth, isArchived, isDemo | generic Wealth Hub holding; linked by goals.linkedAssetId and attachments.assetId |
+| upi_mandates | merchant, amountMinor, frequency(monthly/quarterly/halfYearly/yearly), anchorDateKey, note, isActive, isFromStatement, isDemo, createdAt, updatedAt | Roadmap B6 local autopay tracker (no UPI IDs/credentials); anchor day-of-month is preserved across month-end clamping |
+| sync_records / sync_outbox / sync_kv / sync_conflicts / sync_devices / sync_snapshots | sync metadata (entity/uuid/hash/version, durable outbox queue, kv cursor, conflict rows, devices, snapshot catalogue) | encrypted folder sync/backup metadata only; additive, money tables keep their integer primary keys |
 | prefs | key/value | data-attached settings (travel with backup) |
 
 ## Migration history
@@ -38,6 +43,16 @@ Conventions:
 | v4 | `loans.isDemo`, `loan_installments.isDemo` |
 | v5 | `accounts.isDemo`, `credit_cards.isDemo`, `card_statements.isDemo`, unique `idx_cardstmt_cycle` |
 | v6 | `reminders.anchor_day` (backfilled from `due_date`), `reminders.is_demo` |
+| v7 | `gold_holdings` table |
+| v9 | `idx_gold_sold_created` index on `gold_holdings (is_sold, created_at)` |
+| v10 | `loan_prepayments` table |
+| v11 | `loans.upfront_charges_minor`, `upfront_gst_minor`, `foreclosure_charges_pct`, `min_prepay_minor` |
+| v12 | `assets` table; `goals.expected_return_pct`, `inflation_pct`, `planned_monthly_minor`, `is_paused`, `priority`, `achieved_at`, `linked_asset_id`; `profiles` profile fields (nickname, tagline, dob, occupation, city, phone, email, risk_profile, emergency_fund_months, savings_target_pct, dependents, business_mode, avatar_emoji, avatar_color_value, updated_at) |
+| v13 | repair non-ISO `transactions.date_key` from `occurred_at` (idempotent, no rows deleted) |
+| v14 | `attachments.asset_id`, `label`, `mime_type`, `byte_size` (column-checked, additive) |
+| v15 | `sync_records`, `sync_outbox`, `sync_kv`, `sync_conflicts`, `sync_devices`, `sync_snapshots` tables |
+| v16 | `loans.deleted_at` soft-delete tombstone (column-checked, additive) |
+| v17 | `upi_mandates` table for the UPI autopay / mandate tracker (table-checked, additive; no existing rows touched) |
 
 The Drift-generated schema is in `lib/data/db/app_database.g.dart`.
 

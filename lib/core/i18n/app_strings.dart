@@ -282,6 +282,63 @@ class AppStrings {
   String billDayHas(int n) => _format(_t('billDayHas'), {'n': '$n'});
   String get billDayNone => _t('billDayNone');
 
+  // UPI autopay / mandate tracker (roadmap B6 / v2.2.0)
+  String get upiMandatesTitle => _t('upiMandatesTitle');
+  String get upiMandatesSettingsSubtitle => _t('upiMandatesSettingsSubtitle');
+  String get upiMandatesIntro => _t('upiMandatesIntro');
+  String get upiMandatesAdd => _t('upiMandatesAdd');
+  String upiMandatesSuggestionsTitle(int n) =>
+      _format(_t('upiMandatesSuggestionsTitle'), {'n': '$n'});
+  String get upiMandatesSuggestionsHint => _t('upiMandatesSuggestionsHint');
+  String get upiTrack => _t('upiTrack');
+  String get upiFromStatement => _t('upiFromStatement');
+  String get upiMandatesSummaryActive => _t('upiMandatesSummaryActive');
+  String get upiMandatesSummaryMonthly => _t('upiMandatesSummaryMonthly');
+  String get upiMandatesSummaryNext => _t('upiMandatesSummaryNext');
+  String get upiMandatesNoneScheduled => _t('upiMandatesNoneScheduled');
+  String upiMandatesNextOn(String date) =>
+      _format(_t('upiMandatesNextOn'), {'date': date});
+  String get upiMandatesPausedLabel => _t('upiMandatesPausedLabel');
+  String get upiMandatesActiveSection => _t('upiMandatesActiveSection');
+  String get upiMandatesPausedSection => _t('upiMandatesPausedSection');
+  String get upiMandatesEmptyTitle => _t('upiMandatesEmptyTitle');
+  String get upiMandatesEmptyMessage => _t('upiMandatesEmptyMessage');
+  String get upiMandatesLoadFailed => _t('upiMandatesLoadFailed');
+  String get upiMandatesPause => _t('upiMandatesPause');
+  String get upiMandatesResume => _t('upiMandatesResume');
+  String get upiMandatesEdit => _t('upiMandatesEdit');
+  String get upiMandatesFrequencyMonthly => _t('upiMandatesFrequencyMonthly');
+  String get upiMandatesFrequencyQuarterly =>
+      _t('upiMandatesFrequencyQuarterly');
+  String get upiMandatesFrequencyHalfYearly =>
+      _t('upiMandatesFrequencyHalfYearly');
+  String get upiMandatesFrequencyYearly => _t('upiMandatesFrequencyYearly');
+  String get upiMandatesEditorNew => _t('upiMandatesEditorNew');
+  String get upiMandatesEditorEdit => _t('upiMandatesEditorEdit');
+  String get upiMandatesMerchantLabel => _t('upiMandatesMerchantLabel');
+  String get upiMandatesMerchantHint => _t('upiMandatesMerchantHint');
+  String get upiMandatesAmountLabel => _t('upiMandatesAmountLabel');
+  String get upiMandatesFrequencyLabel => _t('upiMandatesFrequencyLabel');
+  String get upiMandatesAnchorLabel => _t('upiMandatesAnchorLabel');
+  String get upiMandatesActiveSwitch => _t('upiMandatesActiveSwitch');
+  String get upiMandatesActiveOn => _t('upiMandatesActiveOn');
+  String get upiMandatesActiveOff => _t('upiMandatesActiveOff');
+  String get upiMandatesNoteLabel => _t('upiMandatesNoteLabel');
+  String get upiMandatesNoteHint => _t('upiMandatesNoteHint');
+  String get upiMandatesMerchantRequired =>
+      _t('upiMandatesMerchantRequired');
+  String get upiMandatesSaveFailed => _t('upiMandatesSaveFailed');
+  String get upiMandatesSaved => _t('upiMandatesSaved');
+  String get upiMandatesUpdated => _t('upiMandatesUpdated');
+  String get upiMandatesDeleted => _t('upiMandatesDeleted');
+  String get upiMandatesPausedToast => _t('upiMandatesPausedToast');
+  String get upiMandatesResumedToast => _t('upiMandatesResumedToast');
+  String get upiSuggestionDismissed => _t('upiSuggestionDismissed');
+  String get upiMandatesDeleteConfirmTitle =>
+      _t('upiMandatesDeleteConfirmTitle');
+  String get upiMandatesDeleteConfirmBody =>
+      _t('upiMandatesDeleteConfirmBody');
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -742,6 +799,61 @@ const _english = <String, String>{
   'billOverdue': 'Overdue',
   'billDayHas': '{n} due',
   'billDayNone': 'nothing due',
+  // UPI autopay / mandate tracker (roadmap B6 / v2.2.0)
+  'upiMandatesTitle': 'UPI autopay',
+  'upiMandatesSettingsSubtitle':
+      'Track autopay mandates from statements or manual add',
+  'upiMandatesIntro':
+      'Track UPI autopay mandates in one place. Suggestions come only from explicit autopay words in imported statements — nothing is tracked until you choose.',
+  'upiMandatesAdd': 'Add mandate',
+  'upiMandatesSuggestionsTitle': 'From your statements ({n})',
+  'upiMandatesSuggestionsHint':
+      'Explicit autopay words found in imported expenses. Track one to review it, or dismiss it for good.',
+  'upiTrack': 'Track',
+  'upiFromStatement': 'From statement',
+  'upiMandatesSummaryActive': 'Active mandates',
+  'upiMandatesSummaryMonthly': 'Monthly equivalent',
+  'upiMandatesSummaryNext': 'Next debit',
+  'upiMandatesNoneScheduled': 'Nothing scheduled',
+  'upiMandatesNextOn': 'Next debit {date}',
+  'upiMandatesPausedLabel': 'Paused',
+  'upiMandatesActiveSection': 'Active mandates',
+  'upiMandatesPausedSection': 'Paused',
+  'upiMandatesEmptyTitle': 'No mandates tracked yet',
+  'upiMandatesEmptyMessage':
+      'Add an autopay mandate yourself, or import a bank statement with autopay entries to review suggestions. Everything stays on this phone.',
+  'upiMandatesLoadFailed': 'Could not load mandates.',
+  'upiMandatesPause': 'Pause',
+  'upiMandatesResume': 'Resume',
+  'upiMandatesEdit': 'Edit',
+  'upiMandatesFrequencyMonthly': 'Monthly',
+  'upiMandatesFrequencyQuarterly': 'Quarterly',
+  'upiMandatesFrequencyHalfYearly': 'Half-yearly',
+  'upiMandatesFrequencyYearly': 'Yearly',
+  'upiMandatesEditorNew': 'New mandate',
+  'upiMandatesEditorEdit': 'Edit mandate',
+  'upiMandatesMerchantLabel': 'Merchant or biller',
+  'upiMandatesMerchantHint': 'e.g. Airtel Postpaid',
+  'upiMandatesAmountLabel': 'Amount (optional)',
+  'upiMandatesFrequencyLabel': 'Frequency',
+  'upiMandatesAnchorLabel': 'First / anchor debit date',
+  'upiMandatesActiveSwitch': 'Mandate active',
+  'upiMandatesActiveOn': 'Shown in the active list',
+  'upiMandatesActiveOff': 'Kept in the paused list',
+  'upiMandatesNoteLabel': 'Note (optional)',
+  'upiMandatesNoteHint': 'e.g. 12-month plan, ends March',
+  'upiMandatesMerchantRequired':
+      'Give the mandate a merchant or biller name',
+  'upiMandatesSaveFailed': 'Could not save the mandate. Try again.',
+  'upiMandatesSaved': 'Mandate added',
+  'upiMandatesUpdated': 'Mandate updated',
+  'upiMandatesDeleted': 'Mandate deleted',
+  'upiMandatesPausedToast': 'Mandate paused',
+  'upiMandatesResumedToast': 'Mandate resumed',
+  'upiSuggestionDismissed': 'Suggestion dismissed',
+  'upiMandatesDeleteConfirmTitle': 'Delete mandate?',
+  'upiMandatesDeleteConfirmBody':
+      'This removes the mandate from this phone. Imported statements are not changed.',
 };
 
 const _hindi = <String, String>{
@@ -1162,6 +1274,60 @@ const _hindi = <String, String>{
   'billOverdue': 'समय बीत गया',
   'billDayHas': '{n} देय',
   'billDayNone': 'कुछ देय नहीं',
+  // UPI autopay / mandate tracker (roadmap B6 / v2.2.0)
+  'upiMandatesTitle': 'UPI ऑटोपे',
+  'upiMandatesSettingsSubtitle':
+      'स्टेटमेंट या मैन्युअल जोड़ से ऑटोपे मैंडेट ट्रैक करें',
+  'upiMandatesIntro':
+      'अपने UPI ऑटोपे मैंडेट एक जगह ट्रैक करें। सुझाव केवल आयातित स्टेटमेंट में साफ लिखे ऑटोपे शब्दों से आते हैं — आप चुनने तक कुछ भी अपने आप ट्रैक नहीं होता।',
+  'upiMandatesAdd': 'मैंडेट जोड़ें',
+  'upiMandatesSuggestionsTitle': 'आपके स्टेटमेंट से ({n})',
+  'upiMandatesSuggestionsHint':
+      'आयातित खर्चों में साफ ऑटोपे शब्द मिले हैं। देखने के लिए ट्रैक करें, या हमेशा के लिए खारिज करें।',
+  'upiTrack': 'ट्रैक करें',
+  'upiFromStatement': 'स्टेटमेंट से',
+  'upiMandatesSummaryActive': 'सक्रिय मैंडेट',
+  'upiMandatesSummaryMonthly': 'मासिक बराबर राशि',
+  'upiMandatesSummaryNext': 'अगली कटौती',
+  'upiMandatesNoneScheduled': 'कुछ निर्धारित नहीं',
+  'upiMandatesNextOn': 'अगली कटौती {date}',
+  'upiMandatesPausedLabel': 'रोका गया',
+  'upiMandatesActiveSection': 'सक्रिय मैंडेट',
+  'upiMandatesPausedSection': 'रोके गए',
+  'upiMandatesEmptyTitle': 'अभी कोई मैंडेट ट्रैक नहीं',
+  'upiMandatesEmptyMessage':
+      'ऑटोपे मैंडेट खुद जोड़ें, या ऑटोपे प्रविष्टियों वाला बैंक स्टेटमेंट आयात करके सुझाव देखें। सब कुछ इसी फ़ोन पर रहता है।',
+  'upiMandatesLoadFailed': 'मैंडेट लोड नहीं हो सके।',
+  'upiMandatesPause': 'रोकें',
+  'upiMandatesResume': 'फिर शुरू करें',
+  'upiMandatesEdit': 'बदलें',
+  'upiMandatesFrequencyMonthly': 'हर महीने',
+  'upiMandatesFrequencyQuarterly': 'हर तिमाही',
+  'upiMandatesFrequencyHalfYearly': 'हर छह महीने',
+  'upiMandatesFrequencyYearly': 'हर साल',
+  'upiMandatesEditorNew': 'नया मैंडेट',
+  'upiMandatesEditorEdit': 'मैंडेट बदलें',
+  'upiMandatesMerchantLabel': 'मर्चेंट या बिलर',
+  'upiMandatesMerchantHint': 'जैसे Airtel पोस्टपेड',
+  'upiMandatesAmountLabel': 'राशि (वैकल्पिक)',
+  'upiMandatesFrequencyLabel': 'आवृत्ति',
+  'upiMandatesAnchorLabel': 'पहली / आधार कटौती तिथि',
+  'upiMandatesActiveSwitch': 'मैंडेट सक्रिय',
+  'upiMandatesActiveOn': 'सक्रिय सूची में दिखेगा',
+  'upiMandatesActiveOff': 'रोकी गई सूची में रहेगा',
+  'upiMandatesNoteLabel': 'नोट (वैकल्पिक)',
+  'upiMandatesNoteHint': 'जैसे 12 महीने का प्लान, मार्च में खत्म',
+  'upiMandatesMerchantRequired': 'मैंडेट को मर्चेंट या बिलर का नाम दें',
+  'upiMandatesSaveFailed': 'मैंडेट सेव नहीं हो सका। फिर कोशिश करें।',
+  'upiMandatesSaved': 'मैंडेट जोड़ा गया',
+  'upiMandatesUpdated': 'मैंडेट अपडेट हुआ',
+  'upiMandatesDeleted': 'मैंडेट हटाया गया',
+  'upiMandatesPausedToast': 'मैंडेट रोका गया',
+  'upiMandatesResumedToast': 'मैंडेट फिर शुरू हुआ',
+  'upiSuggestionDismissed': 'सुझाव खारिज किया गया',
+  'upiMandatesDeleteConfirmTitle': 'मैंडेट हटाएँ?',
+  'upiMandatesDeleteConfirmBody':
+      'इससे मैंडेट इस फ़ोन से हट जाएगा। आयातित स्टेटमेंट नहीं बदलते।',
 };
 
 const _odia = <String, String>{
@@ -1585,4 +1751,58 @@ const _odia = <String, String>{
   'billOverdue': 'ସମୟ ଅତିକ୍ରାନ୍ତ',
   'billDayHas': '{n} ଦେୟ',
   'billDayNone': 'କିଛି ଦେୟ ନାହିଁ',
+  // UPI autopay / mandate tracker (roadmap B6 / v2.2.0)
+  'upiMandatesTitle': 'UPI ଅଟୋପେ',
+  'upiMandatesSettingsSubtitle':
+      'ଷ୍ଟେଟମେଣ୍ଟ କିମ୍ବା ନିଜେ ଯୋଡ଼ି ଅଟୋପେ ମାଣ୍ଡେଟ୍ ଟ୍ରାକ୍ କରନ୍ତୁ',
+  'upiMandatesIntro':
+      'ଆପଣଙ୍କ UPI ଅଟୋପେ ମାଣ୍ଡେଟ୍ ଗୋଟିଏ ସ୍ଥାନରେ ଟ୍ରାକ୍ କରନ୍ତୁ। ସୂଚନା କେବଳ ଆମଦାନୀ ହୋଇଥିବା ଷ୍ଟେଟମେଣ୍ଟର ସ୍ପଷ୍ଟ ଅଟୋପେ ଶବ୍ଦରୁ ଆସେ — ଆପଣ ବାଛିବା ପର୍ଯ୍ୟନ୍ତ କିଛି ନିଜେ ଟ୍ରାକ୍ ହୁଏ ନାହିଁ।',
+  'upiMandatesAdd': 'ମାଣ୍ଡେଟ୍ ଯୋଡ଼ନ୍ତୁ',
+  'upiMandatesSuggestionsTitle': 'ଆପଣଙ୍କ ଷ୍ଟେଟମେଣ୍ଟରୁ ({n})',
+  'upiMandatesSuggestionsHint':
+      'ଆମଦାନୀ ଖର୍ଚ୍ଚରେ ସ୍ପଷ୍ଟ ଅଟୋପେ ଶବ୍ଦ ମିଳିଲା। ଦେଖିବାକୁ ଟ୍ରାକ୍ କରନ୍ତୁ, କିମ୍ବା ସବୁଦିନ ପାଇଁ ଛାଡ଼ି ଦିଅନ୍ତୁ।',
+  'upiTrack': 'ଟ୍ରାକ୍ କରନ୍ତୁ',
+  'upiFromStatement': 'ଷ୍ଟେଟମେଣ୍ଟରୁ',
+  'upiMandatesSummaryActive': 'ସକ୍ରିୟ ମାଣ୍ଡେଟ୍',
+  'upiMandatesSummaryMonthly': 'ମାସିକ ସମାନ ରାଶି',
+  'upiMandatesSummaryNext': 'ପରବର୍ତ୍ତୀ ଡେବିଟ୍',
+  'upiMandatesNoneScheduled': 'କିଛି ନିର୍ଧାରିତ ନାହିଁ',
+  'upiMandatesNextOn': 'ପରବର୍ତ୍ତୀ ଡେବିଟ୍ {date}',
+  'upiMandatesPausedLabel': 'ସ୍ଥଗିତ',
+  'upiMandatesActiveSection': 'ସକ୍ରିୟ ମାଣ୍ଡେଟ୍',
+  'upiMandatesPausedSection': 'ସ୍ଥଗିତ',
+  'upiMandatesEmptyTitle': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମାଣ୍ଡେଟ୍ ଟ୍ରାକ୍ ନାହିଁ',
+  'upiMandatesEmptyMessage':
+      'ଅଟୋପେ ମାଣ୍ଡେଟ୍ ନିଜେ ଯୋଡ଼ନ୍ତୁ, କିମ୍ବା ଅଟୋପେ ଏଣ୍ଟ୍ରି ଥିବା ବ୍ୟାଙ୍କ ଷ୍ଟେଟମେଣ୍ଟ ଆମଦାନୀ କରି ସୂଚନା ଦେଖନ୍ତୁ। ସବୁକିଛି ଏହି ଫୋନରେ ରହେ।',
+  'upiMandatesLoadFailed': 'ମାଣ୍ଡେଟ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।',
+  'upiMandatesPause': 'ସ୍ଥଗିତ କରନ୍ତୁ',
+  'upiMandatesResume': 'ପୁଣି ଚାଲୁ କରନ୍ତୁ',
+  'upiMandatesEdit': 'ସମ୍ପାଦନ କରନ୍ତୁ',
+  'upiMandatesFrequencyMonthly': 'ପ୍ରତି ମାସ',
+  'upiMandatesFrequencyQuarterly': 'ପ୍ରତି ତ୍ରୈମାସିକ',
+  'upiMandatesFrequencyHalfYearly': 'ପ୍ରତି ଛଅ ମାସ',
+  'upiMandatesFrequencyYearly': 'ପ୍ରତି ବର୍ଷ',
+  'upiMandatesEditorNew': 'ନୂଆ ମାଣ୍ଡେଟ୍',
+  'upiMandatesEditorEdit': 'ମାଣ୍ଡେଟ୍ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'upiMandatesMerchantLabel': 'ମର୍ଚାଣ୍ଟ କିମ୍ବା ବିଲର୍',
+  'upiMandatesMerchantHint': 'ଯେପରି Airtel ପୋଷ୍ଟପେଡ୍',
+  'upiMandatesAmountLabel': 'ରାଶି (ବୈକଳ୍ପିକ)',
+  'upiMandatesFrequencyLabel': 'ପୁନରାବୃତ୍ତି',
+  'upiMandatesAnchorLabel': 'ପ୍ରଥମ / ଆଧାର ଡେବିଟ୍ ତାରିଖ',
+  'upiMandatesActiveSwitch': 'ମାଣ୍ଡେଟ୍ ସକ୍ରିୟ',
+  'upiMandatesActiveOn': 'ସକ୍ରିୟ ତାଲିକାରେ ଦେଖାଯିବ',
+  'upiMandatesActiveOff': 'ସ୍ଥଗିତ ତାଲିକାରେ ରହିବ',
+  'upiMandatesNoteLabel': 'ଟିପ୍ପଣୀ (ବୈକଳ୍ପିକ)',
+  'upiMandatesNoteHint': 'ଯେପରି 12 ମାସର ଯୋଜନା, ମାର୍ଚ୍ଚରେ ଶେଷ',
+  'upiMandatesMerchantRequired': 'ମାଣ୍ଡେଟ୍ ପାଇଁ ମର୍ଚାଣ୍ଟ କିମ୍ବା ବିଲର୍ ନାମ ଦିଅନ୍ତୁ',
+  'upiMandatesSaveFailed': 'ମାଣ୍ଡେଟ୍ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  'upiMandatesSaved': 'ମାଣ୍ଡେଟ୍ ଯୋଡ଼ାଗଲା',
+  'upiMandatesUpdated': 'ମାଣ୍ଡେଟ୍ ଅପଡେଟ୍ ହେଲା',
+  'upiMandatesDeleted': 'ମାଣ୍ଡେଟ୍ ଡିଲିଟ୍ ହେଲା',
+  'upiMandatesPausedToast': 'ମାଣ୍ଡେଟ୍ ସ୍ଥଗିତ ହେଲା',
+  'upiMandatesResumedToast': 'ମାଣ୍ଡେଟ୍ ପୁଣି ଚାଲିଲା',
+  'upiSuggestionDismissed': 'ସୂଚନା ଛାଡ଼ିଦିଆଗଲା',
+  'upiMandatesDeleteConfirmTitle': 'ମାଣ୍ଡେଟ୍ ଡିଲିଟ୍ କରିବେ?',
+  'upiMandatesDeleteConfirmBody':
+      'ଏହା ମାଣ୍ଡେଟ୍‌କୁ ଏହି ଫୋନରୁ ହଟାଇଦେବ। ଆମଦାନୀ ଷ୍ଟେଟମେଣ୍ଟ ବଦଳେ ନାହିଁ।',
 };
