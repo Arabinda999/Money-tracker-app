@@ -8,6 +8,7 @@ import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
+import 'package:dhan_diary/features/reminders/bill_calendar_screen.dart';
 import 'package:dhan_diary/features/reminders/reminder_notifications.dart';
 import 'package:dhan_diary/features/reminders/reminders_providers.dart';
 import 'package:dhan_diary/features/reminders/reminders_screen.dart';
@@ -319,6 +320,20 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
     expect(find.text('Allow exact alarms'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('More menu opens the bill calendar', (tester) async {
+    await add(title: 'Rent', due: today, amount: 1500000);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Bill calendar').last);
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.byType(BillCalendarScreen), findsOneWidget);
+    expect(find.text('Rent'), findsOneWidget);
     await unmount(tester);
   });
 }

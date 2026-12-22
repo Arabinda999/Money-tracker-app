@@ -263,6 +263,25 @@ class AppStrings {
   String recapSemanticRow(String name, String change) =>
       _format(_t('recapSemanticRow'), {'name': name, 'change': change});
 
+  // Bill calendar (roadmap B3 / v2.2.0)
+  String get billCalendarTitle => _t('billCalendarTitle');
+  String get billCalendarIntro => _t('billCalendarIntro');
+  String get billCalendarPrevMonth => _t('billCalendarPrevMonth');
+  String get billCalendarNextMonth => _t('billCalendarNextMonth');
+  String billCalendarToday(String date) =>
+      _format(_t('billCalendarToday'), {'date': date});
+  String billCalendarOn(String date) =>
+      _format(_t('billCalendarOn'), {'date': date});
+  String get billCalendarNothingOnDay => _t('billCalendarNothingOnDay');
+  String get billCalendarEmptyMonth => _t('billCalendarEmptyMonth');
+  String get billCalendarLoadFailed => _t('billCalendarLoadFailed');
+  String get billKindEmi => _t('billKindEmi');
+  String get billKindCard => _t('billKindCard');
+  String get billKindReminder => _t('billKindReminder');
+  String get billOverdue => _t('billOverdue');
+  String billDayHas(int n) => _format(_t('billDayHas'), {'n': '$n'});
+  String get billDayNone => _t('billDayNone');
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -706,6 +725,23 @@ const _english = <String, String>{
   'recapLess': '{amount} less',
   'recapUncategorised': 'Uncategorised',
   'recapSemanticRow': '{name}: {change} than the same days last month',
+  // Bill calendar (roadmap B3 / v2.2.0)
+  'billCalendarTitle': 'Bill calendar',
+  'billCalendarIntro':
+      'EMIs, unpaid card bills and active reminders for the month. Read-only.',
+  'billCalendarPrevMonth': 'Previous month',
+  'billCalendarNextMonth': 'Next month',
+  'billCalendarToday': 'Today · {date}',
+  'billCalendarOn': 'Due {date}',
+  'billCalendarNothingOnDay': 'Nothing due on this day.',
+  'billCalendarEmptyMonth': 'No EMIs, card bills or reminders due this month.',
+  'billCalendarLoadFailed': 'Could not load the bill calendar.',
+  'billKindEmi': 'Loan EMI',
+  'billKindCard': 'Card bill',
+  'billKindReminder': 'Reminder',
+  'billOverdue': 'Overdue',
+  'billDayHas': '{n} due',
+  'billDayNone': 'nothing due',
 };
 
 const _hindi = <String, String>{
@@ -1108,6 +1144,24 @@ const _hindi = <String, String>{
   'recapLess': '{amount} कम',
   'recapUncategorised': 'बिना श्रेणी',
   'recapSemanticRow': '{name}: पिछले महीने के इन्हीं दिनों से {change}',
+  // Bill calendar (roadmap B3 / v2.2.0)
+  'billCalendarTitle': 'बिल कैलेंडर',
+  'billCalendarIntro':
+      'इस महीने की EMI, बकाया कार्ड बिल और सक्रिय रिमाइंडर। केवल देखने के लिए।',
+  'billCalendarPrevMonth': 'पिछला महीना',
+  'billCalendarNextMonth': 'अगला महीना',
+  'billCalendarToday': 'आज · {date}',
+  'billCalendarOn': '{date} को देय',
+  'billCalendarNothingOnDay': 'इस दिन कुछ देय नहीं है।',
+  'billCalendarEmptyMonth':
+      'इस महीने कोई EMI, कार्ड बिल या रिमाइंडर देय नहीं है।',
+  'billCalendarLoadFailed': 'बिल कैलेंडर लोड नहीं हो सका।',
+  'billKindEmi': 'लोन EMI',
+  'billKindCard': 'कार्ड बिल',
+  'billKindReminder': 'रिमाइंडर',
+  'billOverdue': 'समय बीत गया',
+  'billDayHas': '{n} देय',
+  'billDayNone': 'कुछ देय नहीं',
 };
 
 const _odia = <String, String>{
@@ -1513,4 +1567,22 @@ const _odia = <String, String>{
   'recapLess': '{amount} କମ୍',
   'recapUncategorised': 'ବର୍ଗଭୁକ୍ତ ନୁହେଁ',
   'recapSemanticRow': '{name}: ଗତ ମାସର ସେହି ଦିନଗୁଡ଼ିକ ତୁଳନାରେ {change}',
+  // Bill calendar (roadmap B3 / v2.2.0)
+  'billCalendarTitle': 'ବିଲ୍ କ୍ୟାଲେଣ୍ଡର',
+  'billCalendarIntro':
+      'ଏହି ମାସର EMI, ବକେୟା କାର୍ଡ ବିଲ୍ ଏବଂ ସକ୍ରିୟ ରିମାଇଣ୍ଡର। କେବଳ ଦେଖିବା ପାଇଁ।',
+  'billCalendarPrevMonth': 'ପୂର୍ବ ମାସ',
+  'billCalendarNextMonth': 'ପରବର୍ତ୍ତୀ ମାସ',
+  'billCalendarToday': 'ଆଜି · {date}',
+  'billCalendarOn': '{date} ରେ ଦେୟ',
+  'billCalendarNothingOnDay': 'ଏହି ଦିନ କିଛି ଦେୟ ନାହିଁ।',
+  'billCalendarEmptyMonth':
+      'ଏହି ମାସରେ କୌଣସି EMI, କାର୍ଡ ବିଲ୍ କିମ୍ବା ରିମାଇଣ୍ଡର ଦେୟ ନାହିଁ।',
+  'billCalendarLoadFailed': 'ବିଲ୍ କ୍ୟାଲେଣ୍ଡର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।',
+  'billKindEmi': 'ଲୋନ୍ EMI',
+  'billKindCard': 'କାର୍ଡ ବିଲ୍',
+  'billKindReminder': 'ରିମାଇଣ୍ଡର',
+  'billOverdue': 'ସମୟ ଅତିକ୍ରାନ୍ତ',
+  'billDayHas': '{n} ଦେୟ',
+  'billDayNone': 'କିଛି ଦେୟ ନାହିଁ',
 };

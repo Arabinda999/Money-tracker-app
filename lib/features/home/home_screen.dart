@@ -26,6 +26,7 @@ import '../quick_entry/quick_entry_sheet.dart';
 import '../shell/shell_providers.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../dashboard/dashboard_section.dart';
+import '../reminders/bill_calendar_screen.dart';
 import '../reminders/reminder_ui.dart';
 import '../reminders/reminders_providers.dart';
 import '../reminders/reminders_screen.dart';
@@ -1089,6 +1090,10 @@ class _UpcomingStrip extends ConsumerWidget {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen()));
 
+  void _openCalendar(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const BillCalendarScreen()));
+
   Future<void> _markHandled(
     BuildContext context,
     WidgetRef ref,
@@ -1115,6 +1120,7 @@ class _UpcomingStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final t = AppStrings.of(context);
     final rows = ref.watch(remindersProvider).asData?.value ?? const [];
     final sections = ReminderSections.from(rows, DateTime.now());
     final upcoming = sections.upcoming;
@@ -1124,7 +1130,7 @@ class _UpcomingStrip extends ConsumerWidget {
         onTap: () => _open(context),
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(16),
@@ -1143,10 +1149,15 @@ class _UpcomingStrip extends ConsumerWidget {
                   ),
                 ),
               ),
-              Icon(
-                Icons.add_alert_outlined,
-                size: 18,
-                color: scheme.onSurfaceVariant,
+              IconButton(
+                tooltip: t.billCalendarTitle,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _openCalendar(context),
+                icon: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: scheme.primary,
+                ),
               ),
             ],
           ),
@@ -1160,11 +1171,28 @@ class _UpcomingStrip extends ConsumerWidget {
       children: [
         SectionHeader(
           'Upcoming',
-          trailing: TextButton(
-            onPressed: () => _open(context),
-            child: Text(
-              upcoming.length > 3 ? 'See all ${upcoming.length}' : 'See all',
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => _open(context),
+                child: Text(
+                  upcoming.length > 3
+                      ? 'See all ${upcoming.length}'
+                      : 'See all',
+                ),
+              ),
+              IconButton(
+                tooltip: t.billCalendarTitle,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _openCalendar(context),
+                icon: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: scheme.primary,
+                ),
+              ),
+            ],
           ),
         ),
         for (final reminder in shown)

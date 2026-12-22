@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
@@ -11,6 +12,7 @@ import '../../data/db/app_database.dart' show Reminder;
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/reminder_math.dart';
+import 'bill_calendar_screen.dart';
 import 'reminder_editor_sheet.dart';
 import 'reminder_ui.dart';
 import 'reminders_providers.dart';
@@ -62,6 +64,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   Widget build(BuildContext context) {
     final rows = ref.watch(remindersProvider);
     final now = DateTime.now();
+    final t = AppStrings.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -80,11 +83,22 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             tooltip: 'More',
             onSelected: (value) {
               if (value == 'tips') _showReliabilityGuide(context);
+              if (value == 'billCalendar') {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BillCalendarScreen(),
+                  ),
+                );
+              }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
+            itemBuilder: (_) => [
+              const PopupMenuItem(
                 value: 'tips',
                 child: Text('Keep reminders reliable'),
+              ),
+              PopupMenuItem(
+                value: 'billCalendar',
+                child: Text(t.billCalendarTitle),
               ),
             ],
           ),

@@ -240,3 +240,71 @@ Phone checklist (pending, release mode):
 - [ ] 360 dp at 200% font: rows wrap without overflow; long category names and
       "Uncategorised" remain readable.
 - [ ] No jank or extra network calls on Home; pull-to-refresh updates the card.
+
+## Bill calendar month view
+
+Read-only month grid of unpaid EMIs, unpaid card bills and active reminders
+(roadmap B3). Sources are existing tables; the model in
+`lib/domain/models/bill_calendar.dart` is pure grouping/sorting, and
+`billCalendarProvider` in
+`lib/features/reminders/bill_calendar_providers.dart` builds the rows.
+
+```
+EMI       = loan_installments where loan.deletedAt IS NULL
+            AND installment.status != paid
+            -> due date = installment.dueDate, amount = installment.emiMinor
+Card bill = card_statements where isPaid = false
+            AND totalDueMinor - paidAmountMinor > 0
+            -> due date = statement.dueDate, amount = totalDue - paid so far
+Reminder  = reminders where isActive AND NOT isDone
+            AND linkType NOT IN ('loan', 'card')
+            -> due date = reminder.dueDate, amount = reminder.amountMinor
+               (0 is allowed and shows no amount)
+```
+
+- No double counting: a reminder linked to a loan or card is skipped because
+  the unpaid EMI / card statement row already covers that date. This is the
+  same rule as the Home safe-to-spend "committed outflows" calculation.
+- Card statements are refreshed with the existing idempotent
+  `CardRepository.refreshStatements` before reading (derived rows only; no
+  user-entered row is modified, and no schema migration is involved).
+- Rows are grouped by `yyyy-MM-dd` date key. Entries on the same day are
+  ordered EMI -> card bill -> reminder, then by title, so a day list is stable.
+- The grid is Monday-first and uses the device calendar month. Selecting a day
+  lists only that day's entries. A day or row is marked "Overdue" only when
+  its date is before today and the entry is still unpaid.
+- The screen is read-only: no add, edit, mark-paid or delete actions. Entry
+  points are the calendar button in Home's "Upcoming" strip and the "Bill
+  calendar" item in the Reminders "More" menu.
+- Privacy mode masks every displayed amount (`₹••••`) in rows and in TalkBack.
+  The provider is local-only: no network, no telemetry; it recomputes on
+  database updates to loans, installments, cards, statements, reminders and
+  transactions.
+- Localisation uses 15 `bill*` keys in en/hi/or (Hindi/Odia machine-assisted,
+  pending native review in `docs/TIPS_TRANSLATION_REVIEW.md`). Date and
+  weekday labels reuse the shared `AppDate` formatter, which is English until
+  the wider localisation pass (B5).
+
+Phone checklist (pending, release mode):
+
+- [ ] From Home, tap the calendar icon in the Upcoming strip (and in the
+      Reminders "More" menu): the bill calendar opens on the current month
+      with today selected.
+- [ ] An unpaid EMI, an unpaid card statement balance and a standalone
+      reminder appear on their due dates; paid EMIs, paid statements and
+      paused/done reminders do not.
+- [ ] A reminder linked to a loan or card does not appear twice on the same
+      day.
+- [ ] Select a day with dues, a day without dues, and move to a month with no
+      dues: each state shows the right message; returning to the current month
+      selects today again.
+- [ ] Past unpaid days and rows are marked "Overdue"; amounts are masked in
+      privacy mode in both text and TalkBack.
+- [ ] Switch to हिंदी/ଓଡ଼ିଆ: title, intro, month arrows, day/row labels and
+      empty states are translated (grid date names remain English until B5);
+      TalkBack reads each day cell and bill row as one phrase and does not
+      read masked amounts.
+- [ ] 360 dp at 200% font: the grid and rows do not overflow; long bill
+      titles remain readable.
+- [ ] No network activity; adding or paying a bill updates the calendar when
+      you return to it.
