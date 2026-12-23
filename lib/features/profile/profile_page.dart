@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/snack.dart';
@@ -24,6 +25,12 @@ import '../reports/export_sheet.dart';
 import '../security/security_settings.dart';
 import '../settings/language_controller.dart';
 import '../settings/theme_controller.dart';
+
+String _riskLabel(AppStrings s, RiskProfile r) => switch (r) {
+  RiskProfile.conservative => s.text('riskConservative'),
+  RiskProfile.balanced => s.text('riskBalanced'),
+  RiskProfile.aggressive => s.text('riskAggressive'),
+};
 
 /// Profile page: avatar hero navigation, photo picker/crop, money profile,
 /// insights, preferences, validation, unsaved-changes protection.
@@ -90,6 +97,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _pickPhoto() async {
+    final s = AppStrings.of(context);
     final picker = ImagePicker();
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -98,12 +106,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Choose from gallery'),
+              title: Text(s.text('chooseFromGallery')),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text('Take a photo'),
+              title: Text(s.text('takePhoto')),
               onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
           ],
@@ -130,10 +138,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       _photoPath = saved.path;
       _markDirty();
     });
-    showSnack(ScaffoldMessenger.of(context), snack('Photo updated'));
+    showSnack(ScaffoldMessenger.of(context), snack(s.text('photoUpdated')));
   }
 
   Future<void> _removePhoto() async {
+    final s = AppStrings.of(context);
     if (_photoPath != null) {
       try {
         await File(_photoPath!).delete();
@@ -146,7 +155,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       _photoPath = null;
       _markDirty();
     });
-    showSnack(ScaffoldMessenger.of(context), snack('Photo removed'));
+    showSnack(ScaffoldMessenger.of(context), snack(s.text('photoRemoved')));
   }
 
   Future<void> _pickEmoji() async {
@@ -178,6 +187,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final s = AppStrings.of(context);
 
     final repo = ref.read(profileRepoProvider);
     final existing = await repo.current();
@@ -207,26 +217,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (!mounted) return;
     ref.invalidate(profileProvider);
     _dirty = false;
-    showSnack(ScaffoldMessenger.of(context), snack('Profile saved'));
+    showSnack(ScaffoldMessenger.of(context), snack(s.text('profileSaved')));
   }
 
   Future<bool> _onWillPop() async {
+    final s = AppStrings.of(context);
     if (!_dirty) return true;
     final shouldLeave = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Unsaved changes'),
-        content: const Text(
-          'You have unsaved changes. Are you sure you want to leave?',
-        ),
+        title: Text(s.unsavedChanges),
+        content: Text(s.unsavedChangesBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Stay'),
+            child: Text(s.stay),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Leave anyway'),
+            child: Text(s.leaveAnyway),
           ),
         ],
       ),
@@ -237,6 +246,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider).value;
+    final s = AppStrings.of(context);
 
     return PopScope(
       canPop: !_dirty,
@@ -248,9 +258,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Profile'),
+          title: Text(s.profileTitle),
           actions: [
-            if (_dirty) TextButton(onPressed: _save, child: const Text('Save')),
+            if (_dirty) TextButton(onPressed: _save, child: Text(s.save)),
           ],
         ),
         body: Form(
@@ -272,33 +282,34 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 24),
 
               // Personal profile
-              _SectionHeader(title: 'Personal profile'),
+              _SectionHeader(title: s.text('personalProfileTitle')),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Name *',
-                  hintText: 'Your full name',
+                decoration: InputDecoration(
+                  labelText: s.text('nameRequiredLabel'),
+                  hintText: s.text('nameHint'),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? s.text('nameRequiredError')
+                    : null,
                 onChanged: (_) => _markDirty(),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nicknameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nickname',
-                  hintText: 'How friends call you',
+                decoration: InputDecoration(
+                  labelText: s.nickname,
+                  hintText: s.text('nicknameHint'),
                 ),
                 onChanged: (_) => _markDirty(),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _taglineCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Tagline',
-                  hintText: 'A line that describes you',
+                decoration: InputDecoration(
+                  labelText: s.tagline,
+                  hintText: s.text('taglineHint'),
                 ),
                 maxLines: 2,
                 onChanged: (_) => _markDirty(),
@@ -306,15 +317,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 24),
 
               // Money profile
-              _SectionHeader(title: 'Money profile'),
+              _SectionHeader(title: s.moneyProfile),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                     child: TextFormField(
                       controller: _incomeCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Monthly income',
+                      decoration: InputDecoration(
+                        labelText: s.monthlyIncome,
                         hintText: '₹50,000',
                         prefixText: '₹ ',
                       ),
@@ -325,7 +336,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         if (v != null && v.isNotEmpty) {
                           final parsed = double.tryParse(v.replaceAll(',', ''));
                           if (parsed == null || parsed < 0) {
-                            return 'Enter a valid amount';
+                            return s.text('enterValidAmount');
                           }
                         }
                         return null;
@@ -337,8 +348,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   Expanded(
                     child: TextFormField(
                       controller: _incomeDayCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Income day',
+                      decoration: InputDecoration(
+                        labelText: s.incomeDay,
                         hintText: '1–31',
                       ),
                       keyboardType: TextInputType.number,
@@ -359,10 +370,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 initialValue: _currencyCtrl.text.isEmpty
                     ? 'INR'
                     : _currencyCtrl.text,
-                decoration: const InputDecoration(labelText: 'Currency'),
+                decoration: InputDecoration(labelText: s.currency),
                 items: [
-                  const DropdownMenuItem(value: 'INR', child: Text('INR (₹)')),
-                  DropdownMenuItem(value: 'USD', child: Text('USD (\$)')),
+                  DropdownMenuItem(
+                    value: 'INR',
+                    child: Text(s.text('currencyInr')),
+                  ),
+                  DropdownMenuItem(
+                    value: 'USD',
+                    child: Text(s.text('currencyUsd')),
+                  ),
                 ],
                 onChanged: (v) {
                   if (v != null) {
@@ -374,12 +391,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 12),
               DropdownButtonFormField<RiskProfile>(
                 initialValue: _riskProfile,
-                decoration: const InputDecoration(labelText: 'Risk profile'),
+                decoration: InputDecoration(labelText: s.riskProfile),
                 items: RiskProfile.values
                     .map(
                       (r) => DropdownMenuItem(
                         value: r,
-                        child: Text(riskProfileLabel(r)),
+                        child: Text(_riskLabel(s, r)),
                       ),
                     )
                     .toList(),
@@ -399,13 +416,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 24),
 
               // Preferences shortcuts
-              _SectionHeader(title: 'Preferences'),
+              _SectionHeader(title: s.preferences),
               const SizedBox(height: 8),
               _PreferencesSection(),
               const SizedBox(height: 24),
 
               // Data actions
-              _SectionHeader(title: 'Data'),
+              _SectionHeader(title: s.text('dataSectionTitle')),
               const SizedBox(height: 8),
               _DataActionsSection(),
               const SizedBox(height: 32),
@@ -416,7 +433,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ? FloatingActionButton.extended(
                 onPressed: _save,
                 icon: const Icon(Icons.save),
-                label: const Text('Save changes'),
+                label: Text(s.saveChanges),
               )
             : null,
       ),
@@ -449,6 +466,7 @@ class _AvatarSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final hasPhoto = photoPath != null && photoPath!.isNotEmpty;
 
     return Center(
@@ -464,7 +482,7 @@ class _AvatarSection extends StatelessWidget {
                   avatarEmoji: Value(avatarEmoji),
                   avatarColorValue: Value(avatarColorValue),
                 ),
-                fallbackName: profile?.name ?? 'You',
+                fallbackName: profile?.name ?? s.text('youFallback'),
                 size: 120,
                 heroTag: 'profile-avatar',
                 showRing: true,
@@ -491,35 +509,38 @@ class _AvatarSection extends StatelessWidget {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'photo',
                     child: ListTile(
-                      leading: Icon(Icons.photo_library),
-                      title: Text('Choose photo'),
+                      leading: const Icon(Icons.photo_library),
+                      title: Text(s.text('choosePhoto')),
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'emoji',
                     child: ListTile(
-                      leading: Icon(Icons.emoji_emotions),
-                      title: Text('Choose emoji'),
+                      leading: const Icon(Icons.emoji_emotions),
+                      title: Text(s.text('chooseEmoji')),
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'color',
                     child: ListTile(
-                      leading: Icon(Icons.palette),
-                      title: Text('Choose colour'),
+                      leading: const Icon(Icons.palette),
+                      title: Text(s.text('chooseColour')),
                     ),
                   ),
                   if (hasPhoto)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'remove',
                       child: ListTile(
-                        leading: Icon(Icons.delete_outline, color: Colors.red),
+                        leading: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.red,
+                        ),
                         title: Text(
-                          'Remove photo',
-                          style: TextStyle(color: Colors.red),
+                          s.removePhoto,
+                          style: const TextStyle(color: Colors.red),
                         ),
                       ),
                     ),
@@ -541,7 +562,7 @@ class _AvatarSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            profile?.name ?? 'Your Name',
+            profile?.name ?? s.text('yourNamePlaceholder'),
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -593,6 +614,7 @@ class _InsightsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final streaks = ref.watch(streaksProvider).asData?.value;
 
     // Simple health score calculation
@@ -632,7 +654,7 @@ class _InsightsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(title: 'Insights'),
+        _SectionHeader(title: s.insights),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -665,7 +687,7 @@ class _InsightsSection extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Health',
+                        s.text('healthShort'),
                         style: TextStyle(
                           fontSize: 10,
                           color: scheme.onSurfaceVariant,
@@ -683,7 +705,7 @@ class _InsightsSection extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Financial health score',
+                    s.text('financialHealthScore'),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -693,10 +715,10 @@ class _InsightsSection extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     healthScore >= 80
-                        ? 'Excellent! You\'re on top of your finances.'
+                        ? s.text('healthExcellent')
                         : healthScore >= 50
-                        ? 'Good progress — a few tweaks will boost your score.'
-                        : 'Set up your profile and start tracking to improve.',
+                        ? s.text('healthGood')
+                        : s.text('healthSetUp'),
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
@@ -710,7 +732,7 @@ class _InsightsSection extends ConsumerWidget {
         const SizedBox(height: 16),
         if (streaks != null) ...[
           Text(
-            'Streaks & badges',
+            s.streaksBadges,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -724,29 +746,35 @@ class _InsightsSection extends ConsumerWidget {
             children: [
               _StreakBadge(
                 icon: Icons.local_fire_department,
-                label: '${streaks.currentLoginStreak}d login streak',
+                label: s.format('currentStreak', {
+                  'days': '${streaks.currentLoginStreak}',
+                }),
                 color: Colors.deepOrange,
               ),
               _StreakBadge(
                 icon: Icons.check_circle,
-                label: '${streaks.longestLoginStreak}d best streak',
+                label: s.format('longestStreak', {
+                  'days': '${streaks.longestLoginStreak}',
+                }),
                 color: Colors.blue,
               ),
               _StreakBadge(
                 icon: Icons.emoji_events,
-                label: '${streaks.totalActiveDays} active days',
+                label: s.format('totalActiveDays', {
+                  'days': '${streaks.totalActiveDays}',
+                }),
                 color: Colors.amber,
               ),
               if (streaks.currentLoginStreak >= 7)
                 _StreakBadge(
                   icon: Icons.star,
-                  label: 'Week warrior',
+                  label: s.text('weekWarrior'),
                   color: Colors.purple,
                 ),
               if (streaks.currentLoginStreak >= 30)
                 _StreakBadge(
                   icon: Icons.diamond,
-                  label: 'Monthly master',
+                  label: s.text('monthlyMaster'),
                   color: Colors.cyan,
                 ),
             ],
@@ -801,53 +829,58 @@ class _PreferencesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(themeControllerProvider);
+    final s = AppStrings.of(context);
 
     return Column(
       children: [
         _PrefsTile(
           leading: Icons.language,
-          title: 'Language',
+          title: s.language,
           subtitle: t.languageCode == 'en'
-              ? 'English'
+              ? s.text('languageEnglish')
               : t.languageCode == 'hi'
-              ? 'हिन्दी'
-              : 'ଓଡ଼ିଆ',
+              ? s.text('languageHindi')
+              : s.text('languageOdia'),
           onTap: () => _showLanguageSheet(context, ref),
         ),
         _PrefsTile(
           leading: Icons.palette_outlined,
-          title: 'Theme & accent',
+          title: s.text('themeAndAccent'),
           subtitle: t.mode == ThemeMode.system
-              ? 'System'
+              ? s.text('themeSystem')
               : t.mode == ThemeMode.light
-              ? 'Light'
-              : 'Dark',
+              ? s.text('themeLight')
+              : s.text('themeDark'),
           onTap: () => _showThemeSheet(context, ref),
         ),
         _PrefsTile(
           leading: Icons.lock_outline,
-          title: 'App lock',
-          subtitle: t.appLockEnabled ? 'Enabled (biometric/PIN)' : 'Disabled',
+          title: s.appLock,
+          subtitle: t.appLockEnabled
+              ? s.text('enabledBiometricPin')
+              : s.text('disabledLabel'),
           onTap: () => showAppLockManager(context),
         ),
         _PrefsTile(
           leading: Icons.privacy_tip_outlined,
-          title: 'Privacy',
-          subtitle: t.privacyMode ? 'Amounts hidden' : 'Amounts visible',
+          title: s.text('privacyTitle'),
+          subtitle: t.privacyMode
+              ? s.text('amountsHidden')
+              : s.text('amountsVisible'),
           onTap: () => ref
               .read(themeControllerProvider.notifier)
               .setPrivacy(!t.privacyMode),
         ),
         _PrefsTile(
           leading: Icons.notifications_outlined,
-          title: 'Notifications',
-          subtitle: 'Manage reminders & alerts',
+          title: s.notifications,
+          subtitle: s.text('manageRemindersAlerts'),
           onTap: () => _showNotificationsSheet(context),
         ),
         _PrefsTile(
           leading: Icons.backup_outlined,
-          title: 'Backup & restore',
-          subtitle: 'Encrypted .ambackup file on this phone',
+          title: s.text('backupRestoreTitle'),
+          subtitle: s.text('backupRestoreSubtitle'),
           onTap: () => showBackupSheet(context),
         ),
       ],
@@ -873,6 +906,7 @@ class _PreferencesSection extends ConsumerWidget {
   }
 
   void _showNotificationsSheet(BuildContext context) {
+    final s = AppStrings.of(context);
     showModalBottomSheet(
       context: context,
       builder: (_) => SafeArea(
@@ -881,20 +915,20 @@ class _PreferencesSection extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.notifications_active),
-              title: const Text('Reminders'),
-              subtitle: const Text('Bill, EMI, SIP reminders'),
+              title: Text(s.text('remindersTitle')),
+              subtitle: Text(s.text('remindersSubtitle')),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.assignment_late),
-              title: const Text('Overdue alerts'),
-              subtitle: const Text('When a recurring payment is late'),
+              title: Text(s.text('overdueAlertsTitle')),
+              subtitle: Text(s.text('overdueAlertsSubtitle')),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.celebration),
-              title: const Text('Milestone celebrations'),
-              subtitle: const Text('Goal progress celebrations'),
+              title: Text(s.text('milestoneCelebrationsTitle')),
+              subtitle: Text(s.text('milestoneCelebrationsSubtitle')),
               onTap: () => Navigator.pop(context),
             ),
           ],
@@ -904,6 +938,7 @@ class _PreferencesSection extends ConsumerWidget {
   }
 
   void _showLanguageSheet(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     showModalBottomSheet(
       context: context,
       builder: (_) => SafeArea(
@@ -912,7 +947,7 @@ class _PreferencesSection extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.check, color: Colors.green),
-              title: const Text('English'),
+              title: Text(s.text('languageEnglish')),
               onTap: () {
                 ref.read(languageControllerProvider.notifier).setLanguage('en');
                 Navigator.pop(context);
@@ -920,7 +955,7 @@ class _PreferencesSection extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.check, color: Colors.green),
-              title: const Text('हिन्दी'),
+              title: Text(s.text('languageHindi')),
               onTap: () {
                 ref.read(languageControllerProvider.notifier).setLanguage('hi');
                 Navigator.pop(context);
@@ -928,7 +963,7 @@ class _PreferencesSection extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.check, color: Colors.green),
-              title: const Text('ଓଡ଼ିଆ'),
+              title: Text(s.text('languageOdia')),
               onTap: () {
                 ref.read(languageControllerProvider.notifier).setLanguage('or');
                 Navigator.pop(context);
@@ -946,27 +981,38 @@ class _ThemeSettingsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(themeControllerProvider);
+    final s = AppStrings.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Theme', style: Theme.of(context).textTheme.titleMedium),
+        Text(s.theme, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         SegmentedButton<ThemeMode>(
-          segments: const [
-            ButtonSegment(value: ThemeMode.system, label: Text('System')),
-            ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-            ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+          segments: [
+            ButtonSegment(
+              value: ThemeMode.system,
+              label: Text(s.text('themeSystem')),
+            ),
+            ButtonSegment(
+              value: ThemeMode.light,
+              label: Text(s.text('themeLight')),
+            ),
+            ButtonSegment(
+              value: ThemeMode.dark,
+              label: Text(s.text('themeDark')),
+            ),
           ],
           selected: {t.mode},
-          onSelectionChanged: (s) =>
-              ref.read(themeControllerProvider.notifier).setMode(s.first),
+          onSelectionChanged: (selection) => ref
+              .read(themeControllerProvider.notifier)
+              .setMode(selection.first),
         ),
         const SizedBox(height: 16),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('AMOLED black'),
-          subtitle: const Text('True black in dark mode'),
+          title: Text(s.text('amoledBlack')),
+          subtitle: Text(s.text('amoledSubtitle')),
           value: t.amoled,
           onChanged: (v) =>
               ref.read(themeControllerProvider.notifier).setAmoled(v),
@@ -974,7 +1020,7 @@ class _ThemeSettingsSheet extends ConsumerWidget {
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,
-          child: Text('Accent', style: Theme.of(context).textTheme.titleSmall),
+          child: Text(s.accent, style: Theme.of(context).textTheme.titleSmall),
         ),
         const SizedBox(height: 8),
         Align(
@@ -986,7 +1032,10 @@ class _ThemeSettingsSheet extends ConsumerWidget {
                 Semantics(
                   button: true,
                   selected: t.accentIndex == i,
-                  label: 'Accent ${i + 1}: ${a.name}',
+                  label: s.format('accentOption', {
+                    'n': '${i + 1}',
+                    'name': s.accentName(i),
+                  }),
                   child: GestureDetector(
                     onTap: () =>
                         ref.read(themeControllerProvider.notifier).setAccent(i),
@@ -1048,31 +1097,32 @@ class _PrefsTile extends StatelessWidget {
 class _DataActionsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     return Column(
       children: [
         _DataActionTile(
           leading: Icons.download_outlined,
-          title: 'Export data',
-          subtitle: 'CSV / PDF statement',
+          title: s.exportData,
+          subtitle: s.text('exportDataSubtitle'),
           onTap: () =>
               showExportSheet(context, initialRange: ExportRangeKind.all),
         ),
         _DataActionTile(
           leading: Icons.upload_outlined,
-          title: 'Import data',
-          subtitle: 'CSV / Bank statement (PDF)',
+          title: s.importData,
+          subtitle: s.text('importDataSubtitle'),
           onTap: () => _showImportSheet(context),
         ),
         _DataActionTile(
           leading: Icons.lock_outline,
-          title: 'Backup now',
-          subtitle: 'Encrypted .ambackup file on this phone',
+          title: s.backupNow,
+          subtitle: s.text('backupRestoreSubtitle'),
           onTap: () => showBackupSheet(context),
         ),
         _DataActionTile(
           leading: Icons.delete_forever_outlined,
-          title: 'Delete all data',
-          subtitle: 'Permanently erase everything',
+          title: s.deleteAllData,
+          subtitle: s.text('deleteAllDataSubtitle'),
           destructive: true,
           onTap: () => _confirmDeleteAll(context, ref),
         ),
@@ -1081,6 +1131,7 @@ class _DataActionsSection extends ConsumerWidget {
   }
 
   void _showImportSheet(BuildContext context) {
+    final s = AppStrings.of(context);
     showModalBottomSheet(
       context: context,
       useSafeArea: true,
@@ -1093,8 +1144,8 @@ class _DataActionsSection extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.table_chart),
-              title: const Text('Import from CSV'),
-              subtitle: const Text('Spreadsheet / bank CSV export'),
+              title: Text(s.importCsv),
+              subtitle: Text(s.text('importCsvSheetSubtitle')),
               onTap: () {
                 Navigator.pop(sheetContext);
                 showCsvImportSheet(context);
@@ -1102,8 +1153,8 @@ class _DataActionsSection extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf),
-              title: const Text('Import bank statement (PDF)'),
-              subtitle: const Text('Read on this phone — no upload'),
+              title: Text(s.importPdf),
+              subtitle: Text(s.text('importPdfSheetSubtitle')),
               onTap: () {
                 Navigator.pop(sheetContext);
                 showPdfImportSheet(context);
@@ -1116,25 +1167,22 @@ class _DataActionsSection extends ConsumerWidget {
   }
 
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+    final s = AppStrings.of(context);
     final ok = await showDialog<bool>(
       context: context,
       animationStyle: AppMotion.dialog(context),
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete all data?'),
-        content: const Text(
-          'This permanently deletes every account, transaction, budget, loan, '
-          'goal, receipt, document and setting on this phone. It cannot be '
-          'undone. Create a backup first if you might need this data.',
-        ),
+        title: Text(s.deleteAllDataConfirm),
+        content: Text(s.text('deleteAllDataDetailedBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete everything'),
+            child: Text(s.deleteEverything),
           ),
         ],
       ),
@@ -1150,12 +1198,12 @@ class _DataActionsSection extends ConsumerWidget {
       ref.invalidate(accountsOnceProvider);
       ref.invalidate(themeControllerProvider);
       navigator.popUntil((route) => route.isFirst);
-      showSnack(messenger, snack('All data deleted from this phone.'));
+      showSnack(messenger, snack(s.text('allDataDeleted')));
     } catch (e) {
       showSnack(
         messenger,
         snack(
-          'Could not delete everything: $e',
+          s.format('deleteAllFailed', {'error': '$e'}),
           duration: const Duration(seconds: 6),
         ),
       );
@@ -1206,6 +1254,7 @@ class _EmojiPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1213,7 +1262,7 @@ class _EmojiPickerSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Choose an emoji',
+              s.text('chooseEmojiTitle'),
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -1251,7 +1300,7 @@ class _EmojiPickerSheet extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.clear),
-            title: const Text('Clear emoji'),
+            title: Text(s.clearEmoji),
             onTap: () => Navigator.pop(context, ''),
           ),
         ],
@@ -1268,6 +1317,7 @@ class _ColorPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1275,7 +1325,7 @@ class _ColorPickerSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Choose a colour',
+              s.text('chooseColourTitle'),
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),

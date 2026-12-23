@@ -46,6 +46,13 @@ class AppStrings {
   /// period list, for example). Falls back to English, then the key itself.
   String text(String key) => _t(key);
 
+  /// Localizes [key] and fills `{name}` placeholders from [params].
+  String format(String key, Map<String, String> params) =>
+      _format(_t(key), params);
+
+  /// English key inventory, used by parity tests and translation review.
+  static List<String> get allKeys => _english.keys.toList(growable: false);
+
   /// Static getter to retrieve the localized AppStrings instance.
   static AppStrings of(BuildContext context) =>
       Localizations.of<AppStrings>(context, AppStrings) ?? AppStrings('en');
@@ -134,6 +141,17 @@ class AppStrings {
   String get subscriptionAuditScanNow => _t('subscriptionAuditScanNow');
   String get subscriptionAuditError => _t('subscriptionAuditError');
 
+  /// Localized display/semantics name for the accent swatches, in the same
+  /// order as `accentOptions` in `app_theme.dart`.
+  String accentName(int index) => _t(switch (index) {
+    0 => 'accentIndigo',
+    1 => 'accentEmerald',
+    2 => 'accentOcean',
+    3 => 'accentSunrise',
+    4 => 'accentRose',
+    _ => 'accentViolet',
+  });
+
   // Settings & profile
   String get importSubtitle => _t('importSubtitle');
   String get deleteAll => _t('deleteAll');
@@ -147,6 +165,42 @@ class AppStrings {
   String get monthlyIncome => _t('monthlyIncome');
   String get monthStarts => _t('monthStarts');
   String get profileIncome => _t('profileIncome');
+  String get profileTitle => _t('profileTitle');
+  String get unsavedChanges => _t('unsavedChanges');
+  String get unsavedChangesBody => _t('unsavedChangesBody');
+  String get stay => _t('stay');
+  String get leaveAnyway => _t('leaveAnyway');
+  String get saveChanges => _t('saveChanges');
+  String get chooseFromGallery => _t('chooseFromGallery');
+  String get takePhoto => _t('takePhoto');
+  String get removePhoto => _t('removePhoto');
+  String get clearEmoji => _t('clearEmoji');
+  String get nickname => _t('nickname');
+  String get tagline => _t('tagline');
+  String get riskProfile => _t('riskProfile');
+  String get currency => _t('currency');
+  String get incomeDay => _t('incomeDay');
+  String get moneyProfile => _t('moneyProfile');
+  String get insights => _t('insights');
+  String get streaksBadges => _t('streaksBadges');
+  String get preferences => _t('preferences');
+  String get language => _t('language');
+  String get theme => _t('theme');
+  String get tipsSettingsTooltip => _t('tipsSettingsTooltip');
+  String get tipsSettingsTitle => _t('tipsSettingsTitle');
+  String get tipsSettingsSubtitle => _t('tipsSettingsSubtitle');
+  String get accent => _t('accent');
+  String get appLock => _t('appLock');
+  String get privacyMode => _t('privacyMode');
+  String get notifications => _t('notifications');
+  String get exportData => _t('exportData');
+  String get importData => _t('importData');
+  String get importCsv => _t('importCsv');
+  String get importPdf => _t('importPdf');
+  String get backupNow => _t('backupNow');
+  String get deleteAllData => _t('deleteAllData');
+  String get deleteAllDataConfirm => _t('deleteAllDataConfirm');
+  String get deleteAllDataSubtitle => _t('deleteAllDataSubtitle');
 
   // Roadmap quick wins (v2.1.0)
   String get savingsRateTitle => _t('savingsRateTitle');
@@ -325,8 +379,7 @@ class AppStrings {
   String get upiMandatesActiveOff => _t('upiMandatesActiveOff');
   String get upiMandatesNoteLabel => _t('upiMandatesNoteLabel');
   String get upiMandatesNoteHint => _t('upiMandatesNoteHint');
-  String get upiMandatesMerchantRequired =>
-      _t('upiMandatesMerchantRequired');
+  String get upiMandatesMerchantRequired => _t('upiMandatesMerchantRequired');
   String get upiMandatesSaveFailed => _t('upiMandatesSaveFailed');
   String get upiMandatesSaved => _t('upiMandatesSaved');
   String get upiMandatesUpdated => _t('upiMandatesUpdated');
@@ -336,8 +389,7 @@ class AppStrings {
   String get upiSuggestionDismissed => _t('upiSuggestionDismissed');
   String get upiMandatesDeleteConfirmTitle =>
       _t('upiMandatesDeleteConfirmTitle');
-  String get upiMandatesDeleteConfirmBody =>
-      _t('upiMandatesDeleteConfirmBody');
+  String get upiMandatesDeleteConfirmBody => _t('upiMandatesDeleteConfirmBody');
 
   String _format(String template, Map<String, String> params) {
     var result = template;
@@ -440,7 +492,7 @@ const _english = <String, String>{
   // Settings & profile
   'importSubtitle': 'Import from spreadsheet export',
   'deleteAll': 'Delete all my data',
-  'deleteAllSubtitle': 'Wipes everything on this device',
+  'deleteAllSubtitle': 'Erases everything on this device',
   'deleteEverythingTitle': 'Delete all my data?',
   'deleteEverythingBody':
       'Every transaction, account, loan, card and setting on this device will be permanently deleted. This cannot be undone.',
@@ -450,7 +502,7 @@ const _english = <String, String>{
   'name': 'Name',
   'monthlyIncome': 'Monthly income',
   'monthStarts': 'Month starts',
-  'profileIncome': 'Income {amount} • month {day}',
+  'profileIncome': 'Income {amount} • month starts {day}',
   // Wealth Hub / Assets
   'navWealth': 'Wealth',
   'wealthTitle': 'Wealth',
@@ -569,8 +621,8 @@ const _english = <String, String>{
   'healthScore': 'Health score',
   'streaksBadges': 'Streaks & badges',
   'currentStreak': '{days}d login streak',
-  'longestStreak': '{days}d longest streak',
-  'totalActiveDays': '{days} total active days',
+  'longestStreak': '{days}d best streak',
+  'totalActiveDays': '{days} active days',
   'preferences': 'Preferences',
   'language': 'Language',
   'theme': 'Theme',
@@ -842,8 +894,7 @@ const _english = <String, String>{
   'upiMandatesActiveOff': 'Kept in the paused list',
   'upiMandatesNoteLabel': 'Note (optional)',
   'upiMandatesNoteHint': 'e.g. 12-month plan, ends March',
-  'upiMandatesMerchantRequired':
-      'Give the mandate a merchant or biller name',
+  'upiMandatesMerchantRequired': 'Give the mandate a merchant or biller name',
   'upiMandatesSaveFailed': 'Could not save the mandate. Try again.',
   'upiMandatesSaved': 'Mandate added',
   'upiMandatesUpdated': 'Mandate updated',
@@ -854,6 +905,150 @@ const _english = <String, String>{
   'upiMandatesDeleteConfirmTitle': 'Delete mandate?',
   'upiMandatesDeleteConfirmBody':
       'This removes the mandate from this phone. Imported statements are not changed.',
+
+  // Settings & Profile localisation (roadmap B5 phase 1)
+  'themeSystem': 'System',
+  'themeLight': 'Light',
+  'themeDark': 'Dark',
+  'amoledBlack': 'AMOLED black',
+  'amoledSubtitle': 'True black in dark mode',
+  'accent': 'Accent',
+  'accentOption': 'Accent {n}: {name}',
+  'disabledLabel': 'Disabled',
+  'enabledBiometricPin': 'Enabled (biometric/PIN)',
+  'amountsHidden': 'Amounts hidden',
+  'amountsVisible': 'Amounts visible',
+  'allDataDeleted': 'All data deleted from this phone.',
+  'deleteAllFailed': 'Could not delete everything: {error}',
+  'couldNotOpenBrowser': 'Could not open a browser. Visit {url}',
+  'setAppearanceTitle': 'Appearance',
+  'homeWidgetTitle': 'Home-screen widget',
+  'homeWidgetSubtitle':
+      'See this month\'s spend, income and savings at a glance',
+  'privacySecuritySection': 'Privacy & security',
+  'privacyModeSubtitle': 'Hide all amounts behind ••••',
+  'privacyPolicyTitle': 'Privacy policy',
+  'privacyPolicySubtitle':
+      'What is stored, what leaves your phone, and how to delete it',
+  'netWorthTrackerTitle': 'Net worth tracker',
+  'netWorthTrackerSubtitle': 'Monthly assets, liabilities and trend',
+  'splitBillsTitle': 'Split bills',
+  'splitBillsSubtitle': 'Share expenses with friends and track settlements',
+  'taxSaverTitle': 'Tax saver',
+  'taxSaverSubtitle': '80C, 80D & 24(b) deductions from your transactions',
+  'automationSection': 'Automation',
+  'smsImportTitle': 'SMS import',
+  'smsCaptureTitle': 'SMS capture',
+  'smsImportSubtitle': 'Paste a bank or UPI text, or share it to Dhan Diary',
+  'smsCaptureSubtitle': 'Turn bank & UPI texts into drafts — on-device',
+  'gstScannerTitle': 'GST invoice scanner',
+  'gstScannerSubtitle':
+      'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
+  'recurringBillDetectionTitle': 'Recurring bill detection',
+  'recurringBillDetectionSubtitle':
+      'Scan transactions for recurring patterns and create reminders',
+  'subscriptionAuditSettingsSubtitle':
+      'Track subscriptions and get alerts for price hikes',
+  'autoScanOnOpenTitle': 'Auto-scan on app open',
+  'autoScanOnOpenSubtitle':
+      'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.',
+  'backgroundSmsCaptureTitle': 'Background SMS capture',
+  'backgroundSmsCaptureSubtitle':
+      'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.',
+  'backgroundSmsPermissionRequired':
+      'RECEIVE_SMS permission is required for background capture',
+  'dataSectionTitle': 'Data',
+  'demoDataTitle': 'Demo data',
+  'demoDataSubtitle':
+      'Adds ₹-realistic sample transactions to try charts & reports',
+  'exportCsvPdfTitle': 'Export CSV / PDF',
+  'exportCsvPdfSubtitle': 'Monthly, yearly or all-time statement',
+  'documentImportTitle': 'Document import',
+  'documentImportSubtitle': 'Scan loan papers and receipts on this phone',
+  'backupSyncTitle': 'Backup & Sync',
+  'backupSyncSubtitle': 'Encrypted cloud sync, snapshots, recovery keys',
+  'encryptedBackupTitle': 'Encrypted backup',
+  'encryptedBackupSubtitle':
+      'Save or restore a passphrase-locked .ambackup file',
+  'importCsvSubtitle': 'Add transactions from a spreadsheet export',
+  'importPdfSubtitle': 'Read statement text on this phone — no upload',
+  'demoLoadedToast': 'Demo data loaded — check the Dashboard',
+  'demoRemovedToast': 'Demo data removed',
+  'widgetPinConfirm': 'Confirm on your home screen to add the widget',
+  'widgetPinPicker': 'Open your launcher\'s widget picker to add Dhan Diary',
+  'aboutOfflineBlurb':
+      'Offline-first. No ads, no tracking. Records stay in this app\'s private storage unless you choose to export or sync them. Encrypted backups are available.',
+  'aboutAppLabel': 'App',
+  'aboutFlavorLabel': 'Flavor',
+  'aboutVersionLabel': 'Version',
+  'aboutPackageLabel': 'Package',
+  'aboutSigningCertLabel': 'Signing cert',
+  'copyBuildInfo': 'Copy build info',
+  'buildInfoCopied': 'Build info copied',
+  'checkForUpdates': 'Check for updates',
+  'appLockPinRequired': 'Require a PIN when opening the app',
+  'appLockPinBiometricOn': 'PIN + biometric unlock is on',
+  'appLockPinOn': '4-digit PIN unlock is on',
+  'blockScreenshotsTitle': 'Block screenshots',
+  'blockScreenshotsSubtitle': 'Also hides the app in the recent-apps preview',
+  'photoUpdated': 'Photo updated',
+  'photoRemoved': 'Photo removed',
+  'profileSaved': 'Profile saved',
+  'personalProfileTitle': 'Personal profile',
+  'nameRequiredLabel': 'Name *',
+  'nameHint': 'Your full name',
+  'nameRequiredError': 'Name is required',
+  'nicknameHint': 'How friends call you',
+  'taglineHint': 'A line that describes you',
+  'enterValidAmount': 'Enter a valid amount',
+  'choosePhoto': 'Choose photo',
+  'chooseEmoji': 'Choose emoji',
+  'chooseColour': 'Choose colour',
+  'chooseEmojiTitle': 'Choose an emoji',
+  'chooseColourTitle': 'Choose a colour',
+  'yourNamePlaceholder': 'Your Name',
+  'youFallback': 'You',
+  'healthShort': 'Health',
+  'financialHealthScore': 'Financial health score',
+  'healthExcellent': 'Excellent! You\'re on top of your finances.',
+  'healthGood': 'Good progress — a few tweaks will boost your score.',
+  'healthSetUp': 'Set up your profile and start tracking to improve.',
+  'weekWarrior': 'Week warrior',
+  'monthlyMaster': 'Monthly master',
+  'themeAndAccent': 'Theme & accent',
+  'privacyTitle': 'Privacy',
+  'manageRemindersAlerts': 'Manage reminders & alerts',
+  'backupRestoreTitle': 'Backup & restore',
+  'backupRestoreSubtitle': 'Encrypted .ambackup file on this phone',
+  'remindersTitle': 'Reminders',
+  'remindersSubtitle': 'Bill, EMI, SIP reminders',
+  'overdueAlertsTitle': 'Overdue alerts',
+  'overdueAlertsSubtitle': 'When a recurring payment is late',
+  'milestoneCelebrationsTitle': 'Milestone celebrations',
+  'milestoneCelebrationsSubtitle': 'Goal progress celebrations',
+  'exportDataSubtitle': 'CSV / PDF statement',
+  'importDataSubtitle': 'CSV / Bank statement (PDF)',
+  'deleteAllDataSubtitle': 'Permanently erase everything',
+  'importCsvSheetSubtitle': 'Spreadsheet / bank CSV export',
+  'importPdfSheetSubtitle': 'Read on this phone — no upload',
+  'deleteAllDataDetailedBody':
+      'This permanently deletes every account, transaction, budget, loan, goal, receipt, document and setting on this phone. It cannot be undone. Create a backup first if you might need this data.',
+  // B5 phase 1 follow-ups
+  'settingsTitle': 'Settings',
+  'languageEnglish': 'English',
+  'languageHindi': 'हिन्दी',
+  'languageOdia': 'ଓଡ଼ିଆ',
+  'accentIndigo': 'Indigo',
+  'accentEmerald': 'Emerald',
+  'accentOcean': 'Ocean',
+  'accentSunrise': 'Sunrise',
+  'accentRose': 'Rose',
+  'accentViolet': 'Violet',
+  'startupErrorTitle': 'Could not open your data',
+  'startupErrorBody':
+      'Your data is still safe on this device — nothing was deleted. Tap Retry. If this keeps happening, restart the app, and only reinstall after exporting a backup from a working build.',
+  'currencyInr': 'INR (₹)',
+  'currencyUsd': 'USD (\$)',
 };
 
 const _hindi = <String, String>{
@@ -1328,6 +1523,163 @@ const _hindi = <String, String>{
   'upiMandatesDeleteConfirmTitle': 'मैंडेट हटाएँ?',
   'upiMandatesDeleteConfirmBody':
       'इससे मैंडेट इस फ़ोन से हट जाएगा। आयातित स्टेटमेंट नहीं बदलते।',
+  // Settings & Profile localisation (roadmap B5 phase 1)
+  'appName': 'Dhan Diary',
+  'importSubtitle': 'स्प्रेडशीट एक्सपोर्ट से इम्पोर्ट करें',
+  'deleteAll': 'मेरा सारा डेटा हटाएँ',
+  'deleteAllSubtitle': 'इस डिवाइस से सब कुछ मिटा देता है',
+  'deleteEverythingTitle': 'मेरा सारा डेटा हटाएँ?',
+  'deleteEverythingBody':
+      'इस डिवाइस पर हर लेन-देन, खाता, लोन, कार्ड और सेटिंग स्थायी रूप से हटा दी जाएगी। इसे वापस नहीं किया जा सकता।',
+  'cancel': 'रद्द करें',
+  'editProfile': 'प्रोफाइल संपादित करें',
+  'name': 'नाम',
+  'monthlyIncome': 'मासिक आय',
+  'monthStarts': 'महीना शुरू होता है',
+  'profileIncome': 'आय {amount} • महीना {day} को शुरू',
+  'themeSystem': 'सिस्टम',
+  'themeLight': 'लाइट',
+  'themeDark': 'डार्क',
+  'amoledBlack': 'AMOLED काला',
+  'amoledSubtitle': 'डार्क मोड में पूरा काला',
+  'accent': 'एक्सेंट',
+  'accentOption': 'एक्सेंट {n}: {name}',
+  'disabledLabel': 'बंद है',
+  'enabledBiometricPin': 'चालू (बायोमेट्रिक/PIN)',
+  'amountsHidden': 'रकम छिपी हुई',
+  'amountsVisible': 'रकम दिख रही',
+  'allDataDeleted': 'इस फोन से सारा डेटा हटा दिया गया।',
+  'deleteAllFailed': 'सब कुछ हटाया नहीं जा सका: {error}',
+  'couldNotOpenBrowser': 'ब्राउज़र नहीं खुल सका। {url} पर जाएँ',
+  'setAppearanceTitle': 'दिखावट',
+  'homeWidgetTitle': 'होम-स्क्रीन विजेट',
+  'homeWidgetSubtitle': 'इस महीने का खर्च, आय और बचत एक नज़र में देखें',
+  'privacySecuritySection': 'गोपनीयता और सुरक्षा',
+  'privacyModeSubtitle': 'सभी रकमें •••• के पीछे छिपाएँ',
+  'privacyPolicyTitle': 'गोपनीयता नीति',
+  'privacyPolicySubtitle':
+      'फोन में क्या रहता है, क्या बाहर जाता है और सब कैसे हटाएँ',
+  'netWorthTrackerTitle': 'नेट वर्थ ट्रैकर',
+  'netWorthTrackerSubtitle': 'महीने के संपत्ति, देनदारी और रुझान',
+  'splitBillsTitle': 'बिल बाँटें',
+  'splitBillsSubtitle': 'दोस्तों के साथ खर्च साझा करें और हिसाब रखें',
+  'taxSaverTitle': 'टैक्स सेवर',
+  'taxSaverSubtitle': 'आपके लेन-देन से 80C, 80D और 24(b) कटौतियाँ',
+  'automationSection': 'ऑटोमेशन',
+  'smsImportTitle': 'SMS इम्पोर्ट',
+  'smsCaptureTitle': 'SMS कैप्चर',
+  'smsImportSubtitle':
+      'बैंक या UPI टेक्स्ट पेस्ट करें, या Dhan Diary को शेयर करें',
+  'smsCaptureSubtitle': 'बैंक और UPI टेक्स्ट को ड्राफ्ट बनाएँ — फोन पर ही',
+  'gstScannerTitle': 'GST इनवॉइस स्कैनर',
+  'gstScannerSubtitle':
+      'GSTIN, HSN और टैक्स रकम के लिए इनवॉइस फोटो स्कैन करें — फोन पर ही OCR',
+  'recurringBillDetectionTitle': 'आवर्ती बिल पहचान',
+  'recurringBillDetectionSubtitle':
+      'लेन-देन में आवर्ती पैटर्न ढूँढ़ें और रिमाइंडर बनाएँ',
+  'subscriptionAuditSettingsSubtitle':
+      'सब्सक्रिप्शन ट्रैक करें और कीमत बढ़ने पर अलर्ट पाएँ',
+  'autoScanOnOpenTitle': 'ऐप खुलते ही ऑटो-स्कैन',
+  'autoScanOnOpenSubtitle':
+      'ऐप खोलते समय नए बैंक/UPI SMS चुपचाप जाँचें। ड्राफ्ट इसी फोन में रहते हैं; जोड़ने से पहले आप उन्हें देखते हैं।',
+  'backgroundSmsCaptureTitle': 'बैकग्राउंड SMS कैप्चर',
+  'backgroundSmsCaptureSubtitle':
+      'आने वाले बैंक/UPI SMS को बैकग्राउंड में तुरंत कैप्चर करें (ऐप बंद होने पर भी)। RECEIVE_SMS अनुमति चाहिए। ड्राफ्ट इसी फोन में कतार में रहते हैं; जोड़ने से पहले आप उन्हें देखते हैं।',
+  'backgroundSmsPermissionRequired':
+      'बैकग्राउंड कैप्चर के लिए RECEIVE_SMS अनुमति ज़रूरी है',
+  'dataSectionTitle': 'डेटा',
+  'demoDataTitle': 'डेमो डेटा',
+  'demoDataSubtitle':
+      'चार्ट और रिपोर्ट आज़माने के लिए ₹ जैसी असली नमूना प्रविष्टियाँ जोड़ता है',
+  'exportCsvPdfTitle': 'CSV / PDF एक्सपोर्ट करें',
+  'exportCsvPdfSubtitle': 'मासिक, सालाना या सर्वकालिक स्टेटमेंट',
+  'documentImportTitle': 'दस्तावेज़ इम्पोर्ट',
+  'documentImportSubtitle': 'इसी फोन पर लोन कागज़ और रसीदें स्कैन करें',
+  'backupSyncTitle': 'बैकअप और सिंक',
+  'backupSyncSubtitle': 'एन्क्रिप्टेड क्लाउड सिंक, स्नैपशॉट, रिकवरी की',
+  'encryptedBackupTitle': 'एन्क्रिप्टेड बैकअप',
+  'encryptedBackupSubtitle':
+      'पासफ़्रेज़-लॉक .ambackup फ़ाइल सहेजें या वापस लाएँ',
+  'importCsvSubtitle': 'स्प्रेडशीट एक्सपोर्ट से लेन-देन जोड़ें',
+  'importPdfSubtitle': 'स्टेटमेंट टेक्स्ट इसी फोन पर पढ़ें — कोई अपलोड नहीं',
+  'demoLoadedToast': 'डेमो डेटा लोड हुआ — डैशबोर्ड देखें',
+  'demoRemovedToast': 'डेमो डेटा हटाया गया',
+  'widgetPinConfirm': 'विजेट जोड़ने के लिए अपनी होम स्क्रीन पर पुष्टि करें',
+  'widgetPinPicker': 'Dhan Diary जोड़ने के लिए लॉन्चर का विजेट पिकर खोलें',
+  'aboutOfflineBlurb':
+      'ऑफ़लाइन-फर्स्ट। कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं। रिकॉर्ड इस ऐप की निजी स्टोरेज में ही रहते हैं, जब तक आप खुद एक्सपोर्ट या सिंक न करें। एन्क्रिप्टेड बैकअप उपलब्ध हैं।',
+  'aboutAppLabel': 'ऐप',
+  'aboutFlavorLabel': 'फ़्लेवर',
+  'aboutVersionLabel': 'संस्करण',
+  'aboutPackageLabel': 'पैकेज',
+  'aboutSigningCertLabel': 'साइनिंग सर्ट',
+  'copyBuildInfo': 'बिल्ड जानकारी कॉपी करें',
+  'buildInfoCopied': 'बिल्ड जानकारी कॉपी हो गई',
+  'checkForUpdates': 'अपडेट जाँचें',
+  'appLockPinRequired': 'ऐप खोलने के लिए PIN ज़रूरी है',
+  'appLockPinBiometricOn': 'PIN + बायोमेट्रिक अनलॉक चालू है',
+  'appLockPinOn': '4 अंकों का PIN अनलॉक चालू है',
+  'blockScreenshotsTitle': 'स्क्रीनशॉट रोकें',
+  'blockScreenshotsSubtitle': 'रीसेंट ऐप्स प्रीव्यू में भी ऐप छिप जाता है',
+  'photoUpdated': 'फोटो अपडेट हुई',
+  'photoRemoved': 'फोटो हटाई गई',
+  'profileSaved': 'प्रोफाइल सहेजा गया',
+  'personalProfileTitle': 'निजी प्रोफाइल',
+  'nameRequiredLabel': 'नाम *',
+  'nameHint': 'आपका पूरा नाम',
+  'nameRequiredError': 'नाम ज़रूरी है',
+  'nicknameHint': 'दोस्त आपको क्या बुलाते हैं',
+  'taglineHint': 'आपको बताने वाली एक पंक्ति',
+  'enterValidAmount': 'सही रकम दर्ज करें',
+  'choosePhoto': 'फोटो चुनें',
+  'chooseEmoji': 'इमोजी चुनें',
+  'chooseColour': 'रंग चुनें',
+  'chooseEmojiTitle': 'इमोजी चुनें',
+  'chooseColourTitle': 'रंग चुनें',
+  'yourNamePlaceholder': 'आपका नाम',
+  'youFallback': 'आप',
+  'healthShort': 'हेल्थ',
+  'financialHealthScore': 'वित्तीय हेल्थ स्कोर',
+  'healthExcellent': 'बढ़िया! आपकी वित्तीय स्थिति बहुत अच्छी है।',
+  'healthGood': 'अच्छी प्रगति — थोड़े बदलाव से स्कोर बढ़ेगा।',
+  'healthSetUp': 'प्रोफाइल पूरी करें और लेन-देन दर्ज करके सुधार करें।',
+  'weekWarrior': 'सप्ताह योद्धा',
+  'monthlyMaster': 'मासिक मास्टर',
+  'themeAndAccent': 'थीम और एक्सेंट',
+  'privacyTitle': 'गोपनीयता',
+  'manageRemindersAlerts': 'रिमाइंडर और अलर्ट प्रबंधित करें',
+  'backupRestoreTitle': 'बैकअप और रिस्टोर',
+  'backupRestoreSubtitle': 'इसी फोन पर एन्क्रिप्टेड .ambackup फ़ाइल',
+  'remindersTitle': 'रिमाइंडर',
+  'remindersSubtitle': 'बिल, EMI, SIP रिमाइंडर',
+  'overdueAlertsTitle': 'अतिदेय अलर्ट',
+  'overdueAlertsSubtitle': 'जब आवर्ती भुगतान देर से हो',
+  'milestoneCelebrationsTitle': 'पड़ाव का जश्न',
+  'milestoneCelebrationsSubtitle': 'लक्ष्य की प्रगति का जश्न',
+  'exportDataSubtitle': 'CSV / PDF स्टेटमेंट',
+  'importDataSubtitle': 'CSV / बैंक स्टेटमेंट (PDF)',
+  'deleteAllDataSubtitle': 'सब कुछ स्थायी रूप से मिटाएँ',
+  'importCsvSheetSubtitle': 'स्प्रेडशीट / बैंक CSV एक्सपोर्ट',
+  'importPdfSheetSubtitle': 'इसी फोन पर पढ़ें — कोई अपलोड नहीं',
+  'deleteAllDataDetailedBody':
+      'इससे इस फोन के हर खाते, लेन-देन, बजट, लोन, लक्ष्य, रसीद, दस्तावेज़ और सेटिंग स्थायी रूप से हट जाएँगे। इसे वापस नहीं किया जा सकता। ज़रूरत पड़ सकती हो तो पहले बैकअप बनाएँ।',
+
+  // B5 phase 1 follow-ups
+  'settingsTitle': 'सेटिंग्स',
+  'languageEnglish': 'English',
+  'languageHindi': 'हिन्दी',
+  'languageOdia': 'ଓଡ଼ିଆ',
+  'accentIndigo': 'इंडिगो',
+  'accentEmerald': 'एमराल्ड',
+  'accentOcean': 'ओशन',
+  'accentSunrise': 'सनराइज़',
+  'accentRose': 'रोज़',
+  'accentViolet': 'वायलेट',
+  'startupErrorTitle': 'आपका डेटा नहीं खुल सका',
+  'startupErrorBody':
+      'आपका डेटा इस डिवाइस पर सुरक्षित है — कुछ भी नहीं हटा है। पुनः प्रयास करें दबाएँ। ऐसा बार-बार हो तो ऐप को फिर से शुरू करें, और काम कर रहे बिल्ड से बैकअप एक्सपोर्ट किए बिना फिर से इंस्टॉल न करें।',
+  'currencyInr': 'INR (₹)',
+  'currencyUsd': 'USD (\$)',
 };
 
 const _odia = <String, String>{
@@ -1794,7 +2146,8 @@ const _odia = <String, String>{
   'upiMandatesActiveOff': 'ସ୍ଥଗିତ ତାଲିକାରେ ରହିବ',
   'upiMandatesNoteLabel': 'ଟିପ୍ପଣୀ (ବୈକଳ୍ପିକ)',
   'upiMandatesNoteHint': 'ଯେପରି 12 ମାସର ଯୋଜନା, ମାର୍ଚ୍ଚରେ ଶେଷ',
-  'upiMandatesMerchantRequired': 'ମାଣ୍ଡେଟ୍ ପାଇଁ ମର୍ଚାଣ୍ଟ କିମ୍ବା ବିଲର୍ ନାମ ଦିଅନ୍ତୁ',
+  'upiMandatesMerchantRequired':
+      'ମାଣ୍ଡେଟ୍ ପାଇଁ ମର୍ଚାଣ୍ଟ କିମ୍ବା ବିଲର୍ ନାମ ଦିଅନ୍ତୁ',
   'upiMandatesSaveFailed': 'ମାଣ୍ଡେଟ୍ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'upiMandatesSaved': 'ମାଣ୍ଡେଟ୍ ଯୋଡ଼ାଗଲା',
   'upiMandatesUpdated': 'ମାଣ୍ଡେଟ୍ ଅପଡେଟ୍ ହେଲା',
@@ -1805,4 +2158,162 @@ const _odia = <String, String>{
   'upiMandatesDeleteConfirmTitle': 'ମାଣ୍ଡେଟ୍ ଡିଲିଟ୍ କରିବେ?',
   'upiMandatesDeleteConfirmBody':
       'ଏହା ମାଣ୍ଡେଟ୍‌କୁ ଏହି ଫୋନରୁ ହଟାଇଦେବ। ଆମଦାନୀ ଷ୍ଟେଟମେଣ୍ଟ ବଦଳେ ନାହିଁ।',
+  // Settings & Profile localisation (roadmap B5 phase 1)
+  'appName': 'Dhan Diary',
+  'importSubtitle': 'ସ୍ପ୍ରେଡସିଟ୍ ଏକ୍ସପୋର୍ଟରୁ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
+  'deleteAll': 'ମୋର ସବୁ ଡେଟା ମୁସନ୍ତୁ',
+  'deleteAllSubtitle': 'ଏହି ଡିଭାଇସରୁ ସବୁକିଛି ମେଟାଇଦିଏ',
+  'deleteEverythingTitle': 'ମୋର ସବୁ ଡେଟା ମୁସନ୍ତୁ?',
+  'deleteEverythingBody':
+      'ଏହି ଡିଭାଇସର ପ୍ରତ୍ୟେକ କାରବାର, ଖାତା, ଲୋନ୍, କାର୍ଡ ଓ ସେଟିଂ ସ୍ଥାୟୀଭାବେ ମୁସାଯିବ। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ।',
+  'cancel': 'ବାତିଲ୍ କରନ୍ତୁ',
+  'editProfile': 'ପ୍ରୋଫାଇଲ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'name': 'ନାମ',
+  'monthlyIncome': 'ମାସିକ ଆୟ',
+  'monthStarts': 'ମାସ ଆରମ୍ଭ ହୁଏ',
+  'profileIncome': 'ଆୟ {amount} • ମାସ {day} ରୁ ଆରମ୍ଭ',
+  'themeSystem': 'ସିଷ୍ଟମ୍',
+  'themeLight': 'ଲାଇଟ୍',
+  'themeDark': 'ଡାର୍କ',
+  'amoledBlack': 'AMOLED କଳା',
+  'amoledSubtitle': 'ଡାର୍କ ମୋଡରେ ପୂରା କଳା',
+  'accent': 'ଆକ୍ସେଣ୍ଟ',
+  'accentOption': 'ଆକ୍ସେଣ୍ଟ {n}: {name}',
+  'disabledLabel': 'ବନ୍ଦ ଅଛି',
+  'enabledBiometricPin': 'ଚାଲୁ ଅଛି (ବାୟୋମେଟ୍ରିକ୍/PIN)',
+  'amountsHidden': 'ରାଶି ଲୁକ୍କାୟିତ',
+  'amountsVisible': 'ରାଶି ଦୃଶ୍ୟମାନ',
+  'allDataDeleted': 'ଏହି ଫୋନରୁ ସବୁ ଡେଟା ମେଟାଇ ଦିଆଗଲା।',
+  'deleteAllFailed': 'ସବୁକିଛି ମୁସିପାରିଲୁ ନାହିଁ: {error}',
+  'couldNotOpenBrowser': 'ବ୍ରାଉଜର ଖୋଲିପାରିଲୁ ନାହିଁ। {url} ପରିଦର୍ଶନ କରନ୍ତୁ',
+  'setAppearanceTitle': 'ଦେଖାବୟବ',
+  'homeWidgetTitle': 'ହୋମ-ସ୍କ୍ରିନ୍ ୱିଜେଟ୍',
+  'homeWidgetSubtitle': 'ଏହି ମାସର ଖର୍ଚ୍ଚ, ଆୟ ଓ ସଞ୍ଚୟ ଏକ ନଜରରେ ଦେଖନ୍ତୁ',
+  'privacySecuritySection': 'ଗୋପନୀୟତା ଓ ସୁରକ୍ଷା',
+  'privacyModeSubtitle': 'ସମସ୍ତ ରାଶି •••• ପଛରେ ଲୁଚାନ୍ତୁ',
+  'privacyPolicyTitle': 'ଗୋପନୀୟତା ନୀତି',
+  'privacyPolicySubtitle':
+      'ଫୋନରେ କଣ ରହେ, କଣ ବାହାରକୁ ଯାଏ ଓ ସବୁକିଛି କିପରି ମୁସିବେ',
+  'netWorthTrackerTitle': 'ନେଟ ୱର୍ଥ ଟ୍ରାକର୍',
+  'netWorthTrackerSubtitle': 'ମାସିକ ସମ୍ପତ୍ତି, ଦାୟିତ୍ୱ ଓ ଧାରା',
+  'splitBillsTitle': 'ବିଲ୍ ବାଣ୍ଟନ୍ତୁ',
+  'splitBillsSubtitle': 'ବନ୍ଧୁଙ୍କ ସହ ଖର୍ଚ୍ଚ ବାଣ୍ଟନ୍ତୁ ଓ ହିସାବ ରଖନ୍ତୁ',
+  'taxSaverTitle': 'ଟ୍ୟାକ୍ସ ସେଭର୍',
+  'taxSaverSubtitle': 'ଆପଣଙ୍କ କାରବାରରୁ 80C, 80D ଓ 24(b) ଛାଡ଼',
+  'automationSection': 'ଅଟୋମେସନ୍',
+  'smsImportTitle': 'SMS ଇମ୍ପୋର୍ଟ',
+  'smsCaptureTitle': 'SMS କ୍ୟାପଚର',
+  'smsImportSubtitle':
+      'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଟେକ୍ସଟ୍ ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା Dhan Diary କୁ ସେୟାର କରନ୍ତୁ',
+  'smsCaptureSubtitle': 'ବ୍ୟାଙ୍କ ଓ UPI ଟେକ୍ସଟ୍ କୁ ଡ୍ରାଫ୍ଟ କରନ୍ତୁ — ଫୋନରେ ହିଁ',
+  'gstScannerTitle': 'GST ଇନଭଏସ୍ ସ୍କାନର୍',
+  'gstScannerSubtitle':
+      'GSTIN, HSN ଓ ଟ୍ୟାକ୍ସ ରାଶି ପାଇଁ ଇନଭଏସ୍ ଫୋଟୋ ସ୍କାନ୍ କରନ୍ତୁ — ଫୋନରେ ହିଁ OCR',
+  'recurringBillDetectionTitle': 'ଆବର୍ତ୍ତୀ ବିଲ୍ ଚିହ୍ନଟ',
+  'recurringBillDetectionSubtitle':
+      'କାରବାରରେ ଆବର୍ତ୍ତୀ ପ୍ୟାଟର୍ଣ୍ଣ ଖୋଜନ୍ତୁ ଓ ରିମାଇଣ୍ଡର ତିଆରି କରନ୍ତୁ',
+  'subscriptionAuditSettingsSubtitle':
+      'ସବସ୍କ୍ରିପସନ ଟ୍ରାକ୍ କରନ୍ତୁ ଓ ଦାମ ବଢ଼ିଲେ ଆଲର୍ଟ ପାଆନ୍ତୁ',
+  'autoScanOnOpenTitle': 'ଆପ୍ ଖୋଲିବା ମାତ୍ରେ ଅଟୋ-ସ୍କାନ୍',
+  'autoScanOnOpenSubtitle':
+      'ଆପ୍ ଖୋଲିବା ସମୟରେ ନୂଆ ବ୍ୟାଙ୍କ/UPI SMS ଚୁପଚାପ୍ ଯାଞ୍ଚ କରନ୍ତୁ। ଡ୍ରାଫ୍ଟ ଏହି ଫୋନରେ ରହେ; ଯୋଡ଼ିବା ପୂର୍ବରୁ ଆପଣ ସେଗୁଡ଼ିକୁ ସମୀକ୍ଷା କରନ୍ତି।',
+  'backgroundSmsCaptureTitle': 'ବ୍ୟାକଗ୍ରାଉଣ୍ଡ SMS କ୍ୟାପଚର',
+  'backgroundSmsCaptureSubtitle':
+      'ଆସୁଥିବା ବ୍ୟାଙ୍କ/UPI SMS କୁ ବ୍ୟାକଗ୍ରାଉଣ୍ଡରେ ତୁରନ୍ତ କ୍ୟାପଚର କରନ୍ତୁ (ଆପ୍ ବନ୍ଦ ଥିଲେ ମଧ୍ୟ)। RECEIVE_SMS ଅନୁମତି ଦରକାର। ଡ୍ରାଫ୍ଟ ଏହି ଫୋନରେ ଧାଡ଼ିରେ ରହେ; ଯୋଡ଼ିବା ପୂର୍ବରୁ ଆପଣ ସେଗୁଡ଼ିକୁ ସମୀକ୍ଷା କରନ୍ତୁ।',
+  'backgroundSmsPermissionRequired':
+      'ବ୍ୟାକଗ୍ରାଉଣ୍ଡ କ୍ୟାପଚର ପାଇଁ RECEIVE_SMS ଅନୁମତି ଦରକାର',
+  'dataSectionTitle': 'ଡେଟା',
+  'demoDataTitle': 'ଡେମୋ ଡେଟା',
+  'demoDataSubtitle':
+      'ଚାର୍ଟ ଓ ରିପୋର୍ଟ ପରୀକ୍ଷା ପାଇଁ ₹ ଭଳି ବାସ୍ତବ ସାମ୍ପଲ୍ କାରବାର ଯୋଡ଼େ',
+  'exportCsvPdfTitle': 'CSV / PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
+  'exportCsvPdfSubtitle': 'ମାସିକ, ବାର୍ଷିକ କିମ୍ବା ସର୍ବକାଳୀନ ଷ୍ଟେଟମେଣ୍ଟ',
+  'documentImportTitle': 'ଡକ୍ୟୁମେଣ୍ଟ ଇମ୍ପୋର୍ଟ',
+  'documentImportSubtitle': 'ଏହି ଫୋନରେ ଲୋନ କାଗଜ ଓ ରସିଦ ସ୍କାନ୍ କରନ୍ତୁ',
+  'backupSyncTitle': 'ବ୍ୟାକଅପ୍ ଓ ସିଙ୍କ୍',
+  'backupSyncSubtitle': 'ଏନକ୍ରିପ୍ଟେଡ୍ କ୍ଲାଉଡ୍ ସିଙ୍କ୍, ସ୍ନାପଶଟ୍, ରିକଭରି କୀ',
+  'encryptedBackupTitle': 'ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍',
+  'encryptedBackupSubtitle':
+      'ପାସଫ୍ରେଜ୍-ଲକ୍ .ambackup ଫାଇଲ୍ ସେଭ୍ କିମ୍ବା ରିଷ୍ଟୋର୍ କରନ୍ତୁ',
+  'importCsvSubtitle': 'ସ୍ପ୍ରେଡସିଟ୍ ଏକ୍ସପୋର୍ଟରୁ କାରବାର ଯୋଡ଼ନ୍ତୁ',
+  'importPdfSubtitle':
+      'ଷ୍ଟେଟମେଣ୍ଟ ଟେକ୍ସଟ୍ ଏହି ଫୋନରେ ପଢ଼ନ୍ତୁ — କୌଣସି ଅପଲୋଡ୍ ନାହିଁ',
+  'demoLoadedToast': 'ଡେମୋ ଡେଟା ଲୋଡ୍ ହେଲା — ଡ୍ୟାସବୋର୍ଡ ଦେଖନ୍ତୁ',
+  'demoRemovedToast': 'ଡେମୋ ଡେଟା ମୁସାଗଲା',
+  'widgetPinConfirm': 'ୱିଜେଟ୍ ଯୋଡ଼ିବା ପାଇଁ ନିଜ ହୋମ ସ୍କ୍ରିନରେ ନିଶ୍ଚିତ କରନ୍ତୁ',
+  'widgetPinPicker': 'Dhan Diary ଯୋଡ଼ିବା ପାଇଁ ଲଞ୍ଚରର ୱିଜେଟ୍ ପିକର୍ ଖୋଲନ୍ତୁ',
+  'aboutOfflineBlurb':
+      'ଅଫଲାଇନ୍-ଫାଷ୍ଟ। କୌଣସି ବିଜ୍ଞାପନ ନାହିଁ, କୌଣସି ଟ୍ରାକିଂ ନାହିଁ। ଆପଣ ନିଜେ ଏକ୍ସପୋର୍ଟ କିମ୍ବା ସିଙ୍କ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ରେକର୍ଡ ଏହି ଆପର ପ୍ରାଇଭେଟ୍ ଷ୍ଟୋରେଜରେ ରହେ। ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ଉପଲବ୍ଧ।',
+  'aboutAppLabel': 'ଆପ୍',
+  'aboutFlavorLabel': 'ଫ୍ଲେଭର୍',
+  'aboutVersionLabel': 'ସଂସ୍କରଣ',
+  'aboutPackageLabel': 'ପ୍ୟାକେଜ୍',
+  'aboutSigningCertLabel': 'ସାଇନିଂ ସାର୍ଟ',
+  'copyBuildInfo': 'ବିଲ୍ଡ ସୂଚନା କପି କରନ୍ତୁ',
+  'buildInfoCopied': 'ବିଲ୍ଡ ସୂଚନା କପି ହେଲା',
+  'checkForUpdates': 'ଅପଡେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ',
+  'appLockPinRequired': 'ଆପ୍ ଖୋଲିବା ପାଇଁ PIN ଦରକାର',
+  'appLockPinBiometricOn': 'PIN + ବାୟୋମେଟ୍ରିକ୍ ଅନଲକ୍ ଚାଲୁ ଅଛି',
+  'appLockPinOn': '4-ଅଙ୍କର PIN ଅନଲକ୍ ଚାଲୁ ଅଛି',
+  'blockScreenshotsTitle': 'ସ୍କ୍ରିନଶଟ୍ ବ୍ଲକ୍ କରନ୍ତୁ',
+  'blockScreenshotsSubtitle': 'ରିସେଣ୍ଟ ଆପ୍ସ ପ୍ରିଭ୍ୟୁରେ ମଧ୍ୟ ଆପ୍ ଲୁଚିଯାଏ',
+  'photoUpdated': 'ଫୋଟୋ ଅପଡେଟ୍ ହେଲା',
+  'photoRemoved': 'ଫୋଟୋ ମୁସାଗଲା',
+  'profileSaved': 'ପ୍ରୋଫାଇଲ ସେଭ୍ ହେଲା',
+  'personalProfileTitle': 'ବ୍ୟକ୍ତିଗତ ପ୍ରୋଫାଇଲ',
+  'nameRequiredLabel': 'ନାମ *',
+  'nameHint': 'ଆପଣଙ୍କ ପୂରା ନାମ',
+  'nameRequiredError': 'ନାମ ଆବଶ୍ୟକ',
+  'nicknameHint': 'ବନ୍ଧୁମାନେ ଆପଣଙ୍କୁ କଣ ଡାକନ୍ତି',
+  'taglineHint': 'ଆପଣଙ୍କୁ ବର୍ଣ୍ଣନା କରୁଥିବା ଏକ ଧାଡ଼ି',
+  'enterValidAmount': 'ଠିକ୍ ରାଶି ଦିଅନ୍ତୁ',
+  'choosePhoto': 'ଫୋଟୋ ବାଛନ୍ତୁ',
+  'chooseEmoji': 'ଇମୋଜି ବାଛନ୍ତୁ',
+  'chooseColour': 'ରଙ୍ଗ ବାଛନ୍ତୁ',
+  'chooseEmojiTitle': 'ଏକ ଇମୋଜି ବାଛନ୍ତୁ',
+  'chooseColourTitle': 'ଏକ ରଙ୍ଗ ବାଛନ୍ତୁ',
+  'yourNamePlaceholder': 'ଆପଣଙ୍କ ନାମ',
+  'youFallback': 'ଆପଣ',
+  'healthShort': 'ହେଲ୍ଥ',
+  'financialHealthScore': 'ଆର୍ଥିକ ହେଲ୍ଥ ସ୍କୋର',
+  'healthExcellent': 'ଅତ୍ୟୁତ୍ତମ! ଆପଣଙ୍କ ଆର୍ଥିକ ସ୍ଥିତି ବହୁତ ଭଲ ଅଛି।',
+  'healthGood': 'ଭଲ ପ୍ରଗତି — ଅଳ୍ପ ସୁଧାରରେ ସ୍କୋର ବଢ଼ିବ।',
+  'healthSetUp': 'ପ୍ରୋଫାଇଲ ସେଟ୍ କରନ୍ତୁ ଓ କାରବାର ରେକର୍ଡ କରି ଉନ୍ନତି କରନ୍ତୁ।',
+  'weekWarrior': 'ସପ୍ତାହ ଯୋଦ୍ଧା',
+  'monthlyMaster': 'ମାସିକ ମାଷ୍ଟର',
+  'themeAndAccent': 'ଥିମ୍ ଓ ଆକ୍ସେଣ୍ଟ',
+  'privacyTitle': 'ଗୋପନୀୟତା',
+  'manageRemindersAlerts': 'ରିମାଇଣ୍ଡର ଓ ଆଲର୍ଟ ପରିଚାଳନା କରନ୍ତୁ',
+  'backupRestoreTitle': 'ବ୍ୟାକଅପ୍ ଓ ରିଷ୍ଟୋର୍',
+  'backupRestoreSubtitle': 'ଏହି ଫୋନରେ ଏନକ୍ରିପ୍ଟେଡ୍ .ambackup ଫାଇଲ୍',
+  'remindersTitle': 'ରିମାଇଣ୍ଡର',
+  'remindersSubtitle': 'ବିଲ୍, EMI, SIP ରିମାଇଣ୍ଡର',
+  'overdueAlertsTitle': 'ବିଳମ୍ବିତ ଆଲର୍ଟ',
+  'overdueAlertsSubtitle': 'ଆବର୍ତ୍ତୀ ଦେୟ ବିଳମ୍ବିତ ହେଲେ',
+  'milestoneCelebrationsTitle': 'ମାଇଲଷ୍ଟୋନ ଉତ୍ସବ',
+  'milestoneCelebrationsSubtitle': 'ଲକ୍ଷ୍ୟ ପ୍ରଗତି ଉତ୍ସବ',
+  'exportDataSubtitle': 'CSV / PDF ଷ୍ଟେଟମେଣ୍ଟ',
+  'importDataSubtitle': 'CSV / ବ୍ୟାଙ୍କ ଷ୍ଟେଟମେଣ୍ଟ (PDF)',
+  'deleteAllDataSubtitle': 'ସବୁକିଛି ସ୍ଥାୟୀଭାବେ ମେଟାଇଦିଅନ୍ତୁ',
+  'importCsvSheetSubtitle': 'ସ୍ପ୍ରେଡସିଟ୍ / ବ୍ୟାଙ୍କ CSV ଏକ୍ସପୋର୍ଟ',
+  'importPdfSheetSubtitle': 'ଏହି ଫୋନରେ ପଢ଼ନ୍ତୁ — କୌଣସି ଅପଲୋଡ୍ ନାହିଁ',
+  'deleteAllDataDetailedBody':
+      'ଏହା ଏହି ଫୋନର ପ୍ରତ୍ୟେକ ଖାତା, କାରବାର, ବଜେଟ୍, ଲୋନ, ଲକ୍ଷ୍ୟ, ରସିଦ, ଡକ୍ୟୁମେଣ୍ଟ ଓ ସେଟିଂ ସ୍ଥାୟୀଭାବେ ମୁସିଦେବ। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ। ଦରକାର ହୋଇପାରେ ବୋଲି ପ୍ରଥମେ ବ୍ୟାକଅପ୍ କରନ୍ତୁ।',
+
+  // B5 phase 1 follow-ups
+  'settingsTitle': 'ସେଟିଂସ୍',
+  'languageEnglish': 'English',
+  'languageHindi': 'हिन्दी',
+  'languageOdia': 'ଓଡ଼ିଆ',
+  'accentIndigo': 'ଇଣ୍ଡିଗୋ',
+  'accentEmerald': 'ଏମରାଲ୍ଡ',
+  'accentOcean': 'ଓସେନ୍',
+  'accentSunrise': 'ସନରାଇଜ୍',
+  'accentRose': 'ରୋଜ୍',
+  'accentViolet': 'ଭାୟୋଲେଟ୍',
+  'startupErrorTitle': 'ଆପଣଙ୍କ ଡେଟା ଖୋଲିପାରିଲା ନାହିଁ',
+  'startupErrorBody':
+      'ଆପଣଙ୍କ ଡେଟା ଏହି ଡିଭାଇସରେ ସୁରକ୍ଷିତ ଅଛି — କିଛି ମଧ୍ୟ ମୁସାଯାଇନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ଦବାନ୍ତୁ। ଏହା ବାରମ୍ବାର ହେଲେ ଆପ୍ ରିଷ୍ଟାର୍ଟ କରନ୍ତୁ, ଏବଂ କାର୍ଯ୍ୟକାରୀ ବିଲ୍ଡରୁ ବ୍ୟାକଅପ୍ ଏକ୍ସପୋର୍ଟ ନକରି ରିଇନଷ୍ଟଲ୍ କରନ୍ତୁ ନାହିଁ।',
+  'currencyInr': 'INR (₹)',
+  'currencyUsd': 'USD (\$)',
 };

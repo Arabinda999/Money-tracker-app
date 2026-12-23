@@ -2,7 +2,31 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
-## Unreleased — v2.2.0 (in progress)
+## Unreleased - v2.2.0 (in progress)
+
+### Settings and Profile localisation (roadmap B5, phase 1)
+
+- **Settings and Profile now speak English, Hindi and Odia**: the Settings
+  screen (appearance, theme/accent, home-screen widget, privacy & security,
+  wealth, automation and data sections), the Profile page and all its sheets
+  and dialogs (avatar picker, personal/money profile fields and validation,
+  insights and streaks, preferences, language / theme / notification sheets,
+  import sheet, delete-all dialog) plus the app-lock and block-screenshots
+  settings tiles and the startup error screen use `AppStrings` instead of
+  hardcoded English. Deeper app-lock manager / PIN sheets, `AppDate`
+  month/weekday names and all other feature screens stay English for later
+  phases; **B5 remains open**.
+- **Strings and helpers**: 128 new en/hi/or keys and 12 previously missing
+  Hindi/Odia entries backfilled (572 keys at full parity across en/hi/or);
+  added reusable `AppStrings.format(key, params)` and `AppStrings.accentName`
+  helpers, plus the `allKeys` inventory. Three unused English values were
+  refined for clarity (`longestStreak`, `totalActiveDays`,
+  `deleteAllSubtitle`). All Hindi/Odia text is machine-assisted and pending
+  native review in `docs/TIPS_TRANSLATION_REVIEW.md`.
+- **Scope checks**: no schema, permission, network or telemetry changes; no
+  release build or APK-size measurement (unmeasured) was performed for this
+  phase. Tests cover full key/placeholder parity and localized Settings and
+  Profile widget renders in Hindi/Odia.
 
 ### Guided first-run onboarding (roadmap B4)
 

@@ -220,6 +220,119 @@ A parity test (`test/upi_mandate_test.dart`) ensures every `upi*` key exists
 in English, Hindi and Odia, substitutes its placeholders and contains no
 leftover key names; it does not and cannot judge translation quality.
 
+### Settings & Profile localisation strings (roadmap B5 phase 1 / v2.2.0, `feat/localisation-settings-profile`)
+
+The first B5 slice localises the Settings screen, the Profile page and all
+its sheets/dialogs, the app-lock and block-screenshots settings tiles and the
+startup error screen. That added **128 new English keys** and **backfilled 12
+previously missing Hindi/Odia entries** (140 hi/or entries in total), bringing
+`lib/core/i18n/app_strings.dart` to **572 keys** with full en/hi/or parity.
+All Hindi and Odia entries are machine-assisted drafts pending native review.
+
+New keys by surface:
+
+- **Appearance, theme & accent:** `setAppearanceTitle`, `themeSystem`,
+  `themeLight`, `themeDark`, `amoledBlack`, `amoledSubtitle`, `accent`,
+  `accentOption` (`{n}`, `{name}`), `accentIndigo`, `accentEmerald`,
+  `accentOcean`, `accentSunrise`, `accentRose`, `accentViolet`.
+- **Settings home widget, privacy & wealth:** `homeWidgetTitle`,
+  `homeWidgetSubtitle`, `privacySecuritySection`, `privacyModeSubtitle`,
+  `privacyPolicyTitle`, `privacyPolicySubtitle`, `wealthTitle` (existing),
+  `netWorthTrackerTitle`, `netWorthTrackerSubtitle`, `splitBillsTitle`,
+  `splitBillsSubtitle`, `taxSaverTitle`, `taxSaverSubtitle`.
+- **Settings automation:** `automationSection`, `smsImportTitle`,
+  `smsCaptureTitle`, `smsImportSubtitle`, `smsCaptureSubtitle`,
+  `gstScannerTitle`, `gstScannerSubtitle`, `recurringBillDetectionTitle`,
+  `recurringBillDetectionSubtitle`, `subscriptionAuditSettingsSubtitle`,
+  `autoScanOnOpenTitle`, `autoScanOnOpenSubtitle`,
+  `backgroundSmsCaptureTitle`, `backgroundSmsCaptureSubtitle`,
+  `backgroundSmsPermissionRequired`.
+- **Settings data & about:** `dataSectionTitle`, `demoDataTitle`,
+  `demoDataSubtitle`, `exportCsvPdfTitle`, `exportCsvPdfSubtitle`,
+  `documentImportTitle`, `documentImportSubtitle`, `backupSyncTitle`,
+  `backupSyncSubtitle`, `encryptedBackupTitle`, `encryptedBackupSubtitle`,
+  `importCsvSubtitle`, `importPdfSubtitle`, `demoLoadedToast`,
+  `demoRemovedToast`, `widgetPinConfirm`, `widgetPinPicker`,
+  `aboutOfflineBlurb`, `aboutAppLabel`, `aboutFlavorLabel`,
+  `aboutVersionLabel`, `aboutPackageLabel`, `aboutSigningCertLabel`,
+  `copyBuildInfo`, `buildInfoCopied`, `checkForUpdates`,
+  `couldNotOpenBrowser` (`{url}`).
+- **Security settings tiles:** `appLockPinRequired`,
+  `appLockPinBiometricOn`, `appLockPinOn`, `blockScreenshotsTitle`,
+  `blockScreenshotsSubtitle`.
+- **Profile form, avatar & health/streaks:** `photoUpdated`,
+  `photoRemoved`, `profileSaved`, `personalProfileTitle`,
+  `nameRequiredLabel`, `nameHint`, `nameRequiredError`, `nicknameHint`,
+  `taglineHint`, `enterValidAmount`, `choosePhoto`, `chooseEmoji`,
+  `chooseColour`, `chooseEmojiTitle`, `chooseColourTitle`,
+  `yourNamePlaceholder`, `youFallback`, `healthShort`,
+  `financialHealthScore`, `healthExcellent`, `healthGood`, `healthSetUp`,
+  `weekWarrior`, `monthlyMaster`, `currencyInr`, `currencyUsd`.
+- **Preferences, notifications & data actions:** `themeAndAccent`,
+  `privacyTitle`, `manageRemindersAlerts`, `enabledBiometricPin`,
+  `disabledLabel`, `amountsHidden`, `amountsVisible`, `backupRestoreTitle`,
+  `backupRestoreSubtitle`, `remindersTitle`, `remindersSubtitle`,
+  `overdueAlertsTitle`, `overdueAlertsSubtitle`,
+  `milestoneCelebrationsTitle`, `milestoneCelebrationsSubtitle`,
+  `exportDataSubtitle`, `importDataSubtitle`, `deleteAllDataSubtitle`,
+  `deleteAllDataDetailedBody`, `importCsvSheetSubtitle`,
+  `importPdfSheetSubtitle`, `allDataDeleted`, `deleteAllFailed` (`{error}`).
+- **Labels & startup:** `settingsTitle`, `languageEnglish`,
+  `languageHindi`, `languageOdia`, `startupErrorTitle`, `startupErrorBody`.
+
+Existing English keys reused by these screens include `profileTitle`,
+`unsavedChanges` / `stay` / `leaveAnyway`, `chooseFromGallery`, `takePhoto`,
+`removePhoto`, `clearEmoji`, `nickname`, `tagline`, `riskProfile`, `currency`,
+`incomeDay`, `moneyProfile`, `insights`, `streaksBadges`, `preferences`,
+`language`, `theme`, `appLock`, `privacyMode`, `notifications`, `exportData`,
+`importData`, `backupNow`, `deleteAllData`, `wealthTitle`, and the shared
+`cancel` / `save` / `deleteEverything` / `importCsv` / `importPdf` /
+`deleteAll` actions.
+
+Backfilled existing English keys (previously absent in hi/or): `appName`,
+`importSubtitle`, `deleteAll`, `deleteAllSubtitle`, `deleteEverythingTitle`,
+`deleteEverythingBody`, `cancel`, `editProfile`, `name`, `monthlyIncome`,
+`monthStarts`, `profileIncome` (`{amount}`, `{day}`).
+
+New or changed placeholders: `accentOption` (`{n}`, `{name}`),
+`profileIncome` (`{amount}`, `{day}`), `currentStreak`, `longestStreak`,
+`totalActiveDays` (`{days}`), `deleteAllFailed` (`{error}`),
+`couldNotOpenBrowser` (`{url}`).
+
+Notes for reviewers:
+
+- Keep `PIN`, `UPI`, `SMS`, `GST`, `CSV`, `PDF`, `AMOLED` and currency codes
+  consistent with the rest of the app; check whether `AMOLED` reads naturally
+  or needs a short gloss.
+- Settings and Profile strings appear in long list tiles; check Hindi/Odia
+  wording stays concise enough for 360 dp width at 200% font (tiles wrap, but
+  very long phrases make scanning harder).
+- `startupErrorTitle` / `startupErrorBody` are a data-safety message ("your
+  data is still safe; nothing was deleted; retry; reinstall only after
+  exporting a backup from a working build"). Preserve that reassurance and
+  the exact sequence of instructions.
+- `deleteEverythingBody` vs `deleteAllDataDetailedBody` are two delete
+  confirmations (Settings vs Profile); check both clearly say the action is
+  permanent and cannot be undone, and that the Profile version still mentions
+  creating a backup first.
+- `aboutOfflineBlurb` is a privacy statement (no ads/tracking; records stay in
+  app-private storage unless explicitly exported or synced). Keep the meaning
+  intact.
+- `appName` (`Dhan Diary`), language autonyms (`English`, `हिन्दी`, `ଓଡ଼ିଆ`)
+  and currency codes (`INR (₹)`, `USD ($)`) intentionally stay the same across
+  languages; the parity test exempts them from the "must differ from English"
+  rule.
+- The startup error screen, app-lock / block-screenshots tiles and accent
+  swatches now have localized labels; deeper app-lock manager / PIN sheets and
+  `AppDate` month/weekday names are **not** part of this phase and remain
+  English.
+
+A parity test (`test/localization_core_test.dart`) ensures all 572 English
+keys exist in Hindi and Odia with matching placeholders, checks representative
+translations, exercises `format` / `accentName`, and renders SettingsScreen
+(Hindi) and ProfilePage (Odia); it does not and cannot judge translation
+quality.
+
 ## Known risk areas for reviewers
 
 1. **Financial terms** — EMI, SIP, UPI, OTP, FD, RD, TDS, ITR, KYC, PIN and
@@ -272,3 +385,4 @@ leftover key names; it does not and cannot judge translation quality.
 | 2026-12-21 | `hi`, `or` | 6 month-recap `recap*` UI strings (B2) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/month_recap_test.dart`, quality not judged |
 | 2026-12-21 | `hi`, `or` | 15 bill-calendar `bill*` UI strings (B3) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/bill_calendar_test.dart`, quality not judged |
 | 2026-12-22 | `hi`, `or` | 48 UPI mandate-tracker `upi*` UI strings (B6) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/upi_mandate_test.dart`, quality not judged |
+| 2026-12-23 | `hi`, `or` | 128 new Settings/Profile/security/startup keys + 12 backfilled entries (B5 phase 1; 140 hi/or entries) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
