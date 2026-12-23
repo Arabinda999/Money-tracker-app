@@ -58,8 +58,10 @@ class _DhanDiaryAppState extends ConsumerState<DhanDiaryApp> {
     if (context == null || !context.mounted) return;
     _importOpen = true;
     try {
-      final candidate =
-          await showTransactionTextImport(context, initialText: text);
+      final candidate = await showTransactionTextImport(
+        context,
+        initialText: text,
+      );
       if (candidate != null && context.mounted) {
         await addCandidateViaQuickEntry(context, candidate);
       }
@@ -134,6 +136,7 @@ class _StartupErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -145,20 +148,14 @@ class _StartupErrorScreen extends StatelessWidget {
                 Icon(Icons.storage_rounded, size: 48, color: scheme.error),
                 const SizedBox(height: 16),
                 Text(
-                  'Could not open your data',
+                  s.text('startupErrorTitle'),
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Your data is still safe on this device — nothing was '
-                  'deleted. Tap Retry. If this keeps happening, restart the '
-                  'app, and only reinstall after exporting a backup from a '
-                  'working build.',
-                  textAlign: TextAlign.center,
-                ),
+                Text(s.text('startupErrorBody'), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 Text(
                   '$error',
@@ -169,7 +166,7 @@ class _StartupErrorScreen extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(s.retry),
                 ),
               ],
             ),

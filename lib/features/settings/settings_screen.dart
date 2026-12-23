@@ -50,9 +50,10 @@ class SettingsScreen extends ConsumerWidget {
     final importOnly =
         ref.watch(smsInboxCapabilityProvider).asData?.value == false;
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(s.text('settingsTitle'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -62,34 +63,37 @@ class SettingsScreen extends ConsumerWidget {
             incomeDay: profile?.incomeDay,
           ),
           const SizedBox(height: 16),
-          _SectionTitle('Appearance'),
+          _SectionTitle(s.text('setAppearanceTitle')),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
                   SegmentedButton<ThemeMode>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: ThemeMode.system,
-                        label: Text('System'),
+                        label: Text(s.text('themeSystem')),
                       ),
                       ButtonSegment(
                         value: ThemeMode.light,
-                        label: Text('Light'),
+                        label: Text(s.text('themeLight')),
                       ),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        label: Text(s.text('themeDark')),
+                      ),
                     ],
                     selected: {t.mode},
-                    onSelectionChanged: (s) => ref
+                    onSelectionChanged: (selection) => ref
                         .read(themeControllerProvider.notifier)
-                        .setMode(s.first),
+                        .setMode(selection.first),
                   ),
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('AMOLED black'),
-                    subtitle: const Text('True black in dark mode'),
+                    title: Text(s.text('amoledBlack')),
+                    subtitle: Text(s.text('amoledSubtitle')),
                     value: t.amoled,
                     onChanged: (v) =>
                         ref.read(themeControllerProvider.notifier).setAmoled(v),
@@ -98,7 +102,7 @@ class SettingsScreen extends ConsumerWidget {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Accent',
+                      s.text('accent'),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
@@ -112,7 +116,10 @@ class SettingsScreen extends ConsumerWidget {
                           Semantics(
                             button: true,
                             selected: t.accentIndex == i,
-                            label: 'Accent ${i + 1}: ${a.name}',
+                            label: s.format('accentOption', {
+                              'n': '${i + 1}',
+                              'name': s.accentName(i),
+                            }),
                             child: GestureDetector(
                               onTap: () => ref
                                   .read(themeControllerProvider.notifier)
@@ -145,10 +152,8 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: Icon(Icons.widgets_outlined, color: scheme.primary),
-              title: const Text('Home-screen widget'),
-              subtitle: const Text(
-                "See this month's spend, income and savings at a glance",
-              ),
+              title: Text(s.text('homeWidgetTitle')),
+              subtitle: Text(s.text('homeWidgetSubtitle')),
               trailing: const Icon(Icons.add_to_home_screen_outlined),
               onTap: () => _pinWidget(context, ref),
             ),
@@ -160,20 +165,20 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.lightbulb_outline_rounded,
                 color: scheme.primary,
               ),
-              title: Text(AppStrings.of(context).text('tipsSettingsTitle')),
-              subtitle: Text(AppStrings.of(context).text('tipsSettingsSubtitle')),
+              title: Text(s.tipsSettingsTitle),
+              subtitle: Text(s.tipsSettingsSubtitle),
               trailing: const Icon(Icons.tune_rounded),
               onTap: () => showTipSettingsSheet(context),
             ),
           ),
           const SizedBox(height: 16),
-          _SectionTitle('Privacy & security'),
+          _SectionTitle(s.text('privacySecuritySection')),
           Card(
             child: Column(
               children: [
                 SwitchListTile(
-                  title: const Text('Privacy mode'),
-                  subtitle: const Text('Hide all amounts behind ••••'),
+                  title: Text(s.text('privacyMode')),
+                  subtitle: Text(s.text('privacyModeSubtitle')),
                   secondary: Icon(
                     Icons.visibility_off_outlined,
                     color: scheme.primary,
@@ -187,10 +192,8 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.policy_outlined, color: scheme.primary),
-                  title: const Text('Privacy policy'),
-                  subtitle: const Text(
-                    'What is stored, what leaves your phone, and how to delete it',
-                  ),
+                  title: Text(s.text('privacyPolicyTitle')),
+                  subtitle: Text(s.text('privacyPolicySubtitle')),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => _openPrivacyPolicy(context),
                 ),
@@ -198,7 +201,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionTitle('Wealth'),
+          _SectionTitle(s.text('wealthTitle')),
           Card(
             child: Column(
               children: [
@@ -207,8 +210,8 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.trending_up_rounded,
                     color: scheme.primary,
                   ),
-                  title: const Text('Net worth tracker'),
-                  subtitle: const Text('Monthly assets, liabilities and trend'),
+                  title: Text(s.text('netWorthTrackerTitle')),
+                  subtitle: Text(s.text('netWorthTrackerSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -218,10 +221,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: Icon(Icons.group_outlined, color: scheme.primary),
-                  title: const Text('Split bills'),
-                  subtitle: const Text(
-                    'Share expenses with friends and track settlements',
-                  ),
+                  title: Text(s.text('splitBillsTitle')),
+                  subtitle: Text(s.text('splitBillsSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -231,10 +232,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: Icon(Icons.savings_outlined, color: scheme.primary),
-                  title: const Text('Tax saver'),
-                  subtitle: const Text(
-                    '80C, 80D & 24(b) deductions from your transactions',
-                  ),
+                  title: Text(s.text('taxSaverTitle')),
+                  subtitle: Text(s.text('taxSaverSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -246,7 +245,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionTitle('Automation'),
+          _SectionTitle(s.text('automationSection')),
           Card(
             child: Column(
               children: [
@@ -257,11 +256,15 @@ class SettingsScreen extends ConsumerWidget {
                         : Icons.sms_outlined,
                     color: scheme.primary,
                   ),
-                  title: Text(importOnly ? 'SMS import' : 'SMS capture'),
+                  title: Text(
+                    importOnly
+                        ? s.text('smsImportTitle')
+                        : s.text('smsCaptureTitle'),
+                  ),
                   subtitle: Text(
                     importOnly
-                        ? 'Paste a bank or UPI text, or share it to Dhan Diary'
-                        : 'Turn bank & UPI texts into drafts — on-device',
+                        ? s.text('smsImportSubtitle')
+                        : s.text('smsCaptureSubtitle'),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -285,19 +288,15 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.receipt_long_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('GST invoice scanner'),
-                  subtitle: const Text(
-                    'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
-                  ),
+                  title: Text(s.text('gstScannerTitle')),
+                  subtitle: Text(s.text('gstScannerSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showGstScanScreen(context),
                 ),
                 ListTile(
                   leading: Icon(Icons.repeat_outlined, color: scheme.primary),
-                  title: const Text('Recurring bill detection'),
-                  subtitle: const Text(
-                    'Scan transactions for recurring patterns and create reminders',
-                  ),
+                  title: Text(s.text('recurringBillDetectionTitle')),
+                  subtitle: Text(s.text('recurringBillDetectionSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -310,10 +309,8 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.subscriptions_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('Subscription auditor'),
-                  subtitle: const Text(
-                    'Track subscriptions and get alerts for price hikes',
-                  ),
+                  title: Text(s.text('subscriptionAuditTitle')),
+                  subtitle: Text(s.text('subscriptionAuditSettingsSubtitle')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -322,10 +319,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(
-                    Icons.autorenew_rounded,
-                    color: scheme.primary,
-                  ),
+                  leading: Icon(Icons.autorenew_rounded, color: scheme.primary),
                   title: Text(AppStrings.of(context).upiMandatesTitle),
                   subtitle: Text(
                     AppStrings.of(context).upiMandatesSettingsSubtitle,
@@ -343,10 +337,8 @@ class SettingsScreen extends ConsumerWidget {
                       Icons.smartphone_outlined,
                       color: scheme.primary,
                     ),
-                    title: const Text('Auto-scan on app open'),
-                    subtitle: const Text(
-                      'Silently check for new bank/UPI SMS when opening the app. Drafts are saved on this phone; you still review before adding.',
-                    ),
+                    title: Text(s.text('autoScanOnOpenTitle')),
+                    subtitle: Text(s.text('autoScanOnOpenSubtitle')),
                     value: t.smsAutoScan,
                     onChanged: (v) => ref
                         .read(themeControllerProvider.notifier)
@@ -357,10 +349,8 @@ class SettingsScreen extends ConsumerWidget {
                       Icons.auto_mode_outlined,
                       color: scheme.primary,
                     ),
-                    title: const Text('Background SMS capture'),
-                    subtitle: const Text(
-                      'Capture incoming bank/UPI SMS instantly in the background (even when app is closed). Requires RECEIVE_SMS permission. Drafts are queued on this phone; you still review before adding.',
-                    ),
+                    title: Text(s.text('backgroundSmsCaptureTitle')),
+                    subtitle: Text(s.text('backgroundSmsCaptureSubtitle')),
                     value: t.smsBackgroundCapture,
                     onChanged: (v) async {
                       if (v) {
@@ -371,9 +361,9 @@ class SettingsScreen extends ConsumerWidget {
                           // Never enable background capture without access.
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                  'RECEIVE_SMS permission is required for background capture',
+                                  s.text('backgroundSmsPermissionRequired'),
                                 ),
                               ),
                             );
@@ -391,7 +381,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionTitle('Data'),
+          _SectionTitle(s.text('dataSectionTitle')),
           Card(
             child: Column(
               children: [
@@ -402,17 +392,15 @@ class SettingsScreen extends ConsumerWidget {
                         ? scheme.primary
                         : scheme.onSurfaceVariant,
                   ),
-                  title: const Text('Demo data'),
-                  subtitle: const Text(
-                    'Adds ₹-realistic sample transactions to try charts & reports',
-                  ),
+                  title: Text(s.text('demoDataTitle')),
+                  subtitle: Text(s.text('demoDataSubtitle')),
                   value: demoActive,
                   onChanged: (v) => _toggleDemo(context, ref, v),
                 ),
                 ListTile(
                   leading: Icon(Icons.ios_share, color: scheme.primary),
-                  title: const Text('Export CSV / PDF'),
-                  subtitle: const Text('Monthly, yearly or all-time statement'),
+                  title: Text(s.text('exportCsvPdfTitle')),
+                  subtitle: Text(s.text('exportCsvPdfSubtitle')),
                   onTap: () => showExportSheet(
                     context,
                     initialRange: ExportRangeKind.all,
@@ -423,18 +411,14 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.document_scanner_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('Document import'),
-                  subtitle: const Text(
-                    'Scan loan papers and receipts on this phone',
-                  ),
+                  title: Text(s.text('documentImportTitle')),
+                  subtitle: Text(s.text('documentImportSubtitle')),
                   onTap: () => showDocumentImportSheet(context, ref),
                 ),
                 ListTile(
                   leading: Icon(Icons.sync_outlined, color: scheme.primary),
-                  title: const Text('Backup & Sync'),
-                  subtitle: const Text(
-                    'Encrypted cloud sync, snapshots, recovery keys',
-                  ),
+                  title: Text(s.text('backupSyncTitle')),
+                  subtitle: Text(s.text('backupSyncSubtitle')),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
                   ),
@@ -444,10 +428,8 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.cloud_upload_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('Encrypted backup'),
-                  subtitle: const Text(
-                    'Save or restore a passphrase-locked .ambackup file',
-                  ),
+                  title: Text(s.text('encryptedBackupTitle')),
+                  subtitle: Text(s.text('encryptedBackupSubtitle')),
                   onTap: () => showBackupSheet(context),
                 ),
                 ListTile(
@@ -455,10 +437,8 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.file_download_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('Import from CSV'),
-                  subtitle: const Text(
-                    'Add transactions from a spreadsheet export',
-                  ),
+                  title: Text(s.text('importCsv')),
+                  subtitle: Text(s.text('importCsvSubtitle')),
                   onTap: () => showCsvImportSheet(context),
                 ),
                 ListTile(
@@ -466,19 +446,17 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.picture_as_pdf_outlined,
                     color: scheme.primary,
                   ),
-                  title: const Text('Import bank statement (PDF)'),
-                  subtitle: const Text(
-                    'Read statement text on this phone — no upload',
-                  ),
+                  title: Text(s.text('importPdf')),
+                  subtitle: Text(s.text('importPdfSubtitle')),
                   onTap: () => showPdfImportSheet(context),
                 ),
                 ListTile(
                   leading: Icon(Icons.delete_forever, color: AppColors.danger),
                   title: Text(
-                    'Delete all my data',
+                    s.text('deleteAll'),
                     style: TextStyle(color: AppColors.danger),
                   ),
-                  subtitle: const Text('Erases everything on this device'),
+                  subtitle: Text(s.text('deleteAllSubtitle')),
                   onTap: () => _confirmWipe(context, ref),
                 ),
               ],
@@ -494,36 +472,36 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _toggleDemo(BuildContext context, WidgetRef ref, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
+    final s = AppStrings.of(context);
     final svc = ref.read(demoServiceProvider);
     if (on) {
       await svc.load();
-      showSnack(messenger, snack('Demo data loaded — check the Dashboard'));
+      showSnack(messenger, snack(s.text('demoLoadedToast')));
     } else {
       await svc.remove();
-      showSnack(messenger, snack('Demo data removed'));
+      showSnack(messenger, snack(s.text('demoRemovedToast')));
     }
     // Accounts appear/disappear with the demo set — refresh editor snapshots.
     ref.invalidate(accountsOnceProvider);
   }
 
   Future<void> _confirmWipe(BuildContext context, WidgetRef ref) async {
+    final s = AppStrings.of(context);
     final ok = await showDialog<bool>(
       context: context,
       animationStyle: AppMotion.dialog(context),
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete all my data?'),
-        content: const Text(
-          'Every transaction, account, loan, card and setting on this device will be erased permanently. This cannot be undone.',
-        ),
+        title: Text(s.deleteEverythingTitle),
+        content: Text(s.deleteEverythingBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete everything'),
+            child: Text(s.deleteEverything),
           ),
         ],
       ),
@@ -538,12 +516,12 @@ class SettingsScreen extends ConsumerWidget {
         ref.invalidate(bootstrapProvider);
         ref.invalidate(accountsOnceProvider);
         if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-        showSnack(messenger, snack('All data deleted from this phone.'));
+        showSnack(messenger, snack(s.text('allDataDeleted')));
       } catch (e) {
         showSnack(
           messenger,
           snack(
-            'Could not delete everything: $e',
+            s.format('deleteAllFailed', {'error': '$e'}),
             duration: const Duration(seconds: 6),
           ),
         );
@@ -555,17 +533,19 @@ class SettingsScreen extends ConsumerWidget {
   /// to pin it. Launchers without pin support get a hint instead of a failure.
   Future<void> _openPrivacyPolicy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final s = AppStrings.of(context);
     final opened = await AppLinks.openExternal(privacyPolicyUrl);
     if (!opened) {
       showSnack(
         messenger,
-        snack('Could not open a browser. Visit $privacyPolicyUrl'),
+        snack(s.format('couldNotOpenBrowser', {'url': privacyPolicyUrl})),
       );
     }
   }
 
   Future<void> _pinWidget(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final s = AppStrings.of(context);
     final service = ref.read(homeWidgetServiceProvider);
 
     final summary = ref.read(homeSummaryProvider).asData?.value;
@@ -581,11 +561,7 @@ class SettingsScreen extends ConsumerWidget {
     final pinned = await service.requestPin();
     showSnack(
       messenger,
-      snack(
-        pinned
-            ? 'Confirm on your home screen to add the widget'
-            : "Open your launcher's widget picker to add Dhan Diary",
-      ),
+      snack(pinned ? s.text('widgetPinConfirm') : s.text('widgetPinPicker')),
     );
   }
 }
@@ -624,6 +600,7 @@ class _ProfileCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final name = profileName ?? '—';
     return Card(
       child: InkWell(
@@ -664,7 +641,10 @@ class _ProfileCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Income ${Money.inr(incomeMinor ?? 0)} • month starts ${incomeDay ?? 1}',
+                      s.format('profileIncome', {
+                        'amount': Money.inr(incomeMinor ?? 0),
+                        'day': '${incomeDay ?? 1}',
+                      }),
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontSize: 12.5,
@@ -682,6 +662,7 @@ class _ProfileCard extends ConsumerWidget {
   }
 
   Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
+    final s = AppStrings.of(context);
     final repo = ref.read(profileRepoProvider);
     final p = await repo.current();
     if (p == null || !context.mounted) return;
@@ -697,13 +678,13 @@ class _ProfileCard extends ConsumerWidget {
       animationStyle: AppMotion.dialog(context),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Edit profile'),
+          title: Text(s.editProfile),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: s.name),
                 textCapitalization: TextCapitalization.words,
               ),
               const SizedBox(height: 12),
@@ -712,15 +693,15 @@ class _ProfileCard extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Monthly income',
+                decoration: InputDecoration(
+                  labelText: s.monthlyIncome,
                   prefixText: '₹ ',
                 ),
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Text('Month starts'),
+                  Text(s.monthStarts),
                   Expanded(
                     child: Slider(
                       value: day.toDouble(),
@@ -739,11 +720,11 @@ class _ProfileCard extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(s.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Save'),
+              child: Text(s.save),
             ),
           ],
         ),
@@ -779,12 +760,16 @@ class _AboutCardState extends State<_AboutCard> {
   Future<void> _copy(BuildContext context, BuildIdentity id) async {
     await Clipboard.setData(ClipboardData(text: id.copyText));
     if (!context.mounted) return;
-    showSnack(ScaffoldMessenger.of(context), snack('Build info copied'));
+    showSnack(
+      ScaffoldMessenger.of(context),
+      snack(AppStrings.of(context).text('buildInfoCopied')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -801,7 +786,7 @@ class _AboutCardState extends State<_AboutCard> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Offline-first. No ads, no tracking. Records stay in this app\'s private storage unless you choose to export or sync them. Encrypted backups are available.',
+                  s.text('aboutOfflineBlurb'),
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 12.5,
@@ -819,11 +804,23 @@ class _AboutCardState extends State<_AboutCard> {
                   )
                 else ...[
                   const Divider(height: 24),
-                  _AboutRow(label: 'App', value: id.appName),
-                  _AboutRow(label: 'Flavor', value: id.flavorLabel),
-                  _AboutRow(label: 'Version', value: id.versionLine),
-                  _AboutRow(label: 'Package', value: id.packageName),
-                  _AboutRow(label: 'Signing cert', value: id.certLine),
+                  _AboutRow(label: s.text('aboutAppLabel'), value: id.appName),
+                  _AboutRow(
+                    label: s.text('aboutFlavorLabel'),
+                    value: id.flavorLabel,
+                  ),
+                  _AboutRow(
+                    label: s.text('aboutVersionLabel'),
+                    value: id.versionLine,
+                  ),
+                  _AboutRow(
+                    label: s.text('aboutPackageLabel'),
+                    value: id.packageName,
+                  ),
+                  _AboutRow(
+                    label: s.text('aboutSigningCertLabel'),
+                    value: id.certLine,
+                  ),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
@@ -832,24 +829,27 @@ class _AboutCardState extends State<_AboutCard> {
                       TextButton.icon(
                         onPressed: () => _copy(context, id),
                         icon: const Icon(Icons.copy, size: 18),
-                        label: const Text('Copy build info'),
+                        label: Text(s.text('copyBuildInfo')),
                       ),
                       if (id.flavor == 'sideload')
                         TextButton.icon(
                           onPressed: () async {
-                            final opened =
-                                await AppLinks.openExternal(latestReleaseUrl);
+                            final opened = await AppLinks.openExternal(
+                              latestReleaseUrl,
+                            );
                             if (!opened && context.mounted) {
                               showSnack(
                                 ScaffoldMessenger.of(context),
                                 snack(
-                                  'Could not open a browser. Visit $latestReleaseUrl',
+                                  s.format('couldNotOpenBrowser', {
+                                    'url': latestReleaseUrl,
+                                  }),
                                 ),
                               );
                             }
                           },
                           icon: const Icon(Icons.system_update_alt, size: 18),
-                          label: const Text('Check for updates'),
+                          label: Text(s.text('checkForUpdates')),
                         ),
                     ],
                   ),
@@ -881,19 +881,13 @@ class _AboutRow extends StatelessWidget {
             width: 92,
             child: Text(
               label,
-              style: TextStyle(
-                color: scheme.onSurfaceVariant,
-                fontSize: 12.5,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
             ),
           ),
           Expanded(
             child: SelectableText(
               value,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontFamily: 'monospace',
-              ),
+              style: const TextStyle(fontSize: 12.5, fontFamily: 'monospace'),
             ),
           ),
         ],

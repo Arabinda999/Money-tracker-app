@@ -54,6 +54,13 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
   with explicit autopay words, with next debit dates, monthly equivalent,
   pause/resume and privacy masking. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
+- **Settings and Profile in English, Hindi and Odia** (unreleased, merged to
+  `main`): phase 1 of B5 localises the Settings screen, Profile page and its
+  sheets, the app-lock / screenshot settings tiles and the startup error
+  screen, with 572 en/hi/or strings at full key parity. Remaining screens,
+  `AppDate` month/weekday names and the deeper app-lock / PIN sheets stay
+  English for later phases; Hindi and Odia drafts await native review. See
+  [`docs/TIPS_TRANSLATION_REVIEW.md`](docs/TIPS_TRANSLATION_REVIEW.md).
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
 - **Money tips on Home**: 252 original tips in English, Hindi and Odia with
   persisted shuffle-bag rotation, context rules, favourites, share-as-image

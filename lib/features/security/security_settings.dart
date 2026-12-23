@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import 'pin_widgets.dart';
@@ -87,12 +88,13 @@ class AppLockListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final security = ref.watch(securityControllerProvider);
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
 
     final subtitle = !security.enabled
-        ? 'Require a PIN when opening the app'
+        ? s.text('appLockPinRequired')
         : security.biometricEnabled
-            ? 'PIN + biometric unlock is on'
-            : '4-digit PIN unlock is on';
+        ? s.text('appLockPinBiometricOn')
+        : s.text('appLockPinOn');
 
     return ListTile(
       key: const ValueKey('app_lock_tile'),
@@ -100,10 +102,11 @@ class AppLockListTile extends ConsumerWidget {
         security.enabled ? Icons.lock : Icons.lock_open_outlined,
         color: security.enabled ? scheme.primary : scheme.onSurfaceVariant,
       ),
-      title: const Text('App lock'),
+      title: Text(s.text('appLock')),
       subtitle: Text(subtitle),
-      onTap: () =>
-          security.enabled ? showAppLockManager(context) : showAppLockSetup(context),
+      onTap: () => security.enabled
+          ? showAppLockManager(context)
+          : showAppLockSetup(context),
       trailing: Switch.adaptive(
         key: const ValueKey('app_lock_switch'),
         value: security.enabled,
@@ -127,6 +130,7 @@ class BlockScreenshotsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(blockScreenshotsProvider);
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
 
     return SwitchListTile.adaptive(
       key: const ValueKey('block_screenshots_tile'),
@@ -134,8 +138,8 @@ class BlockScreenshotsTile extends ConsumerWidget {
         Icons.admin_panel_settings_outlined,
         color: enabled ? scheme.primary : scheme.onSurfaceVariant,
       ),
-      title: const Text('Block screenshots'),
-      subtitle: const Text('Also hides the app in the recent-apps preview'),
+      title: Text(s.text('blockScreenshotsTitle')),
+      subtitle: Text(s.text('blockScreenshotsSubtitle')),
       value: enabled,
       onChanged: (value) =>
           ref.read(blockScreenshotsProvider.notifier).setEnabled(value),
@@ -191,8 +195,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
   @override
   Widget build(BuildContext context) {
     final security = ref.watch(securityControllerProvider);
-    final bioAvailable =
-        ref.watch(biometricAvailableProvider).value ?? false;
+    final bioAvailable = ref.watch(biometricAvailableProvider).value ?? false;
     final scheme = Theme.of(context).colorScheme;
     final danger = AppColors.danger;
 
@@ -248,7 +251,9 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                   key: const ValueKey('biometric_switch'),
                   secondary: const Icon(Icons.fingerprint_rounded),
                   title: const Text('Biometric unlock'),
-                  subtitle: const Text('Fingerprint or face, with PIN as fallback'),
+                  subtitle: const Text(
+                    'Fingerprint or face, with PIN as fallback',
+                  ),
                   value: security.biometricEnabled,
                   onChanged: _bioBusy ? null : _setBiometric,
                 ),
@@ -282,8 +287,9 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                     leading: const Icon(Icons.lock_clock_outlined),
                     title: const Text('Lock now'),
                     onTap: () {
-                      final controller =
-                          ref.read(securityControllerProvider.notifier);
+                      final controller = ref.read(
+                        securityControllerProvider.notifier,
+                      );
                       Navigator.of(context).pop(_ManageAction.lockNow);
                       controller.lockNow();
                     },
@@ -324,6 +330,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
 // ---------------------------------------------------------------------------
 
 enum _PinMode { setup, change, disable }
+
 enum _PinStep { current, create, confirm }
 
 class _PinFlowSheet extends ConsumerStatefulWidget {
@@ -350,21 +357,23 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
   bool get _isSetup => widget.mode == _PinMode.setup;
 
   String get _title => switch (_step) {
-        _PinStep.current =>
-          widget.mode == _PinMode.disable ? 'Turn off app lock' : 'Current PIN',
-        _PinStep.create => _isSetup ? 'Create a PIN' : 'Choose a new PIN',
-        _PinStep.confirm => _isSetup ? 'Confirm your PIN' : 'Confirm new PIN',
-      };
+    _PinStep.current =>
+      widget.mode == _PinMode.disable ? 'Turn off app lock' : 'Current PIN',
+    _PinStep.create => _isSetup ? 'Create a PIN' : 'Choose a new PIN',
+    _PinStep.confirm => _isSetup ? 'Confirm your PIN' : 'Confirm new PIN',
+  };
 
   String get _subtitle => switch (_step) {
-        _PinStep.current => widget.mode == _PinMode.disable
-            ? 'Enter your 4-digit PIN to confirm.'
-            : 'Enter your 4-digit PIN to continue.',
-        _PinStep.create => _isSetup
-            ? 'Pick 4 digits you will remember. There is no way to recover it.'
-            : 'Pick 4 new digits. There is no way to recover them.',
-        _PinStep.confirm => 'Enter the same 4 digits again.',
-      };
+    _PinStep.current =>
+      widget.mode == _PinMode.disable
+          ? 'Enter your 4-digit PIN to confirm.'
+          : 'Enter your 4-digit PIN to continue.',
+    _PinStep.create =>
+      _isSetup
+          ? 'Pick 4 digits you will remember. There is no way to recover it.'
+          : 'Pick 4 new digits. There is no way to recover them.',
+    _PinStep.confirm => 'Enter the same 4 digits again.',
+  };
 
   void _enter(String digit) {
     if (_busy || _pin.length >= kPinLength) return;
@@ -473,7 +482,8 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final showBio =
-        _isSetup && _step == _PinStep.create &&
+        _isSetup &&
+        _step == _PinStep.create &&
         (ref.watch(biometricAvailableProvider).value ?? false);
 
     return SafeArea(
