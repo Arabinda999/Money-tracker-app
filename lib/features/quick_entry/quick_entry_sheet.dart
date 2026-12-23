@@ -78,11 +78,12 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
   ConsumerState<QuickEntrySheet> createState() => _QuickEntrySheetState();
 }
 
-class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerProviderStateMixin {
+class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
+    with TickerProviderStateMixin {
   // Step enum for step-by-step flow
   late int _currentStep = 0;
   static const _totalSteps = 5; // Amount -> Category -> Account -> Note -> Save
-  
+
   // Form data
   int _amountMinor = 0;
   TxKind _kind = TxKind.expense;
@@ -91,12 +92,12 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
   DateTime _date = DateTime.now();
   final _noteController = TextEditingController();
   final _amountController = TextEditingController();
-  
+
   // Animation controllers
   late final AnimationController _stepController;
   late final AnimationController _successController;
   late final Animation<double> _successScale;
-  
+
   // Template data
   List<QuickRepeat> _templates = [];
   bool _showSuccess = false;
@@ -189,7 +190,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     if (minor <= 0) return '';
     final rupees = minor ~/ 100;
     final paise = minor % 100;
-    return paise == 0 ? '$rupees' : '$rupees.${paise.toString().padLeft(2, '0')}';
+    return paise == 0
+        ? '$rupees'
+        : '$rupees.${paise.toString().padLeft(2, '0')}';
   }
 
   /// Chip tap sets the amount; long-press adds to the current amount.
@@ -200,9 +203,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     setState(() => _amountMinor = next);
     _amountController.value = TextEditingValue(
       text: _amountText(next),
-      selection: TextSelection.collapsed(
-        offset: _amountText(next).length,
-      ),
+      selection: TextSelection.collapsed(offset: _amountText(next).length),
     );
   }
 
@@ -233,15 +234,23 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
 
   Future<void> _save() async {
     if (_amountMinor <= 0 || _categoryId == null || _accountId == null) return;
-    
+
     HapticFeedback.mediumImpact();
     final repo = ref.read(transactionRepoProvider);
     final learning = ref.read(merchantLearningProvider);
     final now = DateTime.now();
-    final d = DateTime(_date.year, _date.month, _date.day, now.hour, now.minute);
+    final d = DateTime(
+      _date.year,
+      _date.month,
+      _date.day,
+      now.hour,
+      now.minute,
+    );
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
-    final note = _noteController.text.trim().isEmpty ? null : _noteController.text.trim();
+    final note = _noteController.text.trim().isEmpty
+        ? null
+        : _noteController.text.trim();
 
     // Learn from correction
     final (learnKey, learnCategoryId) = _learnTarget(note);
@@ -250,7 +259,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     }
 
     final source = widget.prefill?.source ?? DataSource.manual;
-    
+
     final id = await repo.insert(
       TransactionsCompanion.insert(
         kind: _kind,
@@ -285,32 +294,44 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     // Auto-dismiss after success animation
     _successTimer = Timer(const Duration(milliseconds: 1500), () {
       if (mounted) {
+        // Capture strings before the pop invalidates this context.
+        final s = AppStrings.of(context);
+        final savedMsg = s.saved(Money.inr(_amountMinor));
+        final entryRemovedMsg = s.entryRemoved();
+        final undoLabel = s.undo;
         nav.pop();
         widget.onSaved?.call();
-        final s = AppStrings.of(context);
-        showSnack(messenger, _snack(s.saved(Money.inr(_amountMinor)), onUndo: () async {
-          await repo.softDelete(id);
-          if (mounted) {
-            showSnack(messenger, snack(s.entryRemoved()));
-          }
-        }));
+        showSnack(
+          messenger,
+          _snack(
+            savedMsg,
+            undoLabel: undoLabel,
+            onUndo: () async {
+              await repo.softDelete(id);
+              if (mounted) {
+                showSnack(messenger, snack(entryRemovedMsg));
+              }
+            },
+          ),
+        );
       }
     });
   }
 
   (String?, int?) _learnTarget(String? note) {
     if (note == null || note.isEmpty) return (null, null);
-    
+
     // Get the smart suggestion for this note
     final inputs = [
       for (final c in _categoriesFor(_catKind))
         CategoryInput(c.id, c.name, c.kind, c.keywords),
     ];
-    
+
     // Get recent note pairs and learned corrections from providers
-    final recentNotes = ref.read(recentNotePairsProvider).value ?? const <(String, int)>[];
+    final recentNotes =
+        ref.read(recentNotePairsProvider).value ?? const <(String, int)>[];
     final learned = ref.read(merchantLearningProvider).read();
-    
+
     final suggestedCategoryId = SmartSuggest.guessCategory(
       note: note,
       kind: _catKind,
@@ -318,27 +339,36 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
       recentNotes: recentNotes,
       learned: learned,
     );
-    
+
     // Only learn if user's selected category differs from the suggestion (correction)
     if (suggestedCategoryId != null && suggestedCategoryId == _categoryId) {
       return (null, null); // User accepted the suggestion, no correction
     }
-    
+
     final key = MerchantLearningModel.keyFor(note, inputs);
     if (key.isEmpty) return (null, null);
     return (key, _categoryId);
   }
 
-  CategoryKind get _catKind => _kind == TxKind.income ? CategoryKind.income : CategoryKind.expense;
+  CategoryKind get _catKind =>
+      _kind == TxKind.income ? CategoryKind.income : CategoryKind.expense;
 
   List<Category> _categoriesFor(CategoryKind kind) {
     final all = ref.watch(allCategoriesProvider).value ?? const <Category>[];
-    final usage = ref.watch(categoryUsageProvider).value ?? const <int, CategoryUsage>{};
+    final usage =
+        ref.watch(categoryUsageProvider).value ?? const <int, CategoryUsage>{};
     return orderCategories(all, usage, kind);
   }
 
-  SnackBar _snack(String message, {required Future<void> Function() onUndo}) {
-    return snack(message, action: SnackBarAction(label: 'Undo', onPressed: () => onUndo()));
+  SnackBar _snack(
+    String message, {
+    required String undoLabel,
+    required Future<void> Function() onUndo,
+  }) {
+    return snack(
+      message,
+      action: SnackBarAction(label: undoLabel, onPressed: () => onUndo()),
+    );
   }
 
   @override
@@ -380,17 +410,17 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
   }
 
   Widget _buildHeader(BuildContext context) {
+    final s = AppStrings.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Quick Add',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              s.quickAdd,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           SegmentedButton<TxKind>(
@@ -399,10 +429,10 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
             style: const ButtonStyle(
               visualDensity: VisualDensity(horizontal: -4, vertical: -2),
             ),
-            segments: const [
-              ButtonSegment(value: TxKind.expense, label: Text('Spend')),
-              ButtonSegment(value: TxKind.income, label: Text('Income')),
-              ButtonSegment(value: TxKind.transfer, label: Text('Move')),
+            segments: [
+              ButtonSegment(value: TxKind.expense, label: Text(s.spend)),
+              ButtonSegment(value: TxKind.income, label: Text(s.income)),
+              ButtonSegment(value: TxKind.transfer, label: Text(s.quickMove)),
             ],
             onSelectionChanged: (s) {
               HapticFeedback.selectionClick();
@@ -413,7 +443,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
             },
           ),
           IconButton(
-            tooltip: 'Close',
+            tooltip: s.close,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded),
           ),
@@ -454,7 +484,11 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     );
   }
 
-  Widget _buildStepContent(BuildContext context, List<Account> accounts, List<Category> categories) {
+  Widget _buildStepContent(
+    BuildContext context,
+    List<Account> accounts,
+    List<Category> categories,
+  ) {
     switch (_currentStep) {
       case 0:
         return _AmountStep(
@@ -507,7 +541,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
           categoryId: _categoryId,
           accountId: _accountId,
           date: _date,
-          note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+          note: _noteController.text.trim().isEmpty
+              ? null
+              : _noteController.text.trim(),
           onBack: _previousStep,
           onSave: _save,
         );
@@ -517,10 +553,12 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
   }
 
   Widget _buildPinnedSaveBar(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final canSave = _amountMinor > 0 && _categoryId != null && _accountId != null;
+    final canSave =
+        _amountMinor > 0 && _categoryId != null && _accountId != null;
     final isLastStep = _currentStep == _totalSteps - 1;
-    
+
     // Determine if we can continue to next step
     bool canContinue = false;
     switch (_currentStep) {
@@ -540,7 +578,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
         canContinue = canSave;
         break;
     }
-    
+
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -551,9 +589,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border(
-          top: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.3),
-          ),
+          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.3)),
         ),
         boxShadow: [
           BoxShadow(
@@ -570,7 +606,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
               child: OutlinedButton.icon(
                 onPressed: _previousStep,
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Back'),
+                label: Text(s.onbBack),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -584,15 +620,20 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
             flex: _currentStep > 0 ? 2 : 3,
             child: FilledButton(
               key: const ValueKey('save-button'),
-              onPressed: isLastStep ? (canSave ? _save : null) : (canContinue ? _nextStep : null),
+              onPressed: isLastStep
+                  ? (canSave ? _save : null)
+                  : (canContinue ? _nextStep : null),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              child: Text(_actionLabel(canContinue)),
+              child: Text(_actionLabel(canContinue, s)),
             ),
           ),
         ],
@@ -600,25 +641,26 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
     );
   }
 
-  String _actionLabel(bool canContinue) {
+  String _actionLabel(bool canContinue, AppStrings s) {
     if (_currentStep == _totalSteps - 1) {
       // Review step - Save
-      if (_amountMinor <= 0) return 'Save';
+      if (_amountMinor <= 0) return s.save;
       final amt = Money.inr(_amountMinor);
       return switch (_kind) {
-        TxKind.income => 'Save income • $amt',
-        TxKind.transfer => 'Save transfer • $amt',
-        _ => 'Save expense • $amt',
+        TxKind.income => s.format('saveIncome', {'amount': amt}),
+        TxKind.transfer => s.format('saveTransfer', {'amount': amt}),
+        _ => s.format('saveExpense', {'amount': amt}),
       };
     } else {
       // Intermediate steps - Continue
-      return canContinue ? 'Continue' : 'Continue';
+      return s.onbContinue;
     }
   }
 
   Widget _buildSuccessScreen(BuildContext context) {
+    final s = AppStrings.of(context);
     final palette = AppPalette.of(context);
-    
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.paddingOf(context).bottom + 20,
@@ -645,7 +687,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet> with TickerPr
           ),
           const SizedBox(height: 24),
           Text(
-            'Saved!',
+            s.quickSaved,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
               color: palette.success,
@@ -695,8 +737,9 @@ class _AmountStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
@@ -704,13 +747,15 @@ class _AmountStep extends StatelessWidget {
         children: [
           // Semantic label for TalkBack
           Semantics(
-            label: 'Enter amount',
+            label: s.quickEnterAmount,
             textField: true,
             child: TextField(
               key: const Key('quick-amount-field'),
               controller: controller,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
@@ -747,11 +792,8 @@ class _AmountStep extends StatelessWidget {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'Tap to set · long-press to add',
-              style: TextStyle(
-                fontSize: 11.5,
-                color: scheme.onSurfaceVariant,
-              ),
+              s.quickTapToSet,
+              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(height: 20),
@@ -759,10 +801,10 @@ class _AmountStep extends StatelessWidget {
           SegmentedButton<TxKind>(
             selected: {kind},
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: TxKind.expense, label: Text('Spend')),
-              ButtonSegment(value: TxKind.income, label: Text('Income')),
-              ButtonSegment(value: TxKind.transfer, label: Text('Move')),
+            segments: [
+              ButtonSegment(value: TxKind.expense, label: Text(s.spend)),
+              ButtonSegment(value: TxKind.income, label: Text(s.income)),
+              ButtonSegment(value: TxKind.transfer, label: Text(s.quickMove)),
             ],
             onSelectionChanged: (s) => onKindChanged(s.first),
           ),
@@ -771,11 +813,8 @@ class _AmountStep extends StatelessWidget {
           if (onNext != null)
             Center(
               child: Text(
-                'Tap Continue or enter amount',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: scheme.onSurfaceVariant,
-                ),
+                s.quickContinueOrEnter,
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
               ),
             ),
         ],
@@ -808,7 +847,8 @@ class _QuickAmountChips extends StatelessWidget {
                 color: scheme.surfaceContainerHigh,
                 shape: StadiumBorder(
                   side: BorderSide(
-                      color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -817,7 +857,9 @@ class _QuickAmountChips extends StatelessWidget {
                   onLongPress: () => onChipAmount(amt, add: true),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 9),
+                      horizontal: 16,
+                      vertical: 9,
+                    ),
                     child: Text(
                       '₹$amt',
                       style: TextStyle(
@@ -850,14 +892,15 @@ class _CategoryStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    
+
     if (categories.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            'No categories found. Add some in Settings.',
+            s.quickNoCategories,
             style: TextStyle(color: scheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
@@ -871,10 +914,10 @@ class _CategoryStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Category',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            s.quickCategoryLabel,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -910,14 +953,15 @@ class _AccountStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    
+
     if (accounts.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            'No accounts found. Add one in Settings.',
+            s.quickNoAccounts,
             style: TextStyle(color: scheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
@@ -931,10 +975,10 @@ class _AccountStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Account',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            s.account,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -972,21 +1016,21 @@ class _NoteStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final s = AppStrings.of(context);
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Note (optional)',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            s.upiMandatesNoteLabel,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           Semantics(
-            label: 'Note field',
+            label: s.quickNoteFieldSemantic,
             textField: true,
             child: TextField(
               controller: controller,
@@ -1013,10 +1057,10 @@ class _NoteStep extends StatelessWidget {
           if (templates.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(
-              'Quick Templates',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              s.quickTemplates,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -1027,13 +1071,17 @@ class _NoteStep extends StatelessWidget {
                 final emoji = src.category?.emoji ?? src.account?.emoji ?? '↺';
                 return ActionChip(
                   avatar: Text(emoji, style: const TextStyle(fontSize: 14)),
-                  label: Text('${Money.inr(src.tx.amountMinor)} • ${src.category?.name ?? src.account?.name ?? ''}'),
+                  label: Text(
+                    '${Money.inr(src.tx.amountMinor)} • ${src.category?.name ?? src.account?.name ?? ''}',
+                  ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     controller.text = src.tx.note ?? '';
                     onNext();
                   },
-                  backgroundColor: scheme.secondaryContainer.withValues(alpha: 0.5),
+                  backgroundColor: scheme.secondaryContainer.withValues(
+                    alpha: 0.5,
+                  ),
                 );
               }).toList(),
             ),
@@ -1068,57 +1116,63 @@ class _ReviewStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    
+
     // Get category/account names
-    final allCategories = ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    final allCategories =
+        ref.watch(allCategoriesProvider).value ?? const <Category>[];
     final allAccounts = ref.watch(accountsProvider).value ?? const <Account>[];
     final category = allCategories.firstWhere(
-      (c) => c.id == categoryId, 
+      (c) => c.id == categoryId,
       orElse: () => Category(
-        id: -1, 
-        name: '', 
-        kind: CategoryKind.expense, 
-        emoji: '', 
+        id: -1,
+        name: '',
+        kind: CategoryKind.expense,
+        emoji: '',
         colorValue: 0,
         parentId: null,
-        sortOrder: 0, 
+        sortOrder: 0,
         isDefault: false,
-        isArchived: false, 
-        keywords: ''
-      )
+        isArchived: false,
+        keywords: '',
+      ),
     );
     final account = allAccounts.firstWhere(
-      (a) => a.id == accountId, 
+      (a) => a.id == accountId,
       orElse: () => Account(
-        id: -1, 
-        name: '', 
-        type: AccountType.cash, 
+        id: -1,
+        name: '',
+        type: AccountType.cash,
         openingBalanceMinor: 0,
-        emoji: '', 
+        emoji: '',
         colorValue: 0,
-        sortOrder: 0, 
-        isArchived: false, 
+        sortOrder: 0,
+        isArchived: false,
         isDemo: false,
-        createdAt: 0
-      )
+        createdAt: 0,
+      ),
     );
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Review',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            s.goalReview,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 20),
           // Amount
           _ReviewRow(
-            label: kind == TxKind.income ? 'Income' : kind == TxKind.transfer ? 'Transfer' : 'Expense',
+            label: kind == TxKind.income
+                ? s.income
+                : kind == TxKind.transfer
+                ? s.move
+                : s.quickExpense,
             value: Money.inr(amountMinor),
             valueStyle: TextStyle(
               fontSize: 28,
@@ -1127,45 +1181,36 @@ class _ReviewStep extends ConsumerWidget {
               color: kind == TxKind.income
                   ? AppPalette.of(context).success
                   : kind == TxKind.transfer
-                      ? scheme.primary
-                      : scheme.onSurface,
+                  ? scheme.primary
+                  : scheme.onSurface,
             ),
           ),
           const Divider(height: 24),
           // Category
           if (category.id != -1)
             _ReviewRow(
-              label: 'Category',
+              label: s.quickCategoryLabel,
               value: '${category.emoji}  ${category.name}',
               leading: true,
             ),
           // Account
           if (account.id != -1)
             _ReviewRow(
-              label: 'Account',
+              label: s.account,
               value: '${account.emoji}  ${account.name}',
               leading: true,
             ),
           // Date
-          _ReviewRow(
-            label: 'Date',
-            value: AppDate.fmtDate(date),
-          ),
+          _ReviewRow(label: s.quickDateLabel, value: AppDate.fmtDate(date)),
           // Note
           if (note != null && note!.isNotEmpty)
-            _ReviewRow(
-              label: 'Note',
-              value: note!,
-            ),
+            _ReviewRow(label: s.quickNoteLabel, value: note!),
           const SizedBox(height: 24),
           // Save button handled by pinned bar
           Center(
             child: Text(
-              'Review and tap Save',
-              style: TextStyle(
-                fontSize: 13,
-                color: scheme.onSurfaceVariant,
-              ),
+              s.quickReviewAndTapSave,
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -1212,7 +1257,8 @@ class _ReviewRow extends StatelessWidget {
             flex: leading ? 3 : 2,
             child: Text(
               value,
-              style: valueStyle ??
+              style:
+                  valueStyle ??
                   TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -1256,7 +1302,7 @@ class _SelectableChipState extends State<_SelectableChip> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    
+
     return GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => _setScale(0.96),

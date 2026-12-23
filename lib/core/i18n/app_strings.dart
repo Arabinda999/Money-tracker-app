@@ -69,6 +69,24 @@ class AppStrings {
   String entryRemoved() => _t('entryRemoved');
   String saved(String amount) => _format(_t('saved'), {'amount': amount});
   String updated(String amount) => _format(_t('updated'), {'amount': amount});
+  String get undo => _t('undo');
+
+  // Quick Entry (B5 Phase 3)
+  String get quickMove => _t('quickMove');
+  String get quickSaved => _t('quickSaved');
+  String get quickEnterAmount => _t('quickEnterAmount');
+  String get quickTapToSet => _t('quickTapToSet');
+  String get quickContinueOrEnter => _t('quickContinueOrEnter');
+  String get quickNoCategories => _t('quickNoCategories');
+  String get quickNoAccounts => _t('quickNoAccounts');
+  String get quickCategoryLabel => _t('quickCategoryLabel');
+  String get quickDateLabel => _t('quickDateLabel');
+  String get quickNoteLabel => _t('quickNoteLabel');
+  String get quickNoteFieldSemantic => _t('quickNoteFieldSemantic');
+  String get quickTemplates => _t('quickTemplates');
+  String get quickReviewAndTapSave => _t('quickReviewAndTapSave');
+  String get quickExpense => _t('quickExpense');
+  String get goalReview => _t('goalReview');
 
   String get quickAdd => _t('quickAdd');
   String get editEntry => _t('editEntry');
@@ -1094,6 +1112,23 @@ const _english = <String, String>{
   'lockResetErase': 'Erase everything and reset',
   'lockResetBack': 'Back to PIN',
   'lockResetFailed': 'Could not reset: {error}',
+
+  // Quick Entry (B5 Phase 3)
+  'quickMove': 'Move',
+  'quickSaved': 'Saved!',
+  'quickEnterAmount': 'Enter amount',
+  'quickTapToSet': 'Tap to set · long-press to add',
+  'quickContinueOrEnter': 'Tap Continue or enter amount',
+  'quickNoCategories': 'No categories found. Add some in Settings.',
+  'quickNoAccounts': 'No accounts found. Add one in Settings.',
+  'quickCategoryLabel': 'Category',
+  'quickDateLabel': 'Date',
+  'quickNoteLabel': 'Note',
+  'quickNoteFieldSemantic': 'Note field',
+  'quickTemplates': 'Quick Templates',
+  'quickReviewAndTapSave': 'Review and tap Save',
+  'quickExpense': 'Expense',
+  'entryRemoved': 'Entry removed',
   'pinBackspace': 'Backspace',
 };
 
@@ -1770,6 +1805,23 @@ const _hindi = <String, String>{
   'lockResetErase': 'सब कुछ मिटाएँ और रीसेट करें',
   'lockResetBack': 'PIN पर वापस जाएँ',
   'lockResetFailed': 'रीसेट नहीं हो सका: {error}',
+
+  // Quick Entry (B5 Phase 3)
+  'quickMove': 'ट्रांसफर',
+  'quickSaved': 'सहेजा गया!',
+  'quickEnterAmount': 'राशि दर्ज करें',
+  'quickTapToSet': 'टैप करके सेट करें · जोड़ने के लिए देर तक दबाएँ',
+  'quickContinueOrEnter': 'आगे बढ़ें या राशि दर्ज करें',
+  'quickNoCategories': 'कोई श्रेणी नहीं मिली। सेटिंग्स में जोड़ें।',
+  'quickNoAccounts': 'कोई खाता नहीं मिला। सेटिंग्स में एक जोड़ें।',
+  'quickCategoryLabel': 'श्रेणी',
+  'quickDateLabel': 'तारीख',
+  'quickNoteLabel': 'नोट',
+  'quickNoteFieldSemantic': 'नोट फ़ील्ड',
+  'quickTemplates': 'तुरंत टेम्पलेट',
+  'quickReviewAndTapSave': 'समीक्षा करें और सहेजें पर टैप करें',
+  'quickExpense': 'खर्च',
+  'entryRemoved': 'प्रविष्टि हटा दी गई',
   'pinBackspace': 'बैकस्पेस',
 };
 
@@ -2451,5 +2503,22 @@ const _odia = <String, String>{
   'lockResetErase': 'ସବୁକିଛି ମିଟାଇ ରିସେଟ୍ କରନ୍ତୁ',
   'lockResetBack': 'PIN କୁ ଫେରନ୍ତୁ',
   'lockResetFailed': 'ରିସେଟ୍ ହୋଇପାରିଲା ନାହିଁ: {error}',
+
+  // Quick Entry (B5 Phase 3)
+  'quickMove': 'ସ୍ଥାନାନ୍ତର',
+  'quickSaved': 'ସେଭ୍ ହୋଇଛି!',
+  'quickEnterAmount': 'ରାଶି ଦିଅନ୍ତୁ',
+  'quickTapToSet': 'ସେଟ୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ · ଯୋଡ଼ିବାକୁ ଦୀର୍ଘ ଦବାନ୍ତୁ',
+  'quickContinueOrEnter': 'ଆଗକୁ ବଢନ୍ତୁ କିମ୍ବା ରାଶି ଦିଅନ୍ତୁ',
+  'quickNoCategories': 'କୌଣସି ଶ୍ରେଣୀ ମିଳିଲା ନାହିଁ। ସେଟିଂସରେ ଯୋଡ଼ନ୍ତୁ।',
+  'quickNoAccounts': 'କୌଣସି ଖାତା ମିଳିଲା ନାହିଁ। ସେଟିଂସରେ ଏକ ଯୋଡ଼ନ୍ତୁ।',
+  'quickCategoryLabel': 'ଶ୍ରେଣୀ',
+  'quickDateLabel': 'ତାରିଖ',
+  'quickNoteLabel': 'ଟିପ୍ପଣୀ',
+  'quickNoteFieldSemantic': 'ଟିପ୍ପଣୀ ଫିଲ୍ଡ',
+  'quickTemplates': 'ତୁରନ୍ତ ଟେମ୍ପଲେଟ',
+  'quickReviewAndTapSave': 'ସମୀକ୍ଷା କରନ୍ତୁ ଏବଂ ସେଭ୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'quickExpense': 'ଖର୍ଚ୍ଚ',
+  'entryRemoved': 'ଏଣ୍ଟ୍ରି ଲିଭାଯାଇଛି',
   'pinBackspace': 'ବ୍ୟାକସ୍ପେସ୍',
 };
