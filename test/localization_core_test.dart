@@ -186,6 +186,34 @@ void main() {
     });
   });
 
+  test('Quick Entry strings are translated', () {
+    final hi = AppStrings('hi');
+    final or = AppStrings('or');
+    expect(hi.text('quickSaved'), isNot(contains('Saved')));
+    expect(hi.text('quickEnterAmount'), isNot(contains('Enter amount')));
+    expect(hi.text('quickTapToSet'), isNot(contains('Tap to set')));
+    expect(hi.text('quickContinueOrEnter'), isNot(contains('Tap Continue')));
+    expect(hi.text('quickNoCategories'), isNot(contains('No categories')));
+    expect(hi.text('quickNoAccounts'), isNot(contains('No accounts')));
+    expect(hi.text('quickDateLabel'), isNot(contains('Date')));
+    expect(hi.text('quickNoteLabel'), isNot(contains('Note')));
+    expect(hi.text('quickTemplates'), isNot(contains('Templates')));
+    expect(hi.text('quickReviewAndTapSave'), isNot(contains('Review')));
+    expect(hi.text('quickExpense'), isNot(contains('Expense')));
+
+    expect(or.text('quickSaved'), isNot(contains('Saved')));
+    expect(or.text('quickEnterAmount'), isNot(contains('Enter amount')));
+    expect(or.text('quickTapToSet'), isNot(contains('Tap to set')));
+    expect(or.text('quickContinueOrEnter'), isNot(contains('Tap Continue')));
+    expect(or.text('quickNoCategories'), isNot(contains('No categories')));
+    expect(or.text('quickNoAccounts'), isNot(contains('No accounts')));
+    expect(or.text('quickDateLabel'), isNot(contains('Date')));
+    expect(or.text('quickNoteLabel'), isNot(contains('Note')));
+    expect(or.text('quickTemplates'), isNot(contains('Templates')));
+    expect(or.text('quickReviewAndTapSave'), isNot(contains('Review')));
+    expect(or.text('quickExpense'), isNot(contains('Expense')));
+  });
+
   group('Localised Settings and Profile render', () {
     AppDatabase? db;
 

@@ -52,6 +52,29 @@ All notable changes to Dhan Diary will be documented in this file.
   and app-lock manager in Hindi/Odia, localized PIN keypad semantics and full
   key/placeholder parity.
 
+### Quick Entry (3-tap add) localisation (roadmap B5, phase 3)
+
+- **Quick Entry sheet now speaks English, Hindi and Odia**: the high-frequency
+  3-tap add flow (Amount → Category → Account → Note → Review) uses `AppStrings`
+  for the title, segment labels (Spend / Income / Move), empty states, step
+  headers, button labels (Back / Continue / Save), success toast ("Saved!"),
+  semantic labels, and Undo snackbar. The `entryRemoved` and `updated` getters
+  now have table entries in all three languages.
+- **Reuse-first key policy**: reused existing keys (`spend`, `income`, `move`,
+  `account`, `close`, `onbBack`, `onbContinue`, `save`, `saveIncome`,
+  `saveTransfer`, `saveExpense`, `saved`, `undo`, `goalReview`,
+  `upiMandatesNoteLabel`, `quickAddTooltip`); added 18 new `quick*` keys for
+  genuinely new surface text. Total 629 keys at full parity across en/hi/or.
+- **Context capture fix**: the success timer captures `AppStrings` before
+  `nav.pop()` so the Undo snackbar renders after the sheet dismisses.
+- **Tests**: all 7 existing Quick Entry widget tests pass; accessibility test
+  covers 200% text scale and semantics; `localization_core_test.dart` asserts
+  full key/placeholder parity and the three new Quick Entry formatters.
+- **Scope boundary**: `AppDate` month/weekday names remain English; **B5 stays
+  open** pending remaining feature screens and native review. No schema,
+  permission, network or telemetry changes; no release build or APK-size
+  measurement was performed (unmeasured).
+
 ### Guided first-run onboarding (roadmap B4)
 
 - **Four-step first-run wizard** instead of landing on an empty Home: language
