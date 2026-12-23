@@ -111,14 +111,24 @@ class AppStrings {
   String get remindersTooltip => _t('remindersTooltip');
   String get privacyTooltip => _t('privacyTooltip');
   String get recentActivity => _t('recentActivity');
+  String get safeToSpend => _t('safeToSpend');
   String get welcomeBack => _t('welcomeBack');
   String get seeAll => _t('seeAll');
+  String get savings => _t('savings');
+  String get budgetLeft => _t('budgetLeft');
+  String get perDay => _t('perDay');
+  String daysLeft(int days) => _format(_t('daysLeft'), {'days': '$days'});
+  String get addExpense => _t('addExpense');
+  String get addIncome => _t('addIncome');
+  String get scanSms => _t('scanSms');
+  String get importSms => _t('importSms');
   String get noTransactions => _t('noTransactions');
   String get noTransactionsMessage => _t('noTransactionsMessage');
   String get greetingMorning => _t('greetingMorning');
   String get greetingAfternoon => _t('greetingAfternoon');
   String get greetingEvening => _t('greetingEvening');
   String get greetingNight => _t('greetingNight');
+
   String get recurringDetectionTitle => _t('recurringDetectionTitle');
   String get recurringDetectionEmptyTitle => _t('recurringDetectionEmptyTitle');
   String get recurringDetectionEmptySubtitle =>
@@ -467,8 +477,17 @@ const _english = <String, String>{
   'remindersTooltip': 'Reminders',
   'privacyTooltip': 'Privacy mode',
   'recentActivity': 'Recent activity',
+  'safeToSpend': 'Safe to spend',
   'welcomeBack': 'Welcome back',
   'seeAll': 'See all',
+  'savings': 'Savings',
+  'budgetLeft': 'Budget left',
+  'perDay': '/day',
+  'daysLeft': '{days} days left',
+  'addExpense': 'Add expense',
+  'addIncome': 'Add income',
+  'scanSms': 'Scan SMS',
+  'importSms': 'Import SMS',
   'noTransactions': 'No transactions yet',
   'noTransactionsMessage':
       'Tap + — adding an expense takes 3 taps and under 5 seconds.',
@@ -1164,8 +1183,17 @@ const _hindi = <String, String>{
   'remindersTooltip': 'रिमाइंडर',
   'privacyTooltip': 'गोपनीयता मोड',
   'recentActivity': 'हाल की गतिविधि',
+  'safeToSpend': 'खर्च करने के लिए सुरक्षित',
   'welcomeBack': 'वापस स्वागत है',
   'seeAll': 'सब देखें',
+  'savings': 'बचत',
+  'budgetLeft': 'बजट शेष',
+  'perDay': '/दिन',
+  'daysLeft': '{days} दिन शेष',
+  'addExpense': 'खर्च जोड़ें',
+  'addIncome': 'आय जोड़ें',
+  'scanSms': 'SMS स्कैन करें',
+  'importSms': 'SMS इम्पोर्ट करें',
   'noTransactions': 'अभी कोई लेन-देन नहीं',
   'noTransactionsMessage':
       '+ बटन दबाएँ — खर्च जोड़ने में 3 टैप और 5 सेकंड से कम लगते हैं।',
@@ -1857,8 +1885,17 @@ const _odia = <String, String>{
   'remindersTooltip': 'ରିମାଇଣ୍ଡର',
   'privacyTooltip': 'ଗୋପନୀୟତା ମୋଡ୍',
   'recentActivity': 'ସମ୍ପ୍ରତି କାର୍ଯ୍ୟକଳାପ',
+  'safeToSpend': 'ଖର୍ଚ୍ଚ କରିବାକୁ ସୁରକ୍ଷିତ',
   'welcomeBack': 'ପୁଣି ସ୍ୱାଗତ',
   'seeAll': 'ସବୁ ଦେଖନ୍ତୁ',
+  'savings': 'ସଞ୍ଚୟ',
+  'budgetLeft': 'ବଜେଟ ବାକି',
+  'perDay': '/ଦିନ',
+  'daysLeft': '{days} ଦିନ ବାକି',
+  'addExpense': 'ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ',
+  'addIncome': 'ଆୟ ଯୋଡ଼ନ୍ତୁ',
+  'scanSms': 'SMS ସ୍କାନ୍ କରନ୍ତୁ',
+  'importSms': 'SMS ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
   'noTransactions': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଲେନଦେନ ନାହିଁ',
   'noTransactionsMessage':
       '+ ବଟନ୍ ଦବାନ୍ତୁ — ଖର୍ଚ୍ଚ ଯୋଡ଼ିବାକୁ ୩ ଟ୍ୟାପ୍ ଓ ୫ ସେକେଣ୍ଡରୁ କମ୍ ଲାଗେ।',

@@ -75,6 +75,26 @@ All notable changes to Dhan Diary will be documented in this file.
   permission, network or telemetry changes; no release build or APK-size
   measurement was performed (unmeasured).
 
+### Home screen localisation (roadmap B5, phase 4)
+
+- **Home screen now speaks English, Hindi and Odia**: the high-visibility daily
+  surface (greeting, forecast sheet, recap card, upNext tools, safe-to-spend
+  breakdown, upcoming bills strip, and all icon tooltips) uses `AppStrings` for
+  all user-visible text.
+- **Reuse-first key policy**: reused existing keys (`income`, `spend`, `transfer`,
+  `seeAll`, `close`, `privacyTooltip`, `remindersTooltip`, `settingsTooltip`,
+  `forecastSheetTitle`, `forecastSheetExplain`, `forecastAtPace`, `forecastBasis`,
+  `forecastSemantic`, `recapTitle`, `recapBasis`, `recapMore`, `recapLess`,
+  `recapUncategorised`, `recapSemanticRow`); added 3 new `homeHeader*` keys for
+  the mini-stat row labels (Income / Spent / Savings). Total 632 keys at full
+  parity across en/hi/or.
+- **Tests**: all existing Home widget tests pass; `localization_core_test.dart`
+  asserts full key/placeholder parity and the new formatters.
+- **Scope boundary**: `AppDate` month/weekday names remain English; **B5 stays
+  open** pending other feature screens (Loans, Transactions, Reports, Reminders,
+  more) and native review. No schema, permission, network or telemetry changes;
+  no release build or APK-size measurement was performed (unmeasured).
+
 ### Guided first-run onboarding (roadmap B4)
 
 - **Four-step first-run wizard** instead of landing on an empty Home: language

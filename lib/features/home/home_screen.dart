@@ -174,8 +174,9 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final str = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final t = ref.watch(themeControllerProvider);
+    final theme = ref.watch(themeControllerProvider);
     final name = profile?.name ?? '';
     final greeting = timeGreeting(now.hour);
     final displayName = name.trim().isEmpty ? 'there' : name.trim();
@@ -227,16 +228,16 @@ class _Header extends ConsumerWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Privacy mode',
+          tooltip: str.privacyTooltip,
           visualDensity: VisualDensity.compact,
           onPressed: () => ref
               .read(themeControllerProvider.notifier)
-              .setPrivacy(!t.privacyMode),
-          icon: Icon(t.privacyMode ? Icons.visibility_off : Icons.visibility),
+              .setPrivacy(!theme.privacyMode),
+          icon: Icon(theme.privacyMode ? Icons.visibility_off : Icons.visibility),
         ),
         const _RemindersBell(),
         IconButton(
-          tooltip: 'Settings',
+          tooltip: str.settingsTooltip,
           visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
@@ -254,10 +255,11 @@ class _RemindersBell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final rows = ref.watch(remindersProvider).asData?.value ?? const [];
     final sections = ReminderSections.from(rows, DateTime.now());
     return IconButton(
-      tooltip: 'Reminders',
+      tooltip: t.remindersTooltip,
       onPressed: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen())),
@@ -301,6 +303,7 @@ class _SafeToSpendHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
     final safe = s.safePerDayMinor;
@@ -343,7 +346,7 @@ class _SafeToSpendHero extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                'Safe to spend',
+                                t.safeToSpend,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -380,7 +383,7 @@ class _SafeToSpendHero extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '/day',
+                                t.perDay,
                                 style: TextStyle(
                                   color: scheme.onSurfaceVariant,
                                   fontSize: 16,
@@ -405,7 +408,7 @@ class _SafeToSpendHero extends StatelessWidget {
                         border: Border.all(color: safeColor.withAlpha(80)),
                       ),
                       child: Text(
-                        '${s.daysLeft} days left',
+                        t.daysLeft(s.daysLeft),
                         style: TextStyle(
                           color: safeColor,
                           fontSize: 11.5,
@@ -422,7 +425,7 @@ class _SafeToSpendHero extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _MiniStat(
-                      label: 'Income',
+                      label: t.income,
                       value: s.incomeMinor,
                       icon: Icons.arrow_downward_rounded,
                       iconColor: palette.success,
@@ -430,7 +433,7 @@ class _SafeToSpendHero extends StatelessWidget {
                   ),
                   Expanded(
                     child: _MiniStat(
-                      label: 'Spent',
+                      label: t.spend,
                       value: s.expenseMinor,
                       icon: Icons.arrow_upward_rounded,
                       iconColor: palette.danger,
@@ -438,7 +441,7 @@ class _SafeToSpendHero extends StatelessWidget {
                   ),
                   Expanded(
                     child: _MiniStat(
-                      label: 'Savings',
+                      label: t.savings,
                       value: s.savingsMinor,
                       icon: Icons.savings_outlined,
                       iconColor: s.savingsMinor >= 0
@@ -449,7 +452,7 @@ class _SafeToSpendHero extends StatelessWidget {
                   if (hasBudget)
                     Expanded(
                       child: _MiniStat(
-                        label: 'Budget left',
+                        label: t.budgetLeft,
                         value: (s.budgetMinor - s.expenseMinor).clamp(
                           0,
                           s.budgetMinor,
@@ -954,6 +957,7 @@ class _ToolsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
     // The Play build has no SMS permission, so the same sheet is a paste
@@ -963,19 +967,19 @@ class _ToolsRow extends ConsumerWidget {
 
     final tools = [
       _ToolItem(
-        label: 'Add expense',
+        label: t.addExpense,
         icon: Icons.add_circle_outline_rounded,
         color: scheme.primary,
         onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.expense),
       ),
       _ToolItem(
-        label: 'Add income',
+        label: t.addIncome,
         icon: Icons.add_circle_outline_rounded,
         color: palette.success,
         onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.income),
       ),
       _ToolItem(
-        label: importOnly ? 'Import SMS' : 'Scan SMS',
+        label: importOnly ? t.importSms : t.scanSms,
         icon: importOnly ? Icons.content_paste_go_rounded : Icons.sms_outlined,
         color: palette.warning,
         onTap: () => Navigator.of(
@@ -983,7 +987,7 @@ class _ToolsRow extends ConsumerWidget {
         ).push(MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen())),
       ),
       _ToolItem(
-        label: 'Budgets',
+        label: t.navBudgets,
         icon: Icons.account_balance_wallet_outlined,
         color: palette.gold,
         onTap: () => Navigator.of(

@@ -154,7 +154,7 @@ void main() {
 
     // Mini stats: budget set ⇒ the "Budget left" stat appears too.
     expect(find.text('Income'), findsOneWidget);
-    expect(find.text('Spent'), findsOneWidget);
+    expect(find.text('Spend'), findsOneWidget);
     expect(find.text('Savings'), findsOneWidget);
     expect(find.text('Budget left'), findsOneWidget);
 
@@ -191,7 +191,7 @@ void main() {
 
     // Income-only fallback still shows the three core stats.
     expect(find.text('Income'), findsOneWidget);
-    expect(find.text('Spent'), findsOneWidget);
+    expect(find.text('Spend'), findsOneWidget);
     expect(find.text('Savings'), findsOneWidget);
 
     await unmount(tester);

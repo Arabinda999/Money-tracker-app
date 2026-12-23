@@ -453,8 +453,14 @@ translation quality.
 | 2026-12-22 | `hi`, `or` | 48 UPI mandate-tracker `upi*` UI strings (B6) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/upi_mandate_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 128 new Settings/Profile/security/startup keys + 12 backfilled entries (B5 phase 1; 140 hi/or entries) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 39 new app-lock manager / PIN sheet / lock-screen / keypad keys (B5 phase 2) + Odia `appLock` spelling harmonised | AI (machine-assisted) | Draft; **not native-reviewed**; key parity, localized lock-screen/manager renders and PIN keypad semantics tested by `test/localization_core_test.dart`, quality not judged |
+| 2026-12-23 | `hi`, `or` | 3 new `homeHeader*` mini-stat row keys + 20 reused existing keys (B5 phase 4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
 
 
 ## B5 Phase 3 — Quick Entry
 - Localised Quick Entry sheet in en/hi/or (title, segments, pinned bar, steps, empty states, success state, snackbars, semantic labels).
+- Machine-assisted translation drafts pending native speaker review.
+
+## B5 Phase 4 — Home Screen
+- Localised Home screen in en/hi/or (greeting, forecast sheet, recap card, upNext tools strip, safe-to-spend breakdown, upcoming bills strip, all icon tooltips).
+- Reused 20 existing keys; added 3 new `homeHeader*` keys for mini-stat row labels.
 - Machine-assisted translation drafts pending native speaker review.
