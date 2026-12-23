@@ -8,14 +8,42 @@ import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
-import 'package:dhan_diary/data/providers.dart';
+import 'package:dhan_diary/data/prefs/settings_store.dart';
 import 'package:dhan_diary/features/profile/profile_page.dart';
+import 'package:dhan_diary/features/security/lock_screen.dart';
+import 'package:dhan_diary/features/security/pin_widgets.dart';
+import 'package:dhan_diary/features/security/security_settings.dart';
+import 'package:dhan_diary/features/security/security_store.dart';
 import 'package:dhan_diary/features/settings/settings_screen.dart';
+import 'package:dhan_diary/features/settings/theme_controller.dart';
 
 import 'db_helper.dart';
 
-/// Roadmap B5 phase 1: Settings + Profile localisation and native-review
-/// readiness guardrails.
+class _FakeSecrets implements SecretStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+class _FakeBiometrics implements BiometricService {
+  bool available = true;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate(String reason) async => false;
+}
+
+/// Roadmap B5 phases 1–2: Settings, Profile and security-surface localisation
+/// plus native-review readiness guardrails.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -39,10 +67,10 @@ void main() {
     'currencyUsd',
   };
 
-  group('AppStrings parity (B5 phase 1)', () {
+  group('AppStrings parity (B5 localisation)', () {
     test('every English key has hi/or text with matching placeholders', () {
       final keys = AppStrings.allKeys;
-      expect(keys.length, greaterThan(500));
+      expect(keys.length, greaterThanOrEqualTo(611));
       final en = AppStrings('en');
       for (final key in keys) {
         final source = en.text(key);
@@ -102,6 +130,9 @@ void main() {
           'totalActiveDays',
           'deleteAllFailed',
           'couldNotOpenBrowser',
+          'lockTooManyAttempts',
+          'lockTryAgainIn',
+          'lockResetFailed',
         ]) {
           final params = <String, String>{
             for (final m in placeholder.allMatches(s.text(key)))
@@ -135,6 +166,24 @@ void main() {
         expect(or.text('startupErrorTitle'), isNot(contains('Could not')));
       },
     );
+
+    test('app-lock manager, PIN sheets and lock screen are translated', () {
+      final hi = AppStrings('hi');
+      final or = AppStrings('or');
+      expect(hi.text('appLockChangePin'), 'PIN बदलें');
+      expect(hi.text('appLockManagerFooter'), contains('Android Keystore'));
+      expect(hi.text('appLockManagerFooter'), isNot(contains('salted hash')));
+      expect(hi.text('appLockCreatePrompt'), isNot(contains('Pick 4')));
+      expect(or.text('appLockTurnOff'), isNot(contains('Turn off')));
+      expect(
+        or.text('appLockBiometricSubtitle'),
+        isNot(contains('Fingerprint')),
+      );
+      expect(or.text('lockWelcomeBack'), isNot(contains('Welcome')));
+      expect(or.text('lockResetErase'), isNot(contains('Erase')));
+      expect(or.text('lockResetBody'), contains('\n\n'));
+      expect(or.text('pinBackspace'), isNot('Backspace'));
+    });
   });
 
   group('Localised Settings and Profile render', () {
@@ -212,6 +261,144 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await unmount(tester);
+    });
+  });
+
+  group('Localised security surfaces render', () {
+    Future<ProviderContainer> securityHarness({bool locked = false}) async {
+      SharedPreferences.setMockInitialValues(
+        locked ? {'app_lock_enabled': true} : {},
+      );
+      final sp = await SharedPreferences.getInstance();
+      final secrets = _FakeSecrets();
+      if (locked) {
+        secrets.values['app_lock_pin_hash'] = 'aGFzaA==';
+        secrets.values['app_lock_pin_salt'] = 'c2FsdA==';
+      }
+      final container = ProviderContainer(
+        overrides: [
+          settingsStoreProvider.overrideWithValue(SettingsStore(sp)),
+          secretStoreProvider.overrideWithValue(secrets),
+          biometricServiceProvider.overrideWithValue(_FakeBiometrics()),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    Widget localizedSecurityApp(
+      ProviderContainer container,
+      String code,
+      Widget home,
+    ) {
+      return UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(const Color(0xFF5B63F3)),
+          locale: Locale(code),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: home,
+        ),
+      );
+    }
+
+    testWidgets('LockScreen renders Hindi labels and reset panel', (
+      tester,
+    ) async {
+      final container = await securityHarness(locked: true);
+      await tester.pumpWidget(
+        localizedSecurityApp(container, 'hi', const LockScreen()),
+      );
+      await tester.pump();
+
+      expect(find.text('फिर से स्वागत है'), findsOneWidget);
+      expect(find.text('अपना 4 अंकों का PIN दर्ज करें'), findsOneWidget);
+      expect(find.text('PIN भूल गए?'), findsOneWidget);
+      expect(find.text('Welcome back'), findsNothing);
+
+      await tester.ensureVisible(find.text('PIN भूल गए?'));
+      await tester.pump();
+      await tester.tap(find.text('PIN भूल गए?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('अपना PIN भूल गए?'), findsOneWidget);
+      expect(find.text('सब कुछ मिटाएँ और रीसेट करें'), findsOneWidget);
+      expect(find.text('PIN पर वापस जाएँ'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('App-lock manager sheet renders Odia labels', (tester) async {
+      final container = await securityHarness();
+      await tester.pumpWidget(
+        localizedSecurityApp(
+          container,
+          'or',
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => showAppLockManager(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ଆପ୍ ଲକ୍'), findsOneWidget);
+      expect(find.text('ବାୟୋମେଟ୍ରିକ୍ ଅନଲକ୍'), findsOneWidget);
+      expect(find.text('PIN ବଦଳାନ୍ତୁ'), findsOneWidget);
+      expect(find.text('ବର୍ତ୍ତମାନ ଲକ୍ କରନ୍ତୁ'), findsOneWidget);
+      expect(find.text('ଆପ୍ ଲକ୍ ବନ୍ଦ କରନ୍ତୁ'), findsOneWidget);
+      expect(find.text('Change PIN'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('PIN keypad icon buttons expose localized semantics', (
+      tester,
+    ) async {
+      final container = await securityHarness();
+      await tester.pumpWidget(
+        localizedSecurityApp(
+          container,
+          'or',
+          Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                child: PinKeypad(
+                  enabled: true,
+                  onDigit: (_) {},
+                  onBackspace: () {},
+                  onBiometric: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('ବ୍ୟାକସ୍ପେସ୍'), findsOneWidget);
+      expect(find.bySemanticsLabel('ବାୟୋମେଟ୍ରିକ୍ ଅନଲକ୍'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 }

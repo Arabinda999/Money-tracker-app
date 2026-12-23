@@ -16,6 +16,7 @@ import 'security_store.dart';
 // ---------------------------------------------------------------------------
 
 Future<void> showAppLockSetup(BuildContext context) async {
+  final s = AppStrings.of(context);
   final ok = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -27,12 +28,13 @@ Future<void> showAppLockSetup(BuildContext context) async {
   if (ok == true && context.mounted) {
     showSnack(
       ScaffoldMessenger.of(context),
-      snack('App lock is on. The app will ask for your PIN when it opens.'),
+      snack(s.text('appLockSetupOnToast')),
     );
   }
 }
 
 Future<void> showAppLockManager(BuildContext context) async {
+  final s = AppStrings.of(context);
   final action = await showModalBottomSheet<_ManageAction>(
     context: context,
     useSafeArea: true,
@@ -53,7 +55,10 @@ Future<void> showAppLockManager(BuildContext context) async {
         builder: (_) => const _PinFlowSheet(mode: _PinMode.change),
       );
       if (changed == true && context.mounted) {
-        showSnack(ScaffoldMessenger.of(context), snack('PIN updated.'));
+        showSnack(
+          ScaffoldMessenger.of(context),
+          snack(s.text('appLockPinUpdatedToast')),
+        );
       }
     case _ManageAction.disable:
       await _confirmDisable(context);
@@ -63,6 +68,7 @@ Future<void> showAppLockManager(BuildContext context) async {
 }
 
 Future<void> _confirmDisable(BuildContext context) async {
+  final s = AppStrings.of(context);
   final off = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -72,7 +78,10 @@ Future<void> _confirmDisable(BuildContext context) async {
     builder: (_) => const _PinFlowSheet(mode: _PinMode.disable),
   );
   if (off == true && context.mounted) {
-    showSnack(ScaffoldMessenger.of(context), snack('App lock turned off.'));
+    showSnack(
+      ScaffoldMessenger.of(context),
+      snack(s.text('appLockTurnedOffToast')),
+    );
   }
 }
 
@@ -172,13 +181,14 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
           .setBiometricEnabled(false);
       return;
     }
+    final s = AppStrings.of(context);
     setState(() {
       _bioBusy = true;
       _bioError = null;
     });
     final ok = await ref
         .read(biometricServiceProvider)
-        .authenticate('Enable biometric unlock');
+        .authenticate(s.text('appLockEnableBiometric'));
     if (!mounted) return;
     if (ok) {
       await ref
@@ -188,7 +198,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
     if (!mounted) return;
     setState(() {
       _bioBusy = false;
-      if (!ok) _bioError = 'Biometric check was cancelled.';
+      if (!ok) _bioError = s.text('appLockBiometricCancelled');
     });
   }
 
@@ -197,6 +207,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
     final security = ref.watch(securityControllerProvider);
     final bioAvailable = ref.watch(biometricAvailableProvider).value ?? false;
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final danger = AppColors.danger;
 
     return SafeArea(
@@ -223,16 +234,16 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'App lock',
-                        style: TextStyle(
+                      Text(
+                        s.text('appLock'),
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Locks after 30s in the background or on a fresh start.',
+                        s.text('appLockManagerSubtitle'),
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 12.5,
@@ -250,10 +261,8 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                 child: SwitchListTile.adaptive(
                   key: const ValueKey('biometric_switch'),
                   secondary: const Icon(Icons.fingerprint_rounded),
-                  title: const Text('Biometric unlock'),
-                  subtitle: const Text(
-                    'Fingerprint or face, with PIN as fallback',
-                  ),
+                  title: Text(s.text('appLockBiometricUnlock')),
+                  subtitle: Text(s.text('appLockBiometricSubtitle')),
                   value: security.biometricEnabled,
                   onChanged: _bioBusy ? null : _setBiometric,
                 ),
@@ -277,7 +286,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.pin_outlined),
-                    title: const Text('Change PIN'),
+                    title: Text(s.text('appLockChangePin')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () =>
                         Navigator.of(context).pop(_ManageAction.changePin),
@@ -285,7 +294,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.lock_clock_outlined),
-                    title: const Text('Lock now'),
+                    title: Text(s.text('appLockLockNow')),
                     onTap: () {
                       final controller = ref.read(
                         securityControllerProvider.notifier,
@@ -298,7 +307,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
                   ListTile(
                     leading: Icon(Icons.lock_open_outlined, color: danger),
                     title: Text(
-                      'Turn off app lock',
+                      s.text('appLockTurnOff'),
                       style: TextStyle(color: danger),
                     ),
                     onTap: () =>
@@ -309,9 +318,7 @@ class _AppLockManagerSheetState extends ConsumerState<_AppLockManagerSheet> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Your PIN is stored as a salted hash in Android Keystore-backed '
-              'storage. It cannot be recovered — if you forget it, the only '
-              'way back in is to erase the app data.',
+              s.text('appLockManagerFooter'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 11.5,
@@ -356,23 +363,31 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
 
   bool get _isSetup => widget.mode == _PinMode.setup;
 
-  String get _title => switch (_step) {
-    _PinStep.current =>
-      widget.mode == _PinMode.disable ? 'Turn off app lock' : 'Current PIN',
-    _PinStep.create => _isSetup ? 'Create a PIN' : 'Choose a new PIN',
-    _PinStep.confirm => _isSetup ? 'Confirm your PIN' : 'Confirm new PIN',
-  };
-
-  String get _subtitle => switch (_step) {
+  String _title(AppStrings s) => switch (_step) {
     _PinStep.current =>
       widget.mode == _PinMode.disable
-          ? 'Enter your 4-digit PIN to confirm.'
-          : 'Enter your 4-digit PIN to continue.',
+          ? s.text('appLockTurnOff')
+          : s.text('appLockCurrentPinTitle'),
     _PinStep.create =>
       _isSetup
-          ? 'Pick 4 digits you will remember. There is no way to recover it.'
-          : 'Pick 4 new digits. There is no way to recover them.',
-    _PinStep.confirm => 'Enter the same 4 digits again.',
+          ? s.text('appLockCreatePinTitle')
+          : s.text('appLockChooseNewPinTitle'),
+    _PinStep.confirm =>
+      _isSetup
+          ? s.text('appLockConfirmPinTitle')
+          : s.text('appLockConfirmNewPinTitle'),
+  };
+
+  String _subtitle(AppStrings s) => switch (_step) {
+    _PinStep.current =>
+      widget.mode == _PinMode.disable
+          ? s.text('appLockDisablePrompt')
+          : s.text('appLockCurrentPrompt'),
+    _PinStep.create =>
+      _isSetup
+          ? s.text('appLockCreatePrompt')
+          : s.text('appLockChooseNewPrompt'),
+    _PinStep.confirm => s.text('appLockConfirmPrompt'),
   };
 
   void _enter(String digit) {
@@ -404,6 +419,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
   }
 
   Future<void> _submit() async {
+    final s = AppStrings.of(context);
     final pin = _pin;
     setState(() {
       _busy = true;
@@ -416,7 +432,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
         final ok = await controller.checkPin(pin);
         if (!mounted) return;
         if (!ok) {
-          _fail('Wrong PIN. Try again.');
+          _fail(s.text('appLockWrongPin'));
           return;
         }
         if (widget.mode == _PinMode.disable) {
@@ -440,7 +456,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
         });
       case _PinStep.confirm:
         if (pin != _newPin) {
-          _fail('PINs did not match. Choose again.', restart: true);
+          _fail(s.text('appLockPinMismatch'), restart: true);
           return;
         }
         final ok = _isSetup
@@ -451,7 +467,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
               );
         if (!mounted) return;
         if (!ok) {
-          _fail('Could not save the PIN. Try again.', restart: true);
+          _fail(s.text('appLockSavePinFailed'), restart: true);
           return;
         }
         Navigator.of(context).pop(true);
@@ -463,24 +479,26 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
       setState(() => _biometric = false);
       return;
     }
+    final s = AppStrings.of(context);
     setState(() {
       _bioBusy = true;
       _error = null;
     });
     final ok = await ref
         .read(biometricServiceProvider)
-        .authenticate('Enable biometric unlock');
+        .authenticate(s.text('appLockEnableBiometric'));
     if (!mounted) return;
     setState(() {
       _bioBusy = false;
       _biometric = ok;
-      if (!ok) _error = 'Biometric check was cancelled.';
+      if (!ok) _error = s.text('appLockBiometricCancelled');
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final showBio =
         _isSetup &&
         _step == _PinStep.create &&
@@ -501,7 +519,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _title,
+                    _title(s),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 21,
@@ -511,7 +529,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _subtitle,
+                    _subtitle(s),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
@@ -560,8 +578,8 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
                       child: SwitchListTile.adaptive(
                         key: const ValueKey('setup_biometric_switch'),
                         secondary: const Icon(Icons.fingerprint_rounded),
-                        title: const Text('Enable biometric unlock'),
-                        subtitle: const Text('Confirm once to turn it on'),
+                        title: Text(s.text('appLockEnableBiometric')),
+                        subtitle: Text(s.text('appLockSetupBiometricSubtitle')),
                         value: _biometric,
                         onChanged: _bioBusy ? null : _toggleBiometric,
                       ),
@@ -570,8 +588,7 @@ class _PinFlowSheetState extends ConsumerState<_PinFlowSheet> {
                   if (_isSetup) ...[
                     const SizedBox(height: 14),
                     Text(
-                      'If you forget this PIN you will have to erase the app '
-                      'data. Set up an encrypted backup after enabling the lock.',
+                      s.text('appLockSetupFooter'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
