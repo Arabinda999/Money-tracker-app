@@ -28,6 +28,30 @@ All notable changes to Dhan Diary will be documented in this file.
   phase. Tests cover full key/placeholder parity and localized Settings and
   Profile widget renders in Hindi/Odia.
 
+### App-lock manager, PIN sheets and lock screen localisation (roadmap B5, phase 2)
+
+- **App-lock flow now speaks English, Hindi and Odia**: the app-lock manager
+  sheet (biometric switch, Change PIN, Lock now, Turn off app lock, security
+  footer), PIN setup / change / disable flow (titles, prompts, validation and
+  failure messages, biometric confirmation and recovery warning), all lock
+  screen states (welcome/PIN entry, wrong-PIN and lockout messages, forgot-PIN
+  reset panel, reset failure) and setup/change/disable toasts use `AppStrings`.
+  The biometric prompt reason is localized as well.
+- **TalkBack on the PIN keypad**: the icon-only fingerprint and backspace keys
+  now expose localized semantic labels instead of being unlabeled.
+- **Strings**: 39 new en/hi/or keys (611 keys at full parity across en/hi/or;
+  placeholders `{s}` for lockout countdowns and `{error}` for reset failures).
+  The existing Odia `appLock` label was harmonised from `ଏପପ୍ ଲକ୍` to
+  `ଆପ୍ ଲକ୍` to match the rest of the new copy. All Hindi/Odia text is
+  machine-assisted and pending native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`.
+- **Scope boundary**: other feature screens and `AppDate` month/weekday names
+  remain English; **B5 stays open** pending those phases and native review. No
+  schema, permission, network or telemetry changes; no release build or
+  APK-size measurement was performed (unmeasured). Tests cover the lock screen
+  and app-lock manager in Hindi/Odia, localized PIN keypad semantics and full
+  key/placeholder parity.
+
 ### Guided first-run onboarding (roadmap B4)
 
 - **Four-step first-run wizard** instead of landing on an empty Home: language

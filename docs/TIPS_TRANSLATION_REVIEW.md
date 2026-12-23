@@ -327,11 +327,77 @@ Notes for reviewers:
   `AppDate` month/weekday names are **not** part of this phase and remain
   English.
 
-A parity test (`test/localization_core_test.dart`) ensures all 572 English
+A parity test (`test/localization_core_test.dart`) ensures all English keys
+(currently 611 after phase 2) exist in Hindi and Odia with matching
+placeholders, checks representative translations, exercises `format` /
+`accentName`, and renders SettingsScreen (Hindi) and ProfilePage (Odia); it
+does not and cannot judge translation quality.
+
+### App-lock manager, PIN sheets and lock-screen strings (roadmap B5 phase 2 / v2.2.0, `feat/localisation-settings-profile`)
+
+The second B5 slice localises the app-lock manager and PIN setup / change /
+disable sheets, the full-screen lock screen (including the forgot-PIN reset
+panel, lockout countdown and error strings) and adds localized TalkBack labels
+to the icon-only PIN keypad buttons. That added **39 new English keys**,
+taking `lib/core/i18n/app_strings.dart` to **611 keys** with full en/hi/or
+parity. The existing Odia `appLock` label was also harmonised from `ଏପପ୍ ଲକ୍`
+to `ଆପ୍ ଲକ୍` so it matches the rest of the Odia copy on the same sheet. All
+Hindi and Odia entries are machine-assisted drafts pending native review.
+
+New keys by surface:
+
+- **App-lock manager sheet & toasts (11):** `appLockSetupOnToast`,
+  `appLockPinUpdatedToast`, `appLockTurnedOffToast`,
+  `appLockManagerSubtitle` (locks after 30s/background/fresh start),
+  `appLockBiometricUnlock`, `appLockBiometricSubtitle` (fingerprint or face
+  with PIN fallback), `appLockChangePin`, `appLockLockNow`, `appLockTurnOff`,
+  `appLockManagerFooter` (salted hash in Android Keystore-backed storage;
+  cannot be recovered), `appLockBiometricCancelled`.
+- **PIN setup / change / disable sheets (16):** `appLockEnableBiometric`
+  (also used as the biometric prompt reason), `appLockSetupBiometricSubtitle`,
+  `appLockCurrentPinTitle`, `appLockCreatePinTitle`,
+  `appLockChooseNewPinTitle`, `appLockConfirmPinTitle`,
+  `appLockConfirmNewPinTitle`, `appLockDisablePrompt`, `appLockCurrentPrompt`,
+  `appLockCreatePrompt`, `appLockChooseNewPrompt`, `appLockConfirmPrompt`,
+  `appLockWrongPin`, `appLockPinMismatch`, `appLockSavePinFailed`,
+  `appLockSetupFooter` (forgot-PIN erases data; set up encrypted backup).
+- **Lock screen (11):** `lockBiometricIncomplete`, `lockTooManyAttempts`
+  (`{s}`), `lockTryAgainIn` (`{s}`), `lockWelcomeBack`, `lockEnterPin`,
+  `lockForgotPin`, `lockResetTitle`, `lockResetBody` (two paragraphs separated
+  by a blank line), `lockResetErase`, `lockResetBack`, `lockResetFailed`
+  (`{error}`).
+- **PIN keypad accessibility (1):** `pinBackspace` (semantic label for the
+  backspace icon; the fingerprint key reuses `appLockBiometricUnlock`).
+
+Notes for reviewers:
+
+- `appLockWrongPin` is shared by the setup/change/disable sheet and the lock
+  screen (it replaces the duplicate English "Wrong PIN. Try again.").
+- `lockTooManyAttempts` and `lockTryAgainIn` interpolate a live countdown
+  number followed by "s"; check that the number + unit reads naturally in
+  Hindi/Odia and that the countdown does not make the sentence wrap awkwardly
+  at 360 dp / 200% text.
+- `lockResetBody` is the most safety-sensitive copy in this slice: it says the
+  PIN protects an Android-held encryption key, cannot be recovered, the only
+  way back in is erasing every transaction/account/setting on the phone, and
+  an encrypted backup needs its passphrase after re-setup. Preserve both
+  paragraphs, the blank-line separation and the exact warning.
+- `appLockManagerFooter` and `appLockSetupFooter` mention Android Keystore,
+  salted hash, recovery limits and setting up an encrypted backup. Check
+  technical terms stay clear and the security promise is not weakened.
+- `appLockConfirmPinTitle` / `appLockConfirmNewPinTitle` are "re-enter the PIN"
+  confirmation steps, not a yes/no confirmation; make sure the imperative
+  phrasing reads naturally next to the PIN dots.
+- Keep `PIN`, `Android`, `Keystore` and `4-digit` / `4-अंकों` / `4-ଅଙ୍କର`
+  usage consistent with the rest of the app; check whether `Keystore` needs a
+  transliteration or gloss.
+
+A parity test (`test/localization_core_test.dart`) ensures all 611 English
 keys exist in Hindi and Odia with matching placeholders, checks representative
-translations, exercises `format` / `accentName`, and renders SettingsScreen
-(Hindi) and ProfilePage (Odia); it does not and cannot judge translation
-quality.
+security translations, renders LockScreen (Hindi) and the app-lock manager
+sheet (Odia), verifies localized PIN keypad semantics, and checks the
+placeholder-bearing countdown/reset strings; it does not and cannot judge
+translation quality.
 
 ## Known risk areas for reviewers
 
@@ -386,3 +452,4 @@ quality.
 | 2026-12-21 | `hi`, `or` | 15 bill-calendar `bill*` UI strings (B3) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/bill_calendar_test.dart`, quality not judged |
 | 2026-12-22 | `hi`, `or` | 48 UPI mandate-tracker `upi*` UI strings (B6) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity tested by `test/upi_mandate_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 128 new Settings/Profile/security/startup keys + 12 backfilled entries (B5 phase 1; 140 hi/or entries) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
+| 2026-12-23 | `hi`, `or` | 39 new app-lock manager / PIN sheet / lock-screen / keypad keys (B5 phase 2) + Odia `appLock` spelling harmonised | AI (machine-assisted) | Draft; **not native-reviewed**; key parity, localized lock-screen/manager renders and PIN keypad semantics tested by `test/localization_core_test.dart`, quality not judged |

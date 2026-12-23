@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Four PIN dots that fill as digits are entered.
@@ -63,6 +64,7 @@ class PinKeypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
 
     Widget key(String label, {VoidCallback? onTap, Widget? child}) {
       return Expanded(
@@ -78,7 +80,8 @@ class PinKeypad extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 onTap: enabled ? onTap : null,
                 child: Center(
-                  child: child ??
+                  child:
+                      child ??
                       Text(
                         label,
                         style: TextStyle(
@@ -104,8 +107,7 @@ class PinKeypad extends StatelessWidget {
         ])
           Row(
             children: [
-              for (final digit in row)
-                key(digit, onTap: () => onDigit(digit)),
+              for (final digit in row) key(digit, onTap: () => onDigit(digit)),
             ],
           ),
         Row(
@@ -117,17 +119,21 @@ class PinKeypad extends StatelessWidget {
                   padding: const EdgeInsets.all(5),
                   child: onBiometric == null
                       ? const SizedBox.shrink()
-                      : Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            key: const ValueKey('pin_biometric'),
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: enabled ? onBiometric : null,
-                            child: Center(
-                              child: Icon(
-                                Icons.fingerprint_rounded,
-                                size: 30,
-                                color: scheme.primary,
+                      : Semantics(
+                          button: true,
+                          label: s.text('appLockBiometricUnlock'),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              key: const ValueKey('pin_biometric'),
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: enabled ? onBiometric : null,
+                              child: Center(
+                                child: Icon(
+                                  Icons.fingerprint_rounded,
+                                  size: 30,
+                                  color: scheme.primary,
+                                ),
                               ),
                             ),
                           ),
@@ -141,17 +147,21 @@ class PinKeypad extends StatelessWidget {
                 aspectRatio: 1.45,
                 child: Padding(
                   padding: const EdgeInsets.all(5),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      key: const ValueKey('pin_backspace'),
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: enabled ? onBackspace : null,
-                      child: Center(
-                        child: Icon(
-                          Icons.backspace_outlined,
-                          size: 23,
-                          color: scheme.onSurfaceVariant,
+                  child: Semantics(
+                    button: true,
+                    label: s.text('pinBackspace'),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: const ValueKey('pin_backspace'),
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: enabled ? onBackspace : null,
+                        child: Center(
+                          child: Icon(
+                            Icons.backspace_outlined,
+                            size: 23,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),

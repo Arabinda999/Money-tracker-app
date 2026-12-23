@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/db.dart';
 import '../../data/providers.dart';
@@ -77,6 +78,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   Future<void> _biometric() async {
     if (_busy) return;
+    final s = AppStrings.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -88,7 +90,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     if (!ok) {
       setState(() {
         _busy = false;
-        _error = 'Biometric unlock did not complete';
+        _error = s.text('lockBiometricIncomplete');
       });
     } else {
       HapticFeedback.mediumImpact();
@@ -97,6 +99,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    final s = AppStrings.of(context);
     final security = ref.read(securityControllerProvider);
     if (security.lockedOut) return;
     setState(() {
@@ -118,8 +121,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       _pin = '';
       _shake++;
       _error = next.lockedOut
-          ? 'Too many attempts. Try again in ${next.lockoutRemaining.inSeconds + 1}s'
-          : 'Wrong PIN. Try again.';
+          ? s.format('lockTooManyAttempts', {
+              's': '${next.lockoutRemaining.inSeconds + 1}',
+            })
+          : s.text('appLockWrongPin');
     });
     _startTicker();
   }
@@ -141,6 +146,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 
   Future<void> _eraseEverything() async {
+    final s = AppStrings.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -158,7 +164,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'Could not reset: $e';
+        _error = s.format('lockResetFailed', {'error': '$e'});
       });
     }
   }
@@ -166,6 +172,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     final security = ref.watch(securityControllerProvider);
     final lockout = security.lockoutRemaining.inSeconds;
     final canBiometric = security.biometricEnabled;
@@ -207,7 +214,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 _brand(scheme),
                                 const SizedBox(height: 26),
                                 Text(
-                                  'Welcome back',
+                                  s.text('lockWelcomeBack'),
                                   style: TextStyle(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w800,
@@ -217,7 +224,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Enter your 4-digit PIN',
+                                  s.text('lockEnterPin'),
                                   style: TextStyle(
                                     color: scheme.onSurfaceVariant,
                                     fontSize: 13.5,
@@ -227,8 +234,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 TweenAnimationBuilder<double>(
                                   key: ValueKey(_shake),
                                   tween: Tween(begin: -9, end: 0),
-                                  duration:
-                                      AppMotion.maybe(context, AppMotion.standard),
+                                  duration: AppMotion.maybe(
+                                    context,
+                                    AppMotion.standard,
+                                  ),
                                   curve: Curves.elasticOut,
                                   builder: (_, dx, child) =>
                                       Transform.translate(
@@ -243,8 +252,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 AnimatedSwitcher(
-                                  duration:
-                                      AppMotion.maybe(context, AppMotion.standard),
+                                  duration: AppMotion.maybe(
+                                    context,
+                                    AppMotion.standard,
+                                  ),
                                   child: SizedBox(
                                     key: ValueKey('$_error-$lockout'),
                                     height: 34,
@@ -259,7 +270,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                             )
                                           : Text(
                                               security.lockedOut
-                                                  ? 'Try again in ${lockout + 1}s'
+                                                  ? s.format('lockTryAgainIn', {
+                                                      's': '${lockout + 1}',
+                                                    })
                                                   : (_error ?? ''),
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
@@ -286,7 +299,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                                           _confirmingReset = true;
                                           _error = null;
                                         }),
-                                  child: const Text('Forgot PIN?'),
+                                  child: Text(s.text('lockForgotPin')),
                                 ),
                                 const SizedBox(height: 8),
                               ],
@@ -351,6 +364,7 @@ class _ResetPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -369,17 +383,13 @@ class _ResetPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        const Text(
-          'Forgot your PIN?',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+        Text(
+          s.text('lockResetTitle'),
+          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
-          'The PIN protects an encryption key held by Android and cannot be '
-          'recovered. The only way back in is to erase every transaction, '
-          'account and setting on this phone, then start fresh.\n\n'
-          'If you made an encrypted backup, you can restore it after setting '
-          'up the app again — you will need its passphrase.',
+          s.text('lockResetBody'),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: scheme.onSurfaceVariant,
@@ -400,12 +410,12 @@ class _ResetPanel extends StatelessWidget {
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2.2),
                 )
-              : const Text('Erase everything and reset'),
+              : Text(s.text('lockResetErase')),
         ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: busy ? null : onCancel,
-          child: const Text('Back to PIN'),
+          child: Text(s.text('lockResetBack')),
         ),
       ],
     );
