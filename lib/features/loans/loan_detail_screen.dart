@@ -33,17 +33,17 @@ class LoanDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Loan'),
+        title: Text(AppStrings.of(context).text('navLoans')),
         actions: [
           if (detail != null)
             IconButton(
-              tooltip: 'How this is calculated',
+              tooltip: AppStrings.of(context).text('howCalculated'),
               icon: const Icon(Icons.info_outline, size: 21),
               onPressed: () => _showHowCalculated(context, detail),
             ),
           if (detail != null)
             IconButton(
-              tooltip: 'Add to Reminder',
+              tooltip: AppStrings.of(context).text('addToReminder'),
               icon: const Icon(Icons.alarm_add_outlined, size: 21),
               onPressed: () => ReminderEditorSheet.show(
                 context,
@@ -54,7 +54,7 @@ class LoanDetailScreen extends ConsumerWidget {
             ),
           if (detail != null)
             IconButton(
-              tooltip: 'Edit loan',
+              tooltip: AppStrings.of(context).text('editLoan'),
               icon: const Icon(Icons.edit_outlined, size: 21),
               onPressed: () =>
                   LoanEditorSheet.show(context, editing: detail.loan),
@@ -118,10 +118,11 @@ class LoanDetailScreen extends ConsumerWidget {
         ),
         data: (d) {
           if (d == null) {
-            return const EmptyState(
+            final t = AppStrings.of(context);
+            return EmptyState(
               emoji: '🤷',
-              title: 'Loan not found',
-              message: 'It may have been deleted.',
+              title: t.text('loanAlreadyDeleted'),
+              message: t.text('loanRestoreFailed'),
             );
           }
           return ListView(
@@ -143,11 +144,11 @@ class LoanDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
               ],
               if (d.prepayments.isNotEmpty) ...[
-                const SectionHeader('Prepayment history'),
+                SectionHeader(AppStrings.of(context).text('prepaymentHistory')),
                 for (final p in d.prepayments) _PrepaymentRow(p: p),
                 const SizedBox(height: 12),
               ],
-              SectionHeader('Amortization schedule',
+              SectionHeader(AppStrings.of(context).text('amortizationSchedule'),
                   trailing: Text(
                     '${d.paidCount}/${d.totalCount} paid',
                     style: TextStyle(
@@ -275,7 +276,7 @@ class _Header extends ConsumerWidget {
                       color: scheme.onPrimaryContainer, fontSize: 12),
                 ),
                 const SizedBox(height: 8),
-                Text('Outstanding',
+                Text(AppStrings.of(context).text('outstanding'),
                     style: TextStyle(
                         color: scheme.onPrimaryContainer,
                         fontSize: 11,
@@ -357,7 +358,7 @@ class _StatsCard extends StatelessWidget {
           if (d.outstandingMinor > 0) ...[
             const Divider(height: 18),
             _PayoffPart(
-              label: 'Outstanding',
+              label: strings.text('outstanding'),
               minor: payoff.outstandingMinor,
             ),
             _PayoffPart(
@@ -458,54 +459,54 @@ class _CostSummaryCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _SummaryRow(
-            label: 'Principal',
+            label: AppStrings.of(context).text('principal'),
             value: Money.inr(summary.principalMinor),
           ),
           _SummaryRow(
-            label: 'Upfront charges (incl. GST)',
+            label: AppStrings.of(context).text('upfrontCharges'),
             value: Money.inr(summary.upfrontChargesMinor),
             valueColor: scheme.error,
           ),
           _SummaryRow(
-            label: 'Net disbursed to you',
+            label: AppStrings.of(context).text('netDisbursed'),
             value: Money.inr(summary.netDisbursedMinor),
             valueWeight: FontWeight.w700,
           ),
           const Divider(height: 20),
           _SummaryRow(
-            label: 'Total EMI payments',
+            label: AppStrings.of(context).text('totalEmiPayments'),
             value: Money.inr(summary.totalEmiMinor),
           ),
           _SummaryRow(
-            label: 'Total interest',
+            label: AppStrings.of(context).text('totalInterest'),
             value: Money.inr(summary.totalInterestMinor),
           ),
           _SummaryRow(
-            label: 'Total cost of credit',
+            label: AppStrings.of(context).text('totalCostOfCredit'),
             value: Money.inr(summary.totalCostOfCreditMinor),
             valueWeight: FontWeight.w700,
             valueColor: scheme.error,
           ),
           const Divider(height: 20),
           _SummaryRow(
-            label: 'APR (incl. charges)',
+            label: AppStrings.of(context).text('aprInclCharges'),
             value: '${summary.aprPct.toStringAsFixed(2)}%',
             valueWeight: FontWeight.w700,
             valueColor: scheme.primary,
           ),
           _SummaryRow(
-            label: 'IRR (annualised)',
+            label: AppStrings.of(context).text('irrAnnualised'),
             value: '${summary.irrPct.toStringAsFixed(2)}%',
           ),
           if (summary.nominalAprPct > 0)
             _SummaryRow(
-              label: 'Nominal APR (×12)',
+              label: AppStrings.of(context).text('nominalAprX12'),
               value: '${summary.nominalAprPct.toStringAsFixed(2)}%',
             ),
           if (loan.rateKind == RateKind.flat) ...[
             const Divider(height: 20),
             _SummaryRow(
-              label: 'Equivalent reducing rate',
+              label: AppStrings.of(context).text('equivalentReducingRate'),
               value: '${d.effectiveRatePct.toStringAsFixed(1)}%',
               valueWeight: FontWeight.w700,
               valueColor: scheme.primary,
@@ -763,7 +764,7 @@ class _NextEmiCard extends ConsumerWidget {
           FilledButton.icon(
             onPressed: () => _markPaid(context, ref),
             icon: const Icon(Icons.check, size: 18),
-            label: const Text('Mark paid'),
+            label: Text(AppStrings.of(context).text('markPaid')),
           ),
         ],
       ),
@@ -826,7 +827,7 @@ class _PrepayCard extends ConsumerWidget {
           const SizedBox(width: 8),
           OutlinedButton(
             onPressed: () => PrepaySheet.show(context, d),
-            child: const Text('Calculate',
+            child: Text(AppStrings.of(context).text('calculate'),
                 style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import 'export_service.dart';
@@ -170,16 +171,16 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             ),
             const SizedBox(height: 8),
             SegmentedButton<ExportFormat>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ExportFormat.pdf,
-                  icon: Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: Text('PDF'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: Text(AppStrings.of(context).text('pdf')),
                 ),
                 ButtonSegment(
                   value: ExportFormat.csv,
-                  icon: Icon(Icons.table_chart_outlined, size: 18),
-                  label: Text('CSV'),
+                  icon: const Icon(Icons.table_chart_outlined, size: 18),
+                  label: Text(AppStrings.of(context).text('csv')),
                 ),
               ],
               selected: {_format},
@@ -188,21 +189,21 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                   _busy ? null : (sel) => setState(() => _format = sel.first),
             ),
             const SizedBox(height: 16),
-            Text('RANGE', style: _labelStyle(scheme)),
+            Text(AppStrings.of(context).text('range'), style: _labelStyle(scheme)),
             const SizedBox(height: 8),
             SegmentedButton<ExportRangeKind>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ExportRangeKind.month,
-                  label: Text('Month'),
+                  label: Text(AppStrings.of(context).text('exportMonth')),
                 ),
                 ButtonSegment(
                   value: ExportRangeKind.year,
-                  label: Text('Year'),
+                  label: Text(AppStrings.of(context).text('exportYear')),
                 ),
                 ButtonSegment(
                   value: ExportRangeKind.all,
-                  label: Text('Everything'),
+                  label: Text(AppStrings.of(context).text('exportEverything')),
                 ),
               ],
               selected: {_range},

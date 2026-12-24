@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -31,7 +32,7 @@ class BudgetsScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Budgets')),
+      appBar: AppBar(title: Text(AppStrings.of(context).text('navBudgets'))),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -53,12 +54,12 @@ class BudgetsScreen extends ConsumerWidget {
               _OverallCard(overall: d.overall, d: d),
               const SizedBox(height: 18),
               SectionHeader(
-                'Category envelopes',
+                AppStrings.of(context).text('budgetsSectionHeader'),
                 trailing: TextButton.icon(
                   onPressed: () => _openEnvelopeEditor(context, ref),
                   icon: const Icon(Icons.add, size: 17),
-                  label: const Text('Add',
-                      style: TextStyle(
+                  label: Text(AppStrings.of(context).text('addEnvelope'),
+                      style: const TextStyle(
                           fontSize: 12.5, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -66,8 +67,7 @@ class BudgetsScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   child: Text(
-                    'No envelopes yet — cap a category like Food or Transport '
-                    'to track it against a limit.',
+                    AppStrings.of(context).text('noEnvelopesYet'),
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontSize: 12.5,
@@ -130,19 +130,16 @@ class _EmptyBudgets extends ConsumerWidget {
                   onTap: () => _openOverallEditor(context, ref),
                   leading: Icon(Icons.account_balance_wallet_outlined,
                       color: scheme.primary),
-                  title: const Text('Set monthly budget',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('A cap for everything you spend'),
+                  title: Text(AppStrings.of(context).text('setMonthlyBudget')),
+                  subtitle: Text(AppStrings.of(context).text('aCapForEverythingYouSpend')),
                   trailing: const Icon(Icons.chevron_right),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   onTap: () => _openEnvelopeEditor(context, ref),
                   leading: Icon(Icons.category_outlined, color: scheme.primary),
-                  title: const Text('Add an envelope',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle:
-                      const Text('Cap one category, like Food or Transport'),
+                  title: Text(AppStrings.of(context).text('addAnEnvelope')),
+                  subtitle: Text(AppStrings.of(context).text('capOneCategory')),
                   trailing: const Icon(Icons.chevron_right),
                 ),
               ],
@@ -151,8 +148,7 @@ class _EmptyBudgets extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Envelope spending turns red as you approach the limit, and unused '
-          'budget can roll over to the next month.',
+          AppStrings.of(context).text('budgetEnvelopeHint'),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: scheme.onSurfaceVariant,
@@ -543,11 +539,11 @@ class _OverallCard extends ConsumerWidget {
         leading: Icon(Icons.account_balance_wallet_outlined,
             color: scheme.primary),
         title: Text(
-          overall == null ? 'Set monthly budget' : 'Overall monthly budget',
+          overall == null ? AppStrings.of(context).text('setMonthlyBudget') : AppStrings.of(context).text('overallMonthlyBudget'),
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
         ),
         subtitle: overall == null
-            ? const Text('A cap for everything you spend')
+            ? Text(AppStrings.of(context).text('aCapForEverythingYouSpend'))
             : Row(
                 children: [
                   AmountText(
@@ -1123,10 +1119,9 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Roll over unused budget',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              subtitle: const Text(
-                  'Whatever is left this month is added to next month',
+              title: Text(AppStrings.of(context).text('rollOverUnusedBudget')),
+              subtitle: Text(
+                  AppStrings.of(context).text('rollOverUnusedBudgetSubtitle'),
                   style: TextStyle(fontSize: 12)),
               value: _rollover,
               onChanged: (v) => setState(() => _rollover = v),

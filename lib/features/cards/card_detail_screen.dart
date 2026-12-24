@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -30,7 +31,7 @@ class CardDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Card'),
+        title: Text(AppStrings.of(context).text('navCards')),
         actions: [
           if (detail != null && detail.card.annualFeeMinor > 0 &&
               detail.card.feeRenewalDate != null)
@@ -69,15 +70,15 @@ class CardDetailScreen extends ConsumerWidget {
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
-          child: Text('Could not load card: $e',
+          child: Text(AppStrings.of(context).text('couldNotLoadCard'),
               style: TextStyle(color: scheme.error)),
         ),
         data: (d) {
           if (d == null) {
-            return const EmptyState(
+            return EmptyState(
               emoji: '🤷',
-              title: 'Card not found',
-              message: 'It may have been deleted.',
+              title: AppStrings.of(context).text('cardNotFound'),
+              message: AppStrings.of(context).text('cardDeleted'),
             );
           }
           return ListView(
@@ -90,7 +91,7 @@ class CardDetailScreen extends ConsumerWidget {
               _CycleCard(d: d),
               const SizedBox(height: 16),
               if (d.cycleTxns.isNotEmpty) ...[
-                SectionHeader('This cycle',
+                SectionHeader(AppStrings.of(context).text('thisCycle'),
                     trailing: Text(
                         'since ${AppDate.fmtDateShort(AppDate.parseKey(d.cycleStartKey))}',
                         style: TextStyle(
@@ -99,7 +100,7 @@ class CardDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
               ],
               if (d.statements.isNotEmpty) ...[
-                SectionHeader('Past statements',
+                SectionHeader(AppStrings.of(context).text('pastStatements'),
                     trailing: Text('${d.statements.length} cycles',
                         style: TextStyle(
                             color: scheme.onSurfaceVariant, fontSize: 12))),
@@ -410,7 +411,7 @@ class _BillCard extends ConsumerWidget {
           FilledButton.icon(
             onPressed: () => PayBillSheet.show(context, d),
             icon: const Icon(Icons.payment_outlined, size: 18),
-            label: const Text('Pay bill'),
+            label: Text(AppStrings.of(context).text('payBill')),
           ),
         ],
       ),
@@ -826,7 +827,7 @@ class _PayBillSheetState extends ConsumerState<PayBillSheet> {
               child: FilledButton(
                 key: const Key('card-paybill-apply'),
                 onPressed: _pay,
-                child: const Text('Pay bill'),
+                child: Text(AppStrings.of(context).text('payBill')),
               ),
             ),
           ],
