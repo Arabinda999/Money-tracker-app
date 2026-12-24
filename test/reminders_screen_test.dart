@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/features/reminders/bill_calendar_screen.dart';
 import 'package:dhan_diary/features/reminders/reminder_notifications.dart';
+import 'package:dhan_diary/features/reminders/reminder_ui.dart';
 import 'package:dhan_diary/features/reminders/reminders_providers.dart';
 import 'package:dhan_diary/features/reminders/reminders_screen.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
@@ -81,6 +84,35 @@ void main() {
       );
       await container.read(themeControllerProvider.notifier).setPrivacy(true);
     }
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+  }
+
+  Future<void> pumpLocalizedScreen(WidgetTester tester, String code) async {
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dbProvider.overrideWithValue(db),
+          prefsProvider.overrideWithValue(prefs),
+          reminderSchedulerProvider.overrideWithValue(NoopReminderScheduler()),
+        ],
+        child: MaterialApp(
+          theme: ThemeData(
+            useMaterial3: true,
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+          ),
+          locale: Locale(code),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const RemindersScreen(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
   }
 
@@ -334,6 +366,73 @@ void main() {
 
     expect(find.byType(BillCalendarScreen), findsOneWidget);
     expect(find.text('Rent'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  test('reminder kind and repeat labels localise', () {
+    final hi = AppStrings('hi');
+    final or = AppStrings('or');
+
+    expect(ReminderKind.loanEmi.label(hi), hi.billKindEmi);
+    expect(ReminderKind.cardDue.label(or), or.reminderKindCreditCardBill);
+    expect(ReminderKind.custom.label(hi), hi.netWorthCustom);
+    expect(RepeatKind.once.shortLabel(hi), hi.repeatOneTime);
+    expect(RepeatKind.monthly.shortLabel(or), or.monthly);
+    expect(RepeatKind.untilPaid.label(hi), hi.repeatUntilPaid);
+    expect(RepeatKind.monthly.label(or), or.repeatEveryMonth);
+  });
+
+  testWidgets('reminders list and editor render Hindi labels', (tester) async {
+    addTearDown(() => AppStrings.currentLanguageCode = 'en');
+    final hi = AppStrings('hi');
+    await add(
+      title: 'Water bill',
+      due: today,
+      amount: 45000,
+      kind: ReminderKind.rent,
+      repeat: RepeatKind.monthly,
+    );
+    await pumpLocalizedScreen(tester, 'hi');
+
+    expect(find.text(hi.remindersTitle), findsOneWidget);
+    expect(find.text(hi.today), findsOneWidget);
+    expect(find.text(hi.monthly), findsOneWidget);
+    expect(find.byTooltip(hi.reminderNew), findsOneWidget);
+    expect(find.byTooltip(hi.reminderMarkPaidDone), findsOneWidget);
+
+    await tester.tap(find.byTooltip(hi.reminderNew));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text(hi.reminderNew), findsOneWidget);
+    expect(find.text(hi.reminderNameLabel), findsOneWidget);
+    expect(find.text(hi.reminderOnDay), findsOneWidget);
+    expect(find.text(hi.repeatOneTime), findsOneWidget);
+    expect(find.text(hi.reminderActive), findsOneWidget);
+    expect(find.text(hi.reminderAddButton), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('reminders calendar renders Odia labels', (tester) async {
+    addTearDown(() => AppStrings.currentLanguageCode = 'en');
+    final or = AppStrings('or');
+    await add(title: 'Rent', due: today, amount: 1500000);
+    await pumpLocalizedScreen(tester, 'or');
+
+    expect(find.text(or.remindersTitle), findsOneWidget);
+    expect(find.text(or.today), findsOneWidget);
+    expect(find.byTooltip(or.reminderShowCalendar), findsOneWidget);
+
+    await tester.tap(find.byTooltip(or.reminderShowCalendar));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.byTooltip(or.reminderShowList), findsOneWidget);
+    expect(find.text(or.text('weekdayMon')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(or.addMoney),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(or.addMoney), findsOneWidget);
+
     await unmount(tester);
   });
 }

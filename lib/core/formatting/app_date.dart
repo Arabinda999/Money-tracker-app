@@ -7,21 +7,43 @@ library;
 
 import 'dart:math' as math;
 
+import '../i18n/app_strings.dart';
+
 class AppDate {
   AppDate._();
 
-  static const monthsShort = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  static const _monthShortKeys = [
+    'monthShortJan', 'monthShortFeb', 'monthShortMar', 'monthShortApr',
+    'monthShortMay', 'monthShortJun', 'monthShortJul', 'monthShortAug',
+    'monthShortSep', 'monthShortOct', 'monthShortNov', 'monthShortDec',
   ];
 
-  static const monthsLong = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+  static const _monthLongKeys = [
+    'monthLongJan', 'monthLongFeb', 'monthLongMar', 'monthLongApr',
+    'monthLongMay', 'monthLongJun', 'monthLongJul', 'monthLongAug',
+    'monthLongSep', 'monthLongOct', 'monthLongNov', 'monthLongDec',
   ];
 
   /// Monday-first.
-  static const weekdaysShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _weekdayKeys = [
+    'weekdayMon', 'weekdayTue', 'weekdayWed', 'weekdayThu',
+    'weekdayFri', 'weekdaySat', 'weekdaySun',
+  ];
+
+  static List<String> _names(List<String> keys) {
+    final s = AppStrings(AppStrings.currentLanguageCode);
+    return [for (final key in keys) s.text(key)];
+  }
+
+  /// Short month names in the active app language (English until a
+  /// localised locale loads through [AppStrings.delegate]).
+  static List<String> get monthsShort => _names(_monthShortKeys);
+
+  /// Full month names in the active app language.
+  static List<String> get monthsLong => _names(_monthLongKeys);
+
+  /// Monday-first short weekday names in the active app language.
+  static List<String> get weekdaysShort => _names(_weekdayKeys);
 
   static String _p(int v, int width) => v.toString().padLeft(width, '0');
 
