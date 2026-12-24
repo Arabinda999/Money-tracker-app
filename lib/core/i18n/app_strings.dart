@@ -426,6 +426,112 @@ class AppStrings {
       _t('upiMandatesDeleteConfirmTitle');
   String get upiMandatesDeleteConfirmBody => _t('upiMandatesDeleteConfirmBody');
 
+  // Reused outside their original screens (B5 phase 7 - Reminders)
+  String get addMoney => _t('addMoney');
+  String get done => _t('done');
+  String get loanDueToday => _t('loanDueToday');
+  String get loanOverdue => _t('loanOverdue');
+  String get loanType => _t('loanType');
+  String get markPaid => _t('markPaid');
+  String get monthly => _t('monthly');
+  String get netWorthCustom => _t('netWorthCustom');
+  String get remindersTitle => _t('remindersTitle');
+
+  // Reminders (B5 phase 7)
+  String get reminderShowList => _t('reminderShowList');
+  String get reminderShowCalendar => _t('reminderShowCalendar');
+  String get reminderMore => _t('reminderMore');
+  String get reminderNew => _t('reminderNew');
+  String reminderLoadFailed(String error) =>
+      _format(_t('reminderLoadFailed'), {'error': error});
+  String get reminderEmptyTitle => _t('reminderEmptyTitle');
+  String get reminderEmptyMessage => _t('reminderEmptyMessage');
+  String get reminderAdd => _t('reminderAdd');
+  String get reminderNoneTitle => _t('reminderNoneTitle');
+  String get reminderNoneMessage => _t('reminderNoneMessage');
+  String get reminderNext7Days => _t('reminderNext7Days');
+  String get reminderLater => _t('reminderLater');
+  String reminderSnoozedUntil(String time) =>
+      _format(_t('reminderSnoozedUntil'), {'time': time});
+  String get reminderReopen => _t('reminderReopen');
+  String get reminderMarkPaidDone => _t('reminderMarkPaidDone');
+  String get reminderMarkedDone => _t('reminderMarkedDone');
+  String get reminderMarkedPaidNext => _t('reminderMarkedPaidNext');
+  String get reminderNotificationsOffTitle => _t('reminderNotificationsOffTitle');
+  String get reminderNotificationsOffBody => _t('reminderNotificationsOffBody');
+  String get reminderNotificationsOffSettings =>
+      _t('reminderNotificationsOffSettings');
+  String get reminderExactAlarmTitle => _t('reminderExactAlarmTitle');
+  String get reminderExactAlarmBody => _t('reminderExactAlarmBody');
+  String get reminderExactAlarmSettings => _t('reminderExactAlarmSettings');
+  String get reminderEnable => _t('reminderEnable');
+  String get reminderAllow => _t('reminderAllow');
+  String get reminderGuideTitle => _t('reminderGuideTitle');
+  String get reminderGuideIntro => _t('reminderGuideIntro');
+  String get reminderTipAllowNotifications => _t('reminderTipAllowNotifications');
+  String get reminderTipAllowNotificationsBody =>
+      _t('reminderTipAllowNotificationsBody');
+  String get reminderTipAllowAlarms => _t('reminderTipAllowAlarms');
+  String get reminderTipAllowAlarmsBody => _t('reminderTipAllowAlarmsBody');
+  String get reminderTipBattery => _t('reminderTipBattery');
+  String get reminderTipBatteryBody => _t('reminderTipBatteryBody');
+  String get reminderGuideBrands => _t('reminderGuideBrands');
+  String get reminderTipXiaomiTitle => _t('reminderTipXiaomiTitle');
+  String get reminderTipXiaomiBody => _t('reminderTipXiaomiBody');
+  String get reminderTipSamsungTitle => _t('reminderTipSamsungTitle');
+  String get reminderTipSamsungBody => _t('reminderTipSamsungBody');
+  String get reminderTipOppoTitle => _t('reminderTipOppoTitle');
+  String get reminderTipOppoBody => _t('reminderTipOppoBody');
+  String get reminderGotIt => _t('reminderGotIt');
+  String get reminderNameRequired => _t('reminderNameRequired');
+  String get reminderUpdated => _t('reminderUpdated');
+  String get reminderAdded => _t('reminderAdded');
+  String get reminderDeleted => _t('reminderDeleted');
+  String get reminderTestSent => _t('reminderTestSent');
+  String get reminderEdit => _t('reminderEdit');
+  String get reminderNameLabel => _t('reminderNameLabel');
+  String get reminderNameHint => _t('reminderNameHint');
+  String get reminderDueDate => _t('reminderDueDate');
+  String get reminderRemindAt => _t('reminderRemindAt');
+  String get reminderRemindMe => _t('reminderRemindMe');
+  String get reminderOnDay => _t('reminderOnDay');
+  String get reminderOneDayBefore => _t('reminderOneDayBefore');
+  String reminderDaysBefore(int days) =>
+      _format(_t('reminderDaysBefore'), {'days': '$days'});
+  String get reminderRepeat => _t('reminderRepeat');
+  String get reminderUntilPaidHint => _t('reminderUntilPaidHint');
+  String get reminderActive => _t('reminderActive');
+  String reminderActiveOn(String time) =>
+      _format(_t('reminderActiveOn'), {'time': time});
+  String get reminderActiveOff => _t('reminderActiveOff');
+  String get reminderTest => _t('reminderTest');
+  String get reminderAddButton => _t('reminderAddButton');
+  String get repeatOnce => _t('repeatOnce');
+  String get repeatOneTime => _t('repeatOneTime');
+  String get repeatEveryMonth => _t('repeatEveryMonth');
+  String get repeatUntilPaid => _t('repeatUntilPaid');
+  String get reminderKindCreditCardBill => _t('reminderKindCreditCardBill');
+  String get reminderKindCardStatement => _t('reminderKindCardStatement');
+  String get reminderKindRent => _t('reminderKindRent');
+  String get reminderKindBill => _t('reminderKindBill');
+  String get reminderKindSubscription => _t('reminderKindSubscription');
+  String get reminderKindInsurance => _t('reminderKindInsurance');
+  String get reminderKindSip => _t('reminderKindSip');
+  String get reminderOverdueByOne => _t('reminderOverdueByOne');
+  String reminderOverdueByDays(int days) =>
+      _format(_t('reminderOverdueByDays'), {'days': '$days'});
+  String get reminderDueTomorrow => _t('reminderDueTomorrow');
+  String reminderDueInDays(int days) =>
+      _format(_t('reminderDueInDays'), {'days': '$days'});
+  String get reminderDueInOneDay => _t('reminderDueInOneDay');
+  String get timeAm => _t('timeAm');
+  String get timePm => _t('timePm');
+  String get reminderChannelName => _t('reminderChannelName');
+  String get reminderChannelDesc => _t('reminderChannelDesc');
+  String get reminderSnooze1h => _t('reminderSnooze1h');
+  String get reminderOpen => _t('reminderOpen');
+  String get reminderTestLabel => _t('reminderTestLabel');
+
   String _format(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
@@ -1305,6 +1411,106 @@ const _english = <String, String>{
   'weekdayFri': 'Fri',
   'weekdaySat': 'Sat',
   'weekdaySun': 'Sun',
+  // Reminders (B5 phase 7)
+  'reminderShowList': 'Show list',
+  'reminderShowCalendar': 'Show calendar',
+  'reminderMore': 'More',
+  'reminderNew': 'New reminder',
+  'reminderLoadFailed': 'Could not load reminders: {error}',
+  'reminderEmptyTitle': 'No reminders yet',
+  'reminderEmptyMessage':
+      'Add rent, EMI, card bills or renewals. They fire offline, on time, even after a reboot.',
+  'reminderAdd': 'Add a reminder',
+  'reminderNoneTitle': 'No reminders',
+  'reminderNoneMessage': 'Add one to get a nudge before it is due.',
+  'reminderNext7Days': 'Next 7 days',
+  'reminderLater': 'Later',
+  'reminderSnoozedUntil': 'Snoozed until {time}',
+  'reminderReopen': 'Reopen',
+  'reminderMarkPaidDone': 'Mark paid / done',
+  'reminderMarkedDone': 'Marked done',
+  'reminderMarkedPaidNext': 'Marked paid — next cycle scheduled',
+  'reminderNotificationsOffTitle': 'Notifications are off',
+  'reminderNotificationsOffBody':
+      'Reminders will not alert you. Allow notifications for Dhan Diary.',
+  'reminderNotificationsOffSettings':
+      'If no prompt appeared, open Settings → Apps → Dhan Diary → Notifications and allow them.',
+  'reminderExactAlarmTitle': 'Allow exact alarms',
+  'reminderExactAlarmBody':
+      'Android may delay reminders by minutes. Allow "Alarms & reminders" for this app.',
+  'reminderExactAlarmSettings':
+      'Android 14+ may not show a dialog: open Settings → Apps → Dhan Diary → Alarms & reminders, then return here.',
+  'reminderEnable': 'Enable',
+  'reminderAllow': 'Allow',
+  'reminderGuideTitle': 'Keep reminders reliable',
+  'reminderGuideIntro':
+      'Dhan Diary schedules alarms on your phone — no internet or account involved. Android can still delay them when battery saving is aggressive.',
+  'reminderTipAllowNotifications': 'Allow notifications',
+  'reminderTipAllowNotificationsBody':
+      'Android 13+: Settings → Apps → Dhan Diary → Notifications → Allow.',
+  'reminderTipAllowAlarms': 'Allow alarms & reminders',
+  'reminderTipAllowAlarmsBody':
+      'Android 12+: Settings → Apps → Special access → Alarms & reminders → Allow.',
+  'reminderTipBattery': 'Battery: unrestricted',
+  'reminderTipBatteryBody':
+      'Settings → Apps → Dhan Diary → Battery → Unrestricted (or Don\'t optimize).',
+  'reminderGuideBrands': 'Aggressive phone brands',
+  'reminderTipXiaomiTitle': 'Xiaomi / Redmi / POCO',
+  'reminderTipXiaomiBody':
+      'Security → Autostart → allow. Battery saver → No restrictions. Lock Dhan Diary in the recent-apps screen.',
+  'reminderTipSamsungTitle': 'Samsung',
+  'reminderTipSamsungBody':
+      'Battery → Background usage limits → Never sleeping apps → add Dhan Diary.',
+  'reminderTipOppoTitle': 'Oppo / Vivo / Realme / OnePlus',
+  'reminderTipOppoBody':
+      'Allow Auto-start and background activity; set battery to Don\'t optimize / Unrestricted.',
+  'reminderGotIt': 'Got it',
+  'reminderNameRequired': 'Give the reminder a name',
+  'reminderUpdated': 'Reminder updated',
+  'reminderAdded': 'Reminder added',
+  'reminderDeleted': 'Reminder deleted',
+  'reminderTestSent': 'Test notification sent',
+  'reminderEdit': 'Edit reminder',
+  'reminderNameLabel': 'What is it?',
+  'reminderNameHint': 'e.g. HDFC credit card bill',
+  'reminderDueDate': 'Due date',
+  'reminderRemindAt': 'Remind at',
+  'reminderRemindMe': 'Remind me',
+  'reminderOnDay': 'On the day',
+  'reminderOneDayBefore': '1 day before',
+  'reminderDaysBefore': '{days} days before',
+  'reminderRepeat': 'Repeat',
+  'reminderUntilPaidHint':
+      'Reminds you every day after the due date until you mark it paid.',
+  'reminderActive': 'Reminder active',
+  'reminderActiveOn': 'Will notify you at {time}',
+  'reminderActiveOff': 'Kept in the list, but muted',
+  'reminderTest': 'Test',
+  'reminderAddButton': 'Add reminder',
+  'repeatOnce': 'Once',
+  'repeatOneTime': 'One-time',
+  'repeatEveryMonth': 'Every month',
+  'repeatUntilPaid': 'Until paid',
+  'reminderKindCreditCardBill': 'Credit card bill',
+  'reminderKindCardStatement': 'Card statement',
+  'reminderKindRent': 'Rent',
+  'reminderKindBill': 'Bill',
+  'reminderKindSubscription': 'Subscription',
+  'reminderKindInsurance': 'Insurance',
+  'reminderKindSip': 'SIP / investment',
+  'reminderOverdueByOne': 'Overdue by 1 day',
+  'reminderOverdueByDays': 'Overdue by {days} days',
+  'reminderDueTomorrow': 'Due tomorrow',
+  'reminderDueInDays': 'Due in {days} days',
+  'reminderDueInOneDay': 'Due in 1 day',
+  'timeAm': 'am',
+  'timePm': 'pm',
+  'reminderChannelName': 'Payment reminders',
+  'reminderChannelDesc':
+      'Due-date alerts for bills, EMIs, rent and renewals. All local.',
+  'reminderSnooze1h': 'Snooze 1h',
+  'reminderOpen': 'Open',
+  'reminderTestLabel': 'Test reminder',
 };
 
 const _hindi = <String, String>{
@@ -2147,6 +2353,106 @@ const _hindi = <String, String>{
   'weekdayFri': 'शुक्र',
   'weekdaySat': 'शनि',
   'weekdaySun': 'रवि',
+  // Reminders (B5 phase 7)
+  'reminderShowList': 'सूची दिखाएँ',
+  'reminderShowCalendar': 'कैलेंडर दिखाएँ',
+  'reminderMore': 'और',
+  'reminderNew': 'नया रिमाइंडर',
+  'reminderLoadFailed': 'रिमाइंडर लोड नहीं हो सके: {error}',
+  'reminderEmptyTitle': 'अभी कोई रिमाइंडर नहीं',
+  'reminderEmptyMessage':
+      'किराया, EMI, कार्ड बिल या नवीनीकरण जोड़ें। ये ऑफ़लाइन भी समय पर याद दिलाते हैं, रीबूट के बाद भी।',
+  'reminderAdd': 'रिमाइंडर जोड़ें',
+  'reminderNoneTitle': 'कोई रिमाइंडर नहीं',
+  'reminderNoneMessage': 'देय होने से पहले याद दिलाने के लिए एक जोड़ें।',
+  'reminderNext7Days': 'अगले 7 दिन',
+  'reminderLater': 'बाद में',
+  'reminderSnoozedUntil': '{time} तक स्नूज़ किया गया',
+  'reminderReopen': 'फिर खोलें',
+  'reminderMarkPaidDone': 'चुकाया / पूरा हुआ चिह्नित करें',
+  'reminderMarkedDone': 'पूरा हुआ चिह्नित',
+  'reminderMarkedPaidNext': 'चुकाया गया — अगला चक्र निर्धारित',
+  'reminderNotificationsOffTitle': 'सूचनाएँ बंद हैं',
+  'reminderNotificationsOffBody':
+      'रिमाइंडर सूचना नहीं देंगे। Dhan Diary के लिए सूचनाएँ चालू करें।',
+  'reminderNotificationsOffSettings':
+      'अगर कोई प्रॉम्प्ट नहीं आया, तो Settings → Apps → Dhan Diary → Notifications खोलकर अनुमति दें।',
+  'reminderExactAlarmTitle': 'सटीक अलार्म की अनुमति दें',
+  'reminderExactAlarmBody':
+      'Android रिमाइंडर को कुछ मिनट देर कर सकता है। इस ऐप के लिए "Alarms & reminders" की अनुमति दें।',
+  'reminderExactAlarmSettings':
+      'Android 14+ में डायलॉग न दिखे तो: Settings → Apps → Dhan Diary → Alarms & reminders खोलें, फिर यहाँ लौटें।',
+  'reminderEnable': 'चालू करें',
+  'reminderAllow': 'अनुमति दें',
+  'reminderGuideTitle': 'रिमाइंडर भरोसेमंद रखें',
+  'reminderGuideIntro':
+      'Dhan Diary आपके फ़ोन पर अलार्म सेट करता है — इसमें इंटरनेट या खाता नहीं लगता। फिर भी Android बैटरी सेविंग तेज़ होने पर इन्हें देर कर सकता है।',
+  'reminderTipAllowNotifications': 'सूचनाओं की अनुमति दें',
+  'reminderTipAllowNotificationsBody':
+      'Android 13+: Settings → Apps → Dhan Diary → Notifications खोलें और अनुमति दें।',
+  'reminderTipAllowAlarms': 'अलार्म और रिमाइंडर की अनुमति दें',
+  'reminderTipAllowAlarmsBody':
+      'Android 12+: Settings → Apps → Special access → Alarms & reminders खोलें और अनुमति दें।',
+  'reminderTipBattery': 'बैटरी: अप्रतिबंधित',
+  'reminderTipBatteryBody':
+      'Settings → Apps → Dhan Diary → Battery → Unrestricted (या Don\'t optimize) चुनें।',
+  'reminderGuideBrands': 'आक्रामक बैटरी वाले फ़ोन ब्रांड',
+  'reminderTipXiaomiTitle': 'Xiaomi / Redmi / POCO',
+  'reminderTipXiaomiBody':
+      'Security → Autostart → allow चुनें। Battery saver → No restrictions। Dhan Diary को recent-apps स्क्रीन में लॉक करें।',
+  'reminderTipSamsungTitle': 'Samsung',
+  'reminderTipSamsungBody':
+      'Battery → Background usage limits → Never sleeping apps में Dhan Diary जोड़ें।',
+  'reminderTipOppoTitle': 'Oppo / Vivo / Realme / OnePlus',
+  'reminderTipOppoBody':
+      'Auto-start और background activity की अनुमति दें; बैटरी को Don\'t optimize / Unrestricted पर सेट करें।',
+  'reminderGotIt': 'समझ गया',
+  'reminderNameRequired': 'रिमाइंडर को एक नाम दें',
+  'reminderUpdated': 'रिमाइंडर अपडेट हुआ',
+  'reminderAdded': 'रिमाइंडर जोड़ा गया',
+  'reminderDeleted': 'रिमाइंडर हटाया गया',
+  'reminderTestSent': 'परीक्षण सूचना भेजी गई',
+  'reminderEdit': 'रिमाइंडर संपादित करें',
+  'reminderNameLabel': 'क्या है?',
+  'reminderNameHint': 'जैसे HDFC क्रेडिट कार्ड बिल',
+  'reminderDueDate': 'देय तिथि',
+  'reminderRemindAt': 'कब याद दिलाएँ',
+  'reminderRemindMe': 'मुझे याद दिलाएँ',
+  'reminderOnDay': 'उसी दिन',
+  'reminderOneDayBefore': '1 दिन पहले',
+  'reminderDaysBefore': '{days} दिन पहले',
+  'reminderRepeat': 'दोहराएँ',
+  'reminderUntilPaidHint':
+      'देय तिथि के बाद हर दिन याद दिलाता है जब तक आप इसे चुकाया हुआ चिह्नित नहीं करते।',
+  'reminderActive': 'रिमाइंडर सक्रिय',
+  'reminderActiveOn': '{time} पर सूचना देंगे',
+  'reminderActiveOff': 'सूची में रहेगा, पर चुप',
+  'reminderTest': 'परीक्षण',
+  'reminderAddButton': 'रिमाइंडर जोड़ें',
+  'repeatOnce': 'एक बार',
+  'repeatOneTime': 'एकबारगी',
+  'repeatEveryMonth': 'हर महीने',
+  'repeatUntilPaid': 'चुकाने तक',
+  'reminderKindCreditCardBill': 'क्रेडिट कार्ड बिल',
+  'reminderKindCardStatement': 'कार्ड स्टेटमेंट',
+  'reminderKindRent': 'किराया',
+  'reminderKindBill': 'बिल',
+  'reminderKindSubscription': 'सदस्यता',
+  'reminderKindInsurance': 'बीमा',
+  'reminderKindSip': 'SIP / निवेश',
+  'reminderOverdueByOne': '1 दिन से अतिदेय',
+  'reminderOverdueByDays': '{days} दिन से अतिदेय',
+  'reminderDueTomorrow': 'कल देय',
+  'reminderDueInDays': '{days} दिन में देय',
+  'reminderDueInOneDay': '1 दिन में देय',
+  'timeAm': 'पूर्वाह्न',
+  'timePm': 'अपराह्न',
+  'reminderChannelName': 'भुगतान रिमाइंडर',
+  'reminderChannelDesc':
+      'बिल, EMI, किराया और नवीनीकरण की देय तिथि के अलर्ट। सब कुछ स्थानीय।',
+  'reminderSnooze1h': '1 घंटा स्नूज़ करें',
+  'reminderOpen': 'खोलें',
+  'reminderTestLabel': 'परीक्षण रिमाइंडर',
 };
 
 const _odia = <String, String>{
@@ -2999,4 +3305,104 @@ const _odia = <String, String>{
   'weekdayFri': 'ଶୁକ୍ର',
   'weekdaySat': 'ଶନି',
   'weekdaySun': 'ରବି',
+  // Reminders (B5 phase 7)
+  'reminderShowList': 'ତାଲିକା ଦେଖାନ୍ତୁ',
+  'reminderShowCalendar': 'କ୍ୟାଲେଣ୍ଡର ଦେଖାନ୍ତୁ',
+  'reminderMore': 'ଅଧିକ',
+  'reminderNew': 'ନୂଆ ରିମାଇଣ୍ଡର',
+  'reminderLoadFailed': 'ରିମାଇଣ୍ଡର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: {error}',
+  'reminderEmptyTitle': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ରିମାଇଣ୍ଡର ନାହିଁ',
+  'reminderEmptyMessage':
+      'ଭଡ଼ା, EMI, କାର୍ଡ ବିଲ୍ କିମ୍ବା ନବୀକରଣ ଯୋଡ଼ନ୍ତୁ। ଏଗୁଡ଼ିକ ଅଫଲାଇନରେ ମଧ୍ୟ ସମୟରେ ମନେପକାନ୍ତି, ରିବୁଟ୍ ପରେ ମଧ୍ୟ।',
+  'reminderAdd': 'ରିମାଇଣ୍ଡର ଯୋଡ଼ନ୍ତୁ',
+  'reminderNoneTitle': 'କୌଣସି ରିମାଇଣ୍ଡର ନାହିଁ',
+  'reminderNoneMessage': 'ଦେୟ ହେବା ପୂର୍ବରୁ ମନେପକାଇବା ପାଇଁ ଗୋଟିଏ ଯୋଡ଼ନ୍ତୁ।',
+  'reminderNext7Days': 'ଆଗାମୀ 7 ଦିନ',
+  'reminderLater': 'ପରେ',
+  'reminderSnoozedUntil': '{time} ପର୍ଯ୍ୟନ୍ତ ସ୍ନୁଜ୍ ହୋଇଛି',
+  'reminderReopen': 'ପୁଣି ଖୋଲନ୍ତୁ',
+  'reminderMarkPaidDone': 'ଚୁକ୍ତ / ସମ୍ପୂର୍ଣ୍ଣ ଚିହ୍ନିତ କରନ୍ତୁ',
+  'reminderMarkedDone': 'ସମ୍ପୂର୍ଣ୍ଣ ଚିହ୍ନିତ ହେଲା',
+  'reminderMarkedPaidNext': 'ଚୁକ୍ତ ହେଲା — ପରବର୍ତ୍ତୀ ଚକ୍ର ନିର୍ଦ୍ଧାରିତ',
+  'reminderNotificationsOffTitle': 'ସୂଚନାଗୁଡ଼ିକ ବନ୍ଦ ଅଛି',
+  'reminderNotificationsOffBody':
+      'ରିମାଇଣ୍ଡର ସୂଚନା ଦେବ ନାହିଁ। Dhan Diary ପାଇଁ ସୂଚନା ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'reminderNotificationsOffSettings':
+      'ଯଦି କୌଣସି ପ୍ରମ୍ପ୍ଟ ଆସିନାହିଁ, Settings → Apps → Dhan Diary → Notifications ଖୋଲି ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'reminderExactAlarmTitle': 'ସଠିକ୍ ଆଲାର୍ମ ଅନୁମତି ଦିଅନ୍ତୁ',
+  'reminderExactAlarmBody':
+      'Android ରିମାଇଣ୍ଡରକୁ କିଛି ମିନିଟ୍ ବିଳମ୍ବ କରିପାରେ। ଏହି ଆପ୍ ପାଇଁ "Alarms & reminders" ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'reminderExactAlarmSettings':
+      'Android 14+ ରେ ଡାୟଲଗ୍ ନଦେଖାଇପାରେ: Settings → Apps → Dhan Diary → Alarms & reminders ଖୋଲି ଏଠାକୁ ଫେରନ୍ତୁ।',
+  'reminderEnable': 'ସକ୍ଷମ କରନ୍ତୁ',
+  'reminderAllow': 'ଅନୁମତି ଦିଅନ୍ତୁ',
+  'reminderGuideTitle': 'ରିମାଇଣ୍ଡରକୁ ଭରସାଯୋଗ୍ୟ ରଖନ୍ତୁ',
+  'reminderGuideIntro':
+      'Dhan Diary ଆପଣଙ୍କ ଫୋନରେ ଆଲାର୍ମ ସେଟ୍ କରେ — ଏଥିରେ ଇଣ୍ଟରନେଟ୍ କିମ୍ବା ଖାତା ଲାଗେ ନାହିଁ। ତଥାପି Android ବ୍ୟାଟେରୀ ସେଭିଂ ଅଧିକ ହେଲେ ସେଗୁଡ଼ିକୁ ବିଳମ୍ବ କରିପାରେ।',
+  'reminderTipAllowNotifications': 'ସୂଚନା ଅନୁମତି ଦିଅନ୍ତୁ',
+  'reminderTipAllowNotificationsBody':
+      'Android 13+: Settings → Apps → Dhan Diary → Notifications ଖୋଲି ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'reminderTipAllowAlarms': 'ଆଲାର୍ମ ଓ ରିମାଇଣ୍ଡର ଅନୁମତି ଦିଅନ୍ତୁ',
+  'reminderTipAllowAlarmsBody':
+      'Android 12+: Settings → Apps → Special access → Alarms & reminders ଖୋଲି ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'reminderTipBattery': 'ବ୍ୟାଟେରୀ: ଅପ୍ରତିବନ୍ଧକ',
+  'reminderTipBatteryBody':
+      'Settings → Apps → Dhan Diary → Battery → Unrestricted (କିମ୍ବା Don\'t optimize) ବାଛନ୍ତୁ।',
+  'reminderGuideBrands': 'ଆକ୍ରମଣାତ୍ମକ ଫୋନ୍ ବ୍ରାଣ୍ଡ',
+  'reminderTipXiaomiTitle': 'Xiaomi / Redmi / POCO',
+  'reminderTipXiaomiBody':
+      'Security → Autostart → allow ବାଛନ୍ତୁ। Battery saver → No restrictions। Dhan Diary କୁ recent-apps ସ୍କ୍ରିନରେ ଲକ୍ କରନ୍ତୁ।',
+  'reminderTipSamsungTitle': 'Samsung',
+  'reminderTipSamsungBody':
+      'Battery → Background usage limits → Never sleeping apps ରେ Dhan Diary ଯୋଡ଼ନ୍ତୁ।',
+  'reminderTipOppoTitle': 'Oppo / Vivo / Realme / OnePlus',
+  'reminderTipOppoBody':
+      'Auto-start ଏବଂ background activity ଅନୁମତି ଦିଅନ୍ତୁ; ବ୍ୟାଟେରୀକୁ Don\'t optimize / Unrestricted ରେ ସେଟ୍ କରନ୍ତୁ।',
+  'reminderGotIt': 'ବୁଝିଗଲି',
+  'reminderNameRequired': 'ରିମାଇଣ୍ଡରକୁ ଏକ ନାମ ଦିଅନ୍ତୁ',
+  'reminderUpdated': 'ରିମାଇଣ୍ଡର ଅପଡେଟ୍ ହେଲା',
+  'reminderAdded': 'ରିମାଇଣ୍ଡର ଯୋଡ଼ାଗଲା',
+  'reminderDeleted': 'ରିମାଇଣ୍ଡର ଲିଭାଗଲା',
+  'reminderTestSent': 'ପରୀକ୍ଷଣ ସୂଚନା ପଠାଗଲା',
+  'reminderEdit': 'ରିମାଇଣ୍ଡର ସମ୍ପାଦନ କରନ୍ତୁ',
+  'reminderNameLabel': 'କଣ ଅଟେ?',
+  'reminderNameHint': 'ଯେପରି HDFC କ୍ରେଡିଟ୍ କାର୍ଡ ବିଲ୍',
+  'reminderDueDate': 'ଦେୟ ତାରିଖ',
+  'reminderRemindAt': 'କେବେ ମନେପକାଇବେ',
+  'reminderRemindMe': 'ମୋତେ ମନେପକାନ୍ତୁ',
+  'reminderOnDay': 'ସେହି ଦିନ',
+  'reminderOneDayBefore': '1 ଦିନ ଆଗରୁ',
+  'reminderDaysBefore': '{days} ଦିନ ଆଗରୁ',
+  'reminderRepeat': 'ପୁନରାବୃତ୍ତି',
+  'reminderUntilPaidHint':
+      'ଦେୟ ତାରିଖ ପରେ ପ୍ରତିଦିନ ମନେପକାଏ, ଯେପର୍ଯ୍ୟନ୍ତ ଆପଣ ଏହାକୁ ଚୁକ୍ତ ବୋଲି ଚିହ୍ନିତ ନକରନ୍ତି।',
+  'reminderActive': 'ରିମାଇଣ୍ଡର ସକ୍ରିୟ',
+  'reminderActiveOn': '{time} ରେ ସୂଚନା ଦେବେ',
+  'reminderActiveOff': 'ତାଲିକାରେ ରହିବ, କିନ୍ତୁ ମୂକ',
+  'reminderTest': 'ପରୀକ୍ଷଣ',
+  'reminderAddButton': 'ରିମାଇଣ୍ଡର ଯୋଡ଼ନ୍ତୁ',
+  'repeatOnce': 'ଥରେ',
+  'repeatOneTime': 'ଏକଥରୀୟ',
+  'repeatEveryMonth': 'ପ୍ରତି ମାସ',
+  'repeatUntilPaid': 'ଚୁକ୍ତ ହେବା ପର୍ଯ୍ୟନ୍ତ',
+  'reminderKindCreditCardBill': 'କ୍ରେଡିଟ୍ କାର୍ଡ ବିଲ୍',
+  'reminderKindCardStatement': 'କାର୍ଡ ଷ୍ଟେଟମେଣ୍ଟ',
+  'reminderKindRent': 'ଭଡ଼ା',
+  'reminderKindBill': 'ବିଲ୍',
+  'reminderKindSubscription': 'ସଦସ୍ୟତା',
+  'reminderKindInsurance': 'ବୀମା',
+  'reminderKindSip': 'SIP / ନିବେଶ',
+  'reminderOverdueByOne': '1 ଦିନ ବିଳମ୍ବିତ',
+  'reminderOverdueByDays': '{days} ଦିନ ବିଳମ୍ବିତ',
+  'reminderDueTomorrow': 'ଆସନ୍ତାକାଲି ଦେୟ',
+  'reminderDueInDays': '{days} ଦିନରେ ଦେୟ',
+  'reminderDueInOneDay': '1 ଦିନରେ ଦେୟ',
+  'timeAm': 'ପୂର୍ବାହ୍ନ',
+  'timePm': 'ଅପରାହ୍ନ',
+  'reminderChannelName': 'ଦେୟ ରିମାଇଣ୍ଡର',
+  'reminderChannelDesc':
+      'ବିଲ୍, EMI, ଭଡ଼ା ଏବଂ ନବୀକରଣର ଦେୟ ତାରିଖ ପାଇଁ ଆଲର୍ଟ। ସବୁ ସ୍ଥାନୀୟ।',
+  'reminderSnooze1h': '1 ଘଣ୍ଟା ସ୍ନୁଜ୍ କରନ୍ତୁ',
+  'reminderOpen': 'ଖୋଲନ୍ତୁ',
+  'reminderTestLabel': 'ପରୀକ୍ଷଣ ରିମାଇଣ୍ଡର',
 };

@@ -46,14 +46,15 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     await repo.markHandled(reminder.id);
     HapticFeedback.mediumImpact();
     if (!mounted) return;
+    final t = AppStrings.of(context);
     showSnack(
       messenger,
       snack(
         reminder.repeat == RepeatKind.once
-            ? 'Marked done'
-            : 'Marked paid — next cycle scheduled',
+            ? t.reminderMarkedDone
+            : t.reminderMarkedPaidNext,
         action: SnackBarAction(
-          label: 'Undo',
+          label: t.undo,
           onPressed: () => repo.restore(reminder),
         ),
       ),
@@ -68,10 +69,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reminders'),
+        title: Text(t.remindersTitle),
         actions: [
           IconButton(
-            tooltip: _showCalendar ? 'Show list' : 'Show calendar',
+            tooltip: _showCalendar
+                ? t.reminderShowList
+                : t.reminderShowCalendar,
             onPressed: () => setState(() => _showCalendar = !_showCalendar),
             icon: Icon(
               _showCalendar
@@ -80,7 +83,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'More',
+            tooltip: t.reminderMore,
             onSelected: (value) {
               if (value == 'tips') _showReliabilityGuide(context);
               if (value == 'billCalendar') {
@@ -92,9 +95,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'tips',
-                child: Text('Keep reminders reliable'),
+                child: Text(t.reminderGuideTitle),
               ),
               PopupMenuItem(
                 value: 'billCalendar',
@@ -105,13 +108,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'New reminder',
+        tooltip: t.reminderNew,
         onPressed: () => ReminderEditorSheet.show(context),
         child: const Icon(Icons.add_alert_outlined),
       ),
       body: rows.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Could not load reminders: $e')),
+        error: (e, _) => Center(child: Text(t.reminderLoadFailed('$e'))),
         data: (list) {
           final sections = ReminderSections.from(list, now);
           return ListView(
@@ -123,14 +126,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   padding: const EdgeInsets.only(top: 48),
                   child: EmptyState(
                     emoji: '🔔',
-                    title: 'No reminders yet',
-                    message:
-                        'Add rent, EMI, card bills or renewals. They fire offline, '
-                        'on time, even after a reboot.',
+                    title: t.reminderEmptyTitle,
+                    message: t.reminderEmptyMessage,
                     action: FilledButton.icon(
                       onPressed: () => ReminderEditorSheet.show(context),
                       icon: const Icon(Icons.add_alert_outlined),
-                      label: const Text('Add a reminder'),
+                      label: Text(t.reminderAdd),
                     ),
                   ),
                 )
@@ -146,14 +147,14 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 const SizedBox(height: 14),
                 SectionHeader(
                   _selectedDay == ReminderMath.dateOnly(now)
-                      ? 'Today · ${AppDate.fmtDate(_selectedDay)}'
-                      : 'Due ${AppDate.fmtDate(_selectedDay)}',
+                      ? t.billCalendarToday(AppDate.fmtDate(_selectedDay))
+                      : t.billCalendarOn(AppDate.fmtDate(_selectedDay)),
                   trailing: TextButton(
                     onPressed: () => ReminderEditorSheet.show(
                       context,
                       initialDate: _selectedDay,
                     ),
-                    child: const Text('Add'),
+                    child: Text(t.addMoney),
                   ),
                 ),
                 _dayList(
@@ -161,33 +162,33 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     (r) => r.dueDate == ReminderMath.dateKey(_selectedDay),
                   ),
                   now,
-                  emptyMessage: 'Nothing due on this day.',
+                  emptyMessage: t.billCalendarNothingOnDay,
                 ),
               ] else ...[
                 const SizedBox(height: 8),
                 if (sections.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     emoji: '🔔',
-                    title: 'No reminders',
-                    message: 'Add one to get a nudge before it is due.',
+                    title: t.reminderNoneTitle,
+                    message: t.reminderNoneMessage,
                   ),
                 if (sections.overdue.isNotEmpty)
                   _section(
-                    'Overdue',
+                    t.loanOverdue,
                     sections.overdue,
                     now,
                     accent: AppColors.danger,
                   ),
                 if (sections.today.isNotEmpty)
-                  _section('Today', sections.today, now),
+                  _section(t.today, sections.today, now),
                 if (sections.next7.isNotEmpty)
-                  _section('Next 7 days', sections.next7, now),
+                  _section(t.reminderNext7Days, sections.next7, now),
                 if (sections.later.isNotEmpty)
-                  _section('Later', sections.later, now),
+                  _section(t.reminderLater, sections.later, now),
                 if (sections.paused.isNotEmpty)
-                  _section('Paused', sections.paused, now),
+                  _section(t.upiMandatesPausedSection, sections.paused, now),
                 if (sections.done.isNotEmpty)
-                  _section('Done', sections.done, now, done: true),
+                  _section(t.done, sections.done, now, done: true),
               ],
             ],
           );
@@ -276,6 +277,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final due = ReminderMath.parseDateKey(reminder.dueDate);
     final label = ReminderMath.dueLabel(due, now);
@@ -360,8 +362,13 @@ class _ReminderTile extends StatelessWidget {
                         if (reminder.snoozeUntil != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            'Snoozed until '
-                            '${TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(reminder.snoozeUntil!)).format(context)}',
+                            t.reminderSnoozedUntil(
+                              TimeOfDay.fromDateTime(
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  reminder.snoozeUntil!,
+                                ),
+                              ).format(context),
+                            ),
                             style: TextStyle(
                               color: scheme.tertiary,
                               fontSize: 11,
@@ -389,7 +396,7 @@ class _ReminderTile extends StatelessWidget {
                         ),
                       if (reminder.repeat != RepeatKind.once)
                         Text(
-                          reminder.repeat.shortLabel,
+                          reminder.repeat.shortLabel(t),
                           style: TextStyle(
                             color: scheme.onSurfaceVariant,
                             fontSize: 10.5,
@@ -399,7 +406,7 @@ class _ReminderTile extends StatelessWidget {
                     ],
                   ),
                   IconButton(
-                    tooltip: done ? 'Reopen' : 'Mark paid / done',
+                    tooltip: done ? t.reminderReopen : t.reminderMarkPaidDone,
                     onPressed: onToggleDone,
                     icon: Icon(
                       done
@@ -441,6 +448,7 @@ class _MonthCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final today = ReminderMath.dateOnly(DateTime.now());
     final leading = month.weekday - 1; // Monday-first
@@ -459,7 +467,7 @@ class _MonthCalendar extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: t.billCalendarPrevMonth,
                 onPressed: () =>
                     onMonthChanged(DateTime(month.year, month.month - 1, 1)),
                 icon: const Icon(Icons.chevron_left_rounded),
@@ -475,7 +483,7 @@ class _MonthCalendar extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: t.billCalendarNextMonth,
                 onPressed: () =>
                     onMonthChanged(DateTime(month.year, month.month + 1, 1)),
                 icon: const Icon(Icons.chevron_right_rounded),
@@ -680,6 +688,7 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final banners = <Widget>[];
 
@@ -688,13 +697,11 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
         _Banner(
           icon: Icons.notifications_off_outlined,
           color: AppColors.warning,
-          title: 'Notifications are off',
+          title: t.reminderNotificationsOffTitle,
           message:
-              'Reminders will not alert you. Allow notifications for '
-              'Dhan Diary.'
-              '${_triedNotifications ? ' If no prompt appeared, open Settings → '
-                        'Apps → Dhan Diary → Notifications and allow them.' : ''}',
-          actionLabel: _busy ? null : 'Enable',
+              '${t.reminderNotificationsOffBody}'
+              '${_triedNotifications ? ' ${t.reminderNotificationsOffSettings}' : ''}',
+          actionLabel: _busy ? null : t.reminderEnable,
           onAction: _busy ? null : _enableNotifications,
         ),
       );
@@ -703,14 +710,11 @@ class _NotificationHealthState extends ConsumerState<_NotificationHealth>
         _Banner(
           icon: Icons.alarm_outlined,
           color: scheme.primary,
-          title: 'Allow exact alarms',
+          title: t.reminderExactAlarmTitle,
           message:
-              'Android may delay reminders by minutes. Allow "Alarms & '
-              'reminders" for this app.'
-              '${_triedExact ? ' Android 14+ may not show a dialog: open '
-                        'Settings → Apps → Dhan Diary → Alarms & reminders, then '
-                        'return here.' : ''}',
-          actionLabel: _busy ? null : 'Allow',
+              '${t.reminderExactAlarmBody}'
+              '${_triedExact ? ' ${t.reminderExactAlarmSettings}' : ''}',
+          actionLabel: _busy ? null : t.reminderAllow,
           onAction: _busy ? null : _enableExact,
         ),
       );
@@ -787,6 +791,7 @@ class _Banner extends StatelessWidget {
 
 void _showReliabilityGuide(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;
+  final t = AppStrings.of(context);
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -799,16 +804,14 @@ void _showReliabilityGuide(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Keep reminders reliable',
+              t.reminderGuideTitle,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
-              'Dhan Diary schedules alarms on your phone — no internet or '
-              'account involved. Android can still delay them when battery '
-              'saving is aggressive.',
+              t.reminderGuideIntro,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 13,
@@ -816,27 +819,24 @@ void _showReliabilityGuide(BuildContext context) {
               ),
             ),
             const SizedBox(height: 16),
-            const _TipLine(
+            _TipLine(
               icon: Icons.notifications_active_outlined,
-              title: 'Allow notifications',
-              body:
-                  'Android 13+: Settings → Apps → Dhan Diary → Notifications → Allow.',
+              title: t.reminderTipAllowNotifications,
+              body: t.reminderTipAllowNotificationsBody,
             ),
-            const _TipLine(
+            _TipLine(
               icon: Icons.alarm_on_outlined,
-              title: 'Allow alarms & reminders',
-              body:
-                  'Android 12+: Settings → Apps → Special access → Alarms & reminders → Allow.',
+              title: t.reminderTipAllowAlarms,
+              body: t.reminderTipAllowAlarmsBody,
             ),
-            const _TipLine(
+            _TipLine(
               icon: Icons.battery_saver_outlined,
-              title: 'Battery: unrestricted',
-              body:
-                  'Settings → Apps → Dhan Diary → Battery → Unrestricted (or Don\'t optimize).',
+              title: t.reminderTipBattery,
+              body: t.reminderTipBatteryBody,
             ),
             const SizedBox(height: 8),
             Text(
-              'Aggressive phone brands',
+              t.reminderGuideBrands,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 12,
@@ -844,33 +844,27 @@ void _showReliabilityGuide(BuildContext context) {
               ),
             ),
             const SizedBox(height: 6),
-            const _TipLine(
+            _TipLine(
               icon: Icons.phone_android_outlined,
-              title: 'Xiaomi / Redmi / POCO',
-              body:
-                  'Security → Autostart → allow. Battery saver → No restrictions. '
-                  'Lock Dhan Diary in the recent-apps screen.',
+              title: t.reminderTipXiaomiTitle,
+              body: t.reminderTipXiaomiBody,
             ),
-            const _TipLine(
+            _TipLine(
               icon: Icons.phone_android_outlined,
-              title: 'Samsung',
-              body:
-                  'Battery → Background usage limits → Never sleeping apps → add '
-                  'Dhan Diary.',
+              title: t.reminderTipSamsungTitle,
+              body: t.reminderTipSamsungBody,
             ),
-            const _TipLine(
+            _TipLine(
               icon: Icons.phone_android_outlined,
-              title: 'Oppo / Vivo / Realme / OnePlus',
-              body:
-                  'Allow Auto-start and background activity; set battery to '
-                  'Don\'t optimize / Unrestricted.',
+              title: t.reminderTipOppoTitle,
+              body: t.reminderTipOppoBody,
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Got it'),
+                child: Text(t.reminderGotIt),
               ),
             ),
           ],

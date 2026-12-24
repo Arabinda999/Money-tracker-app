@@ -68,6 +68,9 @@ void main() {
     'currencyUsd',
     'csv',
     'pdf',
+    'reminderTipXiaomiTitle',
+    'reminderTipSamsungTitle',
+    'reminderTipOppoTitle',
   };
 
   group('AppStrings parity (B5 localisation)', () {
