@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -107,7 +108,7 @@ class _ReportSearchScreenState extends ConsumerState<ReportSearchScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 6, top: 6, bottom: 6),
                         child: ChoiceChip(
-                          label: const Text('All years'),
+                          label: Text(AppStrings.of(context).text('allYears')),
                           selected: _year == null,
                           visualDensity: VisualDensity.compact,
                           labelStyle: const TextStyle(
@@ -507,7 +508,7 @@ class _NoMatches extends StatelessWidget {
             TextButton.icon(
               onPressed: onClear,
               icon: const Icon(Icons.restart_alt_rounded, size: 18),
-              label: const Text('Clear filters'),
+              label: Text(AppStrings.of(context).text('clearFilters')),
             ),
           ],
         ),

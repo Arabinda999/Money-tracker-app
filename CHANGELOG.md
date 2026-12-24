@@ -95,6 +95,36 @@ All notable changes to Dhan Diary will be documented in this file.
   more) and native review. No schema, permission, network or telemetry changes;
   no release build or APK-size measurement was performed (unmeasured).
 
+### Goals, Net Worth, Budgets, Cards and Loans/Reports screen localisation (roadmap B5, phase 5)
+
+- **Feature screens now speak English, Hindi and Odia**: Goals (list, empty
+  state, goal wizard steps, goal detail actions and the add-money dialog),
+  Net Worth (app bar, empty state, liabilities heading, customise sheet and
+  Done action), Budgets (app bar, category envelopes header, empty state,
+  envelope editor and roll-over switch) and Cards detail (title, error/not-found
+  states, this-cycle / past-statements headings and Pay bill) use `AppStrings`
+  instead of hardcoded English. Loans detail and editor sheets (cost summary,
+  APR/IRR explainers, charges, prepayment, sanction scan and lender fields) and
+  Reports/Transactions export and list labels (PDF/CSV, range/month/year,
+  Load more, transactions title) were localised in the same pass.
+- **Reuse-first key policy**: reused existing keys where they matched
+  (`cancel`, `onbBack`, `netWorthTitle`, `netWorthCustomise`, `netWorthLiquid`,
+  `netWorthTotal`, `netWorthCustom`, `goalReview`, `goalAddMoney`,
+  `goalWithdraw`, `navBudgets`, `navLoans`, `loanDeleteConfirm`, `editLoan`,
+  etc.); added 103 new English keys with matching Hindi/Odia entries. Total
+  738 keys at full parity across en/hi/or. `pdf` / `csv` deliberately stay
+  `PDF` / `CSV` in all three languages (listed in `sameAcrossLanguages`).
+- **Tests**: all existing Goals, Budgets, Cards, Net Worth, Assets hub,
+  Reports/Transactions and localization tests pass; `localization_core_test.dart`
+  asserts full key/placeholder parity.
+- **Scope boundary**: several secondary labels inside these screens (some
+  tooltips, dialogs and report headings) plus Reminders, Assets, Gold, Sync,
+  SMS capture, document/CSV/PDF import, GST scanner, bill split, voice entry,
+  tax saver and `AppDate` month/weekday names remain English; **B5 stays open**
+  pending those surfaces and native review. No schema, permission, network or
+  telemetry changes; no release build or APK-size measurement was performed
+  (unmeasured).
+
 ### Guided first-run onboarding (roadmap B4)
 
 - **Four-step first-run wizard** instead of landing on an empty Home: language

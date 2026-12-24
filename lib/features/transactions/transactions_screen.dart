@@ -81,7 +81,7 @@ class _LoadMoreButton extends ConsumerWidget {
         child: OutlinedButton.icon(
           onPressed: () => ref.read(txPageProvider.notifier).loadMore(),
           icon: const Icon(Icons.expand_more_rounded, size: 18),
-          label: const Text('Load more'),
+          label: Text(AppStrings.of(context).text('loadMore')),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12),
           ),
@@ -126,7 +126,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(title: Text(AppStrings.of(context).text('transactionsTitle'))),
       body: Column(
         children: [
           // Sticky search: pinned above the scrolling list, not in an AppBar

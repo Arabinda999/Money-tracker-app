@@ -50,7 +50,7 @@ void main() {
   final placeholder = RegExp(r'\{[a-zA-Z][a-zA-Z0-9]*\}');
 
   // Values that intentionally stay the same across languages (brand,
-  // autonyms and currency codes/symbols).
+  // autonyms, currency codes/symbols and format acronyms).
   const sameAcrossLanguages = {
     'appName',
     'netWorthTimeframe1M',
@@ -65,6 +65,8 @@ void main() {
     'languageOdia',
     'currencyInr',
     'currencyUsd',
+    'csv',
+    'pdf',
   };
 
   group('AppStrings parity (B5 localisation)', () {

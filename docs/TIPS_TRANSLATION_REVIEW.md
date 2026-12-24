@@ -454,7 +454,7 @@ translation quality.
 | 2026-12-23 | `hi`, `or` | 128 new Settings/Profile/security/startup keys + 12 backfilled entries (B5 phase 1; 140 hi/or entries) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 39 new app-lock manager / PIN sheet / lock-screen / keypad keys (B5 phase 2) + Odia `appLock` spelling harmonised | AI (machine-assisted) | Draft; **not native-reviewed**; key parity, localized lock-screen/manager renders and PIN keypad semantics tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 3 new `homeHeader*` mini-stat row keys + 20 reused existing keys (B5 phase 4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
-
+| 2026-12-24 | `hi`, `or` | 103 new feature-screen keys: 34 for Goals/Budgets/Net worth/Cards + 58 for Loans sheets + 11 Reports/Transactions export/transaction labels | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and placeholders checked, feature widget tests pass, quality not judged |
 
 ## B5 Phase 3 — Quick Entry
 - Localised Quick Entry sheet in en/hi/or (title, segments, pinned bar, steps, empty states, success state, snackbars, semantic labels).
@@ -464,3 +464,70 @@ translation quality.
 - Localised Home screen in en/hi/or (greeting, forecast sheet, recap card, upNext tools strip, safe-to-spend breakdown, upcoming bills strip, all icon tooltips).
 - Reused 20 existing keys; added 3 new `homeHeader*` keys for mini-stat row labels.
 - Machine-assisted translation drafts pending native speaker review.
+
+## B5 Phase 5 - Goals, Net Worth, Budgets and Cards (plus pending Loans/Reports/Transactions)
+
+The remaining feature screens were localised in en/hi/or using existing keys
+where possible and adding **103 new English keys**, each with Hindi and Odia
+machine-assisted drafts pending native review. `lib/core/i18n/app_strings.dart`
+now has 738 keys in all three languages.
+
+- **Goals (12 new keys):** `navGoals`, `goalNew`, `goalCreateCustom`,
+  `goalCreate`, `goalNice`, `goalWhatSaving`, `goalByWhen`, `goalSetFirst`,
+  `goalSetFirstMsg`, `goalStartTemplate`, `next`, `addMoney`. Reused `cancel`,
+  `onbBack`, `goalReview`, `goalAddMoney`, `goalWithdraw`, and the existing
+  `goal*` status/detail keys. `goalCreate` is the wizard's final action
+  ("Create goal"), distinct from `goalCreateCustom` ("Create a custom goal").
+- **Budgets (11 new keys):** `budgetsSectionHeader`, `addEnvelope`,
+  `noEnvelopesYet`, `setMonthlyBudget`, `aCapForEverythingYouSpend`,
+  `addAnEnvelope`, `capOneCategory`, `rollOverUnusedBudget`,
+  `rollOverUnusedBudgetSubtitle`, `overallMonthlyBudget`,
+  `budgetEnvelopeHint`. Reused `navBudgets`.
+- **Net worth (4 new keys):** `liabilities`, `nothingToShowYet`,
+  `nothingToShowYetMsg`, `done`. Reused `netWorthTitle`, `netWorthCustomise`,
+  `netWorthLiquid`, `netWorthTotal`, `netWorthCustom`.
+- **Cards (7 new keys):** `navCards`, `couldNotLoadCard`, `cardNotFound`,
+  `cardDeleted`, `thisCycle`, `pastStatements`, `payBill`.
+- **Loans sheets/detail (58 new keys):** `markPaid`, `howCalculated`,
+  `addToReminder`, `calculate`, `costSummary`, `principal`,
+  `totalEmiPayments`, `totalInterest`, `totalCostOfCredit`, `aprInclCharges`,
+  `irrAnnualised`, `nominalAprX12`, `equivalentReducingRate`,
+  `scanSanctionLetter`, `scanSanctionLetterHint`, `lenderName`,
+  `lenderNameHint`, `loanType`, `loanTypeHome`..`loanTypeOther`, `loanAmount`,
+  `originalPrincipal`, `interestRate`, `interestRateSuffix`, `tenure`,
+  `tenureSuffix`, `rateKindReducing`, `rateKindFlat`, `emiDueDay`,
+  `payFromAccount`, `payFromAccountHelper`, `noAccount`, `monthlyEmi`,
+  `totalInterestLabel`, `effectiveRateLabel`, `reducingBalance`,
+  `chargesAndFees`, `processingFee`, `processingFeeHelper`, `gstOnCharges`,
+  `gstOnChargesHelper`, `foreclosureCharge`, `foreclosureChargeHelper`,
+  `minPrepayment`, `minPrepaymentHelper`, `saveLoan`, `addLoan`,
+  `netDisbursed`, `upfrontCharges`, `amortizationSchedule`,
+  `prepaymentHistory`, `outstanding`, `paidCount`.
+- **Reports / Transactions export & list labels (11 new keys, backfilled in
+  hi/or):** `transactionsTitle`, `loadMore`, `monthly`, `yearly`, `allYears`,
+  `pdf`, `csv`, `range`, `exportMonth`, `exportYear`, `exportEverything`.
+  `pdf` and `csv` stay `PDF` / `CSV` in all three languages and are listed in
+  `sameAcrossLanguages` in `test/localization_core_test.dart`.
+
+Notes for reviewers:
+
+- Budget envelope copy should stay non-shaming ("cap", "track against a
+  limit", "unused budget can roll over"); keep the word for "envelope"
+  consistent across the header, empty state, editor sheet and hint.
+- `goalSetFirstMsg` is a two-sentence explanation of how a goal becomes a
+  monthly amount; check the sentence flow and the word for "set aside".
+- `nothingToShowYetMsg` tells the user to add a fixed deposit, stock or
+  property in Assets; keep "FD"/"stock"/"property" clear to first-time users.
+- `rollOverUnusedBudget` and `rollOverUnusedBudgetSubtitle` sit on a switch
+  (title + supporting line); check the title stays short enough to scan.
+- Loans finance terms (`APR`, `IRR`, `EMI`, `GST`, `FD`, `NACH`-style
+  acronyms and rate labels) are kept in Latin script where the English does;
+  check they are understandable with the surrounding Hindi/Odia wording.
+- `csv` / `pdf` are intentionally identical to English (format acronyms).
+
+A parity test (`test/localization_core_test.dart`) ensures every English key
+exists in Hindi and Odia with matching placeholders; feature widget tests
+(`test/goals_test.dart`, `test/budgets_screen_test.dart`,
+`test/net_worth_screen_test.dart`, `test/cards_screen_test.dart`,
+`test/assets_hub_test.dart`) verify the English UI renders and interacts; they
+do not and cannot judge Hindi/Odia translation quality.

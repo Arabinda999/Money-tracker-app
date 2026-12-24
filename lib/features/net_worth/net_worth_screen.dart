@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -37,7 +38,7 @@ class NetWorthScreen extends ConsumerWidget {
     if (embedded) return body;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Net worth'),
+        title: Text(AppStrings.of(context).text('netWorthTitle')),
         actions: [
           IconButton(
             tooltip: 'Customise',
@@ -74,26 +75,28 @@ class _NetWorthBody extends ConsumerWidget {
           trailing: TextButton.icon(
             onPressed: () => _openCustomise(context, ref),
             icon: const Icon(Icons.tune_rounded, size: 16),
-            label: const Text('Customise'),
+            label: Text(AppStrings.of(context).text('netWorthCustomise')),
           ),
         ),
         if (breakdown.assets.isEmpty && breakdown.liabilities.isEmpty)
           EmptyState(
             emoji: '📈',
-            title: 'Nothing to show yet',
-            message:
-                'Add a fixed deposit, stock or property in Assets to see your net worth build up automatically.',
+            title: AppStrings.of(context).text('nothingToShowYet'),
+            message: AppStrings.of(context).text('nothingToShowYetMsg'),
           )
         else ...[
           for (final a in breakdown.assets) _AssetRow(asset: a),
           if (breakdown.liabilities.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Liabilities',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                AppStrings.of(context).text('liabilities'),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -819,17 +822,17 @@ class _CustomiseSheet extends ConsumerWidget {
             spacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Liquid'),
+                label: Text(AppStrings.of(context).text('netWorthLiquid')),
                 selected: selection.preset == 'liquid',
                 onSelected: (_) => controller.setPreset('liquid'),
               ),
               ChoiceChip(
-                label: const Text('Total'),
+                label: Text(AppStrings.of(context).text('netWorthTotal')),
                 selected: selection.preset == 'total',
                 onSelected: (_) => controller.setPreset('total'),
               ),
               ChoiceChip(
-                label: const Text('Custom'),
+                label: Text(AppStrings.of(context).text('netWorthCustom')),
                 selected: selection.preset == 'custom',
                 onSelected: (_) => controller.setPreset('custom'),
               ),
@@ -894,7 +897,7 @@ class _CustomiseSheet extends ConsumerWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
+            child: Text(AppStrings.of(context).text('done')),
           ),
         ],
       ),

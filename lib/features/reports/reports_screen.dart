@@ -226,16 +226,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<ReportsView>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ReportsView.monthly,
-                    icon: Icon(Icons.calendar_view_month_rounded, size: 17),
-                    label: Text('Monthly'),
+                    icon: const Icon(Icons.calendar_view_month_rounded, size: 17),
+                    label: Text(AppStrings.of(context).text('monthly')),
                   ),
                   ButtonSegment(
                     value: ReportsView.yearly,
-                    icon: Icon(Icons.bar_chart_rounded, size: 17),
-                    label: Text('Yearly'),
+                    icon: const Icon(Icons.bar_chart_rounded, size: 17),
+                    label: Text(AppStrings.of(context).text('yearly')),
                   ),
                 ],
                 selected: {view},

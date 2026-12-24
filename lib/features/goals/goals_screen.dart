@@ -54,7 +54,7 @@ class GoalsScreen extends ConsumerWidget {
                     FilledButton.tonalIcon(
                       onPressed: () => openGoalWizard(context, ref),
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('New goal'),
+                      label: Text(AppStrings.of(context).text('goalNew')),
                     ),
                   ],
                 ),
@@ -67,12 +67,12 @@ class GoalsScreen extends ConsumerWidget {
     );
     if (embedded) return body;
     return Scaffold(
-      appBar: AppBar(title: const Text('Goals')),
+      appBar: AppBar(title: Text(AppStrings.of(context).text('navGoals'))),
       body: body,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openGoalWizard(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('New goal'),
+        label: Text(AppStrings.of(context).text('goalNew')),
       ),
     );
   }
@@ -88,15 +88,14 @@ class _EmptyGoals extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 96),
       children: [
-        const EmptyState(
+        EmptyState(
           emoji: '🎯',
-          title: 'Set your first goal',
-          message:
-              'A goal turns a wish into a monthly number. We calculate how much to set aside and how long it will take.',
+          title: AppStrings.of(context).text('goalSetFirst'),
+          message: AppStrings.of(context).text('goalSetFirstMsg'),
         ),
         const SizedBox(height: 8),
         Text(
-          'Start from a template',
+          AppStrings.of(context).text('goalStartTemplate'),
           style: TextStyle(
             color: scheme.onSurfaceVariant,
             fontSize: 12.5,
@@ -120,7 +119,7 @@ class _EmptyGoals extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => onCreate(null),
           icon: const Icon(Icons.add),
-          label: const Text('Create a custom goal'),
+          label: Text(AppStrings.of(context).text('goalCreateCustom')),
         ),
         const SizedBox(height: 18),
         const _RoundUpCard(),
@@ -775,12 +774,12 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
                 if (_step > 0)
                   OutlinedButton(
                     onPressed: () => setState(() => _step--),
-                    child: const Text('Back'),
+                    child: Text(AppStrings.of(context).text('onbBack')),
                   ),
                 const Spacer(),
                 FilledButton(
                   onPressed: _step == 2 ? _save : _next,
-                  child: Text(_step == 2 ? 'Create goal' : 'Next'),
+                  child: Text(_step == 2 ? AppStrings.of(context).text('goalCreate') : AppStrings.of(context).text('next')),
                 ),
               ],
             ),
@@ -791,7 +790,7 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
   }
 
   List<Widget> _stepOne(BuildContext context) => [
-        const Text('What are you saving for?'),
+        Text(AppStrings.of(context).text('goalWhatSaving')),
         const SizedBox(height: 10),
         TextField(
           controller: _name,
@@ -837,7 +836,7 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
       ];
 
   List<Widget> _stepTwo(BuildContext context) => [
-        const Text('By when, and at what return?'),
+        Text(AppStrings.of(context).text('goalByWhen')),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () async {
@@ -901,7 +900,7 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
       ];
 
   List<Widget> _stepThree(BuildContext context) => [
-        const Text('Review'),
+        Text(AppStrings.of(context).text('goalReview')),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(16),
@@ -1010,7 +1009,7 @@ class GoalDetailScreen extends ConsumerWidget {
     final item = goals.where((g) => g.goal.id == goalId).firstOrNull;
     if (item == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Goal')),
+        appBar: AppBar(title: Text(AppStrings.of(context).text('navGoals'))),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -1134,7 +1133,7 @@ class _GoalDetailBody extends ConsumerWidget {
                       child: FilledButton.icon(
                         onPressed: () => _addMoney(context, ref, g, saved, true),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add money'),
+                        label: Text(AppStrings.of(context).text('goalAddMoney')),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1142,7 +1141,7 @@ class _GoalDetailBody extends ConsumerWidget {
                       child: OutlinedButton.icon(
                         onPressed: () => _addMoney(context, ref, g, saved, false),
                         icon: const Icon(Icons.remove, size: 18),
-                        label: const Text('Withdraw'),
+                        label: Text(AppStrings.of(context).text('goalWithdraw')),
                       ),
                     ),
                   ],
@@ -1232,11 +1231,11 @@ class _GoalDetailBody extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.of(context).text('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(add ? 'Add' : 'Withdraw'),
+            child: Text(add ? AppStrings.of(context).text('addMoney') : AppStrings.of(context).text('goalWithdraw')),
           ),
         ],
       ),
@@ -1297,7 +1296,7 @@ class _GoalDetailBody extends ConsumerWidget {
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Nice!'),
+            child: Text(AppStrings.of(context).text('goalNice')),
           ),
         ],
       ),

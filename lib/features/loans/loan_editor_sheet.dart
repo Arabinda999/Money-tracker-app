@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
@@ -369,10 +370,8 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
                   leading: const Icon(Icons.document_scanner_outlined),
-                  title: const Text('Scan the sanction letter'),
-                  subtitle: const Text(
-                    'Fills the form on this phone — you still review everything',
-                  ),
+                  title: Text(AppStrings.of(context).text('scanSanctionLetter')),
+                  subtitle: Text(AppStrings.of(context).text('scanSanctionLetterHint')),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: _scanDocument,
                 ),
@@ -381,31 +380,31 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               controller: _nameCtrl,
               autofocus: !_editing,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Lender / name',
-                hintText: 'e.g. HDFC Personal Loan',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context).text('lenderName'),
+                hintText: AppStrings.of(context).text('lenderNameHint'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<LoanType>(
               initialValue: _type,
-              decoration: const InputDecoration(
-                labelText: 'Type',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context).text('loanType'),
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final t in LoanType.values)
                   DropdownMenuItem(
                     value: t,
                     child: Text(switch (t) {
-                      LoanType.home => '🏠 Home loan',
-                      LoanType.personal => '💼 Personal loan',
-                      LoanType.vehicle => '🚗 Vehicle loan',
-                      LoanType.education => '🎓 Education loan',
-                      LoanType.gold => '🪙 Gold loan',
-                      LoanType.friend => '🤝 Friend / family',
-                      LoanType.other => '📄 Other',
+                      LoanType.home => AppStrings.of(context).text('loanTypeHome'),
+                      LoanType.personal => AppStrings.of(context).text('loanTypePersonal'),
+                      LoanType.vehicle => AppStrings.of(context).text('loanTypeVehicle'),
+                      LoanType.education => AppStrings.of(context).text('loanTypeEducation'),
+                      LoanType.gold => AppStrings.of(context).text('loanTypeGold'),
+                      LoanType.friend => AppStrings.of(context).text('loanTypeFriend'),
+                      LoanType.other => AppStrings.of(context).text('loanTypeOther'),
                     }),
                   ),
               ],
@@ -420,11 +419,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
-              decoration: const InputDecoration(
-                labelText: 'Loan amount',
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context).text('loanAmount'),
                 prefixText: '₹ ',
-                border: OutlineInputBorder(),
-                helperText: 'Original principal',
+                border: const OutlineInputBorder(),
+                helperText: AppStrings.of(context).text('originalPrincipal'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -441,10 +440,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Interest rate',
-                      suffixText: '% p.a.',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context).text('interestRate'),
+                      suffixText: AppStrings.of(context).text('interestRateSuffix'),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -455,10 +454,10 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                     controller: _tenureCtrl,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Tenure',
-                      suffixText: 'months',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context).text('tenure'),
+                      suffixText: AppStrings.of(context).text('tenureSuffix'),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -467,16 +466,16 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             ),
             const SizedBox(height: 10),
             SegmentedButton<RateKind>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: RateKind.reducing,
-                  label: Text('Reducing'),
-                  icon: Icon(Icons.trending_down, size: 16),
+                  label: Text(AppStrings.of(context).text('rateKindReducing')),
+                  icon: const Icon(Icons.trending_down, size: 16),
                 ),
                 ButtonSegment(
                   value: RateKind.flat,
-                  label: Text('Flat'),
-                  icon: Icon(Icons.percent, size: 16),
+                  label: Text(AppStrings.of(context).text('rateKindFlat')),
+                  icon: const Icon(Icons.percent, size: 16),
                 ),
               ],
               selected: {_rateKind},
@@ -490,9 +489,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                     borderRadius: BorderRadius.circular(8),
                     onTap: _pickStartDate,
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Start date',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppStrings.of(context).format('emiDueDay', {'month': firstDueMonth}),
+                        border: const OutlineInputBorder(),
                       ),
                       child: Text(AppDate.fmtDate(_startDate)),
                     ),
@@ -502,7 +501,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
             ),
             const SizedBox(height: 10),
             Text(
-              'EMI due day (first: $firstDueMonth)',
+              AppStrings.of(context).format('emiDueDay', {'month': firstDueMonth}),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 12,
@@ -530,15 +529,15 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               // Let the field (not the widest item) decide the width, so the
               // dropdown can never push a wide account row off-screen.
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Pay from account (optional)',
-                border: OutlineInputBorder(),
-                helperText: 'Marked-paid EMIs become expenses here',
+              decoration: InputDecoration(
+                labelText: AppStrings.of(context).text('payFromAccount'),
+                border: const OutlineInputBorder(),
+                helperText: AppStrings.of(context).text('payFromAccountHelper'),
               ),
               items: [
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: null,
-                  child: Text('No account (track informally)'),
+                  child: Text(AppStrings.of(context).text('noAccount')),
                 ),
                 for (final a in accounts)
                   DropdownMenuItem(
@@ -576,7 +575,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Monthly EMI',
+                          AppStrings.of(context).text('monthlyEmi'),
                           style: TextStyle(
                             color: scheme.onPrimaryContainer,
                             fontSize: 11.5,
@@ -606,7 +605,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                         if (totalInterest != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            'Total interest ${Money.inr(totalInterest)}',
+                            AppStrings.of(context).format('totalInterestLabel', {'amount': Money.inr(totalInterest)}),
                             style: TextStyle(
                               color: scheme.onPrimaryContainer.withAlpha(190),
                               fontSize: 10.5,
@@ -620,8 +619,8 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   if (emi != null)
                     Text(
                       _rateKind == RateKind.flat && effectiveRate != null
-                          ? '≈${effectiveRate.toStringAsFixed(1)}%\neffective'
-                          : 'reducing\nbalance',
+                          ? AppStrings.of(context).format('effectiveRateLabel', {'rate': effectiveRate.toStringAsFixed(1)})
+                          : AppStrings.of(context).text('reducingBalance'),
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         color: scheme.onPrimaryContainer.withAlpha(180),
@@ -653,7 +652,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               initiallyExpanded: _chargesExpanded,
               onExpansionChanged: (v) => setState(() => _chargesExpanded = v),
               title: Text(
-                'Charges & fees',
+                AppStrings.of(context).text('chargesAndFees'),
                 style: Theme.of(
                   context,
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -668,11 +667,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Processing fee + insurance (upfront)',
+                  decoration: InputDecoration(
+                    labelText: AppStrings.of(context).text('processingFee'),
                     prefixText: '₹ ',
-                    border: OutlineInputBorder(),
-                    helperText: 'Paid at disbursement (not in EMI)',
+                    border: const OutlineInputBorder(),
+                    helperText: AppStrings.of(context).text('processingFeeHelper'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -685,11 +684,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'GST on charges',
+                  decoration: InputDecoration(
+                    labelText: AppStrings.of(context).text('gstOnCharges'),
                     prefixText: '₹ ',
-                    border: OutlineInputBorder(),
-                    helperText: 'e.g. 18% of processing fee',
+                    border: const OutlineInputBorder(),
+                    helperText: AppStrings.of(context).text('gstOnChargesHelper'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -702,11 +701,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Foreclosure / prepayment charge',
+                  decoration: InputDecoration(
+                    labelText: AppStrings.of(context).text('foreclosureCharge'),
                     suffixText: '%',
-                    border: OutlineInputBorder(),
-                    helperText: 'Charged on prepaid amount (if below min)',
+                    border: const OutlineInputBorder(),
+                    helperText: AppStrings.of(context).text('foreclosureChargeHelper'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -719,11 +718,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Minimum prepayment amount',
+                  decoration: InputDecoration(
+                    labelText: AppStrings.of(context).text('minPrepayment'),
                     prefixText: '₹ ',
-                    border: OutlineInputBorder(),
-                    helperText: 'No charges if prepayment ≥ this amount',
+                    border: const OutlineInputBorder(),
+                    helperText: AppStrings.of(context).text('minPrepaymentHelper'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -747,7 +746,11 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
               child: FilledButton(
                 key: const Key('loan-editor-save'),
                 onPressed: _save,
-                child: Text(_editing ? 'Save loan' : 'Add loan'),
+                child: Text(
+                  _editing
+                      ? AppStrings.of(context).text('saveLoan')
+                      : AppStrings.of(context).text('addLoan'),
+                ),
               ),
             ),
           ],
@@ -790,6 +793,8 @@ class _CostSummaryPreview extends ConsumerWidget {
       upfrontGstMinor: upfrontGstMinor,
     );
 
+    final S = AppStrings.of(context);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -802,7 +807,7 @@ class _CostSummaryPreview extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cost Summary',
+            S.text('costSummary'),
             style: TextStyle(
               color: scheme.onSecondaryContainer,
               fontSize: 11.5,
@@ -811,48 +816,48 @@ class _CostSummaryPreview extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           _PreviewRow(
-            label: 'Principal',
+            label: S.text('principal'),
             value: Money.inr(summary.principalMinor),
           ),
           _PreviewRow(
-            label: 'Upfront charges (incl. GST)',
+            label: S.text('upfrontCharges'),
             value: Money.inr(summary.upfrontChargesMinor),
             valueColor: scheme.error,
           ),
           _PreviewRow(
-            label: 'Net disbursed',
+            label: S.text('netDisbursed'),
             value: Money.inr(summary.netDisbursedMinor),
             valueWeight: FontWeight.w700,
           ),
           const Divider(height: 16),
           _PreviewRow(
-            label: 'Total EMI payments',
+            label: S.text('totalEmiPayments'),
             value: Money.inr(summary.totalEmiMinor),
           ),
           _PreviewRow(
-            label: 'Total interest',
+            label: S.text('totalInterest'),
             value: Money.inr(summary.totalInterestMinor),
           ),
           _PreviewRow(
-            label: 'Total cost of credit',
+            label: S.text('totalCostOfCredit'),
             value: Money.inr(summary.totalCostOfCreditMinor),
             valueWeight: FontWeight.w700,
             valueColor: scheme.error,
           ),
           const Divider(height: 16),
           _PreviewRow(
-            label: 'APR (incl. charges)',
+            label: S.text('aprInclCharges'),
             value: '${summary.aprPct.toStringAsFixed(2)}%',
             valueWeight: FontWeight.w700,
             valueColor: scheme.primary,
           ),
           _PreviewRow(
-            label: 'IRR (annualised)',
+            label: S.text('irrAnnualised'),
             value: '${summary.irrPct.toStringAsFixed(2)}%',
           ),
           if (summary.nominalAprPct > 0)
             _PreviewRow(
-              label: 'Nominal APR (×12)',
+              label: S.text('nominalAprX12'),
               value: '${summary.nominalAprPct.toStringAsFixed(2)}%',
             ),
         ],
