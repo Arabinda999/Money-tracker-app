@@ -95,6 +95,32 @@ All notable changes to Dhan Diary will be documented in this file.
   more) and native review. No schema, permission, network or telemetry changes;
   no release build or APK-size measurement was performed (unmeasured).
 
+### Localised date names and month/weekday grids (roadmap B5, phase 6)
+
+- **Dates now speak English, Hindi and Odia**: `AppDate` month and weekday
+  names (`fmtDate`, `fmtDateShort`, `fmtMonthYear`, `fmtWeekday`,
+  `monthsShort` / `monthsLong` / `weekdaysShort`) follow the active app
+  language, so transaction dates, report charts and summaries, reminders,
+  bill calendar headings, goals and export month labels all localise without
+  per-screen changes.
+- **Strings and delegate**: 31 new en/hi/or keys (12 short months, 12 long
+  months, 7 Monday-first weekdays), taking `app_strings.dart` to 769 keys at
+  full parity. `AppStrings.delegate.load` now updates
+  `AppStrings.currentLanguageCode` and returns synchronously; English stays
+  the default until a localised locale loads. All Hindi/Odia month and
+  weekday names are machine-assisted drafts pending native review.
+- **Tests**: `app_date_test.dart` checks English, Hindi and Odia formatting and
+  key presence; `localization_core_test.dart` checks the delegate switches
+  `AppDate` across hi/or/en; the date-rendering widget tests (bill calendar,
+  reminders, reports, UPI mandates, Home, Tips, onboarding) still pass.
+- **Scope boundary**: the English-query parser (`natural_query.dart`) still
+  accepts English month words only; Reminders, Assets, Gold, Sync, SMS capture,
+  document/CSV/PDF import, GST scanner, bill split, voice entry, tax saver and
+  secondary labels inside partially localised screens remain English; **B5
+  stays open** pending those surfaces and native review. No schema, permission,
+  network or telemetry changes; no release build or APK-size measurement was
+  performed (unmeasured).
+
 ### Goals, Net Worth, Budgets, Cards and Loans/Reports screen localisation (roadmap B5, phase 5)
 
 - **Feature screens now speak English, Hindi and Odia**: Goals (list, empty

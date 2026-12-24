@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:dhan_diary/core/formatting/app_date.dart';
 import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
@@ -291,6 +292,33 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await unmount(tester);
+    });
+
+    testWidgets('locale delegate drives AppDate month and weekday names', (
+      tester,
+    ) async {
+      addTearDown(() => AppStrings.currentLanguageCode = 'en');
+
+      await tester.pumpWidget(
+        await localizedApp('hi', const SizedBox.shrink()),
+      );
+      await tester.pump();
+      expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'नवंबर 2026');
+      expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'शनि');
+
+      await tester.pumpWidget(
+        await localizedApp('or', const SizedBox.shrink()),
+      );
+      await tester.pump();
+      expect(AppDate.fmtDate(DateTime(2026, 11, 14)), '14 ନଭେ 2026');
+      expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'ଶନି');
+
+      await tester.pumpWidget(
+        await localizedApp('en', const SizedBox.shrink()),
+      );
+      await tester.pump();
+      expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'November 2026');
+      expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'Sat');
     });
   });
 

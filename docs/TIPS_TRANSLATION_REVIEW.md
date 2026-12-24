@@ -455,6 +455,7 @@ translation quality.
 | 2026-12-23 | `hi`, `or` | 39 new app-lock manager / PIN sheet / lock-screen / keypad keys (B5 phase 2) + Odia `appLock` spelling harmonised | AI (machine-assisted) | Draft; **not native-reviewed**; key parity, localized lock-screen/manager renders and PIN keypad semantics tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 3 new `homeHeader*` mini-stat row keys + 20 reused existing keys (B5 phase 4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-24 | `hi`, `or` | 103 new feature-screen keys: 34 for Goals/Budgets/Net worth/Cards + 58 for Loans sheets + 11 Reports/Transactions export/transaction labels | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and placeholders checked, feature widget tests pass, quality not judged |
+| 2026-12-24 | `hi`, `or` | 31 localised date-formatting keys: 12 short months, 12 long months, 7 weekdays (B5 phase 6) | AI (machine-assisted) | Draft; **not native-reviewed**; `AppDate` reads active app language, key parity and localised date tests pass, quality not judged |
 
 ## B5 Phase 3 — Quick Entry
 - Localised Quick Entry sheet in en/hi/or (title, segments, pinned bar, steps, empty states, success state, snackbars, semantic labels).
@@ -531,3 +532,35 @@ exists in Hindi and Odia with matching placeholders; feature widget tests
 `test/net_worth_screen_test.dart`, `test/cards_screen_test.dart`,
 `test/assets_hub_test.dart`) verify the English UI renders and interacts; they
 do not and cannot judge Hindi/Odia translation quality.
+
+## B5 Phase 6 - Localised `AppDate` month and weekday names
+
+`lib/core/formatting/app_date.dart` now formats dates in the active app
+language. `AppStrings.delegate.load` updates `AppStrings.currentLanguageCode`,
+and `AppDate.monthsShort`, `monthsLong` and `weekdaysShort` read the 31 new
+en/hi/or keys (`monthShortJan`..`monthShortDec`, `monthLongJan`..`monthLongDec`,
+`weekdayMon`..`weekdaySun`), bringing `lib/core/i18n/app_strings.dart` to 769
+keys at full parity. `fmtDate`, `fmtDateShort`, `fmtMonthYear`, `fmtWeekday`
+and every screen/chart/bill-calendar label built from them now follow the
+in-app language; English remains the default when no localised locale is
+loaded.
+
+Notes for reviewers:
+
+- Short month names are abbreviations, not errors: Hindi `जन`/`फ़र`/... and
+  Odia `ଜାନୁ`/`ଫେବୃ`/...; check they are recognizable on the chart axis and
+  transaction date chips at 360 dp. Full names (`monthLong*`) are used in
+  month/year headings, bill calendar titles and report summaries.
+- Weekday names are Monday-first (`weekdayMon`..`weekdaySun`) because the bill
+  calendar and reminders month grid start on Monday. Keep the short forms
+  consistent with `reminders_screen.dart` and `bill_calendar_screen.dart`.
+- `AppDate` is also used in non-widget code (reports export, provider-built
+  labels); these follow the last locale loaded by the app. CSV/PDF export
+  month names will therefore be in the active language.
+- The English parser in `natural_query.dart` still accepts English month words
+  only; localised month names are output labels, not input keywords yet.
+
+Tests: `test/app_date_test.dart` checks English, Hindi and Odia formatting;
+`test/localization_core_test.dart` checks that the delegate drives `AppDate`
+and restores English when the locale returns to `en`; the parity test covers
+all keys.

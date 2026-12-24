@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 
 /// Localization policy (Sprint 2 / Sprint 3).
@@ -30,6 +31,11 @@ class AppStrings {
   ];
 
   static const delegate = _AppStringsDelegate();
+
+  /// Active UI language code, updated by [delegate] whenever the app locale
+  /// resolves. Context-free formatters such as `AppDate` read this so month
+  /// and weekday names follow the in-app language.
+  static String currentLanguageCode = 'en';
 
   final String languageCode;
   AppStrings(this.languageCode);
@@ -438,8 +444,13 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
       AppStrings.supportedLanguageCodes.contains(locale.languageCode);
 
   @override
-  Future<AppStrings> load(Locale locale) async =>
-      AppStrings(locale.languageCode);
+  Future<AppStrings> load(Locale locale) {
+    final code = AppStrings.supportedLanguageCodes.contains(locale.languageCode)
+        ? locale.languageCode
+        : 'en';
+    AppStrings.currentLanguageCode = code;
+    return SynchronousFuture(AppStrings(code));
+  }
 
   @override
   bool shouldReload(_AppStringsDelegate old) => false;
@@ -1262,6 +1273,38 @@ const _english = <String, String>{
   'thisCycle': 'This cycle',
   'pastStatements': 'Past statements',
   'payBill': 'Pay bill',
+  // Localised date formatting (B5 phase 6)
+  'monthShortJan': 'Jan',
+  'monthShortFeb': 'Feb',
+  'monthShortMar': 'Mar',
+  'monthShortApr': 'Apr',
+  'monthShortMay': 'May',
+  'monthShortJun': 'Jun',
+  'monthShortJul': 'Jul',
+  'monthShortAug': 'Aug',
+  'monthShortSep': 'Sep',
+  'monthShortOct': 'Oct',
+  'monthShortNov': 'Nov',
+  'monthShortDec': 'Dec',
+  'monthLongJan': 'January',
+  'monthLongFeb': 'February',
+  'monthLongMar': 'March',
+  'monthLongApr': 'April',
+  'monthLongMay': 'May',
+  'monthLongJun': 'June',
+  'monthLongJul': 'July',
+  'monthLongAug': 'August',
+  'monthLongSep': 'September',
+  'monthLongOct': 'October',
+  'monthLongNov': 'November',
+  'monthLongDec': 'December',
+  'weekdayMon': 'Mon',
+  'weekdayTue': 'Tue',
+  'weekdayWed': 'Wed',
+  'weekdayThu': 'Thu',
+  'weekdayFri': 'Fri',
+  'weekdaySat': 'Sat',
+  'weekdaySun': 'Sun',
 };
 
 const _hindi = <String, String>{
@@ -2072,6 +2115,38 @@ const _hindi = <String, String>{
   'thisCycle': 'यह चक्र',
   'pastStatements': 'पिछले स्टेटमेंट',
   'payBill': 'बिल भरें',
+  // Localised date formatting (B5 phase 6)
+  'monthShortJan': 'जन',
+  'monthShortFeb': 'फ़र',
+  'monthShortMar': 'मार्च',
+  'monthShortApr': 'अप्रै',
+  'monthShortMay': 'मई',
+  'monthShortJun': 'जून',
+  'monthShortJul': 'जुल',
+  'monthShortAug': 'अग',
+  'monthShortSep': 'सित',
+  'monthShortOct': 'अक्टू',
+  'monthShortNov': 'नव',
+  'monthShortDec': 'दिस',
+  'monthLongJan': 'जनवरी',
+  'monthLongFeb': 'फ़रवरी',
+  'monthLongMar': 'मार्च',
+  'monthLongApr': 'अप्रैल',
+  'monthLongMay': 'मई',
+  'monthLongJun': 'जून',
+  'monthLongJul': 'जुलाई',
+  'monthLongAug': 'अगस्त',
+  'monthLongSep': 'सितंबर',
+  'monthLongOct': 'अक्टूबर',
+  'monthLongNov': 'नवंबर',
+  'monthLongDec': 'दिसंबर',
+  'weekdayMon': 'सोम',
+  'weekdayTue': 'मंगल',
+  'weekdayWed': 'बुध',
+  'weekdayThu': 'गुरु',
+  'weekdayFri': 'शुक्र',
+  'weekdaySat': 'शनि',
+  'weekdaySun': 'रवि',
 };
 
 const _odia = <String, String>{
@@ -2892,4 +2967,36 @@ const _odia = <String, String>{
   'thisCycle': 'ଏହି ଚକ୍ର',
   'pastStatements': 'ପୂର୍ବ ସ୍ଟେଟମେଣ୍ଟ',
   'payBill': 'ବିଲ୍ ଦିଅନ୍ତୁ',
+  // Localised date formatting (B5 phase 6)
+  'monthShortJan': 'ଜାନୁ',
+  'monthShortFeb': 'ଫେବୃ',
+  'monthShortMar': 'ମାର୍ଚ୍ଚ',
+  'monthShortApr': 'ଅପ୍ରେ',
+  'monthShortMay': 'ମଇ',
+  'monthShortJun': 'ଜୁନ୍',
+  'monthShortJul': 'ଜୁଲା',
+  'monthShortAug': 'ଅଗ',
+  'monthShortSep': 'ସେପ୍ଟେ',
+  'monthShortOct': 'ଅକ୍ଟୋ',
+  'monthShortNov': 'ନଭେ',
+  'monthShortDec': 'ଡିସେ',
+  'monthLongJan': 'ଜାନୁଆରୀ',
+  'monthLongFeb': 'ଫେବୃଆରୀ',
+  'monthLongMar': 'ମାର୍ଚ୍ଚ',
+  'monthLongApr': 'ଅପ୍ରେଲ',
+  'monthLongMay': 'ମଇ',
+  'monthLongJun': 'ଜୁନ୍',
+  'monthLongJul': 'ଜୁଲାଇ',
+  'monthLongAug': 'ଅଗଷ୍ଟ',
+  'monthLongSep': 'ସେପ୍ଟେମ୍ବର',
+  'monthLongOct': 'ଅକ୍ଟୋବର',
+  'monthLongNov': 'ନଭେମ୍ବର',
+  'monthLongDec': 'ଡିସେମ୍ବର',
+  'weekdayMon': 'ସୋମ',
+  'weekdayTue': 'ମଙ୍ଗଳ',
+  'weekdayWed': 'ବୁଧ',
+  'weekdayThu': 'ଗୁରୁ',
+  'weekdayFri': 'ଶୁକ୍ର',
+  'weekdaySat': 'ଶନି',
+  'weekdaySun': 'ରବି',
 };

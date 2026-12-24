@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 
 void main() {
   group('date keys', () {
@@ -19,6 +20,29 @@ void main() {
       expect(AppDate.fmtDateShort(DateTime(2026, 11, 5)), '5 Nov');
       expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'November 2026');
       expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'Sat'); // 14 Nov 2026 is a Saturday
+    });
+
+    test('localised month and weekday names follow the active language', () {
+      addTearDown(() => AppStrings.currentLanguageCode = 'en');
+
+      AppStrings.currentLanguageCode = 'hi';
+      expect(AppDate.fmtDate(DateTime(2026, 11, 14)), '14 नव 2026');
+      expect(AppDate.fmtDateShort(DateTime(2026, 11, 5)), '5 नव');
+      expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'नवंबर 2026');
+      expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'शनि');
+      expect(AppDate.monthsShort, hasLength(12));
+      expect(AppDate.monthsLong, hasLength(12));
+      expect(AppDate.weekdaysShort, hasLength(7));
+
+      AppStrings.currentLanguageCode = 'or';
+      expect(AppDate.fmtDate(DateTime(2026, 11, 14)), '14 ନଭେ 2026');
+      expect(AppDate.fmtDateShort(DateTime(2026, 11, 5)), '5 ନଭେ');
+      expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'ନଭେମ୍ବର 2026');
+      expect(AppDate.fmtWeekday(DateTime(2026, 11, 14)), 'ଶନି');
+
+      AppStrings.currentLanguageCode = 'en';
+      expect(AppDate.fmtDate(DateTime(2026, 11, 14)), '14 Nov 2026');
+      expect(AppDate.fmtMonthYear(DateTime(2026, 11, 14)), 'November 2026');
     });
   });
 
