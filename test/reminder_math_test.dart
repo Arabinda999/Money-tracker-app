@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/domain/models/reminder_math.dart';
 
@@ -266,6 +267,78 @@ void main() {
       expect(ReminderMath.dueLabel(dt(2026, 11, 30), today),
           'Due 30 Nov 2026');
       expect(ReminderMath.dueLabel(dt(2027, 1, 5), today), 'Due 5 Jan 2027');
+    });
+
+    test('localised labels follow the active language', () {
+      addTearDown(() => AppStrings.currentLanguageCode = 'en');
+      final hi = AppStrings('hi');
+      final or = AppStrings('or');
+
+      AppStrings.currentLanguageCode = 'hi';
+      expect(
+        ReminderMath.dueLabel(dt(2026, 11, 18), today),
+        hi.reminderOverdueByOne,
+      );
+      expect(ReminderMath.dueLabel(dt(2026, 11, 19), today), hi.loanDueToday);
+      expect(
+        ReminderMath.dueLabel(dt(2026, 11, 20), today),
+        hi.reminderDueTomorrow,
+      );
+      expect(
+        ReminderMath.dueLabel(dt(2026, 11, 24), today),
+        hi.reminderDueInDays(5),
+      );
+      expect(
+        ReminderMath.dueLabel(dt(2026, 11, 30), today),
+        hi.billCalendarOn('30 नव 2026'),
+      );
+      expect(ReminderMath.leadLabel(0), hi.reminderOnDay);
+      expect(ReminderMath.leadLabel(1), hi.reminderOneDayBefore);
+      expect(ReminderMath.leadLabel(7), hi.reminderDaysBefore(7));
+      expect(ReminderMath.formatTime('09:05'), '9:05 ${hi.timeAm}');
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 20), today),
+        hi.reminderDueInOneDay,
+      );
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 24), today),
+        hi.reminderDueInDays(5),
+      );
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 19), today),
+        hi.loanDueToday,
+      );
+
+      AppStrings.currentLanguageCode = 'or';
+      expect(
+        ReminderMath.dueLabel(dt(2026, 11, 20), today),
+        or.reminderDueTomorrow,
+      );
+      expect(ReminderMath.leadLabel(0), or.reminderOnDay);
+      expect(ReminderMath.formatTime('21:30'), '9:30 ${or.timePm}');
+      expect(
+        ReminderMath.notificationDueLabel(dt(2027, 1, 5), today),
+        or.reminderDueInDays(47),
+      );
+
+      AppStrings.currentLanguageCode = 'en';
+      expect(ReminderMath.dueLabel(dt(2026, 11, 20), today), 'Due tomorrow');
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 20), today),
+        'Due in 1 day',
+      );
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 24), today),
+        'Due in 5 days',
+      );
+      expect(
+        ReminderMath.notificationDueLabel(dt(2026, 11, 18), today),
+        'Overdue by 1 day',
+      );
+      expect(
+        ReminderMath.notificationDueLabel(dt(2027, 1, 5), today),
+        'Due in 47 days',
+      );
     });
 
     test('isOverdue ignores done rows', () {

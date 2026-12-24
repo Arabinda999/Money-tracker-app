@@ -455,6 +455,8 @@ translation quality.
 | 2026-12-23 | `hi`, `or` | 39 new app-lock manager / PIN sheet / lock-screen / keypad keys (B5 phase 2) + Odia `appLock` spelling harmonised | AI (machine-assisted) | Draft; **not native-reviewed**; key parity, localized lock-screen/manager renders and PIN keypad semantics tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-23 | `hi`, `or` | 3 new `homeHeader*` mini-stat row keys + 20 reused existing keys (B5 phase 4) | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and localized renders tested by `test/localization_core_test.dart`, quality not judged |
 | 2026-12-24 | `hi`, `or` | 103 new feature-screen keys: 34 for Goals/Budgets/Net worth/Cards + 58 for Loans sheets + 11 Reports/Transactions export/transaction labels | AI (machine-assisted) | Draft; **not native-reviewed**; key parity and placeholders checked, feature widget tests pass, quality not judged |
+| 2026-12-24 | `hi`, `or` | 31 localised date-formatting keys: 12 short months, 12 long months, 7 weekdays (B5 phase 6) | AI (machine-assisted) | Draft; **not native-reviewed**; `AppDate` reads active app language, key parity and localised date tests pass, quality not judged |
+| 2026-12-24 | `hi`, `or` | 85 new Reminders keys: list/calendar/health/guide/editor copy, kind and repeat labels, due/lead/time labels, notification channel/actions (B5 phase 7) | AI (machine-assisted) | Draft; **not native-reviewed**; `ReminderMath` follows the active app language, key parity and localized reminder renders tested, quality not judged |
 
 ## B5 Phase 3 — Quick Entry
 - Localised Quick Entry sheet in en/hi/or (title, segments, pinned bar, steps, empty states, success state, snackbars, semantic labels).
@@ -531,3 +533,140 @@ exists in Hindi and Odia with matching placeholders; feature widget tests
 `test/net_worth_screen_test.dart`, `test/cards_screen_test.dart`,
 `test/assets_hub_test.dart`) verify the English UI renders and interacts; they
 do not and cannot judge Hindi/Odia translation quality.
+
+## B5 Phase 6 - Localised `AppDate` month and weekday names
+
+`lib/core/formatting/app_date.dart` now formats dates in the active app
+language. `AppStrings.delegate.load` updates `AppStrings.currentLanguageCode`,
+and `AppDate.monthsShort`, `monthsLong` and `weekdaysShort` read the 31 new
+en/hi/or keys (`monthShortJan`..`monthShortDec`, `monthLongJan`..`monthLongDec`,
+`weekdayMon`..`weekdaySun`), bringing `lib/core/i18n/app_strings.dart` to 769
+keys at full parity. `fmtDate`, `fmtDateShort`, `fmtMonthYear`, `fmtWeekday`
+and every screen/chart/bill-calendar label built from them now follow the
+in-app language; English remains the default when no localised locale is
+loaded.
+
+Notes for reviewers:
+
+- Short month names are abbreviations, not errors: Hindi `जन`/`फ़र`/... and
+  Odia `ଜାନୁ`/`ଫେବୃ`/...; check they are recognizable on the chart axis and
+  transaction date chips at 360 dp. Full names (`monthLong*`) are used in
+  month/year headings, bill calendar titles and report summaries.
+- Weekday names are Monday-first (`weekdayMon`..`weekdaySun`) because the bill
+  calendar and reminders month grid start on Monday. Keep the short forms
+  consistent with `reminders_screen.dart` and `bill_calendar_screen.dart`.
+- `AppDate` is also used in non-widget code (reports export, provider-built
+  labels); these follow the last locale loaded by the app. CSV/PDF export
+  month names will therefore be in the active language.
+- The English parser in `natural_query.dart` still accepts English month words
+  only; localised month names are output labels, not input keywords yet.
+
+Tests: `test/app_date_test.dart` checks English, Hindi and Odia formatting;
+`test/localization_core_test.dart` checks that the delegate drives `AppDate`
+and restores English when the locale returns to `en`; the parity test covers
+all keys.
+
+## B5 Phase 7 - Reminders (list, editor, labels, notifications)
+
+Reminders now follow the active app language across `reminders_screen.dart`,
+`reminder_editor_sheet.dart`, `reminder_ui.dart`, `reminder_math.dart` and
+`reminder_notifications.dart`: app bar title and tooltips, list/calendar
+toggle, More menu, empty states, urgency sections (Overdue / Today / Next 7
+days / Later / Paused / Done), snooze label, mark-paid/done tooltip, Undo
+snackbars, month-calendar day header and empty-day copy, notification-health
+banners and the "Keep reminders reliable" guide, editor title/fields/
+validation/kind dropdown, lead-time and repeat chips, active/muted hints,
+save/test/delete buttons and toasts, kind and repeat labels, due/overdue/lead
+labels, am/pm suffixes, and the notification channel name, description,
+actions and test body.
+
+85 new en/hi/or keys were added, taking `lib/core/i18n/app_strings.dart` to
+854 keys at full parity. Existing keys reused (no new code needed beyond
+adding their getters): `saveChanges`, `delete`, `undo`, `today`, `done`,
+`markPaid`, `loanOverdue`, `loanType`, `monthly`, `netWorthCustom`,
+`billKindEmi`, `upiMandatesPausedSection`, `loanDueToday`, `billCalendarOn`,
+`billCalendarToday`, `billCalendarNothingOnDay`, `billCalendarPrevMonth`,
+`billCalendarNextMonth`, `upiMandatesAmountLabel` and `remindersTitle`
+(getter added; key already existed).
+
+New keys:
+
+- **List, calendar, banners and guide (41 keys):** `reminderShowList`,
+  `reminderShowCalendar`, `reminderMore`, `reminderNew`, `reminderLoadFailed`,
+  `reminderEmptyTitle`, `reminderEmptyMessage`, `reminderAdd`,
+  `reminderNoneTitle`, `reminderNoneMessage`, `reminderNext7Days`,
+  `reminderLater`, `reminderSnoozedUntil`, `reminderReopen`,
+  `reminderMarkPaidDone`, `reminderMarkedDone`, `reminderMarkedPaidNext`,
+  `reminderNotificationsOffTitle`, `reminderNotificationsOffBody`,
+  `reminderNotificationsOffSettings`, `reminderExactAlarmTitle`,
+  `reminderExactAlarmBody`, `reminderExactAlarmSettings`, `reminderEnable`,
+  `reminderAllow`, `reminderGuideTitle`, `reminderGuideIntro`,
+  `reminderTipAllowNotifications`, `reminderTipAllowNotificationsBody`,
+  `reminderTipAllowAlarms`, `reminderTipAllowAlarmsBody`,
+  `reminderTipBattery`, `reminderTipBatteryBody`, `reminderGuideBrands`,
+  `reminderTipXiaomiTitle`, `reminderTipXiaomiBody`,
+  `reminderTipSamsungTitle`, `reminderTipSamsungBody`,
+  `reminderTipOppoTitle`, `reminderTipOppoBody`, `reminderGotIt`.
+- **Editor and toasts (21 keys):** `reminderNameRequired`, `reminderUpdated`,
+  `reminderAdded`, `reminderDeleted`, `reminderTestSent`, `reminderEdit`,
+  `reminderNameLabel`, `reminderNameHint`, `reminderDueDate`,
+  `reminderRemindAt`, `reminderRemindMe`, `reminderOnDay`,
+  `reminderOneDayBefore`, `reminderDaysBefore`, `reminderRepeat`,
+  `reminderUntilPaidHint`, `reminderActive`, `reminderActiveOn`,
+  `reminderActiveOff`, `reminderTest`, `reminderAddButton`.
+- **Kinds and repeats (11 keys):** `repeatOnce`, `repeatOneTime`,
+  `repeatEveryMonth`, `repeatUntilPaid`, `reminderKindCreditCardBill`,
+  `reminderKindCardStatement`, `reminderKindRent`, `reminderKindBill`,
+  `reminderKindSubscription`, `reminderKindInsurance`, `reminderKindSip`.
+- **Due labels, am/pm and notification copy (12 keys):**
+  `reminderOverdueByOne`, `reminderOverdueByDays`, `reminderDueTomorrow`,
+  `reminderDueInDays`, `reminderDueInOneDay`, `timeAm`, `timePm`,
+  `reminderChannelName`, `reminderChannelDesc`, `reminderSnooze1h`,
+  `reminderOpen`, `reminderTestLabel`.
+
+Notes for reviewers:
+
+- `reminderDueInDays`, `reminderOverdueByDays` and `reminderDaysBefore` carry
+  a `{days}` countdown placeholder; `reminderDueInOneDay` (no placeholder) and
+  `reminderOverdueByOne` cover the 1-day cases separately. `{time}` in
+  `reminderSnoozedUntil` is filled with the device-formatted time. Check word
+  order around the placeholders (for example Hindi "`{days}` दिन में देय"
+  and Odia "`{days}` ଦିନରେ ଦେୟ").
+- `timeAm` / `timePm` follow the time in `ReminderMath.formatTime` (for
+  example "9:05 पूर्वाह्न"); confirm the formal am/pm words are acceptable in
+  reminder rows, notification bodies and the editor's "Will notify you at
+  {time}" line.
+- `reminderSnoozedUntil` puts `{time}` in a frame; check that the rendered
+  time (device time format, for example "9:05 am") reads naturally inside it.
+- `reminderRemindAt` ("Remind at") and `reminderRemindMe` ("Remind me") are
+  distinct: the first labels the time picker, the second heads the lead-time
+  chips. Keep both short and clearly different.
+- `repeatOneTime` / `repeatEveryMonth` / `repeatUntilPaid` are the short chip
+  and row labels (`RepeatKindUi.shortLabel`); `repeatOnce` is the long-form
+  label (`RepeatKindUi.label`, not currently shown in the UI). `repeatOnce`
+  and `repeatOneTime` should stay distinguishable ("Once" vs "One-time").
+- Keep the word for "paid" consistent across `repeatUntilPaid`, `markPaid`,
+  `reminderMarkPaidDone` and `reminderUntilPaidHint`.
+- `reminderTipXiaomiTitle`, `reminderTipSamsungTitle` and
+  `reminderTipOppoTitle` are brand names and intentionally identical to
+  English in all three languages (`sameAcrossLanguages` in
+  `test/localization_core_test.dart`). The Android Settings paths inside the
+  guide (`Settings → Apps → Dhan Diary → ...`) stay in English on purpose so
+  they match the phone's Settings labels; check the surrounding Hindi/Odia
+  sentence flows around those paths.
+- Notification action labels (`markPaid`, `reminderSnooze1h`,
+  `reminderOpen`) render as Android compact action buttons; keep them short
+  (one or two words). `reminderChannelName` / `reminderChannelDesc` appear in
+  Android's system notification settings, so check the name is clear without
+  surrounding UI.
+- Known limitation: notification channel/action/body strings are composed when
+  notifications are scheduled (reminder sync / app launch). Switching language
+  in-app affects already-scheduled notifications only after the next sync or
+  launch.
+
+Tests: `test/reminder_math_test.dart` covers localized `dueLabel`,
+`leadLabel`, `formatTime` and `notificationDueLabel` in Hindi/Odia/English;
+`test/reminders_screen_test.dart` checks kind/repeat labels plus localized
+Hindi list/editor and Odia calendar/calendar-header renders;
+`test/localization_core_test.dart` keeps full key/placeholder parity and marks
+the three brand-only guide titles as `sameAcrossLanguages`.
