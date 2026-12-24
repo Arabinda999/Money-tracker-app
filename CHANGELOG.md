@@ -95,6 +95,49 @@ All notable changes to Dhan Diary will be documented in this file.
   more) and native review. No schema, permission, network or telemetry changes;
   no release build or APK-size measurement was performed (unmeasured).
 
+### Reminders localisation and notification copy (roadmap B5, phase 7)
+
+- **Reminders now speak English, Hindi and Odia**: the reminders list (app bar,
+  list/calendar toggle, More menu, empty states, section headers, snooze
+  label, mark paid/done tooltips, Undo snackbars), month calendar day header
+  and empty-day copy, notification-health banners and the "Keep reminders
+  reliable" guide, the reminder editor (fields, kinds, lead/repeat chips,
+  active/muted hints, save/test/delete buttons, toasts) and notification
+  channel/action/test copy use `AppStrings`. `ReminderKindUi` and `RepeatKindUi`
+  labels now take `AppStrings`; so do the `ReminderMath` labels
+  (`formatTime` am/pm, `leadLabel`, `dueLabel`), which follow
+  `AppStrings.currentLanguageCode` like `AppDate`.
+- **Notification countdown refactor**: notification bodies use a new
+  `ReminderMath.notificationDueLabel` day-count helper ("Due in N days",
+  "Due tomorrow", "Overdue by ..."), replacing the English `startsWith('Due ')`
+  check. The scheduler builds channel name, description, actions and test body
+  from the active language. Known limitation: an in-app language change affects
+  already-scheduled notifications only after the next reminder sync/app launch.
+- **Strings**: 85 new en/hi/or keys (list/editor/guide/banner copy, kind and
+  repeat labels, due/overdue/lead labels, am/pm, notification channel/actions),
+  taking `app_strings.dart` to 854 keys at full parity. Reused existing keys
+  (`saveChanges`, `delete`, `undo`, `today`, `done`, `markPaid`, `loanOverdue`,
+  `loanType`, `monthly`, `netWorthCustom`, `billKindEmi`,
+  `upiMandatesPausedSection`, `loanDueToday`, `billCalendarOn`,
+  `billCalendarToday`, `billCalendarNothingOnDay`, `billCalendarPrevMonth`,
+  `billCalendarNextMonth`, `upiMandatesAmountLabel`). Brand-only guide titles
+  (`Xiaomi / Redmi / POCO`, `Samsung`, `Oppo / Vivo / Realme / OnePlus`) stay
+  identical in all three languages and are listed in `sameAcrossLanguages`.
+  All Hindi/Odia text is machine-assisted and pending native review in
+  `docs/TIPS_TRANSLATION_REVIEW.md`.
+- **Tests**: full suite 1048/1048 passed; `test/reminder_math_test.dart` covers
+  localized due/lead/time labels and notification countdowns in hi/or/en;
+  `test/reminders_screen_test.dart` covers kind/repeat labels plus Hindi list and
+  editor and Odia calendar renders; `test/localization_core_test.dart` keeps
+  full key/placeholder parity. `flutter analyze` reports only the 19
+  pre-existing infos/warnings.
+- **Scope boundary**: Assets, Gold, Sync, SMS capture, document/CSV/PDF import,
+  GST scanner, bill split, voice entry, tax saver and secondary labels inside
+  partially localised screens remain English; **B5 stays open** pending those
+  surfaces and native review. No schema, permission, network or telemetry
+  changes; no release build or APK-size measurement was performed
+  (unmeasured).
+
 ### Localised date names and month/weekday grids (roadmap B5, phase 6)
 
 - **Dates now speak English, Hindi and Odia**: `AppDate` month and weekday

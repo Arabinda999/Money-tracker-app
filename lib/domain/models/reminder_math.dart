@@ -1,4 +1,5 @@
 import '../../core/formatting/app_date.dart';
+import '../../core/i18n/app_strings.dart';
 import 'enums.dart';
 
 /// Pure reminder scheduling math — no Flutter, no database.
@@ -15,6 +16,10 @@ import 'enums.dart';
 ///   which cycle an `isDone` flag belongs to.
 class ReminderMath {
   ReminderMath._();
+
+  /// Labels follow the active app language (like `AppDate`), keeping this
+  /// class usable from notifications where no BuildContext exists.
+  static AppStrings get _s => AppStrings(AppStrings.currentLanguageCode);
 
   /// Lead choices offered by the editor: a week, three days, a day, on the day.
   static const List<int> leadOptions = [7, 3, 1, 0];
@@ -49,7 +54,7 @@ class ReminderMath {
   static String formatTime(String hhmm) {
     final t = parseTime(hhmm);
     final h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    final suffix = t.hour < 12 ? 'am' : 'pm';
+    final suffix = t.hour < 12 ? _s.timeAm : _s.timePm;
     return '$h12:${_two(t.minute)} $suffix';
   }
 
@@ -80,11 +85,14 @@ class ReminderMath {
     return (list.isEmpty ? const [1, 0] : list).join(',');
   }
 
-  static String leadLabel(int lead) => switch (lead) {
-        0 => 'On the day',
-        1 => '1 day before',
-        _ => '$lead days before',
-      };
+  static String leadLabel(int lead) {
+    final s = _s;
+    return switch (lead) {
+      0 => s.reminderOnDay,
+      1 => s.reminderOneDayBefore,
+      _ => s.reminderDaysBefore(lead),
+    };
+  }
 
   /// Whole days from [today] to [due]. Negative means overdue.
   static int daysUntil(DateTime due, DateTime today) =>
@@ -98,15 +106,27 @@ class ReminderMath {
       !isDone && daysUntil(due, today) < 0;
 
   static String dueLabel(DateTime due, DateTime today) {
+    final s = _s;
     final days = daysUntil(due, today);
     if (days < 0) {
       final n = -days;
-      return n == 1 ? 'Overdue by 1 day' : 'Overdue by $n days';
+      return n == 1 ? s.reminderOverdueByOne : s.reminderOverdueByDays(n);
     }
-    if (days == 0) return 'Due today';
-    if (days == 1) return 'Due tomorrow';
-    if (days <= 7) return 'Due in $days days';
-    return 'Due ${AppDate.fmtDate(due)}';
+    if (days == 0) return s.loanDueToday;
+    if (days == 1) return s.reminderDueTomorrow;
+    if (days <= 7) return s.reminderDueInDays(days);
+    return s.billCalendarOn(AppDate.fmtDate(due));
+  }
+
+  /// Notification bodies prefer a countdown ("Due in N days") for any
+  /// future date, and fall back to [dueLabel] when due today or overdue.
+  static String notificationDueLabel(DateTime due, DateTime today) {
+    final days = daysUntil(due, today);
+    final s = _s;
+    if (days > 0) {
+      return days == 1 ? s.reminderDueInOneDay : s.reminderDueInDays(days);
+    }
+    return dueLabel(due, today);
   }
 
   /// Each occurrence's due day, starting at [due] and walking monthly with

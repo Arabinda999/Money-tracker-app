@@ -1,16 +1,17 @@
+import '../../core/i18n/app_strings.dart';
 import '../../domain/models/enums.dart';
 
 extension ReminderKindUi on ReminderKind {
-  String get label => switch (this) {
-        ReminderKind.loanEmi => 'Loan EMI',
-        ReminderKind.cardDue => 'Credit card bill',
-        ReminderKind.cardStatement => 'Card statement',
-        ReminderKind.rent => 'Rent',
-        ReminderKind.bill => 'Bill',
-        ReminderKind.subscription => 'Subscription',
-        ReminderKind.insurance => 'Insurance',
-        ReminderKind.sip => 'SIP / investment',
-        ReminderKind.custom => 'Custom',
+  String label(AppStrings t) => switch (this) {
+        ReminderKind.loanEmi => t.billKindEmi,
+        ReminderKind.cardDue => t.reminderKindCreditCardBill,
+        ReminderKind.cardStatement => t.reminderKindCardStatement,
+        ReminderKind.rent => t.reminderKindRent,
+        ReminderKind.bill => t.reminderKindBill,
+        ReminderKind.subscription => t.reminderKindSubscription,
+        ReminderKind.insurance => t.reminderKindInsurance,
+        ReminderKind.sip => t.reminderKindSip,
+        ReminderKind.custom => t.netWorthCustom,
       };
 
   String get emoji => switch (this) {
@@ -27,15 +28,15 @@ extension ReminderKindUi on ReminderKind {
 }
 
 extension RepeatKindUi on RepeatKind {
-  String get label => switch (this) {
-        RepeatKind.once => 'Once',
-        RepeatKind.monthly => 'Every month',
-        RepeatKind.untilPaid => 'Until paid',
+  String label(AppStrings t) => switch (this) {
+        RepeatKind.once => t.repeatOnce,
+        RepeatKind.monthly => t.repeatEveryMonth,
+        RepeatKind.untilPaid => t.repeatUntilPaid,
       };
 
-  String get shortLabel => switch (this) {
-        RepeatKind.once => 'One-time',
-        RepeatKind.monthly => 'Monthly',
-        RepeatKind.untilPaid => 'Until paid',
+  String shortLabel(AppStrings t) => switch (this) {
+        RepeatKind.once => t.repeatOneTime,
+        RepeatKind.monthly => t.monthly,
+        RepeatKind.untilPaid => t.repeatUntilPaid,
       };
 }

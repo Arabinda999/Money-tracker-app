@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart' show Reminder;
@@ -122,9 +123,10 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
   }
 
   Future<void> _save() async {
+    final t = AppStrings.of(context);
     final title = _titleCtrl.text.trim();
     if (title.isEmpty) {
-      setState(() => _error = 'Give the reminder a name');
+      setState(() => _error = t.reminderNameRequired);
       return;
     }
     setState(() {
@@ -166,13 +168,14 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
     Navigator.of(context).pop();
     showSnack(
       ScaffoldMessenger.of(context),
-      snack(_editing ? 'Reminder updated' : 'Reminder added'),
+      snack(_editing ? t.reminderUpdated : t.reminderAdded),
     );
   }
 
   Future<void> _delete() async {
     final editing = widget.editing;
     if (editing == null) return;
+    final t = AppStrings.of(context);
     final repo = ref.read(reminderRepoProvider);
     final messenger = ScaffoldMessenger.of(context);
     await repo.delete(editing.id);
@@ -182,9 +185,9 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
     showSnack(
       messenger,
       snack(
-        'Reminder deleted',
+        t.reminderDeleted,
         action: SnackBarAction(
-          label: 'Undo',
+          label: t.undo,
           onPressed: () => repo.restore(editing),
         ),
       ),
@@ -194,6 +197,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
   Future<void> _sendTest() async {
     final editing = widget.editing;
     if (editing == null) return;
+    final t = AppStrings.of(context);
     final privacy = ref.read(themeControllerProvider).privacyMode;
     await ref.read(reminderSchedulerProvider).showTest(
           editing,
@@ -202,12 +206,13 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
     if (!mounted) return;
     showSnack(
       ScaffoldMessenger.of(context),
-      snack('Test notification sent'),
+      snack(t.reminderTestSent),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final maxHeight = MediaQuery.of(context).size.height * 0.92;
 
@@ -226,7 +231,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      _editing ? 'Edit reminder' : 'New reminder',
+                      _editing ? t.reminderEdit : t.reminderNew,
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -245,10 +250,10 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 autofocus: !_editing,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'What is it?',
-                  hintText: 'e.g. HDFC credit card bill',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: t.reminderNameLabel,
+                  hintText: t.reminderNameHint,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -258,16 +263,16 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                   final kindField = DropdownButtonFormField<ReminderKind>(
                     initialValue: _kind,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Type',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: t.loanType,
+                      border: const OutlineInputBorder(),
                     ),
                     items: [
                       for (final kind in ReminderKind.values)
                         DropdownMenuItem(
                           value: kind,
                           child: Text(
-                            '${kind.emoji}  ${kind.label}',
+                            '${kind.emoji}  ${kind.label(t)}',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -283,10 +288,10 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Amount (optional)',
+                    decoration: InputDecoration(
+                      labelText: t.upiMandatesAmountLabel,
                       prefixText: '₹ ',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   );
                   if (!wide) {
@@ -313,7 +318,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                   Expanded(
                     child: _PickerTile(
                       icon: Icons.event_outlined,
-                      label: 'Due date',
+                      label: t.reminderDueDate,
                       value: AppDate.fmtDate(_dueDate),
                       onTap: _pickDate,
                     ),
@@ -322,7 +327,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                   Expanded(
                     child: _PickerTile(
                       icon: Icons.schedule_outlined,
-                      label: 'Remind at',
+                      label: t.reminderRemindAt,
                       value: _time.format(context),
                       onTap: _pickTime,
                     ),
@@ -330,7 +335,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 ],
               ),
               const SizedBox(height: 18),
-              _FieldLabel('Remind me'),
+              _FieldLabel(t.reminderRemindMe),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -338,7 +343,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 children: [
                   for (final lead in ReminderMath.leadOptions)
                     FilterChip(
-                      label: Text(lead == 0 ? 'On the day' : '$lead days before'),
+                      label: Text(ReminderMath.leadLabel(lead)),
                       selected: _leads.contains(lead),
                       onSelected: (selected) {
                         setState(() {
@@ -353,7 +358,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 ],
               ),
               const SizedBox(height: 18),
-              _FieldLabel('Repeat'),
+              _FieldLabel(t.reminderRepeat),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -361,7 +366,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 children: [
                   for (final repeat in RepeatKind.values)
                     ChoiceChip(
-                      label: Text(repeat.shortLabel),
+                      label: Text(repeat.shortLabel(t)),
                       selected: _repeat == repeat,
                       onSelected: (_) => setState(() => _repeat = repeat),
                     ),
@@ -370,7 +375,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
               if (_repeat == RepeatKind.untilPaid) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Reminds you every day after the due date until you mark it paid.',
+                  t.reminderUntilPaidHint,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 12,
@@ -383,11 +388,11 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 contentPadding: EdgeInsets.zero,
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
-                title: const Text('Reminder active'),
+                title: Text(t.reminderActive),
                 subtitle: Text(
                   _isActive
-                      ? 'Will notify you at ${_time.format(context)}'
-                      : 'Kept in the list, but muted',
+                      ? t.reminderActiveOn(_time.format(context))
+                      : t.reminderActiveOff,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 12,
@@ -411,7 +416,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                 child: FilledButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: const Icon(Icons.check_rounded, size: 20),
-                  label: Text(_editing ? 'Save changes' : 'Add reminder'),
+                  label: Text(_editing ? t.saveChanges : t.reminderAddButton),
                 ),
               ),
               if (_editing) ...[
@@ -423,7 +428,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                         onPressed: _sendTest,
                         icon: const Icon(Icons.notifications_active_outlined,
                             size: 18),
-                        label: const Text('Test'),
+                        label: Text(t.reminderTest),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -434,7 +439,7 @@ class _ReminderEditorSheetState extends ConsumerState<ReminderEditorSheet> {
                           foregroundColor: scheme.error,
                         ),
                         icon: const Icon(Icons.delete_outline, size: 18),
-                        label: const Text('Delete'),
+                        label: Text(t.delete),
                       ),
                     ),
                   ],

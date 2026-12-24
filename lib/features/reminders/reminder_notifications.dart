@@ -10,6 +10,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../data/db/app_database.dart' show Reminder;
 import '../../domain/models/reminder_math.dart';
 
@@ -322,34 +323,34 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   NotificationDetails _details(bool privacy) {
+    final s = AppStrings(AppStrings.currentLanguageCode);
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
-        'Payment reminders',
-        channelDescription:
-            'Due-date alerts for bills, EMIs, rent and renewals. All local.',
+        s.reminderChannelName,
+        channelDescription: s.reminderChannelDesc,
         importance: Importance.max,
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
         visibility: privacy
             ? NotificationVisibility.private
             : NotificationVisibility.public,
-        actions: const [
+        actions: [
           AndroidNotificationAction(
             'mark_paid',
-            'Mark paid',
+            s.markPaid,
             showsUserInterface: true,
             cancelNotification: true,
           ),
           AndroidNotificationAction(
             'snooze',
-            'Snooze 1h',
+            s.reminderSnooze1h,
             showsUserInterface: true,
             cancelNotification: true,
           ),
           AndroidNotificationAction(
             'open',
-            'Open',
+            s.reminderOpen,
             showsUserInterface: true,
             cancelNotification: false,
           ),
@@ -360,14 +361,7 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   String _body(Reminder r, DateTime at, bool privacy) {
     final due = ReminderMath.parseDateKey(r.dueDate);
-    var label = ReminderMath.dueLabel(due, at);
-    if (label.startsWith('Due ') && !label.startsWith('Due today')) {
-      // "Due 21 Nov 2026" reads better as a countdown in a notification.
-      final days = ReminderMath.daysUntil(due, at);
-      label = days <= 0
-          ? ReminderMath.dueLabel(due, at)
-          : 'Due in $days ${days == 1 ? 'day' : 'days'}';
-    }
+    final label = ReminderMath.notificationDueLabel(due, at);
     if (r.amountMinor <= 0) return label;
     final amount =
         privacy ? '₹••••' : Money.inr(r.amountMinor, withSymbol: true);
@@ -377,10 +371,11 @@ class LocalReminderScheduler implements ReminderScheduler {
   @override
   Future<void> showTest(Reminder reminder, {required bool privacy}) async {
     final details = _details(privacy);
+    final s = AppStrings(AppStrings.currentLanguageCode);
     await _plugin.show(
       id: reminder.id * 100 + _testSlot,
       title: reminder.title,
-      body: 'Test reminder · ${_body(reminder, DateTime.now(), privacy)}',
+      body: '${s.reminderTestLabel} · ${_body(reminder, DateTime.now(), privacy)}',
       notificationDetails: details,
       payload: '$_payloadPrefix${reminder.id}',
     );
