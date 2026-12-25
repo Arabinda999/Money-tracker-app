@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +16,10 @@ import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/roundup_plan.dart';
+import '../../domain/models/roundup_reminder.dart';
 import '../net_worth/net_worth_providers.dart';
+import '../reminders/reminders_providers.dart';
+import '../settings/theme_controller.dart';
 import 'roundup_providers.dart';
 
 /// Goals list + create wizard. Embedded inside the Assets Hub and also
@@ -165,16 +170,29 @@ class _RoundUpCard extends ConsumerStatefulWidget {
 }
 
 class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
-  static const _prefsKey = 'roundup.step.v1';
-
   int _stepMinor = RoundUpPlan.allowedStepsMinor.first;
+  bool _reminderEnabled = false;
+  bool _savingReminder = false;
 
   @override
   void initState() {
     super.initState();
-    final saved = ref.read(prefsProvider).getInt(_prefsKey);
-    if (saved != null && RoundUpPlan.allowedStepsMinor.contains(saved)) {
-      _stepMinor = saved;
+    final prefs = ref.read(prefsProvider);
+    _stepMinor = RoundUpPlan.normalizeStep(
+      prefs.getInt(RoundUpPlan.prefsStepKey),
+    );
+    _reminderEnabled = prefs.getBool(RoundUpReminder.prefsKeyEnabled) ?? false;
+    if (_reminderEnabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(
+          syncRoundUpReminder(
+            ref,
+            enabled: true,
+            privacy: ref.read(themeControllerProvider).privacyMode,
+          ),
+        );
+      });
     }
   }
 
@@ -182,7 +200,52 @@ class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
     if (step == _stepMinor) return;
     HapticFeedback.selectionClick();
     setState(() => _stepMinor = step);
-    ref.read(prefsProvider).setInt(_prefsKey, step);
+    unawaited(ref.read(prefsProvider).setInt(RoundUpPlan.prefsStepKey, step));
+    if (_reminderEnabled) {
+      unawaited(
+        syncRoundUpReminder(
+          ref,
+          enabled: true,
+          privacy: ref.read(themeControllerProvider).privacyMode,
+          stepMinor: step,
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleReminder(bool value) async {
+    if (_savingReminder) return;
+    HapticFeedback.selectionClick();
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    if (value) {
+      var allowed = await scheduler.areNotificationsEnabled();
+      if (!allowed) allowed = await scheduler.requestNotifications();
+      if (!mounted) return;
+      if (!allowed) {
+        showSnack(messenger, snack(strings.roundupReminderDenied));
+        return;
+      }
+    }
+    setState(() => _savingReminder = true);
+    final prefs = ref.read(prefsProvider);
+    await prefs.setBool(RoundUpReminder.prefsKeyEnabled, value);
+    try {
+      await syncRoundUpReminder(
+        ref,
+        enabled: value,
+        privacy: ref.read(themeControllerProvider).privacyMode,
+        stepMinor: _stepMinor,
+      );
+    } catch (e) {
+      debugPrint('round-up reminder toggle failed: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _reminderEnabled = value;
+      _savingReminder = false;
+    });
   }
 
   static String _stepLabel(int minor) => '₹${minor ~/ 100}';
@@ -208,6 +271,21 @@ class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
     final rows = ref.watch(roundUpExpensesProvider);
     // Wait for the first snapshot so the card never flashes "No spare change".
     if (!rows.hasValue) return const SizedBox.shrink();
+    ref.listen<AsyncValue<List<int>>>(roundUpExpensesProvider, (
+      previous,
+      next,
+    ) {
+      if (_reminderEnabled && next.hasValue) {
+        unawaited(
+          syncRoundUpReminder(
+            ref,
+            enabled: true,
+            privacy: ref.read(themeControllerProvider).privacyMode,
+            stepMinor: _stepMinor,
+          ),
+        );
+      }
+    });
     final plan = RoundUpPlan.fromExpenses(
       rows.asData?.value ?? const <int>[],
       stepMinor: _stepMinor,
@@ -317,6 +395,39 @@ class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
                 height: 1.35,
               ),
             ),
+          const SizedBox(height: 8),
+          Divider(
+            height: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.4),
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(
+                Icons.notifications_active_outlined,
+                size: 20,
+                color: scheme.primary,
+              ),
+              title: Text(
+                strings.roundupReminderTitle,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                strings.roundupReminderSubtitle,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12,
+                  height: 1.3,
+                ),
+              ),
+              value: _reminderEnabled,
+              onChanged: _savingReminder ? null : _toggleReminder,
+            ),
+          ),
         ],
       ),
     );

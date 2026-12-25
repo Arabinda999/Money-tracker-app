@@ -54,6 +54,10 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
   with explicit autopay words, with next debit dates, monthly equivalent,
   pause/resume and privacy masking. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
+- **Weekly round-up reminder** (unreleased, on `feat/home-redesign`): opt-in
+  Monday morning prompt on the Goals round-up card to set aside this week's
+  spare change, with no automatic debits and no network. See
+  [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
 - **Settings, Profile, app-lock and Quick Entry screens in English, Hindi and Odia**
   (unreleased, merged to `main`): B5 phases 1–3 localise the Settings screen,
   Profile page and its sheets, the app-lock / screenshot settings tiles,

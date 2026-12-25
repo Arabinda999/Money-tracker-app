@@ -389,3 +389,49 @@ Phone checklist (pending, release mode):
       titles remain readable.
 - [ ] No network activity; adding or paying a bill updates the calendar when
       you return to it.
+
+## Weekly round-up reminder
+
+Optional opt-in weekly prompt ("set aside ₹X this week"), roadmap B7. The
+planner math is the existing `RoundUpPlan` in
+`lib/domain/models/roundup_plan.dart`; scheduling math is
+`RoundUpReminder` in `lib/domain/models/roundup_reminder.dart`; the app wiring
+is `syncRoundUpReminder()` in `lib/features/goals/roundup_providers.dart` and
+the Android scheduler in `lib/features/reminders/reminder_notifications.dart`.
+
+```
+Week window = Monday 00:00 (local) .. next Monday 00:00 (exclusive)
+Spare change = Σ over this week's expenses: (step − (amount mod step)) mod step
+               (amounts <= 0 ignored; step ∈ {₹10, ₹20, ₹50}, default ₹10)
+Next prompt = next Monday 09:00 local strictly after now
+              (Monday before 09:00 -> today 09:00;
+               Monday at/after 09:00 -> next Monday 09:00)
+```
+
+- The weekly amount is computed only from the current Monday–Sunday window,
+  the same round-up formula as the monthly planner card, using the saved step.
+  The saved step is validated against `allowedStepsMinor` (₹10/₹20/₹50),
+  falling back to ₹10 when missing or invalid.
+- The prompt is **off by default**. The switch on the Goals round-up card asks
+  for notification permission when needed; if permission is denied the switch
+  stays off and a short snackbar explains why. The choice is stored in
+  SharedPreferences (`roundup.reminder.enabled.v1`) and does not leave the
+  device.
+- **No automatic debits, no network, no money movement.** The notification
+  only reminds the user; nothing is transferred to a goal or anywhere else.
+- Scheduling uses one dedicated local notification (`roundup_reminders`
+  channel, id `990000000`) repeating weekly on Monday 09:00 via
+  `matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime`. Exact alarm
+  is used when already allowed by the app's reminder flow, otherwise inexact;
+  if exact scheduling is revoked between the check and the call it retries
+  inexact. Cancel is called when the switch is turned off, when there is no
+  spare change for the current week, or when notifications are disabled.
+- The notification body is static once posted, so the app reconciles it with
+  the current week's spare change on app start, when the round-up card opens
+  with the reminder on, when this week's transactions change while the card is
+  open, when the step changes, and when privacy mode or language changes. The
+  amount can therefore be up to one app-open stale until the next week's sync,
+  and a week with no spare change cancels the pending prompt.
+- Privacy mode masks the amount as `₹••••` and posts with private visibility;
+  the channel/notification copy is localised in English, Hindi and Odia
+  (machine-assisted drafts pending native review).

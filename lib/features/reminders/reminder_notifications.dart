@@ -13,6 +13,7 @@ import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../data/db/app_database.dart' show Reminder;
 import '../../domain/models/reminder_math.dart';
+import '../../domain/models/roundup_reminder.dart';
 
 /// A tap on a reminder notification or one of its action buttons.
 class ReminderNotificationEvent {
@@ -48,6 +49,29 @@ abstract class ReminderScheduler {
   Future<bool> requestExactAlarms();
 
   Future<void> showTest(Reminder reminder, {required bool privacy});
+
+  /// Schedules or cancels the optional weekly round-up save prompt (B7).
+  ///
+  /// [enabled] is false (or [savingsMinor] is zero) when the prompt should be
+  /// removed. It never moves money — it only posts a local reminder.
+  Future<void> syncRoundUpReminder({
+    required bool enabled,
+    required int savingsMinor,
+    required bool privacy,
+    DateTime? now,
+  });
+}
+
+/// The exact notification body for a round-up prompt, with privacy masking.
+String roundUpReminderBody(
+  AppStrings s,
+  int savingsMinor, {
+  required bool privacy,
+}) {
+  final amount = privacy
+      ? '₹••••'
+      : Money.inr(savingsMinor, withSymbol: true);
+  return s.roundupReminderNotificationBody(amount);
 }
 
 /// Test/dev implementation: records syncs, never schedules.
@@ -71,6 +95,14 @@ class NoopReminderScheduler implements ReminderScheduler {
   Future<void> showTest(Reminder reminder, {required bool privacy}) async {}
 
   @override
+  Future<void> syncRoundUpReminder({
+    required bool enabled,
+    required int savingsMinor,
+    required bool privacy,
+    DateTime? now,
+  }) async {}
+
+  @override
   Future<void> sync(
     List<Reminder> reminders, {
     required bool privacy,
@@ -91,6 +123,9 @@ class LocalReminderScheduler implements ReminderScheduler {
   /// Leave room for the test/preview notification id.
   static const int _maxPerReminder = 12;
   static const int _testSlot = 99;
+
+  static const _roundUpChannelId = 'roundup_reminders';
+  static const int _roundUpNotificationId = 990000000;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final SharedPreferences _sp;
@@ -378,6 +413,96 @@ class LocalReminderScheduler implements ReminderScheduler {
       body: '${s.reminderTestLabel} · ${_body(reminder, DateTime.now(), privacy)}',
       notificationDetails: details,
       payload: '$_payloadPrefix${reminder.id}',
+    );
+  }
+
+  // ---------- weekly round-up reminder (B7) ----------
+
+  @override
+  Future<void> syncRoundUpReminder({
+    required bool enabled,
+    required int savingsMinor,
+    required bool privacy,
+    DateTime? now,
+  }) {
+    final next = _queue.then(
+      (_) => _syncRoundUpReminder(
+        enabled: enabled,
+        savingsMinor: savingsMinor,
+        privacy: privacy,
+        now: now ?? DateTime.now(),
+      ),
+    );
+    _queue = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _syncRoundUpReminder({
+    required bool enabled,
+    required int savingsMinor,
+    required bool privacy,
+    required DateTime now,
+  }) async {
+    try {
+      final allowed = await areNotificationsEnabled();
+      if (!enabled || savingsMinor <= 0 || !allowed) {
+        await _plugin.cancel(id: _roundUpNotificationId);
+        return;
+      }
+      final s = AppStrings(AppStrings.currentLanguageCode);
+      final at = RoundUpReminder.nextPrompt(now);
+      final exact = await canScheduleExact();
+      final mode = exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+      await _plugin.zonedSchedule(
+        id: _roundUpNotificationId,
+        title: s.roundupReminderNotificationTitle,
+        body: roundUpReminderBody(s, savingsMinor, privacy: privacy),
+        scheduledDate: tz.TZDateTime.from(at, tz.local),
+        notificationDetails: _roundUpDetails(privacy),
+        androidScheduleMode: mode,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'roundup:weekly',
+      );
+    } on PlatformException catch (e) {
+      // Exact-alarm permission can be revoked between the check and the call.
+      debugPrint('round-up exact schedule failed ($e) — retrying inexact');
+      try {
+        final s = AppStrings(AppStrings.currentLanguageCode);
+        final at = RoundUpReminder.nextPrompt(now);
+        await _plugin.zonedSchedule(
+          id: _roundUpNotificationId,
+          title: s.roundupReminderNotificationTitle,
+          body: roundUpReminderBody(s, savingsMinor, privacy: privacy),
+          scheduledDate: tz.TZDateTime.from(at, tz.local),
+          notificationDetails: _roundUpDetails(privacy),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+          payload: 'roundup:weekly',
+        );
+      } catch (e2) {
+        debugPrint('round-up reminder schedule failed: $e2');
+      }
+    } catch (e) {
+      debugPrint('round-up reminder sync failed: $e');
+    }
+  }
+
+  NotificationDetails _roundUpDetails(bool privacy) {
+    final s = AppStrings(AppStrings.currentLanguageCode);
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _roundUpChannelId,
+        s.roundupReminderChannelName,
+        channelDescription: s.roundupReminderChannelDesc,
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        category: AndroidNotificationCategory.reminder,
+        visibility: privacy
+            ? NotificationVisibility.private
+            : NotificationVisibility.public,
+      ),
     );
   }
 

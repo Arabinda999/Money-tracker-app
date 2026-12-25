@@ -220,6 +220,32 @@ A parity test (`test/upi_mandate_test.dart`) ensures every `upi*` key exists
 in English, Hindi and Odia, substitutes its placeholders and contains no
 leftover key names; it does not and cannot judge translation quality.
 
+### Weekly round-up reminder strings (roadmap B7 / v2.3.0, `feat/home-redesign`)
+
+The 7 `roundupReminder*` UI strings used by the Goals round-up reminder
+switch and its Android notification were authored in the same
+machine-assisted pass; Hindi and Odia are usable drafts pending native review.
+
+- `roundupReminderTitle`, `roundupReminderSubtitle`,
+  `roundupReminderDenied`, `roundupReminderNotificationTitle`,
+  `roundupReminderNotificationBody` (`{amount}`),
+  `roundupReminderChannelName`, `roundupReminderChannelDesc`.
+
+Notes for reviewers:
+
+- `roundupReminderNotificationBody` is "Set aside {amount} this week" with the
+  amount formatted as `₹11` (or masked as `₹••••` in privacy mode); check the
+  word order and verb choice sound natural for a short notification line.
+- `roundupReminderSubtitle` explains the Monday morning prompt and that it is
+  about spare change; keep the tone factual and optional, with no pressure.
+- `roundupReminderDenied` is shown in a snackbar when notification permission
+  is not granted; it should read as a helpful next step, not a scolding.
+- "Round-up" is kept as a transliterated loanword in Hindi/Odia, matching the
+  existing planner strings (`roundupTitle`, `roundupGoalName`, etc.).
+
+A parity test (`test/localization_core_test.dart`) verifies all seven keys
+exist in English, Hindi and Odia with matching placeholders.
+
 ### Settings & Profile localisation strings (roadmap B5 phase 1 / v2.2.0, `feat/localisation-settings-profile`)
 
 The first B5 slice localises the Settings screen, the Profile page and all

@@ -333,6 +333,15 @@ class AppStrings {
   String get roundupGoalName => _t('roundupGoalName');
   String roundupStepSemantic(String amount) =>
       _format(_t('roundupStepSemantic'), {'amount': amount});
+  String get roundupReminderTitle => _t('roundupReminderTitle');
+  String get roundupReminderSubtitle => _t('roundupReminderSubtitle');
+  String get roundupReminderDenied => _t('roundupReminderDenied');
+  String get roundupReminderNotificationTitle =>
+      _t('roundupReminderNotificationTitle');
+  String roundupReminderNotificationBody(String amount) =>
+      _format(_t('roundupReminderNotificationBody'), {'amount': amount});
+  String get roundupReminderChannelName => _t('roundupReminderChannelName');
+  String get roundupReminderChannelDesc => _t('roundupReminderChannelDesc');
 
   String get shareSummaryTooltip => _t('shareSummaryTooltip');
   String shareSummarySubject(String month) =>
@@ -1125,6 +1134,16 @@ const _english = <String, String>{
   'roundupCreateGoal': 'Make it a goal',
   'roundupGoalName': 'Round-up savings',
   'roundupStepSemantic': 'Round up to next {amount}',
+  'roundupReminderTitle': 'Weekly round-up reminder',
+  'roundupReminderSubtitle':
+      'Get a Monday morning prompt to set aside spare change for the week.',
+  'roundupReminderDenied':
+      'Allow notifications to get the weekly round-up reminder.',
+  'roundupReminderNotificationTitle': 'Round-up savings',
+  'roundupReminderNotificationBody': 'Set aside {amount} this week',
+  'roundupReminderChannelName': 'Round-up reminders',
+  'roundupReminderChannelDesc':
+      'Optional weekly prompt to set aside spare change',
   'shareSummaryTooltip': 'Share monthly summary',
   'shareSummarySubject': '{month} money summary',
   'shareSummaryHeader': 'Dhan Diary · {month}',
@@ -2135,6 +2154,16 @@ const _hindi = <String, String>{
   'roundupCreateGoal': 'इसे लक्ष्य बनाएँ',
   'roundupGoalName': 'राउंड-अप बचत',
   'roundupStepSemantic': 'अगले {amount} तक राउंड करें',
+  'roundupReminderTitle': 'साप्ताहिक राउंड-अप रिमाइंडर',
+  'roundupReminderSubtitle':
+      'हर सोमवार सुबह इस हफ़्ते की बची हुई रकम अलग रखने का रिमाइंडर पाएँ।',
+  'roundupReminderDenied':
+      'साप्ताहिक राउंड-अप रिमाइंडर पाने के लिए सूचनाएँ चालू करें।',
+  'roundupReminderNotificationTitle': 'राउंड-अप बचत',
+  'roundupReminderNotificationBody': 'इस हफ़्ते {amount} अलग रखें',
+  'roundupReminderChannelName': 'राउंड-अप रिमाइंडर',
+  'roundupReminderChannelDesc':
+      'बचा हुआ पैसा अलग रखने का वैकल्पिक साप्ताहिक रिमाइंडर',
   'shareSummaryTooltip': 'मासिक सारांश शेयर करें',
   'shareSummarySubject': '{month} पैसों का सारांश',
   'shareSummaryHeader': 'Dhan Diary · {month}',
@@ -3133,6 +3162,16 @@ const _odia = <String, String>{
   'roundupCreateGoal': 'ଏହାକୁ ଲକ୍ଷ୍ୟ କରନ୍ତୁ',
   'roundupGoalName': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
   'roundupStepSemantic': 'ପରବର୍ତ୍ତୀ {amount} ପର୍ଯ୍ୟନ୍ତ ରାଉଣ୍ଡ୍ କରନ୍ତୁ',
+  'roundupReminderTitle': 'ସାପ୍ତାହିକ ରାଉଣ୍ଡ୍-ଅପ୍ ମନେପକାଇବା',
+  'roundupReminderSubtitle':
+      'ପ୍ରତି ସୋମବାର ସକାଳେ ଏହି ସପ୍ତାହର ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖିବାକୁ ମନେପକାଇବା ପାଆନ୍ତୁ।',
+  'roundupReminderDenied':
+      'ସାପ୍ତାହିକ ରାଉଣ୍ଡ୍-ଅପ୍ ମନେପକାଇବା ପାଇବାକୁ ନୋଟିଫିକେସନ୍ ଅନୁମତି ଦିଅନ୍ତୁ।',
+  'roundupReminderNotificationTitle': 'ରାଉଣ୍ଡ୍-ଅପ୍ ସଞ୍ଚୟ',
+  'roundupReminderNotificationBody': 'ଏହି ସପ୍ତାହ {amount} ଅଲଗା ରଖନ୍ତୁ',
+  'roundupReminderChannelName': 'ରାଉଣ୍ଡ୍-ଅପ୍ ମନେପକାଇବା',
+  'roundupReminderChannelDesc':
+      'ବଞ୍ଚିଥିବା ପଇସା ଅଲଗା ରଖିବାକୁ ଇଚ୍ଛାଧୀନ ସାପ୍ତାହିକ ମନେପକାଇବା',
   'shareSummaryTooltip': 'ମାସିକ ସାରାଂଶ ସେୟାର କରନ୍ତୁ',
   'shareSummarySubject': '{month} ଟଙ୍କାର ସାରାଂଶ',
   'shareSummaryHeader': 'Dhan Diary · {month}',

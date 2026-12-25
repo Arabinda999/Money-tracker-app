@@ -12,8 +12,10 @@ import '../../data/db/app_database.dart' show Reminder;
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
+import '../../domain/models/roundup_reminder.dart';
 import '../assets/assets_screen.dart';
 import '../budgets/budgets_screen.dart';
+import '../goals/roundup_providers.dart';
 import '../home/home_providers.dart';
 import '../home/home_screen.dart';
 import '../home_widget/home_widget_providers.dart';
@@ -185,6 +187,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         final privacy = ref.read(themeControllerProvider).privacyMode;
         await _syncReminders(rows, privacy);
       }
+      // Reconcile the optional weekly round-up reminder with this week's plan.
+      if (ref.read(prefsProvider).getBool(RoundUpReminder.prefsKeyEnabled) ??
+          false) {
+        unawaited(
+          syncRoundUpReminder(
+            ref,
+            enabled: true,
+            privacy: ref.read(themeControllerProvider).privacyMode,
+          ),
+        );
+      }
       // First frame is a good moment to refresh the widget from cached state.
       await _publishWidget();
       // Sideload builds: one-time notice explaining key-matched updates.
@@ -299,8 +312,32 @@ class _AppShellState extends ConsumerState<AppShell> {
         if (rows != null && previous != next) {
           unawaited(_syncReminders(rows, next));
         }
+        // Round-up prompts mask amounts and follow privacy changes too.
+        if (previous != next &&
+            (ref.read(prefsProvider).getBool(RoundUpReminder.prefsKeyEnabled) ??
+                false)) {
+          unawaited(syncRoundUpReminder(ref, enabled: true, privacy: next));
+        }
         // The widget masks amounts in privacy mode; republish immediately.
         if (previous != next) unawaited(_publishWidget());
+      },
+    );
+
+    // Keep the localised round-up prompt copy in the active language.
+    ref.listen<String>(
+      themeControllerProvider.select((t) => t.languageCode),
+      (previous, next) {
+        if (previous == next) return;
+        if (ref.read(prefsProvider).getBool(RoundUpReminder.prefsKeyEnabled) ??
+            false) {
+          unawaited(
+            syncRoundUpReminder(
+              ref,
+              enabled: true,
+              privacy: ref.read(themeControllerProvider).privacyMode,
+            ),
+          );
+        }
       },
     );
 

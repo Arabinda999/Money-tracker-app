@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-24 (v2.1.0 released; B4 onboarding, B1 spending forecast, B2 month recap, B3 bill calendar, B6 UPI autopay / mandate tracker and B5 localisation phases 1-5 merged to `main`, phases 6-7 in review, awaiting the v2.2.0 release; B5 remains open)_
+_Last updated: 2026-12-25 (v2.1.0 released; B4 onboarding, B1 spending forecast, B2 month recap, B3 bill calendar, B6 UPI autopay / mandate tracker and B5 localisation phases 1-5 merged to `main`, phases 6-7 in review, awaiting the v2.2.0 release; B7 round-up reminder implemented on `feat/home-redesign`, awaiting merge; B5 remains open)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -141,7 +141,7 @@ effort.
 | **Merged, awaiting release** | B3 | **Bill calendar month view** (EMIs, card due dates, reminders on one month grid) | 6 | 1.5 | 0.8 | 1.5 | **4.8** | Read-only month grid merging unpaid loan EMIs, unpaid card statement balances and active standalone reminders, merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Linked loan/card reminders are skipped to avoid double counting; opened from Home's Upcoming strip and the Reminders menu. Computed locally; no telemetry. |
 | **Merged, awaiting release** | B6 | **UPI autopay / mandate tracker** (from imported statements + manual add) | 6 | 2.0 | 0.7 | 2.5 | **3.4** | Local mandate tracker in Settings → Automation, merged to `main` for v2.2.0 (`docs/CALCULATIONS.md`). Manual add/edit/pause/resume/delete plus review-only suggestions from explicit autopay markers in imported expense rows; distinct from subscription audit/recurring detection (no duplicate pattern logic). Additive `upi_mandates` table (schema v17), no network, privacy-masked amounts. |
 | **Phases 1-5 merged; 6-7 in review** | B5 | **Finish hi/or localisation** of remaining surfaces and run native review | 9 | 1.5 | 0.8 | 4.0 | **2.7** | **Phases 1–4 merged to `main` for v2.2.0:** phase 1 covers the Settings screen, Profile page and sheets, preference summaries, app-lock / block-screenshots tiles and startup error screen; phase 2 covers the app-lock manager, PIN setup/change/disable sheets, lock screen (including forgot-PIN reset and lockout messages), localized biometric prompt reason and PIN keypad icon semantics; phase 3 covers the Quick Entry (3-tap add) sheet (title, segments, empty states, step headers, button labels, success toast, semantic labels, Undo snackbar; `entryRemoved` and `updated` getters backfilled); phase 4 covers the Home screen (greeting, privacy/reminders/settings tooltips, forecast sheet, recap card, upNext tools strip, safe-to-spend breakdown, upcoming bills strip); phase 5 covers Goals (list, empty state, wizard steps, detail actions, add-money dialog), Net Worth (app bar, empty state, liabilities heading, customise sheet, Done), Budgets (app bar, category envelopes header, empty state, envelope editor, roll-over switch), Cards detail (title, load/not-found states, cycle and statement headings, Pay bill), Loans detail and editor sheets (cost summary, APR/IRR explainers, charges, prepayment, sanction scan, lender fields) and Reports/Transactions export and list labels (PDF/CSV, range/month/year, Load more, title); phase 6 (in review) localises `AppDate` month and weekday names (31 new keys; 769 keys at full parity) so transaction dates, report charts/summaries, bill calendar, reminders and export month labels follow the in-app language; phase 7 (in review) localises Reminders — list, calendar day header, notification-health banners, reliability guide, editor, kind and repeat labels, due/lead/time labels and notification channel/actions/test copy (85 new keys; 854 keys at full parity), with `ReminderMath` labels following the active language like `AppDate`. AI drafts pending native review; `test/localization_core_test.dart`). **Still open:** Assets, Gold, Sync, SMS capture, document/CSV/PDF import, GST scanner, bill split, voice entry, tax saver and secondary labels inside partially localised screens, and human native Hindi/Odia review. Required before release notes claim "available in Hindi and Odia". |
-| 7 | B7 | **Round-up reminders** ("set aside ₹X this week") | 3 | 2.0 | 0.6 | 2.0 | **1.8** | Only after the round-up planner proves useful; no automatic debits. |
+| **Implemented on `feat/home-redesign`, awaiting merge** | B7 | **Round-up reminders** ("set aside ₹X this week") | 3 | 2.0 | 0.6 | 2.0 | **1.8** | Optional weekly reminder on the Goals round-up card (off by default): Monday 09:00 prompt for this Monday–Sunday week's spare change at the saved ₹10/₹20/₹50 step. Opt-in switch asks for notification permission; denied permission keeps it off with a short explanation. No automatic debits, no network; a week with no spare change cancels the prompt. Privacy-masked amount, en/hi/or copy, 360 dp / 200% text checked. See `docs/CALCULATIONS.md`. |
 | 8 | B10 | **Multi-device sync pairing UX** (QR/key exchange on top of encrypted folder sync) | 3 | 2.5 | 0.7 | 4.0 | **1.3** | Strong privacy-preserving sync story, small reach. |
 | 9 | B9 | **Investment / MF price tracking** (manual folio + optional daily NAV fetch) | 4 | 2.5 | 0.6 | 6.0 | **1.0** | Network fetch conflicts with the offline promise; needs opt-in and caching. |
 | 10 | B11 | **Bank account aggregation (AA)** | 9 | 3.0 | 0.4 | 12.0 | **0.9** | High compliance, cost and privacy risk. Evaluate only as explicit opt-in later; never default. |
@@ -196,8 +196,9 @@ Theme: help a new user reach their first useful insight in under two minutes.
 
 Theme: turn tracking into outcomes and let households share without accounts.
 
-- Round-up reminders / optional weekly save prompt; goal contribution streaks
-  shown factually (no shaming).
+- Round-up reminders / optional weekly save prompt — implemented on
+  `feat/home-redesign`, awaiting merge and release; goal contribution streaks
+  shown factually (no shaming) remain open.
 - Offline shared-expense ledger / settle-up for households and friends.
 - Improved encrypted multi-device sync pairing UX.
 - Only if privacy review passes: opt-in investment price refresh.
@@ -255,7 +256,8 @@ transactions to a server.
   the selector still shows mixed screens until those phases land.
 - **Translation quality:** Hindi and Odia strings added for tips, v2.1.0
   quick wins, guided onboarding, the spending forecast, the month recap, the
-  bill calendar, the UPI autopay / mandate tracker and B5 phases 1-5 (Settings
+  bill calendar, the UPI autopay / mandate tracker, the weekly round-up
+  reminder (7 keys) and B5 phases 1-5 (Settings
   / Profile / security tiles / startup error plus app-lock manager / PIN
   sheets / lock screen / Quick Entry / Home / Goals / Net Worth / Budgets /
   Cards / Loans sheets / Reports-Transactions labels, localised `AppDate`

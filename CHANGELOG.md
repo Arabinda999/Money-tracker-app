@@ -2,6 +2,33 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## Unreleased - v2.3.0 (in progress)
+
+### Weekly round-up reminder (roadmap B7)
+
+- **Optional weekly round-up reminder** on the Goals round-up card, off by
+  default: a switch schedules a Monday 09:00 local prompt to "set aside ₹X
+  this week", where X is this Monday–Sunday week's spare change at the saved
+  ₹10/₹20/₹50 step. Turning the switch on asks for notification permission
+  when needed; if permission is denied it stays off and a short snackbar
+  explains why. The pref is stored locally (`roundup.reminder.enabled.v1`).
+- **No automatic debits, no network**: the reminder only notifies; nothing is
+  moved into a goal or debited from an account. A week with no spare change
+  cancels the pending prompt.
+- **Scheduling and resync**: one dedicated local notification on a separate
+  `roundup_reminders` channel repeats weekly (Monday 09:00) and is reconciled
+  with the current plan on app start, when the Goals round-up card opens or
+  its week's data / step changes, and when privacy mode or language changes.
+  See `docs/CALCULATIONS.md`.
+- **Privacy, localisation, accessibility**: privacy mode masks the amount as
+  `₹••••` and posts with private visibility; 7 new `roundupReminder*` strings
+  in en/hi/or (Hindi/Odia machine-assisted, pending native review); the switch
+  is a 48 dp+ `SwitchListTile.adaptive` with a TalkBack label; 360 dp at 200%
+  text verified by widget test. Tests cover next-prompt math, opt-in/out,
+  denied permission, privacy masking and notification copy.
+- **Branch status**: implemented on `feat/home-redesign`, not yet merged to
+  `main`.
+
 ## Unreleased - v2.2.0 (in progress)
 
 ### Settings and Profile localisation (roadmap B5, phase 1)

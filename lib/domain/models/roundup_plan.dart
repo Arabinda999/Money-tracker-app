@@ -6,6 +6,15 @@ class RoundUpPlan {
   /// Steps offered in the UI, in paise.
   static const allowedStepsMinor = <int>[1000, 2000, 5000];
 
+  /// Pref key storing the round-up step the user picked.
+  static const prefsStepKey = 'roundup.step.v1';
+
+  /// The saved step, or the default ₹10 step when unset/invalid.
+  static int normalizeStep(int? saved) =>
+      saved != null && allowedStepsMinor.contains(saved)
+          ? saved
+          : allowedStepsMinor.first;
+
   final int stepMinor;
   final int expenseCount;
 
