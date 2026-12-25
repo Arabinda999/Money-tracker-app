@@ -72,6 +72,81 @@ class AppStrings {
   String get navLoans => _t('navLoans');
   String get navAssets => _t('navAssets');
   String get navReports => _t('navReports');
+  String get goldTracker => _t('goldTracker');
+  String get goldSummaryTitle => _t('goldSummaryTitle');
+  String get goldPurity => _t('goldPurity');
+  String get goldRate => _t('goldRate');
+  String get goldUpdated => _t('goldUpdated');
+  String get goldReturn => _t('goldReturn');
+  String get goldHoldings => _t('goldHoldings');
+  String get noGoldHoldingsTitle => _t('noGoldHoldingsTitle');
+  String get noGoldHoldingsMessage => _t('noGoldHoldingsMessage');
+  String get goldPricePerGramLabel => _t('goldPricePerGramLabel');
+  String get goldRateStaleManual => _t('goldRateStaleManual');
+  String get goldRateStaleHours => _t('goldRateStaleHours');
+  String get enterRateGreaterThanZero => _t('enterRateGreaterThanZero');
+  String get goldRateUpdated => _t('goldRateUpdated');
+  String get cannotFetchLiveBullionRates => _t('cannotFetchLiveBullionRates');
+  String get portfolioValue => _t('portfolioValue');
+  String get pnl => _t('pnl');
+  String get soldHoldings => _t('soldHoldings');
+  String get itemsCount => _t('itemsCount');
+  String get soldFor => _t('soldFor');
+  String get salePricePerGramLabel => _t('salePricePerGramLabel');
+  String get holdingDeleted => _t('holdingDeleted');
+  // Gold Editor
+  String get editGoldHolding => _t('editGoldHolding');
+  String get addGoldHolding => _t('addGoldHolding');
+  String get weightGrams => _t('weightGrams');
+  String get weightHint => _t('weightHint');
+  String get enterValidWeight => _t('enterValidWeight');
+  String get purchasePricePerGram => _t('purchasePricePerGram');
+  String get purchasePriceHint => _t('purchasePriceHint');
+  String get enterValidPrice => _t('enterValidPrice');
+  String get makingChargesLabel => _t('makingChargesLabel');
+  String get makingChargesHint => _t('makingChargesHint');
+  String get vendorJeweller => _t('vendorJeweller');
+  String get vendorHint => _t('vendorHint');
+  String get notesHintGold => _t('notesHintGold');
+  String get preview => _t('preview');
+  String get goldValueCalc => _t('goldValueCalc');
+  String get makingCharges => _t('makingCharges');
+  String get totalInvested => _t('totalInvested');
+  String get purityAdjustedRate => _t('purityAdjustedRate');
+  String get holdingUpdated => _t('holdingUpdated');
+  String get holdingAdded => _t('holdingAdded');
+  // Wealth Hub
+  String get totalAssets => _t('totalAssets');
+  String get howTotalAssetsCalculated => _t('howTotalAssetsCalculated');
+  String get totalAssetsFormula => _t('totalAssetsFormula');
+  String get goldPurityNote => _t('goldPurityNote');
+  String get holdingsCounted => _t('holdingsCounted');
+  String get gainLoss => _t('gainLoss');
+  String get newGoal => _t('newGoal');
+  String get allocation => _t('allocation');
+  String get groups => _t('groups');
+  String get topMovers => _t('topMovers');
+  String get notUpdated => _t('notUpdated');
+  String get wealthHubEmptyTitle => _t('wealthHubEmptyTitle');
+  String get wealthHubEmptyMessage => _t('wealthHubEmptyMessage');
+  String get holdingsCount => _t('holdingsCount');
+  String get assetGroupGoldSilver => _t('assetGroupGoldSilver');
+  String get assetGroupDeposits => _t('assetGroupDeposits');
+  String get assetGroupMarket => _t('assetGroupMarket');
+  String get assetGroupSmallSavings => _t('assetGroupSmallSavings');
+  String get assetGroupOther => _t('assetGroupOther');
+  String get assetGroupCashBank => _t('assetGroupCashBank');
+  String get xirr => _t('xirr');
+  String get addAsset => _t('addAsset');
+  String get addHolding => _t('addHolding');
+  String get overviewTab => _t('overviewTab');
+  String get holdingsTab => _t('holdingsTab');
+  String get netWorthTab => _t('netWorthTab');
+  String get goalsTab => _t('goalsTab');
+  String get setGoldRate => _t('setGoldRate');
+  String get couldNotLoadHoldings => _t('couldNotLoadHoldings');
+  String get error => _t('error');
+  String get add => _t('add');
 
   String entryRemoved() => _t('entryRemoved');
   String saved(String amount) => _format(_t('saved'), {'amount': amount});
@@ -681,6 +756,78 @@ const _english = <String, String>{
   'setGoldRate': 'Set 24K gold rate',
   'addHolding': 'Add holding',
   'addAsset': 'Add asset',
+  // Gold Tracker
+  'goldTracker': 'Gold Tracker',
+  'goldSummaryTitle': 'Gold summary',
+  'goldPurity': 'Purity',
+  'goldRate': '24K rate',
+  'goldUpdated': 'updated {date}',
+  'goldReturn': 'Return',
+  'goldHoldings': 'Gold holdings',
+  'noGoldHoldingsTitle': 'No gold holdings yet',
+  'noGoldHoldingsMessage':
+      'Track your gold jewellery, coins, and bars. Value is computed from the 24K rate you set — the app works fully offline.',
+  'goldPricePerGramLabel': 'Price per gram (24K)',
+  'goldRateStaleManual': 'Using the fallback ₹6,500/g until you set a rate.',
+  'goldRateStaleHours': 'Your saved rate is over {hours}h old.',
+  'enterRateGreaterThanZero': 'Enter a rate greater than zero',
+  'goldRateUpdated': 'Gold rate updated',
+  'cannotFetchLiveBullionRates': 'cannot fetch live bullion rates — this value drives all gold valuations until you change it.',
+  'portfolioValue': 'Portfolio Value',
+  'pnl': 'P&L',
+  'soldHoldings': 'Sold Holdings',
+  'itemsCount': '{count} {items}',
+  'soldFor': 'Sold for',
+  'salePricePerGramLabel': 'Sale price per gram (₹)',
+  'holdingDeleted': 'Holding deleted',
+  // Gold Editor
+  'editGoldHolding': 'Edit Gold Holding',
+  'addGoldHolding': 'Add Gold Holding',
+  'weightGrams': 'Weight (grams)',
+  'weightHint': 'e.g., 10.5',
+  'enterValidWeight': 'Enter valid weight',
+  'purchasePricePerGram': 'Purchase price per gram (₹)',
+  'purchasePriceHint': 'Rate you paid per gram',
+  'enterValidPrice': 'Enter valid price',
+  'makingChargesLabel': 'Making / Wastage charges (₹)',
+  'makingChargesHint': 'Total charges paid (not per gram)',
+  'vendorJeweller': 'Vendor / Jeweller',
+  'vendorHint': 'e.g., Tanishq, MMTC-PAMP',
+  'notesHintGold': 'e.g., Wedding necklace, 5g coin',
+  'preview': 'Preview',
+  'goldValueCalc': 'Gold value ({grams}g × ₹{price})',
+  'makingCharges': 'Making charges',
+  'totalInvested': 'Total invested',
+  'purityAdjustedRate': 'Purity-adjusted rate: {percent}% of 24K rate',
+  'holdingUpdated': 'Holding updated',
+  'holdingAdded': 'Holding added',
+  // Wealth Hub
+  'totalAssets': 'Total assets',
+  'howTotalAssetsCalculated': 'How total assets is calculated',
+  'totalAssetsFormula':
+      'Total assets = cash & bank balances + gold (grams × rate × purity) + every holding marked "Include in net worth".\n\nXIRR solves the dated cash-flow equation below for the annual rate r:\nΣ CFₜ / (1 + r)^(daysₜ/365) = 0',
+  'goldPurityNote':
+      'Gold purity is applied as 22K = 91.6%, 18K = 75%, 24K = 99.9%.',
+  'holdingsCounted': 'Holdings counted',
+  'gainLoss': 'Gain / loss',
+  'xirr': 'XIRR',
+  'couldNotLoadHoldings': 'Could not load holdings',
+  'error': 'Error',
+  'add': 'Add',
+  'allocation': 'Allocation',
+  'groups': 'groups',
+  'topMovers': 'Top movers',
+  'notUpdated': 'not updated',
+  'wealthHubEmptyTitle': 'Your wealth, in one place',
+  'wealthHubEmptyMessage':
+      'Add fixed deposits, stocks, mutual funds, PPF, property — anything you own. Net worth updates automatically.',
+  'holdingsCount': '{count} holdings',
+  'assetGroupGoldSilver': 'Gold & Silver',
+  'assetGroupDeposits': 'Deposits',
+  'assetGroupMarket': 'Market',
+  'assetGroupSmallSavings': 'Small savings',
+  'assetGroupOther': 'Other',
+  'assetGroupCashBank': 'Cash & bank',
   'editHolding': 'Edit holding',
   'markAsSold': 'Mark as sold',
   'deleteHolding': 'Delete holding',
@@ -814,12 +961,6 @@ const _english = <String, String>{
   'deleteAllDataConfirm': 'Delete all data?',
   'deleteAllDataBody':
       'Permanently erase everything on this device. This cannot be undone.',
-  // Gold summary
-  'goldSummaryTitle': 'Gold summary',
-  'goldPurity': 'Purity',
-  'goldRate': '24K rate',
-  'goldUpdated': 'updated {date}',
-  'goldReturn': 'Return',
   // Transactions filter bar
   'all': 'All',
   'entry': 'entry',
@@ -1619,16 +1760,87 @@ const _hindi = <String, String>{
       'हमने आवर्ती सब्सक्रिप्शन के लिए स्कैन किया लेकिन कोई नहीं मिला। और लेन-देन जोड़ें या बाद में फिर से कोशिश करें।',
   'subscriptionAuditScanNow': 'फिर से स्कैन करें',
   'subscriptionAuditError': 'सब्सक्रिप्शन ऑडिट नहीं कर सके',
-  // Wealth Hub / Assets
-  'navWealth': 'वेल्थ',
-  'wealthTitle': 'वेल्थ',
-  'holdingsTab': 'होल्डिंग्स',
+  // Gold Tracker
+  'goldTracker': 'गोल्ड ट्रैकर',
+  'goldSummaryTitle': 'सोने का सारांश',
+  'goldPurity': 'शुद्धता',
+  'goldRate': '24K दर',
+  'goldUpdated': '{date} को अपडेट किया गया',
+  'goldReturn': 'रिटर्न',
+  'goldHoldings': 'सोने की होल्डिंग्स',
+  'noGoldHoldingsTitle': 'अभी तक कोई सोने की होल्डिंग नहीं है',
+  'noGoldHoldingsMessage':
+      'अपने सोने के गहने, सिक्के और बार ट्रैक करें। मूल्य आपके द्वारा सेट की गई 24K दर से गणना किया जाता है — ऐप पूरी तरह से ऑफलाइन काम करता है।',
+  'goldPricePerGramLabel': 'प्रति ग्राम मूल्य (24K)',
+  'goldRateStaleManual': 'जब तक आप दर सेट नहीं करते तब तक ₹6,500/ग्राम का उपयोग कर रहे हैं।',
+  'goldRateStaleHours': 'आपकी सेव की गई दर {hours} घंटे से अधिक पुरानी है।',
+  'enterRateGreaterThanZero': 'शून्य से अधिक दर दर्ज करें',
+  'goldRateUpdated': 'सोने की दर अपडेट हो गई',
+  'cannotFetchLiveBullionRates': 'cannot fetch live bullion rates — this value drives all gold valuations until you change it.',
+  'portfolioValue': 'पोर्टफोलियो मूल्य',
+  'pnl': 'लाभ और हानि',
+  'soldHoldings': 'बिकी हुई होल्डिंग्स',
+  'itemsCount': '{count} {items}',
+  'soldFor': 'इतने में बिका',
+  'salePricePerGramLabel': 'बिक्री मूल्य प्रति ग्राम (₹)',
+  'holdingDeleted': 'होल्डिंग हटा दी गई',
+  // Gold Editor
+  'editGoldHolding': 'गोल्ड होल्डिंग संपादित करें',
+  'addGoldHolding': 'गोल्ड होल्डिंग जोड़ें',
+  'weightGrams': 'वजन (ग्राम)',
+  'weightHint': 'जैसे, 10.5',
+  'enterValidWeight': 'वैध वजन दर्ज करें',
+  'purchasePricePerGram': 'खरीद मूल्य प्रति ग्राम (₹)',
+  'purchasePriceHint': 'वह दर जो आपने प्रति ग्राम भुगतान की',
+  'enterValidPrice': 'वैध मूल्य दर्ज करें',
+  'makingChargesLabel': 'मेकिंग / वेस्टेज शुल्क (₹)',
+  'makingChargesHint': 'कुल भुगतान किया गया शुल्क (प्रति ग्राम नहीं)',
+  'vendorJeweller': 'विक्रेता / जौहरी',
+  'vendorHint': 'जैसे, तनिष्क, एमएमटीसी-पीएएमपी',
+  'notesHintGold': 'जैसे, शादी का हार, 5 ग्राम का सिक्का',
+  'preview': 'पूर्वावलोकन',
+  'goldValueCalc': 'सोने का मूल्य ({grams} ग्राम × ₹{price})',
+  'makingCharges': 'मेकिंग चार्ज',
+  'totalInvested': 'कुल निवेश',
+  'purityAdjustedRate': 'शुद्धता-समायोजित दर: 24K दर का {percent}%',
+  'holdingUpdated': 'होल्डिंग अपडेट हो गई',
+  'holdingAdded': 'होल्डिंग जुड़ गई',
+  // Wealth Hub
+  'totalAssets': 'कुल संपत्ति',
+  'overviewTab': 'अवलोकन',
   'netWorthTab': 'नेट वर्थ',
-  'goalsTab': 'लक्ष्य',
-  'overviewTab': 'ओवरव्यू',
-  'setGoldRate': '24K सोने की दर सेट करें',
+  'howTotalAssetsCalculated': 'कुल संपत्ति की गणना कैसे की जाती है',
+  'navWealth': 'धन',
+  'wealthTitle': 'धन',
+  'totalAssetsFormula':
+      'कुल संपत्ति = नकद और बैंक शेष + सोना (ग्राम × दर × शुद्धता) + "नेट वर्थ में शामिल करें" के रूप में चिह्नित प्रत्येक होल्डिंग।\n\nXIRR वार्षिक दर r के लिए नीचे दिए गए दिनांकित कैश-फ्लो समीकरण को हल करता है:\nΣ CFₜ / (1 + r)^(daysₜ/365) = 0',
+  'goldPurityNote':
+      'सोने की शुद्धता 22K = 91.6%, 18K = 75%, 24K = 99.9% के रूप में लागू की जाती है।',
+  'holdingsCounted': 'गिने गए होल्डिंग्स',
+  'gainLoss': 'लाभ / हानि',
+  'xirr': 'XIRR',
+  'addAsset': 'संपत्ति जोड़ें',
   'addHolding': 'होल्डिंग जोड़ें',
-  'addAsset': 'एसेट जोड़ें',
+  'holdingsTab': 'होल्डिंग्स',
+  'goalsTab': 'लक्ष्य',
+  'setGoldRate': 'सोने की दर सेट करें',
+  'couldNotLoadHoldings': 'होल्डिंग्स लोड नहीं हो सकीं',
+  'error': 'त्रुटि',
+  'add': 'जोड़ें',
+  'allocation': 'एलोकेशन',
+  'groups': 'समूह',
+  'topMovers': 'टॉप मूवर्स',
+  'notUpdated': 'अपडेट नहीं किया गया',
+  'wealthHubEmptyTitle': 'आपका धन, एक ही स्थान पर',
+  'wealthHubEmptyMessage':
+      'फिक्स्ड डिपॉजिट, स्टॉक, म्यूचुअल फंड, पीपीएफ, संपत्ति — जो कुछ भी आपके पास है उसे जोड़ें। नेट वर्थ अपने आप अपडेट हो जाती है।',
+  'holdingsCount': '{count} होल्डिंग्स',
+  'assetGroupGoldSilver': 'सोना और चांदी',
+  'assetGroupDeposits': 'डिपॉजिट',
+  'assetGroupMarket': 'मार्केट',
+  'assetGroupSmallSavings': 'लघु बचत',
+  'assetGroupOther': 'अन्य',
+  'assetGroupCashBank': 'नकद और बैंक',
   'editHolding': 'होल्डिंग संपादित करें',
   'markAsSold': 'बेचा गया के रूप में चिह्नित करें',
   'deleteHolding': 'होल्डिंग हटाएँ',
@@ -1762,12 +1974,6 @@ const _hindi = <String, String>{
   'deleteAllDataBody':
       'इस डिवाइस पर सब कुछ स्थायी रूप से मिटा दें। इसे पूर्ववत नहीं किया जा सकता।',
   'deleteEverything': 'सब कुछ हटाएँ',
-  // Gold summary
-  'goldSummaryTitle': 'सोना सारांश',
-  'goldPurity': 'शुद्धता',
-  'goldRate': '24K दर',
-  'goldUpdated': '{date} को अपडेट किया गया',
-  'goldReturn': 'रिटर्न',
   // Transactions filter bar
   'all': 'सभी',
   'entry': 'एंट्री',
@@ -2549,16 +2755,86 @@ const _odia = <String, String>{
       'ଆମେ ଆବର୍ତ୍ତି ସବସ୍କ୍ରିପସନ ପାଇଁ ସ୍କାନ୍ କଲାମ କିନ୍ତୁ କୌଣସି ମିଳିଲା ନାହିଁ। ଅଧିକ ଲେନଦେନ ଯୋଡ଼ନ୍ତୁ କିମ୍ବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'subscriptionAuditScanNow': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
   'subscriptionAuditError': 'ସବସ୍କ୍ରିପସନ ଅଡିଟ କରିପାରିଲା ନାହିଁ',
-  // Wealth Hub / Assets
-  'navWealth': 'ବୈଭବ',
-  'wealthTitle': 'ବୈଭବ',
-  'holdingsTab': 'ହୋଲ୍ଡିଂସ',
-  'netWorthTab': 'ନେଟ ବୈଭବ',
-  'goalsTab': 'ଲକ୍ଷ୍ୟ',
-  'overviewTab': 'ଓଭରଭିଉ',
-  'setGoldRate': '24K ସୋନା ହାର ସେଟ୍ କରନ୍ତୁ',
+  // Gold Tracker
+  'goldTracker': 'ସୁନା ଟ୍ରାକର୍',
+  'goldSummaryTitle': 'ସୁନା ସାରାଂଶ',
+  'goldPurity': 'ଶୁଦ୍ଧତା',
+  'goldRate': '24K ହାର',
+  'goldUpdated': '{date} ରେ ଅପଡେଟ୍ ହୋଇଛି',
+  'goldReturn': 'ରିଟର୍ଣ୍ଣ',
+  'goldHoldings': 'ସୁନା ହୋଲ୍ଡିଂସ',
+  'noGoldHoldingsTitle': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସୁନା ହୋଲ୍ଡିଂ ନାହିଁ',
+  'noGoldHoldingsMessage':
+      'ଆପଣଙ୍କର ସୁନା ଅଳଙ୍କାର, ମୁଦ୍ରା ଏବଂ ବାର୍ ଟ୍ରାକ୍ କରନ୍ତୁ। ଆପଣ ସେଟ୍ କରିଥିବା 24K ହାରରୁ ମୂଲ୍ୟ ଗଣନା କରାଯାଏ — ଆପ୍ ସମ୍ପୂର୍ଣ୍ଣ ଅଫଲାଇନରେ କାମ କରେ।',
+  'goldPricePerGramLabel': 'ଗ୍ରାମ ପ୍ରତି ମୂଲ୍ୟ (24K)',
+  'goldRateStaleManual': 'ଆପଣ ହାର ସେଟ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ₹6,500/ଗ୍ରାମ ବ୍ୟବହାର କରାଯାଉଛି।',
+  'goldRateStaleHours': 'ଆପଣଙ୍କର ସେଭ୍ ହୋଇଥିବା ହାର {hours} ଘଣ୍ଟାରୁ ଅଧିକ ପୁରୁଣା।',
+  'enterRateGreaterThanZero': 'ଶୂନରୁ ଅଧିକ ହାର ଦିଅନ୍ତୁ',
+  'goldRateUpdated': 'ସୁନା ହାର ଅପଡେଟ୍ ହୋଇଛି',
+  'portfolioValue': 'ପୋର୍ଟଫୋଲିଓ ମୂଲ୍ୟ',
+  'pnl': 'ଲାଭ ଏବଂ କ୍ଷତି',
+  'soldHoldings': 'ବିକ୍ରି ହୋଇଥିବା ହୋଲ୍ଡିଂସ',
+  'itemsCount': '{count} {items}',
+  'soldFor': 'ଏତିକିରେ ବିକ୍ରି ହେଲା',
+  'salePricePerGramLabel': 'ବିକ୍ରୟ ମୂଲ୍ୟ ପ୍ରତି ଗ୍ରାମ (₹)',
+  'holdingDeleted': 'ହୋଲ୍ଡିଂ ଡିଲିଟ୍ ହୋଇଛି',
+  // Gold Editor
+  'editGoldHolding': 'ସୁନା ହୋଲ୍ଡିଂ ସଂଶୋଧନ କରନ୍ତୁ',
+  'addGoldHolding': 'ସୁନା ହୋଲ୍ଡିଂ ଯୋଡ଼ନ୍ତୁ',
+  'weightGrams': 'ଓଜନ (ଗ୍ରାମ)',
+  'weightHint': 'ଯେପରିକି, 10.5',
+  'enterValidWeight': 'ସଠିକ୍ ଓଜନ ଦିଅନ୍ତୁ',
+  'purchasePricePerGram': 'କିଣା ମୂଲ୍ୟ ପ୍ରତି ଗ୍ରାମ (₹)',
+  'purchasePriceHint': 'ଆପଣ ଗ୍ରାମ ପ୍ରତି ଦେଇଥିବା ହାର',
+  'enterValidPrice': 'ସଠିକ୍ ମୂଲ୍ୟ ଦିଅନ୍ତୁ',
+  'makingChargesLabel': 'ଗଢ଼ା / ଅପଚୟ ଚାର୍ଜ (₹)',
+  'makingChargesHint': 'ମୋଟ ଦିଆଯାଇଥିବା ଚାର୍ଜ (ଗ୍ରାମ ପ୍ରତି ନୁହେଁ)',
+  'vendorJeweller': 'ବିକ୍ରେତା / ସୁନା ଦୋକାନୀ',
+  'vendorHint': 'ଯେପରିକି, ତନିସ୍କ, MMTC-PAMP',
+  'notesHintGold': 'ଯେପରିକି, ବାହାଘର ହାର, 5 ଗ୍ରାମ ମୁଦ୍ରା',
+  'preview': 'ପୂର୍ବାବଲୋକନ',
+  'goldValueCalc': 'ସୁନା ମୂଲ୍ୟ ({grams} ଗ୍ରାମ × ₹{price})',
+  'makingCharges': 'ଗଢ଼ା ଚାର୍ଜ',
+  'totalInvested': 'ମୋଟ ନିବେଶ',
+  'purityAdjustedRate': 'ଶୁଦ୍ଧତା-ସମାୟୋଜିତ ହାର: 24K ହାରର {percent}%',
+  'holdingUpdated': 'ହୋଲ୍ଡିଂ ଅପଡେଟ୍ ହୋଇଛି',
+  'holdingAdded': 'ହୋଲ୍ଡିଂ ଯୋଡ଼ାଯାଇଛି',
+  // Wealth Hub
+  'totalAssets': 'ମୋଟ ସମ୍ପତ୍ତି',
+  'overviewTab': 'ଓବିକ୍ଷଣ',
+  'netWorthTab': 'ନେଟ୍ ବୋର୍ଣ',
+  'howTotalAssetsCalculated': 'ମୋଟ ସମ୍ପତ୍ତି କିପରି ଗଣନା କରାଯାଏ',
+  'navWealth': 'ସୁମିତ',
+  'wealthTitle': 'ସୁମିତ',
+  'totalAssetsFormula':
+      'ମୋଟ ସମ୍ପତ୍ତି = ନଗଦ ଏବଂ ବ୍ୟାଙ୍କ ବାଲାନ୍ସ + ସୁନା (ଗ୍ରାମ × ହାର × ଶୁଦ୍ଧତା) + "ନେଟ୍ ବୈଭବରେ ଅନ୍ତର୍ଭୁକ୍ତ କରନ୍ତୁ" ଭାବରେ ଚିହ୍ନିତ ପ୍ରତ୍ୟେକ ହୋଲ୍ଡିଂ।\n\nXIRR ବାର୍ଷିକ ହାର r ପାଇଁ ନିମ୍ନଲିଖିତ କ୍ୟାଶ୍-ଫ୍ଲୋ ସମୀକରଣକୁ ସମାଧାନ କରେ:\nΣ CFₜ / (1 + r)^(daysₜ/365) = 0',
+  'goldPurityNote':
+      'ସୁନାର ଶୁଦ୍ଧତା 22K = 91.6%, 18K = 75%, 24K = 99.9% ଭାବରେ ପ୍ରୟୋଗ କରାଯାଏ।',
+  'holdingsCounted': 'ଗଣନା କରାଯାଇଥିବା ହୋଲ୍ଡିଂସ',
+  'gainLoss': 'ଲାଭ / କ୍ଷତି',
+  'xirr': 'XIRR',
+  'addAsset': 'ସମ୍ପତ୍ତି ଯୋଡ଼ନ୍ତୁ',
   'addHolding': 'ହୋଲ୍ଡିଂ ଯୋଡ଼ନ୍ତୁ',
-  'addAsset': 'ଏସେଟ ଯୋଡ଼ନ୍ତୁ',
+  'holdingsTab': 'ହୋଲ୍ଡିଂସ',
+  'goalsTab': 'ଲକ୍ଷ୍ୟ',
+  'setGoldRate': 'ସୁନା ହାର ସେଟ୍ କରନ୍ତୁ',
+  'couldNotLoadHoldings': 'ହୋଲ୍ଡିଂସ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ',
+  'error': 'ତ୍ରୁଟି',
+  'add': 'ଯୋଡ଼ନ୍ତୁ',
+  'allocation': 'ଆଲୋକେସନ',
+  'groups': 'ସମୂହ',
+  'topMovers': 'ଟପ୍ ମୁଭର୍ସ',
+  'notUpdated': 'ଅପଡେଟ୍ ହୋଇନାହିଁ',
+  'wealthHubEmptyTitle': 'ଆପଣଙ୍କର ଧନ, ଗୋଟିଏ ସ୍ଥାନରେ',
+  'wealthHubEmptyMessage':
+      'ଫିକ୍ସଡ୍ ଡିପୋଜିଟ୍, ଷ୍ଟକ୍, ମ୍ୟୁଚୁଆଲ୍ ଫଣ୍ଡ୍, PPF, ସମ୍ପତ୍ତି — ଆପଣଙ୍କ ପାଖରେ ଥିବା ସବୁକିଛି ଯୋଡ଼ନ୍ତୁ। ନେଟ୍ ବୈଭବ ଆପେ ଆପେ ଅପଡେଟ୍ ହୁଏ।',
+  'holdingsCount': '{count} ହୋଲ୍ଡିଂସ',
+  'assetGroupGoldSilver': 'ସୁନା ଏବଂ ରୂପା',
+  'assetGroupDeposits': 'ଡିପୋଜିଟ୍',
+  'assetGroupMarket': 'ମାର୍କେଟ୍',
+  'assetGroupSmallSavings': 'କ୍ଷୁଦ୍ର ସଞ୍ଚୟ',
+  'assetGroupOther': 'ଅନ୍ୟାନ୍ୟ',
+  'assetGroupCashBank': 'ନଗଦ ଏବଂ ବ୍ୟାଙ୍କ',
   'editHolding': 'ହୋଲ୍ଡିଂ ସମ୍ପାଦନ କରନ୍ତୁ',
   'markAsSold': 'ବିକ୍ରୀ ହୋଇଛି ଭାବରେ ଚିହ୍ନିତ କରନ୍ତୁ',
   'deleteHolding': 'ହୋଲ୍ଡିଂ ମୁସିବା',
@@ -2693,13 +2969,6 @@ const _odia = <String, String>{
   'deleteAllDataBody':
       'ଏହି ଡିଭାଇସରେ ସବୁକିଛି ସ୍ଥାୟୀଭାବରେ ମେଟାଇଦିବ। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ।',
   'deleteEverything': 'ସବୁକିଛି ମୁସିବା',
-  // Gold summary
-  'goldSummaryTitle': 'ସୋନା ସାରାଂଶ',
-  'goldPurity': 'ଶୁଦ୍ଧତା',
-  'goldRate': '24K ହାର',
-  'goldUpdated': '{date} ରେ ଅପଡେଟ ହୋଇଛି',
-  'goldReturn': 'ପ୍ରତିଫଳ',
-  // Transactions filter bar
   'all': 'ସମସ୍ତ',
   'entry': 'ଏଣ୍ଟ୍ରି',
   'entries': 'ଏଣ୍ଟ୍ରି',

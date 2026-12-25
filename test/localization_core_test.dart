@@ -57,6 +57,8 @@ void main() {
     'netWorthTimeframe1M',
     'netWorthTimeframe6M',
     'netWorthTimeframe1Y',
+    'navWealth',
+    'itemsCount',
     'tipsLangEnglish',
     'tipsLangHindi',
     'tipsLangOdia',
@@ -71,6 +73,7 @@ void main() {
     'reminderTipXiaomiTitle',
     'reminderTipSamsungTitle',
     'reminderTipOppoTitle',
+    'xirr',
   };
 
   group('AppStrings parity (B5 localisation)', () {

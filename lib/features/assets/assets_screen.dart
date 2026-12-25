@@ -3,6 +3,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,24 +34,25 @@ class AssetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Wealth'),
-          bottom: const TabBar(
+          title: Text(t.totalAssets),
+          bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(text: 'Overview'),
-              Tab(text: 'Holdings'),
-              Tab(text: 'Net worth'),
-              Tab(text: 'Goals'),
+              Tab(text: t.overviewTab),
+              Tab(text: t.holdingsTab),
+              Tab(text: t.netWorthTab),
+              Tab(text: t.goalsTab),
             ],
           ),
           actions: [
             IconButton(
-              tooltip: 'Set gold rate',
+              tooltip: t.setGoldRate,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _editGoldRate(context, ref),
             ),
@@ -154,6 +156,7 @@ class _OverviewTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final holdingsAsync = ref.watch(activeGoldHoldingsStreamProvider);
     final summary = ref.watch(goldPortfolioSummaryProvider);
     final rate = ref.watch(goldRateProvider);
@@ -174,12 +177,12 @@ class _OverviewTab extends ConsumerWidget {
           _TopMovers(assets: assets, summary: summary),
           const SizedBox(height: 16),
           SectionHeader(
-            'Gold holdings',
+            t.goldHoldings,
             trailing: TextButton.icon(
               onPressed: () => GoldEditorSheet.show(context),
               icon: const Icon(Icons.add, size: 17),
-              label: const Text(
-                'Add',
+              label: Text(
+                t.add,
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -193,7 +196,7 @@ class _OverviewTab extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Could not load holdings: $e',
+                  '${t.couldNotLoadHoldings}: $e',
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
@@ -204,13 +207,12 @@ class _OverviewTab extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 8, bottom: 24),
                   child: EmptyState(
                     icon: Icons.diamond_outlined,
-                    title: 'No gold holdings yet',
-                    message:
-                        'Track your gold jewellery, coins, and bars. Value is computed from the 24K rate you set — the app works fully offline.',
+                    title: t.noGoldHoldingsTitle,
+                    message: t.noGoldHoldingsMessage,
                     action: FilledButton.icon(
                       onPressed: () => GoldEditorSheet.show(context),
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add holding'),
+                      label: Text(t.addHolding),
                     ),
                   ),
                 );
@@ -521,6 +523,7 @@ class _WealthHero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
     final gold = ref.watch(goldPortfolioSummaryProvider);
@@ -566,7 +569,7 @@ class _WealthHero extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Total assets',
+                  t.totalAssets,
                   style: TextStyle(
                     color: scheme.onPrimaryContainer.withAlpha(200),
                     fontSize: 12.5,
@@ -575,7 +578,7 @@ class _WealthHero extends ConsumerWidget {
                 ),
               ),
               CalcInfoButton(
-                title: 'How total assets is calculated',
+                title: t.howTotalAssetsCalculated,
                 formula:
                     'Total assets = cash & bank balances + gold (grams × rate × '
                     'purity) + every holding marked "Include in net worth".\n\n'
@@ -614,17 +617,17 @@ class _WealthHero extends ConsumerWidget {
             runSpacing: 6,
             children: [
               _HeroStat(
-                label: 'Total invested',
+                label: t.totalInvested,
                 value: Money.inr(invested),
               ),
               _HeroStat(
-                label: 'Gain / loss',
+                label: t.gainLoss,
                 value:
                     '${positive ? '+' : ''}${Money.inr(gain)}',
                 color: positive ? palette.success : palette.danger,
               ),
               _HeroStat(
-                label: 'XIRR',
+                label: t.xirr,
                 value: '${xirr.toStringAsFixed(1)}%',
                 color: xirr >= 0 ? palette.success : palette.danger,
               ),
@@ -634,7 +637,7 @@ class _WealthHero extends ConsumerWidget {
           FilledButton.tonalIcon(
             onPressed: () => AssetEditorSheet.show(context),
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Add asset'),
+            label: Text(t.addAsset),
           ),
         ],
       ),
