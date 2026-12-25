@@ -8,12 +8,12 @@ class CountUpAnimation extends StatefulWidget {
   final TextStyle? style;
 
   const CountUpAnimation({
-    Key? key,
+    super.key,
     required this.endValue,
     this.duration = const Duration(milliseconds: 600),
     required this.formatter,
     this.style,
-  }) : super(key: key);
+  });
 
   @override
   State<CountUpAnimation> createState() => _CountUpAnimationState();

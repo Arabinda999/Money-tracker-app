@@ -6,11 +6,11 @@ class ShimmerSkeleton extends StatefulWidget {
   final double radius;
 
   const ShimmerSkeleton({
-    Key? key,
+    super.key,
     required this.width,
     required this.height,
     this.radius = 8.0,
-  }) : super(key: key);
+  });
 
   @override
   State<ShimmerSkeleton> createState() => _ShimmerSkeletonState();

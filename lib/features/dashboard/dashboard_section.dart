@@ -185,6 +185,7 @@ class _DashCard extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: AmountText(
                     d.spentMinor,
+                    animate: true,
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
