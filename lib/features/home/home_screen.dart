@@ -13,29 +13,29 @@ import '../../core/theme/app_theme.dart';
 import '../../data/db/app_database.dart' show Profile, Reminder;
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart' show TxWithRefs;
-import '../../domain/enums.dart';
+import '../../domain/models/enums.dart';
 import '../../domain/models/home_summary.dart';
 import '../../domain/models/month_recap.dart';
 import '../../domain/models/reminder_math.dart';
-import '../../domain.models.spend_forecast.dart';
-import '../../domain.services.greeting.dart';
+import '../../domain/models/spend_forecast.dart';
+import '../../domain/services/greeting.dart';
 import '../profile/profile_page.dart';
 import '../settings/settings_screen.dart';
+import '../settings/theme_controller.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import '../shell/shell_providers.dart';
 import '../dashboard/dashboard_providers.dart';
 import '../dashboard/dashboard_section.dart';
 import '../reminders/bill_calendar_screen.dart';
 import '../reminders/reminder_ui.dart';
-import '../reminders/reminders_screen.dart';
 import '../reminders/reminders_providers.dart';
+import '../reminders/reminders_screen.dart';
 import '../sms_capture/sms_capture_providers.dart';
 import '../sms_capture/sms_capture_screen.dart';
 import '../budgets/budgets_screen.dart';
 import '../tips/tip_card.dart';
 import '../tips/tips_controller.dart';
 import 'home_providers.dart';
-import '../settings/theme_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -54,89 +54,119 @@ class HomeScreen extends ConsumerWidget {
     final textScale = MediaQuery.textScalerOf(
       context,
     ).scale(1.0).clamp(1.0, 2.5);
-    final barHeight = 72 + (textScale - 1) * 48;
+    final barHeight = 64 + (textScale - 1) * 44;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: Theme.of(context).brightness == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        body: RefreshIndicator(
-          // Pull-to-refresh starts below the pinned bar, not behind it.
-          edgeOffset: topInset + barHeight,
-          onRefresh: () async {
-            ref.invalidate(homeSummaryProvider);
-            ref.invalidate(monthRecapProvider);
-            ref.invalidate(recentTxProvider);
-            ref.invalidate(dashProvider);
-            // Pull-to-refresh also rotates the tip (no consecutive repeat).
-            await ref.read(tipsControllerProvider.notifier).next();
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              // === PINNED COMPACT HEADER ===
-              SliverAppBar(
-                pinned: true,
-                automaticallyImplyLeading: false,
-                toolbarHeight: barHeight,
-                titleSpacing: 16,
-                // Translucent so the page scrolls beneath the bar while the
-                // header stays readable and never collides with the clock.
-                backgroundColor: scheme.surface.withValues(alpha: 0.92),
-                surfaceTintColor: Colors.transparent,
-                scrolledUnderElevation: 0,
-                elevation: 0,
-                shape: Border(
-                  bottom: BorderSide(
-                    color: scheme.outlineVariant.withValues(alpha: 0.45),
-                    width: 0.5,
-                  ),
+    return Scaffold(
+      body: RefreshIndicator(
+        // Pull-to-refresh starts below the pinned bar, not behind it.
+        edgeOffset: topInset + barHeight,
+        onRefresh: () async {
+          ref.invalidate(homeSummaryProvider);
+          ref.invalidate(monthRecapProvider);
+          ref.invalidate(recentTxProvider);
+          ref.invalidate(dashProvider);
+          // Pull-to-refresh also rotates the tip (no consecutive repeat).
+          await ref.read(tipsControllerProvider.notifier).next();
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              automaticallyImplyLeading: false,
+              toolbarHeight: barHeight,
+              titleSpacing: 16,
+              // Translucent so the page scrolls beneath the bar while the
+              // header stays readable and never collides with the clock.
+              backgroundColor: scheme.surface.withValues(alpha: 0.92),
+              surfaceTintColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              elevation: 0,
+              shape: Border(
+                bottom: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.45),
+                  width: 0.5,
                 ),
-                systemOverlayStyle:
-                    Theme.of(context).brightness == Brightness.dark
-                        ? SystemUiOverlayStyle.light
-                        : SystemUiOverlayStyle.dark,
-                title: _Header(profile: profile.value, now: now),
               ),
-
-              // === ZONE 1: TODAY (SAFE TO SPEND + QUICK ACTIONS) ===
-              SliverToBoxAdapter(
-                child: _TodayZone(summary: summary, now: now),
+              systemOverlayStyle:
+                  Theme.of(context).brightness == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              title: _Header(profile: profile.value, now: now),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              sliver: SliverList.list(
+                children: [
+                  summary.when(
+                    loading: () => const _SummarySkeleton(),
+                    error: (e, _) => Text('Could not load summary: $e'),
+                    data: (s) => _SafeToSpendHero(s: s),
+                  ),
+                  const SizedBox(height: 12),
+                  const _ToolsRow(),
+                  if (recap != null) ...[
+                    const SizedBox(height: 12),
+                    _MonthRecapCard(recap: recap),
+                  ],
+                  const SizedBox(height: 12),
+                  // Kept above the (tall) dashboard so it mounts on the first
+                  // frame: cold-open rotation and the 4-hour timer must run
+                  // even when the lower part of Home is still off-screen.
+                  const TipCardHost(),
+                  const SizedBox(height: 12),
+                  const DashboardSection(),
+                  const SizedBox(height: 12),
+                  const _UpcomingStrip(),
+                  const SizedBox(height: 8),
+                  SectionHeader(
+                    'Recent activity',
+                    trailing: recent.maybeWhen(
+                      data: (rows) => rows.isEmpty
+                          ? null
+                          : TextButton(
+                              onPressed: () =>
+                                  ref.read(tabIndexProvider.notifier).goTo(1),
+                              child: const Text('See all'),
+                            ),
+                      orElse: () => null,
+                    ),
+                  ),
+                  recent.when(
+                    loading: () => const _SummarySkeleton(),
+                    error: (e, _) => Text('Could not load activity: $e'),
+                    data: (rows) => rows.isEmpty
+                        ? EmptyState(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'No transactions yet',
+                            message:
+                                'Tap the + button — adding an expense takes 3 taps and under 5 seconds.',
+                          )
+                        : Column(
+                            children: [
+                              for (final row in rows)
+                                _TxRow(
+                                  item: row,
+                                  onTap: () => QuickEntrySheet.show(
+                                    context,
+                                    editing: row,
+                                  ),
+                                ),
+                              const SizedBox(height: 4),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ),
-
-              // === ZONE 2: THIS MONTH (BUDGET RING + RECAP + CATEGORIES) ===
-              SliverToBoxAdapter(
-                child: _MonthZone(recap: recap, scheme: scheme),
-              ),
-
-              // === ZONE 3: COMING UP (EMIs, CARD DUES, REMINDERS, GOALS) ===
-              SliverToBoxAdapter(
-                child: _ComingUpZone(now: now),
-              ),
-
-              // === FIXED SPACING BELOW CONTENT ===
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 12),
-              ),
-              const TipCardHost(),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 12),
-              ),
-              const DashboardSection(),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 12),
-              ),
-              const _UpcomingStrip(),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Compact header with profile avatar that taps to Profile page.
 class _Header extends ConsumerWidget {
   final Profile? profile;
   final DateTime now;
@@ -144,48 +174,669 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final str = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final theme = ref.watch(themeControllerProvider);
+    final name = profile?.name ?? '';
+    final greeting = timeGreeting(now.hour);
+    final displayName = name.trim().isEmpty ? 'there' : name.trim();
+
+    // Compact header: avatar | two single-line rows (greeting, name) | icons.
+    // Each text row ellipsizes so a long name or 200% text never wraps to a
+    // third line or squeezes the avatar / actions.
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage())),
+          // ProfileAvatar renders the Hero itself (heroTag), so don't wrap it.
+          child: ProfileAvatar(
+            profile: profile,
+            fallbackName: displayName,
+            size: 44,
+            heroTag: 'profile-avatar',
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$greeting,',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
+              Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: str.privacyTooltip,
+          visualDensity: VisualDensity.compact,
+          onPressed: () => ref
+              .read(themeControllerProvider.notifier)
+              .setPrivacy(!theme.privacyMode),
+          icon: Icon(theme.privacyMode ? Icons.visibility_off : Icons.visibility),
+        ),
+        const _RemindersBell(),
+        IconButton(
+          tooltip: str.settingsTooltip,
+          visualDensity: VisualDensity.compact,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          ),
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bell with a live badge: overdue + due-today reminders.
+class _RemindersBell extends ConsumerWidget {
+  const _RemindersBell();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final rows = ref.watch(remindersProvider).asData?.value ?? const [];
+    final sections = ReminderSections.from(rows, DateTime.now());
+    return IconButton(
+      tooltip: t.remindersTooltip,
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen())),
+      icon: Badge.count(
+        count: sections.dueCount,
+        isLabelVisible: sections.dueCount > 0,
+        child: const Icon(Icons.notifications_none_rounded),
+      ),
+    );
+  }
+}
+
+class _SummarySkeleton extends StatelessWidget {
+  const _SummarySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 148,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Center(
+        child: SizedBox(
+          width: 26,
+          height: 26,
+          child: CircularProgressIndicator(strokeWidth: 2.6),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Safe to Spend" hero card — replaces the old _SummaryCard.
+/// Shows the primary "safe per day" figure prominently, with mini stats below.
+class _SafeToSpendHero extends StatelessWidget {
+  final HomeSummary s;
+  const _SafeToSpendHero({required this.s});
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          // Avatar button that opens Profile
-          GestureDetector(
-            onTap: () {
-              final navigator = Navigator.of(context);
-              navigator.push(
-                MaterialPageRoute(
-                  builder: (_) => const ProfilePage(),
-                ),
-              );
-            },
-            child: ProfileAvatar.cached(
-              profile?.photoUrl ?? '',
-              radius: 24,
-            ),
+    final palette = AppPalette.of(context);
+    final safe = s.safePerDayMinor;
+    final hasBudget = s.hasBudget;
+    final daysLeft = s.daysLeft;
+
+    // Color coding: green if positive, amber if low, red if zero/negative.
+    final safeColor = safe > 0
+        ? (hasBudget
+              ? (safe * daysLeft >= s.budgetMinor * 0.3
+                    ? palette.success
+                    : palette.warning)
+              : palette.success)
+        : palette.danger;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _showBreakdown(context, s),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: safeColor.withAlpha(60)),
           ),
-          const SizedBox(width: 12),
-          // Name + greeting
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name - use profile name only, no hard-coded strings
-                Text(
-                  profile?.displayName ?? t.greetingHello,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header: "Safe to spend" + budget status chip
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                t.safeToSpend,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 14,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '₹${(safe / 100).toStringAsFixed(0)}',
+                                style: TextStyle(
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -1.0,
+                                  color: safeColor,
+                                  fontFeatures: AppType.moneyFeatures,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                t.perDay,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (hasBudget) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: safeColor.withAlpha(20),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: safeColor.withAlpha(80)),
+                      ),
+                      child: Text(
+                        t.daysLeft(s.daysLeft),
+                        style: TextStyle(
+                          color: safeColor,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              // Mini stats row
+              Row(
+                children: [
+                  Expanded(
+                    child: _MiniStat(
+                      label: t.income,
+                      value: s.incomeMinor,
+                      icon: Icons.arrow_downward_rounded,
+                      iconColor: palette.success,
+                    ),
+                  ),
+                  Expanded(
+                    child: _MiniStat(
+                      label: t.spend,
+                      value: s.expenseMinor,
+                      icon: Icons.arrow_upward_rounded,
+                      iconColor: palette.danger,
+                    ),
+                  ),
+                  Expanded(
+                    child: _MiniStat(
+                      label: t.savings,
+                      value: s.savingsMinor,
+                      icon: Icons.savings_outlined,
+                      iconColor: s.savingsMinor >= 0
+                          ? palette.success
+                          : palette.danger,
+                    ),
+                  ),
+                  if (hasBudget)
+                    Expanded(
+                      child: _MiniStat(
+                        label: t.budgetLeft,
+                        value: (s.budgetMinor - s.expenseMinor).clamp(
+                          0,
+                          s.budgetMinor,
+                        ),
+                        icon: Icons.account_balance_wallet_outlined,
+                        iconColor: safeColor,
+                      ),
+                    ),
+                ],
+              ),
+              if (s.forecast case final f?) ...[
+                const SizedBox(height: 14),
+                _ForecastLine(forecast: f),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "At this pace" month-end estimate (roadmap B1).
+///
+/// Purely informational and always labelled as an estimate ("≈" + a basis
+/// line naming the days used). Sits inside the hero's InkWell, so tapping it
+/// opens the same breakdown sheet, which spells out the formula. Respects
+/// privacy mode and reads as one TalkBack sentence.
+class _ForecastLine extends ConsumerWidget {
+  final SpendForecast forecast;
+  const _ForecastLine({required this.forecast});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
+    final amount = privacy ? '₹••••' : Money.inr(forecast.projectedMinor);
+    return Semantics(
+      label: t.forecastSemantic(amount, forecast.daysElapsed),
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                Icons.trending_up_rounded,
+                size: 16,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.forecastAtPace(amount),
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    t.forecastBasis(forecast.daysElapsed),
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 11.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "What changed this month" recap (roadmap B2).
+///
+/// Read-only card comparing category spending with the same days last month.
+/// Factual tone only: arrows and amounts, no red/green judgement and no
+/// "overspending" wording. Respects privacy mode and hides itself whenever
+/// [MonthRecap.maybe] returns null (never rendered empty).
+class _MonthRecapCard extends ConsumerWidget {
+  final MonthRecap recap;
+  const _MonthRecapCard({required this.recap});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.compare_arrows_rounded,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  t.recapTitle,
                   style: TextStyle(
                     color: scheme.onSurface,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: AppType.moneyFeatures,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
-                // Greeting - localized
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            t.recapBasis(recap.daysCompared),
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 11.5,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final shift in recap.shifts)
+            _RecapRow(shift: shift, privacy: privacy),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecapRow extends StatelessWidget {
+  final CategoryShift shift;
+  final bool privacy;
+  const _RecapRow({required this.shift, required this.privacy});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final rawName = shift.categoryName?.trim();
+    final name = (rawName == null || rawName.isEmpty)
+        ? t.recapUncategorised
+        : rawName;
+    final rawEmoji = shift.categoryEmoji?.trim();
+    final emoji = (rawEmoji == null || rawEmoji.isEmpty) ? '❔' : rawEmoji;
+    final amount = privacy ? '₹••••' : Money.inr(shift.absDeltaMinor);
+    final more = shift.deltaMinor > 0;
+    final change = more ? t.recapMore(amount) : t.recapLess(amount);
+    return Semantics(
+      container: true,
+      label: t.recapSemanticRow(name, change),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                emoji,
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(fontSize: 17),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Text(
+                  name,
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(
+                        more
+                            ? Icons.arrow_upward_rounded
+                            : Icons.arrow_downward_rounded,
+                        size: 14,
+                        color: more ? scheme.onSurfaceVariant : scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Flexible(
+                      child: Text(
+                        change,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Breakdown of how the daily safe-to-spend figure was derived.
+void _showBreakdown(BuildContext context, HomeSummary s) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    sheetAnimationStyle: AppMotion.sheet(context),
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      final t = AppStrings.of(context);
+      Widget row(String label, int value, {bool negative = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 13.5,
+                ),
+              ),
+            ),
+            AmountText(
+              negative ? -value : value,
+              withSign: negative,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'How safe-to-spend is calculated',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Money left for the rest of ${s.monthLabel}, divided by the '
+              '${s.daysLeft} spending days left (including today).',
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+            const Divider(height: 24),
+            row('Income', s.incomeMinor),
+            if (s.openingBalanceMinor > 0)
+              row('Opening balance', s.openingBalanceMinor),
+            row('Spent', s.expenseMinor, negative: true),
+            if (s.committedMinor > 0)
+              row(
+                'Committed (EMIs, cards, bills)',
+                s.committedMinor,
+                negative: true,
+              ),
+            if (s.savingsTargetMinor > 0)
+              row('Savings target', s.savingsTargetMinor, negative: true),
+            const Divider(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Left to spend',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.remainingMinor,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '÷ ${s.daysLeft} days',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                AmountText(
+                  s.safePerDayMinor,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
                 Text(
-                  greetingForNow(now),
+                  ' /day',
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 13,
@@ -193,980 +844,573 @@ class _Header extends ConsumerWidget {
                 ),
               ],
             ),
+            if (s.forecast case final f?) ...[
+              const Divider(height: 24),
+              Text(
+                t.forecastSheetTitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t.forecastSheetExplain,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      t.forecastSheetRow(f.daysElapsed, f.totalDays),
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '≈ ',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Flexible(
+                    child: AmountText(
+                      f.projectedMinor,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Compact stat used in the hero card.
+class _MiniStat extends StatelessWidget {
+  final String label;
+  final int value;
+  final IconData icon;
+  final Color iconColor;
+
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 13, color: iconColor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AmountText(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Tip helper for localized greetings.
-String greetingForNow(DateTime now) {
-  final hour = now.hour;
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
-/// Zone 1: Today - safe to spend, today's entries, quick actions.
-class _TodayZone extends ConsumerWidget {
-  final HomeSummary? summary;
-  final DateTime now;
-  const _TodayZone({required this.summary, required this.now});
+/// Quick-action tool buttons row (below the hero).
+class _ToolsRow extends ConsumerWidget {
+  const _ToolsRow();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final safe = summary?.safePerDayMinor ?? 0;
-    final income = summary?.incomeMinor ?? 0;
-    final spent = summary?.expenseMinor ?? 0;
+    final palette = AppPalette.of(context);
+    // The Play build has no SMS permission, so the same sheet is a paste
+    // importer. Label it honestly instead of offering a scan that cannot run.
+    final importOnly =
+        ref.watch(smsInboxCapabilityProvider).asData?.value == false;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Safe-to-spend hero with tap breakdown
-              _SafeToSpendChip(safe: safe, scheme: scheme),
-              const SizedBox(height: 12),
+    final tools = [
+      _ToolItem(
+        label: t.addExpense,
+        icon: Icons.add_circle_outline_rounded,
+        color: scheme.primary,
+        onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.expense),
+      ),
+      _ToolItem(
+        label: t.addIncome,
+        icon: Icons.add_circle_outline_rounded,
+        color: palette.success,
+        onTap: () => QuickEntrySheet.show(context, initialKind: TxKind.income),
+      ),
+      _ToolItem(
+        label: importOnly ? t.importSms : t.scanSms,
+        icon: importOnly ? Icons.content_paste_go_rounded : Icons.sms_outlined,
+        color: palette.warning,
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => SmsCaptureScreen())),
+      ),
+      _ToolItem(
+        label: t.navBudgets,
+        icon: Icons.account_balance_wallet_outlined,
+        color: palette.gold,
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const BudgetsScreen())),
+      ),
+    ];
 
-              // Today's entries summary
-              Row(
-                children: [
-                  _StatLabel(
-                    label: t.transactionsToday,
-                    value: '${summary?.transactionsCount ?? 0}',
-                    scheme: scheme,
-                  ),
-                  const Spacer(),
-                  _MoneyIcon(
-                    amount: income,
-                    colored: true,
-                    scheme: scheme,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _StatLabel(
-                label: t.amountSpent,
-                value: '-${formatAmountMinor(spent)}',
-                scheme: scheme,
-              ),
-              const SizedBox(height: 8),
+    // The cards live in a horizontal list, so their height must be bounded.
+    // Grow it with the label's scaled line height so the cards never overflow
+    // at large accessibility text sizes (e.g. 200%).
+    final textScale = MediaQuery.of(context).textScaler.scale(100) / 100;
+    final lineHeight = DefaultTextStyle.of(context).style.height ?? 1.4;
+    final rowHeight = 44 + 6 + 11.5 * lineHeight * textScale + 20 + 8;
 
-              // Quick actions row
-              Row(
-                children: [
-                  _QuickActionIcon(
-                    icon: Icons.pie_chart,
-                    label: t.budget,
-                    onTap: () {
-                      final navigator = Navigator.of(context);
-                      navigator.push(
-                        MaterialPageRoute(
-                          builder: (_) => const BudgetsScreen(),
-                        ),
-                      );
-                    },
-                    scheme: scheme,
-                  ),
-                  const SizedBox(width: 8),
-                  _QuickActionIcon(
-                    icon: Icons.insert_chart,
-                    label: t.spending,
-                    onTap: () {
-                      final navigator = Navigator.of(context);
-                      navigator.push(
-                        MaterialPageRoute(
-                          builder: (_) => const DashboardSection(),
-                        ),
-                      );
-                    },
-                    scheme: scheme,
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return ShaderMask(
+      // Fade the right edge so it reads as "more to scroll" instead of a
+      // clipped card.
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0.0, 0.88, 1.0],
+      ).createShader(rect),
+      blendMode: BlendMode.dstIn,
+      child: SizedBox(
+        height: rowHeight,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          itemCount: tools.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
+          itemBuilder: (_, i) => tools[i],
         ),
       ),
     );
   }
 }
 
-/// Safe-to-spend chip with color coding.
-class _SafeToSpendChip extends ConsumerWidget {
-  final int safe;
-  final ColorScheme scheme;
-  const _SafeToSpendChip({required this.safe, required this.scheme});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final safeColor = safe > 0 ? palette.success : palette.danger;
-
-    return Row(
-      children: [
-        Flexible(
-          child: CountUpAnimation(
-            endValue: safe.toDouble(),
-            formatter: (val) => Money.inr((val * 100).round()),
-            style: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
-              fontFeatures: AppType.moneyFeatures,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        // Budget status inline
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: safeColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: safeColor.withValues(alpha: 0.3)),
-          ),
-          child: Text(
-            safe > 0 ? 'Positive' : 'Over budget',
-            style: TextStyle(
-              color: safeColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Simple statistic label with icon.
-class _StatLabel extends StatelessWidget {
+class _ToolItem extends StatelessWidget {
   final String label;
-  final String value;
-  final ColorScheme scheme;
-  const _StatLabel({
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ToolItem({
     required this.label,
-    required this.value,
-    required this.scheme,
+    required this.icon,
+    required this.color,
+    required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    return Row(
-      children: [
-        Icon(
-          Icons.calendar_today,
-          size: 16,
-          color: palette.info,
-        ),
-        const SizedBox(width: 4),
-        Expanded(
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: 88,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                value,
-                style: TextStyle(
-                  color: scheme.onSurface,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: AppType.moneyFeatures,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(20),
+                  shape: BoxShape.circle,
                 ),
-                overflow: TextOverflow.ellipsis,
+                alignment: Alignment.center,
+                child: Icon(icon, size: 22, color: color),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 6),
               Text(
                 label,
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontSize: 11,
-                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
               ),
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// Money icon with formatted amount.
-class _MoneyIcon extends ConsumerWidget {
-  final int amount;
-  final bool colored;
-  final ColorScheme scheme;
-  const _MoneyIcon({
-    required this.amount,
-    required this.colored,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final display = Money.inr(amount, withSymbol: true);
-    final color = colored ? (amount >= 0 ? palette.success : scheme.onSurface) : null;
-    return CountUpAnimation(
-      endValue: amount.toDouble() / 100.0,
-      formatter: (val) => Money.inr((val * 100).round()),
-      style: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        fontFeatures: AppType.moneyFeatures,
       ),
     );
   }
 }
 
-/// Quick action icon button.
-class _QuickActionIcon extends ConsumerWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final ColorScheme scheme;
-  const _QuickActionIcon({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Icon(icon, color: palette.info, size: 28),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: scheme.onSurface,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Zone 2: This Month - budget ring, income/spent/savings, top categories.
-class _MonthZone extends ConsumerWidget {
-  final MonthRecap? recap;
-  final ColorScheme scheme;
-  const _MonthZone({required this.recap, required this.scheme});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    if (recap == null) {
-      return _MonthSkeleton();
-    }
-    return Card(
-      elevation: 0,
-      surfaceTintColor: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Budget ring + income/spent summary
-            _BudgetRing(recap: recap, scheme: scheme),
-            const SizedBox(height: 16),
-
-            // Income / Spent / Savings summary row
-            _SummaryRow(recap: recap, scheme: scheme),
-            const SizedBox(height: 16),
-
-            // Top categories
-            _TopCategories(recap: recap, scheme: scheme),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Budget ring visual + totals.
-class _BudgetRing extends ConsumerWidget {
-  final MonthRecap recap;
-  final ColorScheme scheme;
-  const _BudgetRing({
-    required this.recap,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final used = recap.spentMinor;
-    final income = recap.incomeMinor;
-    final budget = recap.budgetMinor;
-    final savingsTarget = recap.savingsTargetMinor;
-
-    // Donut data: income - spent = available
-    final available = income - used - savingsTarget;
-
-    return Row(
-      children: [
-        // Donut chart placeholder - will be drawn in Phase 3
-        _DonutPlaceholder(
-          used: used,
-          income: income,
-          available: available,
-          scheme: scheme,
-        ),
-        const SizedBox(width: 16),
-
-        // Summary stats
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _BudgetLabel(
-                label: t.budgetUsed,
-                value: '-${formatAmountMinor(used)}',
-                scheme: scheme,
-              ),
-              const SizedBox(height: 8),
-              _BudgetLabel(
-                label: t.income,
-                value: '+${formatAmountMinor(income)}',
-                scheme: scheme,
-              ),
-              const SizedBox(height: 8),
-              _BudgetLabel(
-                label: t.savingsTarget,
-                value: savingsTarget > 0 ? '+${formatAmountMinor(savingsTarget)}' : '—',
-                scheme: scheme,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Budget label.
-class _BudgetLabel extends ConsumerWidget {
-  final String label;
-  final int amount;
-  final ColorScheme scheme;
-  const _BudgetLabel({
-    required this.label,
-    required this.amount,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final text = Money.inr(amount, withSymbol: true);
-    return Text(
-      '$label: $text',
-      style: TextStyle(
-        color: palette.onSurface,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-}
-
-/// Donut chart placeholder (Phase 3 will draw real canvas).
-class _DonutPlaceholder extends ConsumerWidget {
-  final int used;
-  final int income;
-  final int available;
-  final ColorScheme scheme;
-  const _DonutPlaceholder({
-    required this.used,
-    required this.income,
-    required this.available,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final total = income;
-    final usedPercent = total > 0 ? used / total : 0;
-
-    return Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Text(
-          '${formatAmountMinor(available)}',
-          style: TextStyle(
-            color: palette.success,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            fontFeatures: AppType.moneyFeatures,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Income/spent/savings summary row.
-class _SummaryRow extends ConsumerWidget {
-  final MonthRecap recap;
-  final ColorScheme scheme;
-  const _SummaryRow({
-    required this.recap,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final income = recap.incomeMinor;
-    final spent = recap.spentMinor;
-    final savings = recap.savingsTargetMinor;
-
-    return Row(
-      children: [
-        Expanded(
-          child: _Pill(
-            label: t.income,
-            amount: income,
-            color: palette.success,
-            scheme: scheme,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _Pill(
-            label: t.spent,
-            amount: spent,
-            color: palette.danger,
-            scheme: scheme,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _Pill(
-            label: t.savings,
-            amount: savings,
-            color: palette.warning,
-            scheme: scheme,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Colored pill with amount.
-class _Pill extends ConsumerWidget {
-  final String label;
-  final int amount;
-  final Color color;
-  final ColorScheme scheme;
-  const _Pill({
-    required this.label,
-    required this.amount,
-    required this.color,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final text = Money.inr(amount, withSymbol: true);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.trending_up,
-            size: 12,
-            color: color,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            '$label: $text',
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Top categories list.
-class _TopCategories extends ConsumerWidget {
-  final MonthRecap recap;
-  final ColorScheme scheme;
-  const _TopCategories({
-    required this.recap,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    final categories = recap.topCategories;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          t.topCategories,
-          style: TextStyle(
-            color: scheme.onSurface,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (categories.isEmpty) ...[
-          Text(
-            t.noData,
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ] ...[
-          ...List.generate(
-            categories.length.min(3),
-            (i) => _CategoryChip(
-              name: categories[i].name,
-              amount: categories[i].amount,
-              color: paletteColors[i],
-              scheme: scheme,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Category chip.
-class _CategoryChip extends ConsumerWidget {
-  final String name;
-  final int amount;
-  final Color color;
-  final ColorScheme scheme;
-  const _CategoryChip({
-    required this.name,
-    required this.amount,
-    required this.color,
-    required this.scheme,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.trending_up,
-              size: 10,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  '-${formatAmountMinor(amount)}',
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 10,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Skeleton for month zone when loading.
-class _MonthSkeleton extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      elevation: 0,
-      surfaceTintColor: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _DonutSkeleton(),
-            const SizedBox(height: 16),
-            _SummarySkeletonRow(),
-            const SizedBox(height: 16),
-            _TopCategoriesSkeleton(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Donut skeleton.
-class _DonutSkeleton extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-    );
-  }
-}
-
-/// Summary skeleton row.
-class _SummarySkeletonRow extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: List.generate(3, (index) => _SkeletonPill(scheme: scheme)),
-      ),
-    );
-  }
-}
-
-/// Skeleton pill.
-class _SkeletonPill extends StatelessWidget {
-  final ColorScheme scheme;
-  const _SkeletonPill({required this.scheme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      width: double.infinity,
-      height: 16,
-    );
-  }
-}
-
-/// Top categories skeleton.
-class _TopCategoriesSkeleton extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: List.generate(3, (index) => _CategorySkeleton(scheme: scheme)),
-    );
-  }
-}
-
-/// Category skeleton.
-class _CategorySkeleton extends StatelessWidget {
-  final ColorScheme scheme;
-  const _CategorySkeleton({required this.scheme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceVariant,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceVariant,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Container(
-                  width: double.infinity,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceVariant,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Zone 3: Coming Up - EMIs, card dues, reminders, goals, subscriptions.
-class _ComingUpZone extends ConsumerWidget {
-  final DateTime now;
-  const _ComingUpZone({required this.now});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
-
-    return Card(
-      elevation: 0,
-      surfaceTintColor: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(
-              children: [
-                Icon(
-                  Icons.event,
-                  color: palette.info,
-                  size: 20,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  t.upcoming,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 24),
-
-            // EMIs
-            _UpcomingItem(
-              leading: Icons.repeat,
-              title: t.monthlyEMI,
-              subtitle: '₹12,500 due on 28th',
-              color: palette.warning,
-            ),
-            const SizedBox(height: 8),
-
-            // Card dues
-            _UpcomingItem(
-              leading: Icons.credit_card,
-              title: t.cardDues,
-              subtitle: '₹3,200 due on 30th',
-              color: palette.danger,
-            ),
-            const SizedBox(height: 8),
-
-            // Reminders
-            _UpcomingItem(
-              leading: Icons.notifications,
-              title: t.reminder,
-              subtitle: 'Rent due on 1st',
-              color: palette.info,
-            ),
-            const SizedBox(height: 8),
-
-            // Goal deadlines
-            _UpcomingItem(
-              leading: Icons.flag,
-              title: t.goalDeadline,
-              subtitle: 'Save ₹50k by Dec 2026',
-              color: palette.success,
-            ),
-            const SizedBox(height: 8),
-
-            // Subscription renewals
-            _UpcomingItem(
-              leading: Icons.schedule,
-              title: t.subscriptionRenewal,
-              subtitle: 'Netflix - Jun 5',
-              color: palette.secondary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Coming up item row.
-class _UpcomingItem extends ConsumerWidget {
-  final IconData leading;
-  final String title;
-  final String subtitle;
-  final Color color;
-  const _UpcomingItem({
-    required this.leading,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Icon(leading, color: color, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Fixed upcoming strip (compact summary at bottom).
 class _UpcomingStrip extends ConsumerWidget {
+  const _UpcomingStrip();
+
+  void _open(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const RemindersScreen()));
+
+  void _openCalendar(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const BillCalendarScreen()));
+
+  Future<void> _markHandled(
+    BuildContext context,
+    WidgetRef ref,
+    Reminder reminder,
+  ) async {
+    final repo = ref.read(reminderRepoProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    await repo.markHandled(reminder.id);
+    if (!context.mounted) return;
+    showSnack(
+      messenger,
+      snack(
+        reminder.repeat == RepeatKind.once
+            ? 'Marked done'
+            : 'Marked paid — next cycle scheduled',
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => repo.restore(reminder),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final palette = AppPalette.of(context);
+    final t = AppStrings.of(context);
+    final rows = ref.watch(remindersProvider).asData?.value ?? const [];
+    final sections = ReminderSections.from(rows, DateTime.now());
+    final upcoming = sections.upcoming;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+    if (upcoming.isEmpty) {
+      return InkWell(
+        onTap: () => _open(context),
         borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.event,
-            color: palette.info,
-            size: 20,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  t.upcoming,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '3 EMIs • 2 card dues • Rent 1st',
+          child: Row(
+            children: [
+              const Text('🗓️', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'No upcoming dues — add a reminder for EMIs, bills or card dates.',
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
-                    fontSize: 11,
+                    fontSize: 12.5,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: t.billCalendarTitle,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _openCalendar(context),
+                icon: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: scheme.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final shown = upcoming.take(3).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          'Upcoming',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => _open(context),
+                child: Text(
+                  upcoming.length > 3
+                      ? 'See all ${upcoming.length}'
+                      : 'See all',
+                ),
+              ),
+              IconButton(
+                tooltip: t.billCalendarTitle,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _openCalendar(context),
+                icon: Icon(
+                  Icons.calendar_month_outlined,
+                  size: 20,
+                  color: scheme.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        for (final reminder in shown)
+          _DueRow(
+            reminder: reminder,
+            now: DateTime.now(),
+            onTap: () => _open(context),
+            onMarkPaid: () => _markHandled(context, ref, reminder),
+          ),
+      ],
+    );
+  }
+}
+
+class _DueRow extends StatelessWidget {
+  final Reminder reminder;
+  final DateTime now;
+  final VoidCallback onTap;
+  final VoidCallback onMarkPaid;
+
+  const _DueRow({
+    required this.reminder,
+    required this.now,
+    required this.onTap,
+    required this.onMarkPaid,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final due = ReminderMath.parseDateKey(reminder.dueDate);
+    final overdue = ReminderMath.isOverdue(
+      due: due,
+      isDone: reminder.isDone,
+      today: now,
+    );
+    final label = ReminderMath.dueLabel(due, now);
+    final palette = AppPalette.of(context);
+    final accent = overdue ? palette.danger : scheme.primary;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.13),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    reminder.kind.emoji,
+                    style: const TextStyle(fontSize: 17),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        reminder.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      Text(
+                        overdue
+                            ? '$label · ${reminder.kind.label}'
+                            : '${label.replaceFirst('Due ', '')}'
+                                  ' · ${ReminderMath.formatTime(reminder.dueTime)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: overdue
+                              ? palette.danger
+                              : scheme.onSurfaceVariant,
+                          fontSize: 11.5,
+                          fontWeight: overdue
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (reminder.amountMinor > 0)
+                  AmountText(
+                    reminder.amountMinor,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: overdue ? palette.danger : scheme.onSurface,
+                    ),
+                  ),
+                IconButton(
+                  tooltip: 'Mark paid / done',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onMarkPaid,
+                  icon: Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 22,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TxRow extends StatelessWidget {
+  final TxWithRefs item;
+  final VoidCallback onTap;
+  const _TxRow({required this.item, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
+    final tx = item.tx;
+    final cat = item.category;
+    final acc = item.account;
+    final isIncome = tx.kind == TxKind.income;
+    final isTransfer = tx.kind == TxKind.transfer;
+    final emoji = cat?.emoji ?? acc?.emoji ?? '💸';
+    final iconColor = cat != null
+        ? Color(cat.colorValue)
+        : acc != null
+        ? Color(acc.colorValue)
+        : scheme.primary;
+    final title = tx.merchant?.isNotEmpty == true
+        ? tx.merchant!
+        : cat?.name ??
+              tx.note ??
+              (isTransfer
+                  ? 'Transfer'
+                  : isIncome
+                  ? 'Income'
+                  : 'Expense');
+    final subtitle =
+        '${acc?.name ?? ''}  •  ${AppDate.keyToShort(tx.dateKey)}${isTransfer ? '  ⇄' : ''}';
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(emoji, style: const TextStyle(fontSize: 19)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            AmountText(
+              tx.amountMinor,
+              withSign: isIncome,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14.5,
+                color: isIncome ? palette.success : scheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
