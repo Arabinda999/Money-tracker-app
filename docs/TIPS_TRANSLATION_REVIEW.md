@@ -220,7 +220,7 @@ A parity test (`test/upi_mandate_test.dart`) ensures every `upi*` key exists
 in English, Hindi and Odia, substitutes its placeholders and contains no
 leftover key names; it does not and cannot judge translation quality.
 
-### Weekly round-up reminder strings (roadmap B7 / v2.3.0, `feat/home-redesign`)
+### Weekly round-up reminder strings (roadmap B7 / v2.2.0)
 
 The 7 `roundupReminder*` UI strings used by the Goals round-up reminder
 switch and its Android notification were authored in the same
@@ -696,3 +696,16 @@ Tests: `test/reminder_math_test.dart` covers localized `dueLabel`,
 Hindi list/editor and Odia calendar/calendar-header renders;
 `test/localization_core_test.dart` keeps full key/placeholder parity and marks
 the three brand-only guide titles as `sameAcrossLanguages`.
+
+## B5 Phase 8 - Assets and Gold Tracker
+
+The Assets hub and Gold Tracker now use `AppStrings` for the holdings list,
+summary cards, live/stale rate hints, purity chips, add/edit holding sheets,
+making-charge and value previews, delete/undo copy, empty and error states and
+wealth-hub allocation labels.
+
+67 new en/hi/or keys were added, taking `lib/core/i18n/app_strings.dart` to
+921 keys at full parity. Hindi and Odia entries remain machine-assisted drafts
+and are listed for native review alongside the earlier phases; the parity test
+(`test/localization_core_test.dart`) only verifies presence and placeholder
+matching, not translation quality.

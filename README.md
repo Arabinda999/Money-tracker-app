@@ -35,37 +35,37 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
 
 ## Features
 
-- **Guided first-run onboarding** (unreleased, merged to `main`): language,
-  name, income day, optional first budget and optional sample data in four
-  short steps. See [`docs/ONBOARDING_GUIDE.md`](docs/ONBOARDING_GUIDE.md).
-- **30-day spending forecast** (unreleased, merged to `main`): a clearly
-  labelled monthly estimate on the Home hero, hidden until 5 days of spending
-  data exist. See [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **"What changed this month" recap** (unreleased, merged to `main`): a Home
-  card comparing category spending with the same days last month, only when a
-  category moved by at least ₹500 and 20%; factual tone, no shaming. See
+- **Guided first-run onboarding**: language, name, income day, optional first
+  budget and optional sample data in four short steps. See
+  [`docs/ONBOARDING_GUIDE.md`](docs/ONBOARDING_GUIDE.md).
+- **30-day spending forecast**: a clearly labelled monthly estimate on the Home
+  hero, hidden until 5 days of spending data exist. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **Bill calendar month view** (unreleased, merged to `main`): unpaid
-  EMIs, card bills and active reminders on one read-only month grid, opened
-  from Home's Upcoming strip or the Reminders menu. See
+- **"What changed this month" recap**: a Home card comparing category spending
+  with the same days last month, only when a category moved by at least ₹500
+  and 20%; factual tone, no shaming. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **UPI autopay / mandate tracker** (unreleased, merged to `main`): track
-  autopay mandates manually or review suggestions from imported statement rows
-  with explicit autopay words, with next debit dates, monthly equivalent,
-  pause/resume and privacy masking. See
+- **Bill calendar month view**: unpaid EMIs, card bills and active reminders on
+  one read-only month grid, opened from Home's Upcoming strip or the Reminders
+  menu. See [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
+- **UPI autopay / mandate tracker**: track autopay mandates manually or review
+  suggestions from imported statement rows with explicit autopay words, with
+  next debit dates, monthly equivalent, pause/resume and privacy masking. See
   [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **Weekly round-up reminder** (unreleased, on `feat/home-redesign`): opt-in
-  Monday morning prompt on the Goals round-up card to set aside this week's
-  spare change, with no automatic debits and no network. See
-  [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
-- **Settings, Profile, app-lock and Quick Entry screens in English, Hindi and Odia**
-  (unreleased, merged to `main`): B5 phases 1–3 localise the Settings screen,
-  Profile page and its sheets, the app-lock / screenshot settings tiles,
-  app-lock manager and PIN setup / change / disable sheets, the full-screen
-  lock screen, the startup error screen and the Quick Entry (3-tap add) sheet,
-  with 629 en/hi/or strings at full key parity and localized TalkBack labels.
-  Remaining feature screens and `AppDate` month/weekday names stay English for
-  later phases; Hindi and Odia drafts await native review. See
+- **Weekly round-up reminder**: opt-in Monday morning prompt on the Goals
+  round-up card to set aside this week's spare change, with no automatic debits
+  and no network. See [`docs/CALCULATIONS.md`](docs/CALCULATIONS.md).
+- **Redesigned Home**: compact pinned header that grows with text size, a
+  Safe-to-Spend hero with days-left chip and income / spent / savings / budget
+  mini-stats, quick-action tools row, month recap, tips, dashboard, upcoming
+  bills and recent activity.
+- **Settings, Profile, app-lock, Quick Entry, Home, Goals, Net Worth, Budgets,
+  Cards, Loans/Reports, Reminders, Assets and Gold screens in English, Hindi
+  and Odia**: B5 phases 1–8 (921 en/hi/or strings at full key parity), with
+  localized TalkBack labels and localised month/weekday names. Older surfaces
+  such as Sync, SMS capture, import, GST scanner, bill split, voice entry and
+  tax saver remain English, so B5 stays open; Hindi and Odia drafts await
+  native review. See
   [`docs/TIPS_TRANSLATION_REVIEW.md`](docs/TIPS_TRANSLATION_REVIEW.md).
 - **3-tap quick entry**, transactions with undo, monthly and envelope budgets.
 - **Money tips on Home**: 252 original tips in English, Hindi and Odia with
@@ -115,13 +115,13 @@ flutter run --flavor sideload        # or: flutter run --flavor play
 ## Download
 
 - **Direct APK (sideload build):** download
-  `DhanDiary-sideload-v2.1.0-arm64-v8a.apk` from the
+  `DhanDiary-sideload-v2.2.0-arm64-v8a.apk` from the
   [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest)
-  (or `DhanDiary-sideload-v2.1.0-universal.apk` if you are unsure of your
+  (or `DhanDiary-sideload-v2.2.0-universal.apk` if you are unsure of your
   phone's CPU). Both are signed with the same release key as earlier releases
   and install over an older sideload build without losing data.
 - **Google Play:** the Play build (`com.dhandiary.app`) declares no SMS
-  permissions. Play artifacts (`DhanDiary-play-v2.1.0.aab` / `.apk`) are also
+  permissions. Play artifacts (`DhanDiary-play-v2.2.0.aab` / `.apk`) are also
   attached to each GitHub Release for transparency.
 - **Checksums:** every release includes `SHA256SUMS.txt`; verify the APK hash
   before installing. If Android says "App not installed", the download is

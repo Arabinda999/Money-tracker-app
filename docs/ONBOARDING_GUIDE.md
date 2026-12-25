@@ -1,8 +1,7 @@
 # Guided first-run onboarding (roadmap B4)
 
-_Status: built on `feat/guided-onboarding` for v2.2.0. Not yet in a published
-release. `flutter analyze` and `flutter test` pass; release-mode phone checks
-below are still pending._
+_Status: shipped in v2.2.0 (build 16). Release-mode phone checks below are
+still pending._
 
 When Dhan Diary opens for the first time (no profile row and no
 `onboarded` flag), the user now sees a four-step setup wizard instead of

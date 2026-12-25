@@ -2,7 +2,12 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
-## Unreleased - v2.3.0 (in progress)
+## v2.2.0 (2026-12-25)
+
+Activation and habit release: guided first-run onboarding, a 30-day spending
+forecast, "What changed this month" recap, bill calendar, UPI autopay / mandate
+tracker, expanded Hindi/Odia localisation, a redesigned Home, motion tokens and
+an optional weekly round-up reminder.
 
 ### Weekly round-up reminder (roadmap B7)
 
@@ -26,10 +31,6 @@ All notable changes to Dhan Diary will be documented in this file.
   is a 48 dp+ `SwitchListTile.adaptive` with a TalkBack label; 360 dp at 200%
   text verified by widget test. Tests cover next-prompt math, opt-in/out,
   denied permission, privacy masking and notification copy.
-- **Branch status**: implemented on `feat/home-redesign`, not yet merged to
-  `main`.
-
-## Unreleased - v2.2.0 (in progress)
 
 ### Settings and Profile localisation (roadmap B5, phase 1)
 
@@ -326,6 +327,33 @@ All notable changes to Dhan Diary will be documented in this file.
   review); each day cell and bill row has a full TalkBack label; selection
   haptics; route transitions honour reduce-motion; 360 dp / 200% text verified
   by widget test.
+
+### Gold Tracker and Assets localisation (roadmap B5, phase 8)
+
+- **Gold Tracker and the Assets hub now speak English, Hindi and Odia**:
+  holdings list, summary cards, rates and stale-rate hints, add/edit holding
+  sheets, purity/making-charge labels, value previews, empty/error states and
+  wealth-hub allocation labels use `AppStrings`; 67 new keys take
+  `app_strings.dart` to **921 keys** at full parity across en/hi/or (Hindi/Odia
+  machine-assisted, pending native review).
+- **Tests and checks**: `test/localization_core_test.dart` keeps key and
+  placeholder parity; `scripts/check_l10n.sh` and the Localization Quality Gate
+  workflow were made executable on checkout so CI no longer fails on the gate
+  script.
+
+### Home redesign and motion tokens
+
+- **Three-zone Home layout**: compact pinned header that grows with text scale,
+  a Safe-to-Spend hero with days-left chip and mini income / spend / savings /
+  budget stats, quick-action tools row (add expense, add income, import/scan
+  SMS, budgets), then month recap, tips, dashboard, upcoming bills and recent
+  activity. All amounts and labels respect privacy mode, en/hi/or strings and
+  360 dp / 200% text.
+- **Motion and design tokens**: shared `AppColors`, `AppMotion` (with
+  reduce-motion-aware durations for sheets and dialogs) and `AppType` tokens,
+  `CountUpAnimation` and `ShimmerSkeleton` widgets, and optional count-up
+  animation on `AmountText` (enabled on the dashboard's spent figure and
+  skipped in privacy mode).
 
 ## v2.1.0 (2026-12-20)
 

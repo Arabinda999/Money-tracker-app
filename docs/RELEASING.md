@@ -77,10 +77,10 @@ version.
    and the universal Play APK:
    ```bash
    flutter build apk --release --split-per-abi --flavor sideload   # provides x86_64 split
-   gh release download <previous-tag> -p '*sideload*universal*.apk' -D prev --clobber
+   gh release download <previous-tag> -p '*sideload*x86_64*.apk' -D prev --clobber
    ADB="$LOCALAPPDATA/Android/sdk/platform-tools/adb.exe" \
    bash scripts/test_install_matrix.sh \
-     --previous prev/DhanDiary-sideload-vPREV-universal.apk \
+     --previous prev/DhanDiary-sideload-vPREV-x86_64.apk \
      --new build/app/outputs/flutter-apk/app-x86_64-sideload-release.apk \
      --play dist/DhanDiary-play-vX.Y.Z.apk
    ```
