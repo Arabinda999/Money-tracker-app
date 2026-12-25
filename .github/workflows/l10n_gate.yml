@@ -1,0 +1,12 @@
+name: Localization Quality Gate
+on: [push, pull_request]
+
+jobs:
+  check-l10n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run Localization Checks
+        run: |
+          # Use the script created
+          ./scripts/check_l10n.sh

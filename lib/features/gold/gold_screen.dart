@@ -1,6 +1,7 @@
 /// Gold Tracker screen - holdings list + portfolio summary.
 library;
 
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dhan_diary/core/formatting/app_date.dart';
@@ -25,9 +26,11 @@ class GoldScreen extends ConsumerWidget {
     final summary = ref.watch(goldPortfolioSummaryProvider);
     final rate = ref.watch(goldRateProvider);
 
+    final t = AppStrings.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gold Tracker'),
+        title: Text(t.goldTracker),
         actions: [
           IconButton(
             tooltip: 'Set gold rate',
@@ -35,7 +38,7 @@ class GoldScreen extends ConsumerWidget {
             onPressed: () => _editGoldRate(context, ref),
           ),
           IconButton(
-            tooltip: 'Add gold holding',
+            tooltip: t.addGoldHolding,
             icon: const Icon(Icons.add),
             onPressed: () => GoldEditorSheet.show(context),
           ),
@@ -47,7 +50,7 @@ class GoldScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'Could not load holdings: $e',
+              '${t.error}: $e',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
@@ -63,13 +66,13 @@ class GoldScreen extends ConsumerWidget {
 
               // Holdings list
               SectionHeader(
-                'Holdings',
+                t.holdingsTab,
                 trailing: TextButton.icon(
                   onPressed: () => GoldEditorSheet.show(context),
                   icon: const Icon(Icons.add, size: 17),
-                  label: const Text(
-                    'Add',
-                    style: TextStyle(
+                  label: Text(
+                    t.add,
+                    style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -81,13 +84,12 @@ class GoldScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 8, bottom: 24),
                   child: EmptyState(
                     icon: Icons.diamond_outlined,
-                    title: 'No gold holdings yet',
-                    message:
-                        'Track your gold jewellery, coins, and bars. Value is computed from the 24K rate you set — the app works fully offline.',
+                    title: t.noGoldHoldingsTitle,
+                    message: t.noGoldHoldingsMessage,
                     action: FilledButton.icon(
                       onPressed: () => GoldEditorSheet.show(context),
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add holding'),
+                      label: Text(t.addHolding),
                     ),
                   ),
                 )
@@ -113,21 +115,20 @@ Future<void> _editGoldRate(BuildContext context, WidgetRef ref) async {
   final service = ref.read(goldRateServiceProvider);
   final int currentMinor = service.savedRate ?? ref.read(goldRateProvider);
   var input = (currentMinor / 100).toStringAsFixed(0);
+  final t = AppStrings.of(context);
 
   final saved = await showDialog<bool>(
     context: context,
     animationStyle: AppMotion.dialog(context),
     builder: (context) => AlertDialog(
-      title: const Text('Set 24K gold rate'),
+      title: Text(t.setGoldRate),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter the current 24K price per gram. The app is offline, so it '
-              'cannot fetch live bullion rates — this value drives all gold '
-              'valuations until you change it.',
+            Text(
+              t.cannotFetchLiveBullionRates,
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 16),
@@ -175,14 +176,14 @@ Future<void> _editGoldRate(BuildContext context, WidgetRef ref) async {
     if (context.mounted) {
       showSnack(
         ScaffoldMessenger.of(context),
-        snack('Enter a rate greater than zero'),
+        snack(t.enterRateGreaterThanZero),
       );
     }
     return;
   }
   await service.setManualRate((rupees * 100).round());
   if (context.mounted) {
-    showSnack(ScaffoldMessenger.of(context), snack('Gold rate updated'));
+    showSnack(ScaffoldMessenger.of(context), snack(t.goldRateUpdated));
   }
 }
 

@@ -1,6 +1,7 @@
 /// Add/Edit gold holding bottom sheet.
 library;
 
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dhan_diary/core/formatting/app_date.dart';
@@ -79,6 +80,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
+    final t = AppStrings.of(context);
     final isEdit = widget.holding != null;
 
     return DraggableScrollableSheet(
@@ -110,7 +112,7 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
               child: Row(
                 children: [
                   Text(
-                    isEdit ? 'Edit Gold Holding' : 'Add Gold Holding',
+                    isEdit ? t.editGoldHolding : t.addGoldHolding,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -153,19 +155,19 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                     // Grams
                     TextFormField(
                       controller: _gramsController,
-                      decoration: const InputDecoration(
-                        labelText: 'Weight (grams)',
+                      decoration: InputDecoration(
+                        labelText: t.weightGrams,
                         prefixIcon: Icon(Icons.monitor_weight_outlined),
-                        helperText: 'e.g., 10.5',
+                        helperText: t.weightHint,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Required';
+                        if (v == null || v.isEmpty) return t.enterValidWeight;
                         final grams = double.tryParse(v);
                         if (grams == null || grams <= 0) {
-                          return 'Enter valid weight';
+                          return t.enterValidWeight;
                         }
                         return null;
                       },
@@ -175,18 +177,18 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                     // Purchase price per gram
                     TextFormField(
                       controller: _priceController,
-                      decoration: const InputDecoration(
-                        labelText: 'Purchase price per gram (₹)',
+                      decoration: InputDecoration(
+                        labelText: t.purchasePricePerGram,
                         prefixIcon: Icon(Icons.currency_rupee),
                         prefixText: '₹ ',
-                        helperText: 'Rate you paid per gram',
+                        helperText: t.purchasePriceHint,
                       ),
                       keyboardType: TextInputType.number,
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Required';
+                        if (v == null || v.isEmpty) return t.enterValidPrice;
                         final price = double.tryParse(v);
                         if (price == null || price <= 0) {
-                          return 'Enter valid price';
+                          return t.enterValidPrice;
                         }
                         return null;
                       },
@@ -196,17 +198,17 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                     // Making charges
                     TextFormField(
                       controller: _makingController,
-                      decoration: const InputDecoration(
-                        labelText: 'Making / Wastage charges (₹)',
+                      decoration: InputDecoration(
+                        labelText: t.makingChargesLabel,
                         prefixIcon: Icon(Icons.build_outlined),
                         prefixText: '₹ ',
-                        helperText: 'Total charges paid (not per gram)',
+                        helperText: t.makingChargesHint,
                       ),
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         if (v == null || v.isEmpty) return '0';
                         final val = double.tryParse(v);
-                        if (val == null || val < 0) return 'Enter valid amount';
+                        if (val == null || val < 0) return t.enterValidPrice;
                         return null;
                       },
                     ),
@@ -222,10 +224,10 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                     // Vendor
                     TextFormField(
                       controller: _vendorController,
-                      decoration: const InputDecoration(
-                        labelText: 'Vendor / Jeweller',
+                      decoration: InputDecoration(
+                        labelText: t.vendorJeweller,
                         prefixIcon: Icon(Icons.store_outlined),
-                        helperText: 'e.g., Tanishq, MMTC-PAMP',
+                        helperText: t.vendorHint,
                       ),
                       textCapitalization: TextCapitalization.words,
                     ),
@@ -234,10 +236,10 @@ class _GoldEditorSheetState extends ConsumerState<GoldEditorSheet> {
                     // Notes
                     TextFormField(
                       controller: _notesController,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Notes',
                         prefixIcon: Icon(Icons.note_outlined),
-                        helperText: 'e.g., Wedding necklace, 5g coin',
+                        helperText: t.notesHintGold,
                       ),
                       maxLines: 2,
                       textCapitalization: TextCapitalization.sentences,
