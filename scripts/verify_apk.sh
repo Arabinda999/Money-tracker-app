@@ -1,8 +1,8 @@
 #!/bin/bash
 # Verify APK package name, version, and signing certificate
 
-APK_DIR="build/app/outputs/flutter-apk"
-APK_FILE="$APK_DIR/app-release.apk" # Universal APK
+APK_DIR="build/app/outputs/apk/sideload/release"
+APK_FILE="$APK_DIR/app-sideload-arm64-v8a-release.apk"
 EXPECTED_CERT_SHA256="YOUR_PREVIOUS_RELEASE_CERT_SHA256_HERE"
 
 if [ ! -f "$APK_FILE" ]; then
