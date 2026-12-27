@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' as drift;
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
@@ -21,27 +22,27 @@ class BillSplitScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final async = ref.watch(billSplitsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Split bills')),
+      appBar: AppBar(title: Text(t.text('splitBillsTitle'))),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Could not load splits: $e'),
+            child: Text(t.format('splitLoadError', {'error': '$e'})),
           ),
         ),
         data: (rows) => rows.isEmpty
             ? EmptyState(
                 emoji: '🧾',
-                title: 'No bill splits yet',
-                message:
-                    'Split a restaurant bill, trip expenses or shared subscriptions with friends.',
+                title: t.text('splitEmptyTitle'),
+                message: t.text('splitEmptyMessage'),
                 action: FilledButton.icon(
                   onPressed: () => _openSheet(context, ref),
                   icon: const Icon(Icons.add),
-                  label: const Text('Create first split'),
+                  label: Text(t.text('splitCreateFirst')),
                 ),
               )
             : _BillSplitsBody(rows: rows),
@@ -49,7 +50,7 @@ class BillSplitScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openSheet(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('New split'),
+        label: Text(t.text('splitNew')),
       ),
     );
   }
@@ -75,17 +76,18 @@ class _BillSplitsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
         SectionHeader(
-          'Your splits',
+          t.text('splitYourSplits'),
           trailing: TextButton.icon(
             onPressed: () => _openSheet(context, ref),
             icon: const Icon(Icons.add, size: 17),
-            label: const Text(
-              'Add',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+            label: Text(
+              t.text('add'),
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -106,6 +108,7 @@ class _SplitTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final privacy = ref.watch(themeControllerProvider).privacyMode;
     final membersAsync = ref.watch(billSplitMembersProvider(split.id));
@@ -141,7 +144,7 @@ class _SplitTile extends ConsumerWidget {
               children: [
                 const SizedBox(height: 2),
                 Text(
-                  '$paidCount of $totalMembers paid  •  $totalStr  •  ${AppDate.fmtDate(AppDate.parseKey(split.dateKey))}',
+                  '${t.format('splitPaidOfTotal', {'paid': '$paidCount', 'total': '$totalMembers'})}  •  $totalStr  •  ${AppDate.fmtDate(AppDate.parseKey(split.dateKey))}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5),
@@ -209,7 +212,7 @@ class _SplitTile extends ConsumerWidget {
             split.title,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
           ),
-          subtitle: Text('Could not load members',
+          subtitle: Text(t.text('splitMembersLoadError'),
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5)),
         ),
       ),
@@ -326,6 +329,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
   Future<void> _save() async {
     if (!_canSave) return;
 
+    final t = AppStrings.of(context);
     final repo = ref.read(billSplitRepoProvider);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
@@ -375,13 +379,14 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
     nav.pop();
     showSnack(
       messenger,
-      snack(_isEdit ? 'Split updated' : 'Split created'),
+      snack(_isEdit ? t.text('splitUpdated') : t.text('splitCreated')),
     );
   }
 
   Future<void> _delete() async {
     final e = widget.editing;
     if (e == null) return;
+    final t = AppStrings.of(context);
     final repo = ref.read(billSplitRepoProvider);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
@@ -392,9 +397,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
     showSnack(
       messenger,
       snack(
-        'Split deleted',
+        t.text('splitDeleted'),
         action: SnackBarAction(
-          label: 'Undo',
+          label: t.text('undo'),
           onPressed: () => repo.restore(e, members),
         ),
       ),
@@ -403,6 +408,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     // Load members if editing
@@ -423,7 +429,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    _isEdit ? 'Edit split' : 'New split',
+                    _isEdit ? t.text('splitEditTitle') : t.text('splitNew'),
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
@@ -432,13 +438,13 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                 ),
                 if (_isEdit)
                   IconButton(
-                    tooltip: 'Delete',
+                    tooltip: t.text('delete'),
                     onPressed: _delete,
                     icon: const Icon(Icons.delete_outline_rounded,
                         color: AppColors.danger),
                   ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: t.text('close'),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -447,9 +453,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             const SizedBox(height: 6),
             TextField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-                helperText: 'e.g. "Dinner at Taj", "Goa trip"',
+              decoration: InputDecoration(
+                labelText: t.text('splitTitleLabel'),
+                helperText: t.text('splitTitleHelper'),
               ),
               textCapitalization: TextCapitalization.words,
               onChanged: (_) => setState(() {}),
@@ -458,7 +464,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.event_outlined, color: scheme.primary),
-              title: const Text('Date'),
+              title: Text(t.text('splitDateLabel')),
               subtitle: Text(AppDate.fmtDate(_date)),
               trailing: const Icon(Icons.chevron_right),
               onTap: _pickDate,
@@ -468,10 +474,10 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               controller: _totalCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Total amount',
+              decoration: InputDecoration(
+                labelText: t.text('splitTotalLabel'),
                 prefixText: '₹ ',
-                helperText: 'Total bill amount to split',
+                helperText: t.text('splitTotalHelper'),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -480,9 +486,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.account_circle_outlined, color: scheme.primary),
-              title: const Text('Paid by (optional)'),
+              title: Text(t.text('splitPaidByOptional')),
               subtitle: _payerAccountId == null
-                  ? const Text('Select account that paid')
+                  ? Text(t.text('splitSelectPayer'))
                   : Consumer(
                       builder: (context, ref, _) {
                         final accounts = ref.watch(accountsOnceProvider).value ?? [];
@@ -490,7 +496,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                           (a) => a.id == _payerAccountId,
                           orElse: () => Account(
                             id: 0,
-                            name: 'Unknown account',
+                            name: t.text('splitUnknownAccount'),
                             type: AccountType.cash,
                             openingBalanceMinor: 0,
                             emoji: '',
@@ -510,16 +516,16 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             const SizedBox(height: 8),
             TextField(
               controller: _noteCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Note (optional)',
-                helperText: 'Any extra details',
+              decoration: InputDecoration(
+                labelText: t.text('notes'),
+                helperText: t.text('splitNoteHelper'),
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Text('Members',
+                Text(t.text('splitMembers'),
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -528,7 +534,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                 TextButton.icon(
                   onPressed: _addMemberRow,
                   icon: const Icon(Icons.person_add_alt_1, size: 18),
-                  label: const Text('Add'),
+                  label: Text(t.text('add')),
                 ),
               ],
             ),
@@ -556,7 +562,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               child: Row(
                 children: [
                   Text(
-                    'Shares total: ',
+                    t.text('splitSharesTotal'),
                     style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600),
@@ -572,7 +578,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                   ),
                   const Spacer(),
                   Text(
-                    _sharesTotal == _total && _total > 0 ? '✓ Balanced' : '⚠ Mismatch',
+                    _sharesTotal == _total && _total > 0
+                        ? t.text('splitBalanced')
+                        : t.text('splitMismatch'),
                     style: TextStyle(
                         color: _sharesTotal == _total && _total > 0
                             ? AppColors.success
@@ -586,7 +594,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             const SizedBox(height: 18),
             FilledButton(
               onPressed: _canSave ? _save : null,
-              child: Text(_isEdit ? 'Save changes' : 'Create split'),
+              child: Text(_isEdit
+                  ? t.text('saveChanges')
+                  : t.text('splitCreate')),
             ),
             const SizedBox(height: 8),
           ],
@@ -596,6 +606,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
   }
 
   Future<void> _pickPayerAccount() async {
+    final t = AppStrings.of(context);
     final accounts = await ref.read(accountRepoProvider).accountsOnce();
     if (!mounted) return;
     final selected = await showModalBottomSheet<int?>(
@@ -606,7 +617,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('None (cash)'),
+              title: Text(t.text('splitNoneCash')),
               leading: Icon(Icons.money_outlined,
                   color: _payerAccountId == null ? Theme.of(context).colorScheme.primary : null),
               onTap: () => Navigator.pop(context, null),
@@ -616,7 +627,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               ListTile(
                 leading: Text(acc.emoji, style: const TextStyle(fontSize: 20)),
                 title: Text(acc.name),
-                subtitle: Text(acc.type.name),
+                subtitle: Text(_accountTypeLabel(t, acc.type)),
                 trailing: Icon(Icons.radio_button_checked,
                     color: _payerAccountId == acc.id ? Theme.of(context).colorScheme.primary : null),
                 onTap: () => Navigator.pop(context, acc.id),
@@ -630,6 +641,15 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
     }
   }
 }
+
+String _accountTypeLabel(AppStrings t, AccountType type) => switch (type) {
+      AccountType.cash => t.text('accTypeCash'),
+      AccountType.bank => t.text('accTypeBank'),
+      AccountType.upi => t.text('accTypeUpi'),
+      AccountType.wallet => t.text('accTypeWallet'),
+      AccountType.card => t.text('accTypeCard'),
+      AccountType.other => t.text('accTypeOther'),
+    };
 
 class _MemberRow {
   final int? id;
@@ -675,6 +695,7 @@ class _MemberRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 6),
@@ -694,8 +715,8 @@ class _MemberRowWidget extends StatelessWidget {
               flex: 3,
               child: TextField(
                 controller: row.nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Name',
+                decoration: InputDecoration(
+                  labelText: t.text('name'),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 ),
@@ -709,8 +730,8 @@ class _MemberRowWidget extends StatelessWidget {
                 controller: row.shareCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Share',
+                decoration: InputDecoration(
+                  labelText: t.text('splitShare'),
                   prefixText: '₹ ',
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -721,7 +742,9 @@ class _MemberRowWidget extends StatelessWidget {
             const SizedBox(width: 4),
             // Paid toggle
             Tooltip(
-              message: row.isPaid ? 'Mark unpaid' : 'Mark paid',
+              message: row.isPaid
+                  ? t.text('splitMarkUnpaid')
+                  : t.text('splitMarkPaid'),
               child: InkWell(
                 onTap: () {
                   row.isPaid = !row.isPaid;
@@ -747,7 +770,9 @@ class _MemberRowWidget extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        row.isPaid ? 'Paid' : 'Unpaid',
+                        row.isPaid
+                            ? t.text('splitPaid')
+                            : t.text('splitUnpaid'),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -762,7 +787,7 @@ class _MemberRowWidget extends StatelessWidget {
             if (onDelete != null) ...[
               const SizedBox(width: 4),
               IconButton(
-                tooltip: 'Remove',
+                tooltip: t.text('splitRemove'),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.remove_circle_outline,
                     color: scheme.onSurfaceVariant, size: 20),

@@ -149,8 +149,8 @@ class AppStrings {
   String get add => _t('add');
 
   String entryRemoved() => _t('entryRemoved');
-  String saved(String amount) => _format(_t('saved'), {'amount': amount});
-  String updated(String amount) => _format(_t('updated'), {'amount': amount});
+  String saved(String amount) => format(_t('saved'), {'amount': amount});
+  String updated(String amount) => format(_t('updated'), {'amount': amount});
   String get undo => _t('undo');
 
   // Quick Entry (B5 Phase 3)
@@ -199,7 +199,7 @@ class AppStrings {
   String get savings => _t('savings');
   String get budgetLeft => _t('budgetLeft');
   String get perDay => _t('perDay');
-  String daysLeft(int days) => _format(_t('daysLeft'), {'days': '$days'});
+  String daysLeft(int days) => format(_t('daysLeft'), {'days': '$days'});
   String get addExpense => _t('addExpense');
   String get addIncome => _t('addIncome');
   String get scanSms => _t('scanSms');
@@ -230,21 +230,21 @@ class AppStrings {
   String get subscriptionAuditSummaryTitle =>
       _t('subscriptionAuditSummaryTitle');
   String subscriptionAuditSummarySubtitle(int count) =>
-      _format(_t('subscriptionAuditSummarySubtitle'), {'count': '$count'});
+      format(_t('subscriptionAuditSummarySubtitle'), {'count': '$count'});
   String get subscriptionAuditMonthlyTotal =>
       _t('subscriptionAuditMonthlyTotal');
   String get subscriptionAuditActiveCount => _t('subscriptionAuditActiveCount');
   String subscriptionAuditAlertsFound(int count) =>
-      _format(_t('subscriptionAuditAlertsFound'), {'count': '$count'});
+      format(_t('subscriptionAuditAlertsFound'), {'count': '$count'});
   String subscriptionAuditPriceHikes(int count) =>
-      _format(_t('subscriptionAuditPriceHikes'), {'count': '$count'});
+      format(_t('subscriptionAuditPriceHikes'), {'count': '$count'});
   String subscriptionAuditAllSubscriptions(int count) =>
-      _format(_t('subscriptionAuditAllSubscriptions'), {'count': '$count'});
+      format(_t('subscriptionAuditAllSubscriptions'), {'count': '$count'});
   String get subscriptionAuditNextCharge => _t('subscriptionAuditNextCharge');
   String get subscriptionAuditWarning => _t('subscriptionAuditWarning');
   String get subscriptionAuditCritical => _t('subscriptionAuditCritical');
   String subscriptionAuditDetectedOn(String date) =>
-      _format(_t('subscriptionAuditDetectedOn'), {'date': date});
+      format(_t('subscriptionAuditDetectedOn'), {'date': date});
   String get subscriptionAuditEmptyTitle => _t('subscriptionAuditEmptyTitle');
   String get subscriptionAuditEmptySubtitle =>
       _t('subscriptionAuditEmptySubtitle');
@@ -315,62 +315,62 @@ class AppStrings {
   // Roadmap quick wins (v2.1.0)
   String get savingsRateTitle => _t('savingsRateTitle');
   String savingsRateKept(int pct) =>
-      _format(_t('savingsRateKept'), {'pct': '$pct'});
+      format(_t('savingsRateKept'), {'pct': '$pct'});
   String savingsRateKeptSub(String saved, String income) =>
-      _format(_t('savingsRateKeptSub'), {'saved': saved, 'income': income});
+      format(_t('savingsRateKeptSub'), {'saved': saved, 'income': income});
   String savingsRateOver(int pct) =>
-      _format(_t('savingsRateOver'), {'pct': '$pct'});
+      format(_t('savingsRateOver'), {'pct': '$pct'});
   String savingsRateOverSub(String income, String spent) =>
-      _format(_t('savingsRateOverSub'), {'income': income, 'spent': spent});
+      format(_t('savingsRateOverSub'), {'income': income, 'spent': spent});
 
   String get roundupTitle => _t('roundupTitle');
   String get roundupExplainer => _t('roundupExplainer');
   String get roundupThisMonth => _t('roundupThisMonth');
   String roundupFromExpenses(int count) =>
-      _format(_t('roundupFromExpenses'), {'count': '$count'});
+      format(_t('roundupFromExpenses'), {'count': '$count'});
   String get roundupEmpty => _t('roundupEmpty');
   String get roundupCreateGoal => _t('roundupCreateGoal');
   String get roundupGoalName => _t('roundupGoalName');
   String roundupStepSemantic(String amount) =>
-      _format(_t('roundupStepSemantic'), {'amount': amount});
+      format(_t('roundupStepSemantic'), {'amount': amount});
   String get roundupReminderTitle => _t('roundupReminderTitle');
   String get roundupReminderSubtitle => _t('roundupReminderSubtitle');
   String get roundupReminderDenied => _t('roundupReminderDenied');
   String get roundupReminderNotificationTitle =>
       _t('roundupReminderNotificationTitle');
   String roundupReminderNotificationBody(String amount) =>
-      _format(_t('roundupReminderNotificationBody'), {'amount': amount});
+      format(_t('roundupReminderNotificationBody'), {'amount': amount});
   String get roundupReminderChannelName => _t('roundupReminderChannelName');
   String get roundupReminderChannelDesc => _t('roundupReminderChannelDesc');
 
   String get shareSummaryTooltip => _t('shareSummaryTooltip');
   String shareSummarySubject(String month) =>
-      _format(_t('shareSummarySubject'), {'month': month});
+      format(_t('shareSummarySubject'), {'month': month});
   String shareSummaryHeader(String month) =>
-      _format(_t('shareSummaryHeader'), {'month': month});
+      format(_t('shareSummaryHeader'), {'month': month});
   String shareSummarySpent(String amount) =>
-      _format(_t('shareSummarySpent'), {'amount': amount});
+      format(_t('shareSummarySpent'), {'amount': amount});
   String shareSummaryIncome(String amount) =>
-      _format(_t('shareSummaryIncome'), {'amount': amount});
+      format(_t('shareSummaryIncome'), {'amount': amount});
   String shareSummarySaved(String amount, int pct) =>
-      _format(_t('shareSummarySaved'), {'amount': amount, 'pct': '$pct'});
+      format(_t('shareSummarySaved'), {'amount': amount, 'pct': '$pct'});
   String shareSummaryOverspent(String amount) =>
-      _format(_t('shareSummaryOverspent'), {'amount': amount});
+      format(_t('shareSummaryOverspent'), {'amount': amount});
   String shareSummaryTopCategory(String name, String amount) =>
-      _format(_t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
+      format(_t('shareSummaryTopCategory'), {'name': name, 'amount': amount});
   String shareSummaryTopMerchant(String name, String amount) =>
-      _format(_t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
+      format(_t('shareSummaryTopMerchant'), {'name': name, 'amount': amount});
   String shareSummaryTxCount(int count) =>
-      _format(_t('shareSummaryTxCount'), {'count': '$count'});
+      format(_t('shareSummaryTxCount'), {'count': '$count'});
   String shareSummaryDayCount(int count) =>
-      _format(_t('shareSummaryDayCount'), {'count': '$count'});
+      format(_t('shareSummaryDayCount'), {'count': '$count'});
   String get shareSummaryFooter => _t('shareSummaryFooter');
   String get shareSummaryEmpty => _t('shareSummaryEmpty');
   String get shareSummaryFailed => _t('shareSummaryFailed');
 
   // Guided first-run onboarding (roadmap B4 / v2.2.0)
   String onbStepOf(int current, int total) =>
-      _format(_t('onbStepOf'), {'current': '$current', 'total': '$total'});
+      format(_t('onbStepOf'), {'current': '$current', 'total': '$total'});
   String get onbLanguage => _t('onbLanguage');
   String get onbNamaste => _t('onbNamaste');
   String get onbWelcome => _t('onbWelcome');
@@ -389,7 +389,7 @@ class AppStrings {
   String get onbIncomeInvalid => _t('onbIncomeInvalid');
   String get onbMonthStartsOn => _t('onbMonthStartsOn');
   String get onbDay => _t('onbDay');
-  String onbDayValue(int day) => _format(_t('onbDayValue'), {'day': '$day'});
+  String onbDayValue(int day) => format(_t('onbDayValue'), {'day': '$day'});
   String get onbFirstDay => _t('onbFirstDay');
   String get onbPlanTitle => _t('onbPlanTitle');
   String get onbPlanSubtitle => _t('onbPlanSubtitle');
@@ -408,33 +408,33 @@ class AppStrings {
   String get onbAmoledSubtitle => _t('onbAmoledSubtitle');
   String get onbPrivacyTitle => _t('onbPrivacyTitle');
   String get onbPrivacySubtitle => _t('onbPrivacySubtitle');
-  String onbAccentLabel(int n) => _format(_t('onbAccentLabel'), {'n': '$n'});
+  String onbAccentLabel(int n) => format(_t('onbAccentLabel'), {'n': '$n'});
   String get onbFinishFailed => _t('onbFinishFailed');
 
   // Spending forecast (roadmap B1 / v2.2.0)
   String forecastAtPace(String amount) =>
-      _format(_t('forecastAtPace'), {'amount': amount});
+      format(_t('forecastAtPace'), {'amount': amount});
   String forecastBasis(int days) =>
-      _format(_t('forecastBasis'), {'days': '$days'});
+      format(_t('forecastBasis'), {'days': '$days'});
   String forecastSemantic(String amount, int days) =>
-      _format(_t('forecastSemantic'), {'amount': amount, 'days': '$days'});
+      format(_t('forecastSemantic'), {'amount': amount, 'days': '$days'});
   String get forecastSheetTitle => _t('forecastSheetTitle');
   String get forecastSheetExplain => _t('forecastSheetExplain');
-  String forecastSheetRow(int elapsed, int total) => _format(
+  String forecastSheetRow(int elapsed, int total) => format(
     _t('forecastSheetRow'),
     {'elapsed': '$elapsed', 'total': '$total'},
   );
 
   // "What changed this month" recap (roadmap B2 / v2.2.0)
   String get recapTitle => _t('recapTitle');
-  String recapBasis(int days) => _format(_t('recapBasis'), {'days': '$days'});
+  String recapBasis(int days) => format(_t('recapBasis'), {'days': '$days'});
   String recapMore(String amount) =>
-      _format(_t('recapMore'), {'amount': amount});
+      format(_t('recapMore'), {'amount': amount});
   String recapLess(String amount) =>
-      _format(_t('recapLess'), {'amount': amount});
+      format(_t('recapLess'), {'amount': amount});
   String get recapUncategorised => _t('recapUncategorised');
   String recapSemanticRow(String name, String change) =>
-      _format(_t('recapSemanticRow'), {'name': name, 'change': change});
+      format(_t('recapSemanticRow'), {'name': name, 'change': change});
 
   // Bill calendar (roadmap B3 / v2.2.0)
   String get billCalendarTitle => _t('billCalendarTitle');
@@ -442,9 +442,9 @@ class AppStrings {
   String get billCalendarPrevMonth => _t('billCalendarPrevMonth');
   String get billCalendarNextMonth => _t('billCalendarNextMonth');
   String billCalendarToday(String date) =>
-      _format(_t('billCalendarToday'), {'date': date});
+      format(_t('billCalendarToday'), {'date': date});
   String billCalendarOn(String date) =>
-      _format(_t('billCalendarOn'), {'date': date});
+      format(_t('billCalendarOn'), {'date': date});
   String get billCalendarNothingOnDay => _t('billCalendarNothingOnDay');
   String get billCalendarEmptyMonth => _t('billCalendarEmptyMonth');
   String get billCalendarLoadFailed => _t('billCalendarLoadFailed');
@@ -452,7 +452,7 @@ class AppStrings {
   String get billKindCard => _t('billKindCard');
   String get billKindReminder => _t('billKindReminder');
   String get billOverdue => _t('billOverdue');
-  String billDayHas(int n) => _format(_t('billDayHas'), {'n': '$n'});
+  String billDayHas(int n) => format(_t('billDayHas'), {'n': '$n'});
   String get billDayNone => _t('billDayNone');
 
   // UPI autopay / mandate tracker (roadmap B6 / v2.2.0)
@@ -461,7 +461,7 @@ class AppStrings {
   String get upiMandatesIntro => _t('upiMandatesIntro');
   String get upiMandatesAdd => _t('upiMandatesAdd');
   String upiMandatesSuggestionsTitle(int n) =>
-      _format(_t('upiMandatesSuggestionsTitle'), {'n': '$n'});
+      format(_t('upiMandatesSuggestionsTitle'), {'n': '$n'});
   String get upiMandatesSuggestionsHint => _t('upiMandatesSuggestionsHint');
   String get upiTrack => _t('upiTrack');
   String get upiFromStatement => _t('upiFromStatement');
@@ -470,7 +470,7 @@ class AppStrings {
   String get upiMandatesSummaryNext => _t('upiMandatesSummaryNext');
   String get upiMandatesNoneScheduled => _t('upiMandatesNoneScheduled');
   String upiMandatesNextOn(String date) =>
-      _format(_t('upiMandatesNextOn'), {'date': date});
+      format(_t('upiMandatesNextOn'), {'date': date});
   String get upiMandatesPausedLabel => _t('upiMandatesPausedLabel');
   String get upiMandatesActiveSection => _t('upiMandatesActiveSection');
   String get upiMandatesPausedSection => _t('upiMandatesPausedSection');
@@ -527,7 +527,7 @@ class AppStrings {
   String get reminderMore => _t('reminderMore');
   String get reminderNew => _t('reminderNew');
   String reminderLoadFailed(String error) =>
-      _format(_t('reminderLoadFailed'), {'error': error});
+      format(_t('reminderLoadFailed'), {'error': error});
   String get reminderEmptyTitle => _t('reminderEmptyTitle');
   String get reminderEmptyMessage => _t('reminderEmptyMessage');
   String get reminderAdd => _t('reminderAdd');
@@ -536,7 +536,7 @@ class AppStrings {
   String get reminderNext7Days => _t('reminderNext7Days');
   String get reminderLater => _t('reminderLater');
   String reminderSnoozedUntil(String time) =>
-      _format(_t('reminderSnoozedUntil'), {'time': time});
+      format(_t('reminderSnoozedUntil'), {'time': time});
   String get reminderReopen => _t('reminderReopen');
   String get reminderMarkPaidDone => _t('reminderMarkPaidDone');
   String get reminderMarkedDone => _t('reminderMarkedDone');
@@ -581,14 +581,15 @@ class AppStrings {
   String get reminderOnDay => _t('reminderOnDay');
   String get reminderOneDayBefore => _t('reminderOneDayBefore');
   String reminderDaysBefore(int days) =>
-      _format(_t('reminderDaysBefore'), {'days': '$days'});
+      format(_t('reminderDaysBefore'), {'days': '$days'});
   String get reminderRepeat => _t('reminderRepeat');
   String get reminderUntilPaidHint => _t('reminderUntilPaidHint');
   String get reminderActive => _t('reminderActive');
   String reminderActiveOn(String time) =>
-      _format(_t('reminderActiveOn'), {'time': time});
+      format(_t('reminderActiveOn'), {'time': time});
   String get reminderActiveOff => _t('reminderActiveOff');
   String get reminderTest => _t('reminderTest');
+  String get reminderTestLabel => _t('reminderTestLabel');
   String get reminderAddButton => _t('reminderAddButton');
   String get repeatOnce => _t('repeatOnce');
   String get repeatOneTime => _t('repeatOneTime');
@@ -603,10 +604,10 @@ class AppStrings {
   String get reminderKindSip => _t('reminderKindSip');
   String get reminderOverdueByOne => _t('reminderOverdueByOne');
   String reminderOverdueByDays(int days) =>
-      _format(_t('reminderOverdueByDays'), {'days': '$days'});
+      format(_t('reminderOverdueByDays'), {'days': '$days'});
   String get reminderDueTomorrow => _t('reminderDueTomorrow');
   String reminderDueInDays(int days) =>
-      _format(_t('reminderDueInDays'), {'days': '$days'});
+      format(_t('reminderDueInDays'), {'days': '$days'});
   String get reminderDueInOneDay => _t('reminderDueInOneDay');
   String get timeAm => _t('timeAm');
   String get timePm => _t('timePm');
@@ -614,15 +615,124 @@ class AppStrings {
   String get reminderChannelDesc => _t('reminderChannelDesc');
   String get reminderSnooze1h => _t('reminderSnooze1h');
   String get reminderOpen => _t('reminderOpen');
-  String get reminderTestLabel => _t('reminderTestLabel');
+  String get syncTitle => _t('syncTitle');
+  String get syncEnable => _t('syncEnable');
+  String get syncConsentTitle => _t('syncConsentTitle');
+  String get syncConsentBody => _t('syncConsentBody');
+  String get syncConsentFeatures => _t('syncConsentFeatures');
+  String get syncConsentPrivacy => _t('syncConsentPrivacy');
+  String get syncCreateVault => _t('syncCreateVault');
+  String get syncVaultInfo => _t('syncVaultInfo');
+  String get syncPassphrase => _t('syncPassphrase');
+  String get syncConfirmPassphrase => _t('syncConfirmPassphrase');
+  String get syncErrMinChars => _t('syncErrMinChars');
+  String get syncErrMatch => _t('syncErrMatch');
+  String get syncCancel => _t('syncCancel');
+  String get syncContinue => _t('syncContinue');
+  String get syncSaveKeyTitle => _t('syncSaveKeyTitle');
+  String get syncSaveKeyInfo => _t('syncSaveKeyInfo');
+  String get syncKeySaved => _t('syncKeySaved');
+  String get syncFailedSetup => _t('syncFailedSetup');
+  String get syncNow => _t('syncNow');
+  String get syncSynced => _t('syncSynced');
+  String get syncFailed => _t('syncFailed');
+  String get syncUnlockTitle => _t('syncUnlockTitle');
+  String get syncUnlockBody => _t('syncUnlockBody');
+  String get syncUnlock => _t('syncUnlock');
+  String get syncUseRecoveryKey => _t('syncUseRecoveryKey');
+  String get syncRecoveryTitle => _t('syncRecoveryTitle');
+  String get syncRecoveryHint => _t('syncRecoveryHint');
+  String get syncRecoveryLabel => _t('syncRecoveryLabel');
+  String get syncErrUnlock => _t('syncErrUnlock');
+  String get syncStatus => _t('syncStatus');
+  String get syncNoSync => _t('syncNoSync');
+  String get syncLastSync => _t('syncLastSync');
+  String get syncSent => _t('syncSent');
+  String get syncReceived => _t('syncReceived');
+  String get syncConflicts => _t('syncConflicts');
+  String get syncSkipped => _t('syncSkipped');
 
-  String _format(String template, Map<String, String> params) {
+  String get syncActionsTitle => _t('syncActionsTitle');
+  String get syncChangeFolder => _t('syncChangeFolder');
+  String get syncFolderLabel => _t('syncFolderLabel');
+  String get syncFolderDefault => _t('syncFolderDefault');
+  String get syncFolderSet => _t('syncFolderSet');
+  String get syncFolderPickFailed => _t('syncFolderPickFailed');
+  String get syncChooseFolderTitle => _t('syncChooseFolderTitle');
+  String get syncSnapshotsTitle => _t('syncSnapshotsTitle');
+  String get syncCreateSnapshot => _t('syncCreateSnapshot');
+  String get syncSnapshotsSubtitle => _t('syncSnapshotsSubtitle');
+  String get syncNoSnapshots => _t('syncNoSnapshots');
+  String get syncDevicesTitle => _t('syncDevicesTitle');
+  String get syncDevicesSubtitle => _t('syncDevicesSubtitle');
+  String get syncDeviceLastSeen => _t('syncDeviceLastSeen');
+  String get syncRevokeDeviceTitle => _t('syncRevokeDeviceTitle');
+  String get syncRevokeDeviceBody => _t('syncRevokeDeviceBody');
+  String get syncRevoke => _t('syncRevoke');
+  String get syncSecurityTitle => _t('syncSecurityTitle');
+  String get syncChangePassphrase => _t('syncChangePassphrase');
+  String get syncNewRecoveryKey => _t('syncNewRecoveryKey');
+  String get syncSecuritySubtitle => _t('syncSecuritySubtitle');
+  String get syncCurrentPassphrase => _t('syncCurrentPassphrase');
+  String get syncNewPassphrase => _t('syncNewPassphrase');
+  String get syncChange => _t('syncChange');
+  String get syncConfirmNewPassphrase => _t('syncConfirmNewPassphrase');
+  String get syncAtLeast8Chars => _t('syncAtLeast8Chars');
+  String get syncMustMatch => _t('syncMustMatch');
+  String get syncPassphraseChanged => _t('syncPassphraseChanged');
+  String get syncNewRecoveryKeyTitle => _t('syncNewRecoveryKeyTitle');
+  String get syncSavedRecoveryKey => _t('syncSavedRecoveryKey');
+  String get syncDangerZoneTitle => _t('syncDangerZoneTitle');
+  String get syncDangerZoneSubtitle => _t('syncDangerZoneSubtitle');
+  String get syncDeleteCloudData => _t('syncDeleteCloudData');
+  String get syncDeleteAccount => _t('syncDeleteAccount');
+  String get syncDeleteCloudDataConfirm => _t('syncDeleteCloudDataConfirm');
+  String get syncCloudDataDeleted => _t('syncCloudDataDeleted');
+  String get syncDeleteAccountConfirm1 => _t('syncDeleteAccountConfirm1');
+  String get syncWipeLocalDataTitle => _t('syncWipeLocalDataTitle');
+  String get syncWipeLocalDataConfirm => _t('syncWipeLocalDataConfirm');
+  String get syncAccountDeletedAll => _t('syncAccountDeletedAll');
+  String get syncAccountDeletedLocal => _t('syncAccountDeletedLocal');
+  String get syncAreYouSure => _t('syncAreYouSure');
+  String get syncTypeDeleteToConfirm => _t('syncTypeDeleteToConfirm');
+  String get syncConfirm => _t('syncConfirm');
+  String get syncDelete => _t('syncDelete');
+  String get syncErrorDetails => _t('syncErrorDetails');
+  String get syncChipNotSynced => _t('syncChipNotSynced');
+  String get syncFailedLabel => _t('syncFailedLabel');
+  String get syncChipSynced => _t('syncChipSynced');
+  String get syncChipIdle => _t('syncChipIdle');
+  String get syncChipLoading => _t('syncChipLoading');
+  String get syncSnapshotCreated => _t('syncSnapshotCreated');
+  String get syncActionFailed => _t('syncActionFailed');
+  String get syncTransactionsCount => _t('syncTransactionsCount');
+  String get syncRestore => _t('syncRestore');
+  String get syncExportFile => _t('syncExportFile');
+  String get syncDeleteAction => _t('syncDeleteAction');
+  String get syncRestoredFromSnapshot => _t('syncRestoredFromSnapshot');
+  String get syncSaveSnapshot => _t('syncSaveSnapshot');
+  String get syncSnapshotExported => _t('syncSnapshotExported');
+  String get syncExportCancelled => _t('syncExportCancelled');
+  String get syncSnapshotDeleted => _t('syncSnapshotDeleted');
+  String get syncDeleteSnapshotTitle => _t('syncDeleteSnapshotTitle');
+  String get syncDeleteSnapshotBody => _t('syncDeleteSnapshotBody');
+  String get syncThisDeviceSuffix => _t('syncThisDeviceSuffix');
+  String get syncDeviceRevoked => _t('syncDeviceRevoked');
+  String get syncKindDaily => _t('syncKindDaily');
+  String get syncKindWeekly => _t('syncKindWeekly');
+  String get syncKindMonthly => _t('syncKindMonthly');
+  String get syncKindManual => _t('syncKindManual');
+
+  String templateFormat(String template, Map<String, String> params) {
     var result = template;
     params.forEach((key, value) {
       result = result.replaceAll('{$key}', value);
     });
     return result;
   }
+
+  String _format(String template, Map<String, String> params) =>
+      templateFormat(template, params);
 }
 
 /// AppStrings LocalizationsDelegate for Flutter.
@@ -997,6 +1107,7 @@ const _english = <String, String>{
   'periodThisQuarter': 'This quarter',
   'periodCurrentFy': 'Current FY (Apr–Mar)',
   'periodLastFy': 'Last FY',
+
   'periodThisYear': 'This year',
   'periodAllTime': 'All time',
   'periodCustom': 'Custom range',
@@ -1671,6 +1782,213 @@ const _english = <String, String>{
   'reminderSnooze1h': 'Snooze 1h',
   'reminderOpen': 'Open',
   'reminderTestLabel': 'Test reminder',
+  'splitLoadError': 'Could not load splits: {error}',
+  'splitEmptyTitle': 'No bill splits yet',
+  'splitEmptyMessage':
+      'Split a restaurant bill, trip expenses or shared subscriptions with friends.',
+  'splitCreateFirst': 'Create first split',
+  'splitNew': 'New split',
+  'splitYourSplits': 'Your splits',
+  'splitMembersLoadError': 'Could not load members',
+  'splitPaidOfTotal': '{paid} of {total} paid',
+  'splitEditTitle': 'Edit split',
+  'splitTitleLabel': 'Title',
+  'splitTitleHelper': 'e.g. "Dinner at Taj", "Goa trip"',
+  'splitDateLabel': 'Date',
+  'splitTotalLabel': 'Total amount',
+  'splitTotalHelper': 'Total bill amount to split',
+  'splitPaidByOptional': 'Paid by (optional)',
+  'splitSelectPayer': 'Select account that paid',
+  'splitUnknownAccount': 'Unknown account',
+  'splitNoteHelper': 'Any extra details',
+  'splitMembers': 'Members',
+  'splitSharesTotal': 'Shares total: ',
+  'splitBalanced': '✓ Balanced',
+  'splitMismatch': '⚠ Mismatch',
+  'splitCreate': 'Create split',
+  'splitNoneCash': 'None (cash)',
+  'splitShare': 'Share',
+  'splitMarkPaid': 'Mark paid',
+  'splitMarkUnpaid': 'Mark unpaid',
+  'splitPaid': 'Paid',
+  'splitUnpaid': 'Unpaid',
+  'splitRemove': 'Remove',
+  'splitUpdated': 'Split updated',
+  'splitCreated': 'Split created',
+  'splitDeleted': 'Split deleted',
+  'accTypeCash': 'Cash',
+  'accTypeBank': 'Bank',
+  'accTypeUpi': 'UPI',
+  'accTypeWallet': 'Wallet',
+  'accTypeCard': 'Card',
+  'accTypeOther': 'Other',
+  'taxFyTooltip': 'Financial year',
+  'taxFyLabel': 'FY {fy}',
+  'taxLoadError': 'Could not compute tax estimates: {error}',
+  'taxYourDeductions': 'Your deductions',
+  'taxTotalDeduction': 'Total deduction',
+  'taxSummaryOfTotal': 'of {limit} across 80C, 80D & 24(b)',
+  'taxHeadroomUsed': '{percent}% of your total head-room used',
+  'taxAddEntriesHint': 'Add tax-saving entries to see them counted here',
+  'taxSection80cTitle': 'Investments & savings',
+  'taxSection80dTitle': 'Health insurance',
+  'taxSection24bTitle': 'Home-loan interest',
+  'taxOverCap':
+      'Over the {section} cap — the extra does not add to your deduction',
+  'taxRemainingHeadroom': 'Remaining head-room: ',
+  'taxOfLimit': 'of {limit}',
+  'taxContributionOther': 'Other',
+  'taxEmptyTitle': 'No tax-relevant entries yet',
+  'taxEmptyBody':
+      'Add investments or premiums with categories like PPF, LIC, ELSS, or Health insurance and they will appear here.',
+  'taxDisclaimer':
+      'Estimates are derived from your transactions and the standard 80C / 80D / 24(b) limits. Verify figures with your CA before filing.',
+  'gstRescan': 'Re-scan',
+  'gstPickImageError': 'Could not pick image: {error}',
+  'gstScanFailed': 'Scan failed: {error}',
+  'gstDraftFailed': 'Could not build a draft from this invoice.',
+  'gstReadingInvoice': 'Reading invoice…',
+  'gstScanTitle': 'Scan a GST invoice',
+  'gstScanIntro':
+      'Take a photo or choose an image. The app reads the text on this phone — nothing is uploaded.',
+  'gstCamera': 'Camera',
+  'gstGallery': 'Gallery',
+  'gstRetake': 'Retake',
+  'gstRechoose': 'Rechoose',
+  'gstCouldNotScan': 'Could not scan',
+  'gstClearerPhotoHint':
+      'Try a clearer photo with good lighting, or choose a different image.',
+  'gstFieldGstin': 'GSTIN',
+  'gstFieldHsn': 'HSN/SAC',
+  'gstFieldInvoiceNo': 'Invoice #',
+  'gstFieldDate': 'Date',
+  'gstFieldSupply': 'Supply',
+  'gstSupplyIntra': 'Intra-state',
+  'gstSupplyInter': 'Inter-state',
+  'gstFieldTaxable': 'Taxable',
+  'gstFieldCgst': 'CGST',
+  'gstFieldSgst': 'SGST',
+  'gstFieldIgst': 'IGST',
+  'gstFieldTotalGst': 'Total GST',
+  'gstFieldGrandTotal': 'Grand Total',
+  'gstParsedFields': 'Parsed fields',
+  'gstNoFields':
+      'No GST fields were recognized. The image may be too blurry or not an invoice.',
+  'gstAddAsExpense': 'Add as expense',
+  'gstEmptyTitle': 'No invoice data found',
+  'gstEmptyBody':
+      'The image was read but no GSTIN, HSN or tax amounts were detected. Try a clearer photo of the invoice header.',
+  'gstInfoBanner':
+      'All OCR happens on this device using Google ML Kit. The image never leaves your phone. Parsed amounts are shown for review before anything is saved.',
+  'gstNoTextFound': 'No text was found in that image.',
+  'gstOcrMobileOnly': 'OCR is only available on Android and iOS.',
+  'gstOcrReadFailed': 'Could not read the image: {error}',
+  'syncTitle': 'Backup & Sync',
+  'syncEnable': 'Enable Backup & Sync',
+  'syncConsentTitle': 'Backup & Sync',
+  'syncConsentBody': 'Optional end-to-end encrypted sync and backup. Your financial data stays private: a passphrase-derived key encrypts everything before it leaves this device. No one — not us, not your cloud provider — can read it.',
+  'syncConsentFeatures': '• AES-256-GCM encryption with Argon2id key derivation\n• 24-word recovery key for disaster recovery\n• Daily, weekly, monthly encrypted snapshots (7/4/6 retained)\n• Conflict review instead of silent overwrite\n• Works with any folder (local, SD card, cloud-synced folder)\n• Guest/offline mode is the default — nothing happens until you enable it',
+  'syncConsentPrivacy': 'Privacy: No analytics, no ads, no tracking. You control your data. Card numbers, CVV, PAN, Aadhaar, passwords, and SMS bodies are never uploaded. See Privacy Policy for details.',
+  'syncCreateVault': 'Create Vault Passphrase',
+  'syncVaultInfo': 'This passphrase encrypts your data locally before syncing. Choose a strong passphrase (at least 8 characters).',
+  'syncPassphrase': 'Passphrase',
+  'syncConfirmPassphrase': 'Confirm Passphrase',
+  'syncErrMinChars': 'Minimum 8 characters',
+  'syncErrMatch': 'Passphrases do not match',
+  'syncCancel': 'Cancel',
+  'syncContinue': 'Continue',
+  'syncSaveKeyTitle': 'Save Your Recovery Key',
+  'syncSaveKeyInfo': 'If you forget your passphrase or lose this device, this 24-word recovery key is the ONLY way to recover your data.',
+  'syncKeySaved': 'I Have Saved My Recovery Key',
+  'syncFailedSetup': 'Failed to setup sync: {error}',
+  'syncNow': 'Sync Now',
+  'syncSynced': 'Synced: {pushed} sent, {applied} received, {conflicts} conflicts',
+  'syncFailed': 'Sync failed: {error}',
+  'syncUnlockTitle': 'Unlock Sync',
+  'syncUnlockBody': 'Enter your passphrase or use the 24-word recovery key.',
+  'syncUnlock': 'Unlock',
+  'syncUseRecoveryKey': 'Use recovery key instead',
+  'syncRecoveryTitle': 'Recovery Key',
+  'syncRecoveryHint': 'Enter 24 words separated by spaces',
+  'syncRecoveryLabel': 'Recovery Phrase',
+  'syncErrUnlock': 'Unlock failed: {error}',
+  'syncStatus': 'Sync Status',
+  'syncNoSync': 'No sync yet. Tap "Sync now" to start.',
+  'syncLastSync': 'Last sync: {date}',
+  'syncSent': 'Sent',
+  'syncReceived': 'Received',
+  'syncConflicts': 'Conflicts',
+  'syncSkipped': 'Skipped',
+  'syncActionsTitle': 'Actions',
+  'syncChangeFolder': 'Change Sync Folder',
+  'syncFolderLabel': 'Sync folder: {folder}',
+  'syncFolderDefault': 'Default (Documents/sync/remote)',
+  'syncFolderSet': 'Sync folder set to {path}',
+  'syncFolderPickFailed': 'Could not pick folder: {error}',
+  'syncChooseFolderTitle': 'Choose sync folder',
+  'syncSnapshotsTitle': 'Snapshots',
+  'syncCreateSnapshot': 'Create',
+  'syncSnapshotsSubtitle': 'Automatic: daily (7 kept), weekly on Monday (4 kept), monthly on 1st (6 kept). Manual snapshots never auto-delete.',
+  'syncNoSnapshots': 'No snapshots yet.',
+  'syncDevicesTitle': 'Devices',
+  'syncDevicesSubtitle': 'Revoke a device to stop it from syncing. Its data stays on that device but will no longer merge.',
+  'syncDeviceLastSeen': 'Last seen: {date}',
+  'syncRevokeDeviceTitle': 'Revoke "{name}"?',
+  'syncRevokeDeviceBody': 'This device will no longer be able to sync. Its local data is not affected.',
+  'syncRevoke': 'Revoke',
+  'syncSecurityTitle': 'Security',
+  'syncChangePassphrase': 'Change Passphrase',
+  'syncNewRecoveryKey': 'New Recovery Key',
+  'syncSecuritySubtitle': 'Your passphrase unlocks the vault. The 24-word recovery key can restore everything if you forget the passphrase or reinstall the app. Store it securely offline.',
+  'syncCurrentPassphrase': 'Current passphrase',
+  'syncNewPassphrase': 'New passphrase',
+  'syncConfirmNewPassphrase': 'Confirm new passphrase',
+  'syncAtLeast8Chars': 'At least 8 chars',
+  'syncMustMatch': 'Must match',
+  'syncPassphraseChanged': 'Passphrase changed',
+  'syncNewRecoveryKeyTitle': 'New Recovery Key — Save This!',
+  'syncSavedRecoveryKey': 'I have saved it',
+  'syncDangerZoneTitle': 'Danger Zone',
+  'syncDangerZoneSubtitle': 'These actions are irreversible. Cloud data deletion removes encrypted blobs from the sync folder. Account deletion also wipes the local vault and can optionally erase all local financial data.',
+  'syncDeleteCloudData': 'Delete Cloud Data',
+  'syncDeleteAccount': 'Delete Account (DPDP)',
+  'syncDeleteCloudDataConfirm': 'This removes ALL encrypted sync data from the sync folder. Your local financial data is NOT affected. Sync will be disabled. You can re-enable it later by setting up a new vault.',
+  'syncCloudDataDeleted': 'Cloud data deleted. Sync disabled.',
+  'syncDeleteAccountConfirm1': 'This deletes cloud data AND the local sync vault. Optionally, it can also erase ALL local financial data (transactions, accounts, loans, assets, etc.). This is a DPDP Act "right to be forgotten" operation.',
+  'syncWipeLocalDataTitle': 'Also wipe local financial data?',
+  'syncWipeLocalDataConfirm': 'If you confirm, EVERYTHING on this device will be erased: transactions, accounts, loans, assets, goals, etc. This cannot be undone. Choose "No" to keep local data but remove sync/account only.',
+  'syncAccountDeletedAll': 'Account deleted. All data erased.',
+  'syncAccountDeletedLocal': 'Account deleted. Local data kept.',
+  'syncAreYouSure': 'Are you absolutely sure?',
+  'syncTypeDeleteToConfirm': 'Type "DELETE" to confirm.',
+  'syncConfirm': 'Confirm',
+  'syncDelete': 'DELETE',
+  'syncChange': 'Change',
+  'syncErrorDetails': 'Error: {error}',
+  'syncChipNotSynced': 'Not synced',
+  'syncFailedLabel': 'Failed',
+  'syncChipSynced': 'Synced',
+  'syncChipIdle': 'Idle',
+  'syncChipLoading': 'Loading...',
+  'syncSnapshotCreated': 'Snapshot created: {file}',
+  'syncActionFailed': 'Failed: {error}',
+  'syncTransactionsCount': '{count} transactions',
+  'syncRestore': 'Restore',
+  'syncExportFile': 'Export file',
+  'syncDeleteAction': 'Delete',
+  'syncRestoredFromSnapshot': 'Restored from snapshot',
+  'syncSaveSnapshot': 'Save snapshot',
+  'syncSnapshotExported': 'Snapshot exported',
+  'syncExportCancelled': 'Export cancelled',
+  'syncSnapshotDeleted': 'Snapshot deleted',
+  'syncDeleteSnapshotTitle': 'Delete snapshot?',
+  'syncDeleteSnapshotBody': 'This cannot be undone.',
+  'syncThisDeviceSuffix': ' (this device)',
+  'syncDeviceRevoked': 'Device revoked',
+  'syncKindDaily': 'Daily',
+  'syncKindWeekly': 'Weekly',
+  'syncKindMonthly': 'Monthly',
+  'syncKindManual': 'Manual',
 };
 
 const _hindi = <String, String>{
@@ -2688,6 +3006,213 @@ const _hindi = <String, String>{
   'reminderSnooze1h': '1 घंटा स्नूज़ करें',
   'reminderOpen': 'खोलें',
   'reminderTestLabel': 'परीक्षण रिमाइंडर',
+  'splitLoadError': 'बिल स्प्लिट लोड नहीं हो सके: {error}',
+  'splitEmptyTitle': 'अभी कोई बिल स्प्लिट नहीं',
+  'splitEmptyMessage':
+      'दोस्तों के साथ रेस्टोरेंट का बिल, यात्रा का खर्च या साझा सब्सक्रिप्शन बाँटें।',
+  'splitCreateFirst': 'पहला स्प्लिट बनाएँ',
+  'splitNew': 'नया स्प्लिट',
+  'splitYourSplits': 'आपके स्प्लिट',
+  'splitMembersLoadError': 'सदस्य लोड नहीं हो सके',
+  'splitPaidOfTotal': '{total} में से {paid} ने चुकाया',
+  'splitEditTitle': 'स्प्लिट संपादित करें',
+  'splitTitleLabel': 'शीर्षक',
+  'splitTitleHelper': 'जैसे "टाज में डिनर", "गोवा ट्रिप"',
+  'splitDateLabel': 'तारीख',
+  'splitTotalLabel': 'कुल राशि',
+  'splitTotalHelper': 'बाँटने के लिए कुल बिल राशि',
+  'splitPaidByOptional': 'किसने चुकाया (वैकल्पिक)',
+  'splitSelectPayer': 'भुगतान करने वाला खाता चुनें',
+  'splitUnknownAccount': 'अज्ञात खाता',
+  'splitNoteHelper': 'कोई अतिरिक्त विवरण',
+  'splitMembers': 'सदस्य',
+  'splitSharesTotal': 'हिस्सों का कुल: ',
+  'splitBalanced': '✓ मिलान सही',
+  'splitMismatch': '⚠ मिलान नहीं',
+  'splitCreate': 'स्प्लिट बनाएँ',
+  'splitNoneCash': 'कोई नहीं (नकद)',
+  'splitShare': 'हिस्सा',
+  'splitMarkPaid': 'चुकाया हुआ चिह्नित करें',
+  'splitMarkUnpaid': 'बकाया चिह्नित करें',
+  'splitPaid': 'चुकाया',
+  'splitUnpaid': 'बकाया',
+  'splitRemove': 'हटाएँ',
+  'splitUpdated': 'स्प्लिट अपडेट हुआ',
+  'splitCreated': 'स्प्लिट बन गया',
+  'splitDeleted': 'स्प्लिट हटाया गया',
+  'accTypeCash': 'नकद',
+  'accTypeBank': 'बैंक',
+  'accTypeUpi': 'UPI',
+  'accTypeWallet': 'वॉलेट',
+  'accTypeCard': 'कार्ड',
+  'accTypeOther': 'अन्य',
+  'taxFyTooltip': 'वित्त वर्ष',
+  'taxFyLabel': 'वित्त वर्ष {fy}',
+  'taxLoadError': 'कर अनुमान की गणना नहीं हो सकी: {error}',
+  'taxYourDeductions': 'आपकी कटौतियाँ',
+  'taxTotalDeduction': 'कुल कटौती',
+  'taxSummaryOfTotal': '80C, 80D और 24(b) के कुल {limit} में से',
+  'taxHeadroomUsed': 'कुल उपलब्ध सीमा का {percent}% उपयोग',
+  'taxAddEntriesHint': 'कर-बचत प्रविष्टियाँ जोड़ें ताकि वे यहाँ दिखें',
+  'taxSection80cTitle': 'निवेश और बचत',
+  'taxSection80dTitle': 'स्वास्थ्य बीमा',
+  'taxSection24bTitle': 'गृह-ऋण ब्याज',
+  'taxOverCap':
+      '{section} की सीमा से अधिक — अतिरिक्त राशि आपकी कटौती में नहीं जुड़ेगी',
+  'taxRemainingHeadroom': 'बची हुई सीमा: ',
+  'taxOfLimit': '{limit} में से',
+  'taxContributionOther': 'अन्य',
+  'taxEmptyTitle': 'अभी कर-संबंधित प्रविष्टियाँ नहीं',
+  'taxEmptyBody':
+      'PPF, LIC, ELSS या स्वास्थ्य बीमा जैसी श्रेणियों के साथ निवेश या प्रीमियम जोड़ें, वे यहाँ दिखेंगे।',
+  'taxDisclaimer':
+      'अनुमान आपके लेन-देन और मानक 80C / 80D / 24(b) सीमाओं से निकाले जाते हैं। दाखिल करने से पहले अपने CA से आँकड़े जाँच लें।',
+  'gstRescan': 'फिर से स्कैन करें',
+  'gstPickImageError': 'छवि चुन नहीं सके: {error}',
+  'gstScanFailed': 'स्कैन विफल: {error}',
+  'gstDraftFailed': 'इस इनवॉइस से ड्राफ्ट नहीं बना सके।',
+  'gstReadingInvoice': 'इनवॉइस पढ़ा जा रहा है…',
+  'gstScanTitle': 'GST इनवॉइस स्कैन करें',
+  'gstScanIntro':
+      'फ़ोटो लें या छवि चुनें। ऐप टेक्स्ट इसी फ़ोन पर पढ़ता है — कुछ भी अपलोड नहीं होता।',
+  'gstCamera': 'कैमरा',
+  'gstGallery': 'गैलरी',
+  'gstRetake': 'फिर से खींचें',
+  'gstRechoose': 'दूसरी चुनें',
+  'gstCouldNotScan': 'स्कैन नहीं हो सका',
+  'gstClearerPhotoHint':
+      'अच्छी रोशनी में साफ़ फ़ोटो आज़माएँ, या कोई दूसरी छवि चुनें।',
+  'gstFieldGstin': 'GSTIN',
+  'gstFieldHsn': 'HSN/SAC',
+  'gstFieldInvoiceNo': 'इनवॉइस #',
+  'gstFieldDate': 'तारीख',
+  'gstFieldSupply': 'आपूर्ति',
+  'gstSupplyIntra': 'राज्य के भीतर',
+  'gstSupplyInter': 'अंतर-राज्यीय',
+  'gstFieldTaxable': 'कर योग्य',
+  'gstFieldCgst': 'CGST',
+  'gstFieldSgst': 'SGST',
+  'gstFieldIgst': 'IGST',
+  'gstFieldTotalGst': 'कुल GST',
+  'gstFieldGrandTotal': 'कुल योग',
+  'gstParsedFields': 'पढ़े गए फ़ील्ड',
+  'gstNoFields':
+      'कोई GST फ़ील्ड नहीं पहचानी गई। छवि बहुत धुंधली हो सकती है या यह इनवॉइस नहीं है।',
+  'gstAddAsExpense': 'खर्च के रूप में जोड़ें',
+  'gstEmptyTitle': 'कोई इनवॉइस डेटा नहीं मिला',
+  'gstEmptyBody':
+      'छवि पढ़ी गई, लेकिन कोई GSTIN, HSN या कर राशि नहीं मिली। इनवॉइस हेडर की साफ़ फ़ोटो आज़माएँ।',
+  'gstInfoBanner':
+      'सारा OCR Google ML Kit से इसी डिवाइस पर होता है। छवि कभी फ़ोन नहीं छोड़ती। सेव होने से पहले पढ़ी गई राशियाँ समीक्षा के लिए दिखाई जाती हैं।',
+  'gstNoTextFound': 'उस छवि में कोई टेक्स्ट नहीं मिला।',
+  'gstOcrMobileOnly': 'OCR केवल Android और iOS पर उपलब्ध है।',
+  'gstOcrReadFailed': 'छवि पढ़ नहीं सके: {error}',
+  'syncTitle': 'बैकअप और सिंक',
+  'syncEnable': 'बैकअप और सिंक सक्षम करें',
+  'syncConsentTitle': 'बैकअप और सिंक',
+  'syncConsentBody': 'वैकल्पिक एंड-टू-एंड एन्क्रिप्टेड सिंक और बैकअप। आपका वित्तीय डेटा निजी रहता है: पासफ़्रेज़ से बनी कुंजी इस डिवाइस से निकलने से पहले सब कुछ एन्क्रिप्ट कर देती है। कोई भी — न हम, न आपका क्लाउड प्रदाता — इसे पढ़ नहीं सकता।',
+  'syncConsentFeatures': '• AES-256-GCM एन्क्रिप्शन, Argon2id कुंजी व्युत्पत्ति के साथ\n• आपदा रिकवरी के लिए 24-शब्दों की रिकवरी कुंजी\n• दैनिक, साप्ताहिक, मासिक एन्क्रिप्टेड स्नैपशॉट (7/4/6 रखे जाते हैं)\n• चुपचाप ओवरराइट के बजाय टकराव की समीक्षा\n• किसी भी फ़ोल्डर के साथ काम करता है (स्थानीय, SD कार्ड, क्लाउड-सिंक फ़ोल्डर)\n• गेस्ट/ऑफ़लाइन मोड डिफ़ॉल्ट है — जब तक आप इसे सक्षम नहीं करते, कुछ नहीं होता',
+  'syncConsentPrivacy': 'गोपनीयता: कोई एनालिटिक्स नहीं, कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं। डेटा आपका है। कार्ड नंबर, CVV, PAN, आधार, पासवर्ड और SMS सामग्री कभी अपलोड नहीं होती। विवरण के लिए गोपनीयता नीति देखें।',
+  'syncCreateVault': 'वॉल्ट पासफ़्रेज़ बनाएँ',
+  'syncVaultInfo': 'यह पासफ़्रेज़ सिंक करने से पहले आपके डेटा को स्थानीय रूप से एन्क्रिप्ट करता है। मज़बूत पासफ़्रेज़ चुनें (कम से कम 8 अक्षर)।',
+  'syncPassphrase': 'पासफ़्रेज़',
+  'syncConfirmPassphrase': 'पासफ़्रेज़ की पुष्टि करें',
+  'syncErrMinChars': 'कम से कम 8 अक्षर',
+  'syncErrMatch': 'पासफ़्रेज़ मेल नहीं खाते',
+  'syncCancel': 'रद्द करें',
+  'syncContinue': 'जारी रखें',
+  'syncSaveKeyTitle': 'अपनी रिकवरी कुंजी सहेजें',
+  'syncSaveKeyInfo': 'यदि आप अपना पासफ़्रेज़ भूल जाते हैं या यह डिवाइस खो देते हैं, तो यह 24-शब्दों की रिकवरी कुंजी आपके डेटा को पुनर्प्राप्त करने का एकमात्र तरीका है।',
+  'syncKeySaved': 'मैंने अपनी रिकवरी कुंजी सहेज ली है',
+  'syncFailedSetup': 'सिंक सेटअप विफल: {error}',
+  'syncNow': 'अभी सिंक करें',
+  'syncSynced': 'सिंक हुआ: {pushed} भेजे गए, {applied} प्राप्त हुए, {conflicts} टकराव',
+  'syncFailed': 'सिंक विफल: {error}',
+  'syncUnlockTitle': 'सिंक अनलॉक करें',
+  'syncUnlockBody': 'अपना पासफ़्रेज़ दर्ज करें या 24-शब्दों की रिकवरी कुंजी का उपयोग करें।',
+  'syncUnlock': 'अनलॉक करें',
+  'syncUseRecoveryKey': 'इसके बजाय रिकवरी कुंजी का उपयोग करें',
+  'syncRecoveryTitle': 'रिकवरी कुंजी',
+  'syncRecoveryHint': 'स्पेस से अलग 24 शब्द दर्ज करें',
+  'syncRecoveryLabel': 'रिकवरी वाक्यांश',
+  'syncErrUnlock': 'अनलॉक विफल: {error}',
+  'syncStatus': 'सिंक स्थिति',
+  'syncNoSync': 'अभी तक कोई सिंक नहीं। शुरू करने के लिए "अभी सिंक करें" दबाएँ।',
+  'syncLastSync': 'अंतिम सिंक: {date}',
+  'syncSent': 'भेजे गए',
+  'syncReceived': 'प्राप्त',
+  'syncConflicts': 'टकराव',
+  'syncSkipped': 'छोड़े गए',
+  'syncActionsTitle': 'कार्य',
+  'syncChangeFolder': 'सिंक फ़ोल्डर बदलें',
+  'syncFolderLabel': 'सिंक फ़ोल्डर: {folder}',
+  'syncFolderDefault': 'डिफ़ॉल्ट (Documents/sync/remote)',
+  'syncFolderSet': 'सिंक फ़ोल्डर {path} पर सेट किया गया',
+  'syncFolderPickFailed': 'फ़ोल्डर चुनने में विफल: {error}',
+  'syncChooseFolderTitle': 'सिंक फ़ोल्डर चुनें',
+  'syncSnapshotsTitle': 'स्नैपशॉट्स',
+  'syncCreateSnapshot': 'बनाएँ',
+  'syncSnapshotsSubtitle': 'स्वचालित: दैनिक (7 रखे जाते हैं), सोमवार को साप्ताहिक (4 रखे जाते हैं), मासिक 1 को (6 रखे जाते हैं)। मैनुअल स्नैपशॉट कभी स्वतः हटते नहीं।',
+  'syncNoSnapshots': 'अभी तक कोई स्नैपशॉट नहीं।',
+  'syncDevicesTitle': 'डिवाइस',
+  'syncDevicesSubtitle': 'सिंक रोकने के लिए किसी डिवाइस को रद्द करें। उस डिवाइस का डेटा वहीं रहेगा लेकिन अब मर्ज नहीं होगा।',
+  'syncDeviceLastSeen': 'अंतिम बार देखा गया: {date}',
+  'syncRevokeDeviceTitle': '"{name}" रद्द करें?',
+  'syncRevokeDeviceBody': 'यह डिवाइस अब सिंक नहीं कर पाएगा। इसका स्थानीय डेटा प्रभावित नहीं होगा।',
+  'syncRevoke': 'रद्द करें',
+  'syncSecurityTitle': 'सुरक्षा',
+  'syncChangePassphrase': 'पासफ़्रेज़ बदलें',
+  'syncNewRecoveryKey': 'नई रिकवरी कुंजी',
+  'syncSecuritySubtitle': 'आपका पासफ़्रेज़ वॉल्ट खोलता है। यदि आप पासफ़्रेज़ भूल जाते हैं या ऐप फिर से इंस्टॉल करते हैं तो 24-शब्दों की रिकवरी कुंजी सब कुछ बहाल कर सकती है। इसे ऑफ़लाइन सुरक्षित रखें।',
+  'syncCurrentPassphrase': 'वर्तमान पासफ़्रेज़',
+  'syncNewPassphrase': 'नया पासफ़्रेज़',
+  'syncConfirmNewPassphrase': 'नया पासफ़्रेज़ पुष्टि करें',
+  'syncAtLeast8Chars': 'कम से कम 8 अक्षर',
+  'syncMustMatch': 'मेल खाना चाहिए',
+  'syncPassphraseChanged': 'पासफ़्रेज़ बदला गया',
+  'syncNewRecoveryKeyTitle': 'नई रिकवरी कुंजी — इसे सहेजें!',
+  'syncSavedRecoveryKey': 'मैंने इसे सहेज लिया है',
+  'syncDangerZoneTitle': 'खतरा क्षेत्र',
+  'syncDangerZoneSubtitle': 'ये क्रियाएँ अपरिवर्तनीय हैं। क्लाउड डेटा हटाने से सिंक फ़ोल्डर से एन्क्रिप्टेड ब्लॉब हट जाते हैं। खाता हटाने से स्थानीय वॉल्ट भी मिट जाता है और वैकल्पिक रूप से सभी स्थानीय वित्तीय डेटा मिट सकते हैं।',
+  'syncDeleteCloudData': 'क्लाउड डेटा हटाएँ',
+  'syncDeleteAccount': 'खाता हटाएँ (DPDP)',
+  'syncDeleteCloudDataConfirm': 'यह सिंक फ़ोल्डर से सभी एन्क्रिप्टेड सिंक डेटा हटा देता है। आपका स्थानीय वित्तीय डेटा प्रभावित नहीं होगा। सिंक अक्षम हो जाएगा। आप बाद में नया वॉल्ट सेट करके इसे फिर से सक्षम कर सकते हैं।',
+  'syncCloudDataDeleted': 'क्लाउड डेटा हटाया गया। सिंक अक्षम।',
+  'syncDeleteAccountConfirm1': 'यह क्लाउड डेटा और स्थानीय सिंक वॉल्ट दोनों हटाता है। वैकल्पिक रूप से, यह सभी स्थानीय वित्तीय डेटा (लेनदेन, खाते, ऋण, संपत्ति आदि) भी मिटा सकता है। यह DPDP अधिनियम का "भूलने का अधिकार" ऑपरेशन है।',
+  'syncWipeLocalDataTitle': 'स्थानीय वित्तीय डेटा भी मिटाएँ?',
+  'syncWipeLocalDataConfirm': 'यदि आप पुष्टि करते हैं, तो इस डिवाइस पर सब कुछ मिट जाएगा: लेनदेन, खाते, ऋण, संपत्ति, लक्ष्य आदि। इसे पूर्ववत नहीं किया जा सकता। स्थानीय डेटा रखने के लिए "नहीं" चुनें लेकिन सिंक/खाता हटाएँ।',
+  'syncAccountDeletedAll': 'खाता हटाया गया। सभी डेटा मिट गया।',
+  'syncAccountDeletedLocal': 'खाता हटाया गया। स्थानीय डेटा रखा गया।',
+  'syncAreYouSure': 'क्या आप पूरी तरह आश्वस्त हैं?',
+  'syncTypeDeleteToConfirm': 'पुष्टि करने के लिए "DELETE" टाइप करें।',
+  'syncConfirm': 'पुष्टि करें',
+  'syncDelete': 'DELETE',
+  'syncChange': 'बदलें',
+  'syncErrorDetails': 'त्रुटि: {error}',
+  'syncChipNotSynced': 'सिंक नहीं हुआ',
+  'syncFailedLabel': 'विफल',
+  'syncChipSynced': 'सिंक हुआ',
+  'syncChipIdle': 'निष्क्रिय',
+  'syncChipLoading': 'लोड हो रहा है...',
+  'syncSnapshotCreated': 'स्नैपशॉट बनाया गया: {file}',
+  'syncActionFailed': 'विफल: {error}',
+  'syncTransactionsCount': '{count} लेनदेन',
+  'syncRestore': 'पुनर्स्थापित करें',
+  'syncExportFile': 'फ़ाइल निर्यात करें',
+  'syncDeleteAction': 'हटाएँ',
+  'syncRestoredFromSnapshot': 'स्नैपशॉट से पुनर्स्थापित किया गया',
+  'syncSaveSnapshot': 'स्नैपशॉट सहेजें',
+  'syncSnapshotExported': 'स्नैपशॉट निर्यात किया गया',
+  'syncExportCancelled': 'निर्यात रद्द किया गया',
+  'syncSnapshotDeleted': 'स्नैपशॉट हटाया गया',
+  'syncDeleteSnapshotTitle': 'स्नैपशॉट हटाएँ?',
+  'syncDeleteSnapshotBody': 'इसे पूर्ववत नहीं किया जा सकता।',
+  'syncThisDeviceSuffix': ' (यह डिवाइस)',
+  'syncDeviceRevoked': 'डिवाइस रद्द किया गया',
+  'syncKindDaily': 'दैनिक',
+  'syncKindWeekly': 'साप्ताहिक',
+  'syncKindMonthly': 'मासिक',
+  'syncKindManual': 'मैनुअल',
 };
 
 const _odia = <String, String>{
@@ -3714,4 +4239,211 @@ const _odia = <String, String>{
   'reminderSnooze1h': '1 ଘଣ୍ଟା ସ୍ନୁଜ୍ କରନ୍ତୁ',
   'reminderOpen': 'ଖୋଲନ୍ତୁ',
   'reminderTestLabel': 'ପରୀକ୍ଷଣ ରିମାଇଣ୍ଡର',
+  'splitLoadError': 'ବିଲ୍ ସ୍ପ୍ଲିଟ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: {error}',
+  'splitEmptyTitle': 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ବିଲ୍ ସ୍ପ୍ଲିଟ୍ ନାହିଁ',
+  'splitEmptyMessage':
+      'ବନ୍ଧୁଙ୍କ ସହ ରେଷ୍ଟୁରାଣ୍ଟ ବିଲ୍, ଯାତ୍ରା ଖର୍ଚ୍ଚ କିମ୍ବା ସହଭାଗୀ ସବ୍‌ସ୍କ୍ରିପସନ୍ ବାଣ୍ଟନ୍ତୁ।',
+  'splitCreateFirst': 'ପ୍ରଥମ ସ୍ପ୍ଲିଟ୍ ତିଆରି କରନ୍ତୁ',
+  'splitNew': 'ନୂଆ ସ୍ପ୍ଲିଟ୍',
+  'splitYourSplits': 'ଆପଣଙ୍କ ସ୍ପ୍ଲିଟ୍',
+  'splitMembersLoadError': 'ସଦସ୍ୟ ଲୋଡ୍ ହୋଇପାରିଲେ ନାହିଁ',
+  'splitPaidOfTotal': 'ମୋଟ {total} ମଧ୍ୟରୁ {paid} ଦେଇଛନ୍ତି',
+  'splitEditTitle': 'ସ୍ପ୍ଲିଟ୍ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'splitTitleLabel': 'ଶୀର୍ଷକ',
+  'splitTitleHelper': 'ଯେପରି "ତାଜ୍‌ରେ ଡିନର୍", "ଗୋଆ ଟ୍ରିପ୍"',
+  'splitDateLabel': 'ତାରିଖ',
+  'splitTotalLabel': 'ମୋଟ ରାଶି',
+  'splitTotalHelper': 'ବାଣ୍ଟିବାକୁ ମୋଟ ବିଲ୍ ରାଶି',
+  'splitPaidByOptional': 'କିଏ ଦେଇଛନ୍ତି (ବୈକଳ୍ପିକ)',
+  'splitSelectPayer': 'ଦେୟ ଦେଇଥିବା ଖାତା ବାଛନ୍ତୁ',
+  'splitUnknownAccount': 'ଅଜ୍ଞାତ ଖାତା',
+  'splitNoteHelper': 'କୌଣସି ଅତିରିକ୍ତ ବିବରଣୀ',
+  'splitMembers': 'ସଦସ୍ୟ',
+  'splitSharesTotal': 'ଅଂଶର ମୋଟ: ',
+  'splitBalanced': '✓ ମେଳ ଠିକ୍ ଅଛି',
+  'splitMismatch': '⚠ ମେଳ ମିଳୁନାହିଁ',
+  'splitCreate': 'ସ୍ପ୍ଲିଟ୍ ତିଆରି କରନ୍ତୁ',
+  'splitNoneCash': 'କିଛି ନାହିଁ (ନଗଦ)',
+  'splitShare': 'ଅଂଶ',
+  'splitMarkPaid': 'ଦେଇସାରିଛି ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ',
+  'splitMarkUnpaid': 'ବକେୟା ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ',
+  'splitPaid': 'ଦିଆସରିଛି',
+  'splitUnpaid': 'ବକେୟା',
+  'splitRemove': 'ହଟାନ୍ତୁ',
+  'splitUpdated': 'ସ୍ପ୍ଲିଟ୍ ଅପଡେଟ୍ ହେଲା',
+  'splitCreated': 'ସ୍ପ୍ଲିଟ୍ ତିଆରି ହେଲା',
+  'splitDeleted': 'ସ୍ପ୍ଲିଟ୍ ହଟାଗଲା',
+  'accTypeCash': 'ନଗଦ',
+  'accTypeBank': 'ବ୍ୟାଙ୍କ',
+  'accTypeUpi': 'UPI',
+  'accTypeWallet': 'ୱାଲେଟ୍',
+  'accTypeCard': 'କାର୍ଡ',
+  'accTypeOther': 'ଅନ୍ୟ',
+  'taxFyTooltip': 'ଆର୍ଥିକ ବର୍ଷ',
+  'taxFyLabel': 'ଆର୍ଥିକ ବର୍ଷ {fy}',
+  'taxLoadError': 'କର ଆକଳନ ଗଣନା ହୋଇପାରିଲା ନାହିଁ: {error}',
+  'taxYourDeductions': 'ଆପଣଙ୍କ ଛାଡ଼',
+  'taxTotalDeduction': 'ମୋଟ ଛାଡ଼',
+  'taxSummaryOfTotal': '80C, 80D ଓ 24(b) ର ମୋଟ {limit} ମଧ୍ୟରୁ',
+  'taxHeadroomUsed': 'ମୋଟ ଉପଲବ୍ଧ ସୀମାର {percent}% ବ୍ୟବହୃତ',
+  'taxAddEntriesHint': 'କର-ସଞ୍ଚୟ ଏଣ୍ଟ୍ରି ଯୋଡ଼ନ୍ତୁ, ସେଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବ',
+  'taxSection80cTitle': 'ବିନିଯୋଗ ଓ ସଞ୍ଚୟ',
+  'taxSection80dTitle': 'ସ୍ୱାସ୍ଥ୍ୟ ବୀମା',
+  'taxSection24bTitle': 'ଗୃହ-ଋଣ ସୁଧ',
+  'taxOverCap':
+      '{section} ସୀମାରୁ ଅଧିକ — ଅତିରିକ୍ତ ରାଶି ଆପଣଙ୍କ ଛାଡ଼ରେ ଯୋଡ଼ିବ ନାହିଁ',
+  'taxRemainingHeadroom': 'ବଳକା ସୀମା: ',
+  'taxOfLimit': '{limit} ମଧ୍ୟରୁ',
+  'taxContributionOther': 'ଅନ୍ୟ',
+  'taxEmptyTitle': 'ଏପର୍ଯ୍ୟନ୍ତ କର-ସମ୍ବନ୍ଧୀୟ ଏଣ୍ଟ୍ରି ନାହିଁ',
+  'taxEmptyBody':
+      'PPF, LIC, ELSS କିମ୍ବା ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ପରି ଶ୍ରେଣୀ ସହ ବିନିଯୋଗ କିମ୍ବା ପ୍ରିମିୟମ୍ ଯୋଡ଼ନ୍ତୁ, ସେଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବେ।',
+  'taxDisclaimer':
+      'ଆକଳନ ଆପଣଙ୍କ କାରବାର ଓ ମାନକ 80C / 80D / 24(b) ସୀମାରୁ ନିଆଯାଏ। ଦାଖଲ ପୂର୍ବରୁ ଆପଣଙ୍କ CA ସହ ସଂଖ୍ୟା ଯାଞ୍ଚ କରନ୍ତୁ।',
+  'gstRescan': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
+  'gstPickImageError': 'ଛବି ବାଛିପାରିଲା ନାହିଁ: {error}',
+  'gstScanFailed': 'ସ୍କାନ୍ ବିଫଳ: {error}',
+  'gstDraftFailed': 'ଏହି ଇନଭଏସ୍‌ରୁ ଡ୍ରାଫ୍ଟ ତିଆରି ହୋଇପାରିଲା ନାହିଁ।',
+  'gstReadingInvoice': 'ଇନଭଏସ୍ ପଢ଼ାଯାଉଛି…',
+  'gstScanTitle': 'GST ଇନଭଏସ୍ ସ୍କାନ୍ କରନ୍ତୁ',
+  'gstScanIntro':
+      'ଫଟୋ ନିଅନ୍ତୁ କିମ୍ବା ଛବି ବାଛନ୍ତୁ। ଆପ୍ ଟେକ୍ସଟ୍ ଏହି ଫୋନ୍‌ରେ ହିଁ ପଢ଼େ — କିଛି ଅପଲୋଡ୍ ହୁଏ ନାହିଁ।',
+  'gstCamera': 'କ୍ୟାମେରା',
+  'gstGallery': 'ଗ୍ୟାଲେରୀ',
+  'gstRetake': 'ପୁଣି ଫଟୋ ନିଅନ୍ତୁ',
+  'gstRechoose': 'ଅନ୍ୟ ବାଛନ୍ତୁ',
+  'gstCouldNotScan': 'ସ୍କାନ୍ ହୋଇପାରିଲା ନାହିଁ',
+  'gstClearerPhotoHint':
+      'ଭଲ ଆଲୋକରେ ସ୍ପଷ୍ଟ ଫଟୋ ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ଛବି ବାଛନ୍ତୁ।',
+  'gstFieldGstin': 'GSTIN',
+  'gstFieldHsn': 'HSN/SAC',
+  'gstFieldInvoiceNo': 'ଇନଭଏସ୍ #',
+  'gstFieldDate': 'ତାରିଖ',
+  'gstFieldSupply': 'ଯୋଗାଣ',
+  'gstSupplyIntra': 'ରାଜ୍ୟ ମଧ୍ୟରେ',
+  'gstSupplyInter': 'ଆନ୍ତଃରାଜ୍ୟ',
+  'gstFieldTaxable': 'କରଯୋଗ୍ୟ',
+  'gstFieldCgst': 'CGST',
+  'gstFieldSgst': 'SGST',
+  'gstFieldIgst': 'IGST',
+  'gstFieldTotalGst': 'ମୋଟ GST',
+  'gstFieldGrandTotal': 'ମୋଟ ଯୋଗଫଳ',
+  'gstParsedFields': 'ପଢ଼ାଯାଇଥିବା ଫିଲ୍ଡ',
+  'gstNoFields':
+      'କୌଣସି GST ଫିଲ୍ଡ ଚିହ୍ନଟ ହେଲା ନାହିଁ। ଛବି ବହୁତ ଅସ୍ପଷ୍ଟ ହୋଇପାରେ କିମ୍ବା ଏହା ଇନଭଏସ୍ ନୁହେଁ।',
+  'gstAddAsExpense': 'ଖର୍ଚ୍ଚ ଭାବରେ ଯୋଡ଼ନ୍ତୁ',
+  'gstEmptyTitle': 'କୌଣସି ଇନଭଏସ୍ ଡାଟା ମିଳିଲା ନାହିଁ',
+  'gstEmptyBody':
+      'ଛବି ପଢ଼ାଗଲା, କିନ୍ତୁ କୌଣସି GSTIN, HSN କିମ୍ବା କର ରାଶି ମିଳିଲା ନାହିଁ। ଇନଭଏସ୍ ହେଡରର ସ୍ପଷ୍ଟ ଫଟୋ ଚେଷ୍ଟା କରନ୍ତୁ।',
+  'gstInfoBanner':
+      'ସମସ୍ତ OCR Google ML Kit ଦ୍ୱାରା ଏହି ଡିଭାଇସ୍‌ରେ ହୁଏ। ଛବି କେବେ ଫୋନ୍ ଛାଡ଼େ ନାହିଁ। ସେଭ୍ ହେବା ପୂର୍ବରୁ ପଢ଼ାଯାଇଥିବା ରାଶି ସମୀକ୍ଷା ପାଇଁ ଦେଖାଯାଏ।',
+  'gstNoTextFound': 'ସେହି ଛବିରେ କୌଣସି ଟେକ୍ସଟ୍ ମିଳିଲା ନାହିଁ।',
+  'gstOcrMobileOnly': 'OCR କେବଳ Android ଓ iOS ରେ ଉପଲବ୍ଧ।',
+  'gstOcrReadFailed': 'ଛବି ପଢ଼ିପାରିଲା ନାହିଁ: {error}',
+  'syncTitle': 'ବ୍ୟାକଅପ୍ ଓ ସିଙ୍କ୍',
+  'syncEnable': 'ବ୍ୟାକଅପ୍ ଓ ସିଙ୍କ୍ ସକ୍ଷମ କରନ୍ତୁ',
+  'syncConsentTitle': 'ବ୍ୟାକଅପ୍ ଓ ସିଙ୍କ୍',
+  'syncConsentBody': 'ଇଚ୍ଛାଧୀନ ଏଣ୍ଡ-ଟୁ-ଏଣ୍ଡ ଏନକ୍ରିପ୍ଟେଡ୍ ସିଙ୍କ୍ ଓ ବ୍ୟାକଅପ୍। ଆପଣଙ୍କ ଆର୍ଥିକ ଡାଟା ଗୋପନୀୟ ରହେ: ପାସଫ୍ରେଜ୍ ରୁ ତିଆରି କୀ ଏହି ଡିଭାଇସ୍ ଛାଡ଼ିବା ପୂର୍ବରୁ ସବୁକିଛି ଏନକ୍ରିପ୍ଟ କରିଦିଏ। କେହି ବି — ନା ଆମେ, ନା ଆପଣଙ୍କ କ୍ଲାଉଡ୍ ପ୍ରୋଭାଇଡର୍ — ଏହାକୁ ପଢ଼ିପାରିବେ ନାହିଁ।',
+  'syncConsentFeatures': '• AES-256-GCM ଏନକ୍ରିପ୍ସନ୍, Argon2id କୀ ଡେରିଭେସନ୍ ସହ\n• ବିପଦ ରିକଭରି ପାଇଁ 24-ଶବ୍ଦର ରିକଭରି କୀ\n• ଦୈନିକ, ସାପ୍ତାହିକ, ମାସିକ ଏନକ୍ରିପ୍ଟେଡ୍ ସ୍ନାପସଟ୍ (7/4/6 ରଖାଯାଏ)\n• ଚୁପଚାପ୍ ଓଭରରାଇଟ୍ ବଦଳରେ ଦ୍ୱନ୍ଦ୍ୱ ସମୀକ୍ଷା\n• ଯେକୌଣସି ଫୋଲ୍ଡର ସହ କାମ କରେ (ଲୋକାଲ୍, SD କାର୍ଡ, କ୍ଲାଉଡ୍-ସିଙ୍କ୍ ଫୋଲ୍ଡର)\n• ଗେଷ୍ଟ/ଅଫଲାଇନ୍ ମୋଡ୍ ଡିଫଲ୍ଟ — ସକ୍ଷମ ନକରିବା ପର୍ଯ୍ୟନ୍ତ କିଛି ହୁଏ ନାହିଁ',
+  'syncConsentPrivacy': 'ଗୋପନୀୟତା: କୌଣସି ଏନାଲିଟିକ୍ସ ନାହିଁ, ବିଜ୍ଞାପନ ନାହିଁ, ଟ୍ରାକିଂ ନାହିଁ। ଡାଟା ଆପଣଙ୍କର। କାର୍ଡ ନମ୍ବର, CVV, PAN, ଆଧାର, ପାସୱାର୍ଡ ଓ SMS ବିଷୟବସ୍ତୁ କେବେ ଅପଲୋଡ୍ ହୁଏ ନାହିଁ। ବିବରଣୀ ପାଇଁ ଗୋପନୀୟତା ନୀତି ଦେଖନ୍ତୁ।',
+  'syncCreateVault': 'ଭଲ୍ଟ ପାସଫ୍ରେଜ୍ ତିଆରି କରନ୍ତୁ',
+  'syncVaultInfo': 'ଏହି ପାସଫ୍ରେଜ୍ ସିଙ୍କ୍ ପୂର୍ବରୁ ଆପଣଙ୍କ ଡାଟାକୁ ଲୋକାଲ୍ ଭାବେ ଏନକ୍ରିପ୍ଟ କରେ। ଏକ ଶକ୍ତ ପାସଫ୍ରେଜ୍ ବାଛନ୍ତୁ (କମରୁ କମ 8 ଅକ୍ଷର)।',
+  'syncPassphrase': 'ପାସଫ୍ରେଜ୍',
+  'syncConfirmPassphrase': 'ପାସଫ୍ରେଜ୍ ନିଶ୍ଚିତ କରନ୍ତୁ',
+  'syncErrMinChars': 'କମରୁ କମ 8 ଅକ୍ଷର',
+  'syncErrMatch': 'ପାସଫ୍ରେଜ୍ ମେଳ ହେଉନାହିଁ',
+  'syncCancel': 'ବାତିଲ୍ କରନ୍ତୁ',
+  'syncContinue': 'ଆଗକୁ ଯାଆନ୍ତୁ',
+  'syncSaveKeyTitle': 'ଆପଣଙ୍କ ରିକଭରି କୀ ସେଭ୍ କରନ୍ତୁ',
+  'syncSaveKeyInfo': 'ଯଦି ଆପଣ ପାସଫ୍ରେଜ୍ ଭୁଲିଯାଆନ୍ତି କିମ୍ବା ଏହି ଡିଭାଇସ୍ ହରାନ୍ତି, ତେବେ ଏହି 24-ଶବ୍ଦର ରିକଭରି କୀ ଆପଣଙ୍କ ଡାଟା ଫେରାଇଆଣିବାର ଏକମାତ୍ର ଉପାୟ।',
+  'syncKeySaved': 'ମୁଁ ମୋ ରିକଭରି କୀ ସେଭ୍ କରିଛି',
+  'syncFailedSetup': 'ସିଙ୍କ୍ ସେଟଅପ୍ ବିଫଳ: {error}',
+  'syncNow': 'ବର୍ତ୍ତମାନ ସିଙ୍କ୍ କରନ୍ତୁ',
+  'syncSynced': 'ସିଙ୍କ୍ ହେଲା: {pushed} ପଠାଗଲା, {applied} ଗ୍ରହଣ ହେଲା, {conflicts} ଦ୍ୱନ୍ଦ୍ୱ',
+  'syncFailed': 'ସିଙ୍କ୍ ବିଫଳ: {error}',
+  'syncUnlockTitle': 'ସିଙ୍କ୍ ଅନଲକ୍ କରନ୍ତୁ',
+  'syncUnlockBody': 'ଆପଣଙ୍କ ପାସଫ୍ରେଜ୍ ଦିଅନ୍ତୁ କିମ୍ବା 24-ଶବ୍ଦର ରିକଭରି କୀ ବ୍ୟବହାର କରନ୍ତୁ।',
+  'syncUnlock': 'ଅନଲକ୍ କରନ୍ତୁ',
+  'syncUseRecoveryKey': 'ଏହାର ବଦଳରେ ରିକଭରି କୀ ବ୍ୟବହାର କରନ୍ତୁ',
+  'syncRecoveryTitle': 'ରିକଭରି କୀ',
+  'syncRecoveryHint': 'ସ୍ପେସ୍ ଦ୍ୱାରା ଅଲଗା କରି 24 ଶବ୍ଦ ଦିଅନ୍ତୁ',
+  'syncRecoveryLabel': 'ରିକଭରି ଫ୍ରେଜ୍',
+  'syncErrUnlock': 'ଅନଲକ୍ ବିଫଳ: {error}',
+  'syncStatus': 'ସିଙ୍କ୍ ସ୍ଥିତି',
+  'syncNoSync': 'ଏବେ ପର୍ଯ୍ୟନ୍ତ ସିଙ୍କ୍ ହୋଇନାହିଁ। ଆରମ୍ଭ କରିବାକୁ "ବର୍ତ୍ତମାନ ସିଙ୍କ୍ କରନ୍ତୁ" ଟ୍ୟାପ୍ କରନ୍ତୁ।',
+  'syncLastSync': 'ଶେଷ ସିଙ୍କ୍: {date}',
+  'syncSent': 'ପଠାଗଲା',
+  'syncReceived': 'ଗ୍ରହଣ ହେଲା',
+  'syncConflicts': 'ଦ୍ୱନ୍ଦ୍ୱ',
+  'syncSkipped': 'ଛାଡ଼ିଗଲା',
+  'syncActionsTitle': 'କାର୍ଯ୍ୟ',
+  'syncChangeFolder': 'ସିଙ୍କ୍ ଫୋଲ୍ଡର ବଦଳାନ୍ତୁ',
+  'syncFolderLabel': 'ସିଙ୍କ୍ ଫୋଲ୍ଡର: {folder}',
+  'syncFolderDefault': 'ଡିଫଲ୍ଟ (Documents/sync/remote)',
+  'syncFolderSet': 'ସିଙ୍କ୍ ଫୋଲ୍ଡର {path} ରେ ସେଟ୍ ହେଲା',
+  'syncFolderPickFailed': 'ଫୋଲ୍ଡର ବାଛିପାରିଲୁ ନାହିଁ: {error}',
+  'syncChooseFolderTitle': 'ସିଙ୍କ୍ ଫୋଲ୍ଡର ବାଛନ୍ତୁ',
+  'syncSnapshotsTitle': 'ସ୍ନାପସଟ୍',
+  'syncCreateSnapshot': 'ତିଆରି କରନ୍ତୁ',
+  'syncSnapshotsSubtitle': 'ସ୍ୱୟଂଚାଳିତ: ଦୈନିକ (7 ରଖାଯାଏ), ସୋମବାର ସାପ୍ତାହିକ (4 ରଖାଯାଏ), 1 ତାରିଖରେ ମାସିକ (6 ରଖାଯାଏ)। ମାନୁଆଲ୍ ସ୍ନାପସଟ୍ କେବେ ସ୍ୱୟଂଚାଳିତ ଭାବେ ଲିଭେ ନାହିଁ।',
+  'syncNoSnapshots': 'ଏବେ ପର୍ଯ୍ୟନ୍ତ କୌଣସି ସ୍ନାପସଟ୍ ନାହିଁ।',
+  'syncDevicesTitle': 'ଡିଭାଇସ୍',
+  'syncDevicesSubtitle': 'ସିଙ୍କ୍ ବନ୍ଦ କରିବାକୁ ଏକ ଡିଭାଇସ୍ ରଦ୍ଦ କରନ୍ତୁ। ତାର ଡାଟା ସେହି ଡିଭାଇସ୍ ରେ ରହିବ କିନ୍ତୁ ଆଉ ମିଶ୍ରିତ ହେବ ନାହିଁ।',
+  'syncDeviceLastSeen': 'ଶେଷ ଥର ଦେଖାଯାଇଛି: {date}',
+  'syncRevokeDeviceTitle': '"{name}" ରଦ୍ଦ କରନ୍ତୁ?',
+  'syncRevokeDeviceBody': 'ଏହି ଡିଭାଇସ୍ ଆଉ ସିଙ୍କ୍ କରିପାରିବ ନାହିଁ। ଏହାର ଲୋକାଲ୍ ଡାଟା ପ୍ରଭାବିତ ହେବ ନାହିଁ।',
+  'syncRevoke': 'ରଦ୍ଦ କରନ୍ତୁ',
+  'syncSecurityTitle': 'ସୁରକ୍ଷା',
+  'syncChangePassphrase': 'ପାସଫ୍ରେଜ୍ ବଦଳାନ୍ତୁ',
+  'syncNewRecoveryKey': 'ନୂଆ ରିକଭରି କୀ',
+  'syncSecuritySubtitle': 'ଆପଣଙ୍କ ପାସଫ୍ରେଜ୍ ଭଲ୍ଟ ଖୋଲେ। ଯଦି ଆପଣ ପାସଫ୍ରେଜ୍ ଭୁଲିଯାଆନ୍ତି କିମ୍ବା ଆପ୍ ପୁଣି ଇନଷ୍ଟଲ୍ କରନ୍ତି, ତେବେ 24-ଶବ୍ଦର ରିକଭରି କୀ ସବୁକିଛି ଫେରାଇପାରେ। ଏହାକୁ ଅଫଲାଇନ୍ ସୁରକ୍ଷିତ ଭାବେ ରଖନ୍ତୁ।',
+  'syncCurrentPassphrase': 'ବର୍ତ୍ତମାନ ପାସଫ୍ରେଜ୍',
+  'syncNewPassphrase': 'ନୂଆ ପାସଫ୍ରେଜ୍',
+  'syncConfirmNewPassphrase': 'ନୂଆ ପାସଫ୍ରେଜ୍ ନିଶ୍ଚିତ କରନ୍ତୁ',
+  'syncAtLeast8Chars': 'କମରୁ କମ 8 ଅକ୍ଷର',
+  'syncMustMatch': 'ମେଳ ହେବା ଆବଶ୍ୟକ',
+  'syncPassphraseChanged': 'ପାସଫ୍ରେଜ୍ ବଦଳିଗଲା',
+  'syncNewRecoveryKeyTitle': 'ନୂଆ ରିକଭରି କୀ — ଏହାକୁ ସେଭ୍ କରନ୍ତୁ!',
+  'syncSavedRecoveryKey': 'ମୁଁ ଏହାକୁ ସେଭ୍ କରିଛି',
+  'syncDangerZoneTitle': 'ବିପଦ ଅଞ୍ଚଳ',
+  'syncDangerZoneSubtitle': 'ଏହି କାର୍ଯ୍ୟଗୁଡ଼ିକ ଅପରିବର୍ତ୍ତନୀୟ। କ୍ଲାଉଡ୍ ଡାଟା ଲିଭାଇବା ସିଙ୍କ୍ ଫୋଲ୍ଡରରୁ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ଲବ୍ ହଟାଇଦିଏ। ଖାତା ଲିଭାଇବା ଲୋକାଲ୍ ଭଲ୍ଟ ମଧ୍ୟ ଲିଭାଇଦିଏ ଏବଂ ଇଚ୍ଛାଧୀନ ଭାବେ ସମସ୍ତ ଲୋକାଲ୍ ଆର୍ଥିକ ଡାଟା ଲିଭାଇପାରେ।',
+  'syncDeleteCloudData': 'କ୍ଲାଉଡ୍ ଡାଟା ଲିଭାନ୍ତୁ',
+  'syncDeleteAccount': 'ଖାତା ଲିଭାନ୍ତୁ (DPDP)',
+  'syncDeleteCloudDataConfirm': 'ଏହା ସିଙ୍କ୍ ଫୋଲ୍ଡରରୁ ସମସ୍ତ ଏନକ୍ରିପ୍ଟେଡ୍ ସିଙ୍କ୍ ଡାଟା ହଟାଇଦିଏ। ଆପଣଙ୍କ ଲୋକାଲ୍ ଆର୍ଥିକ ଡାଟା ପ୍ରଭାବିତ ହେବ ନାହିଁ। ସିଙ୍କ୍ ଅକ୍ଷମ ହୋଇଯିବ। ପରେ ନୂଆ ଭଲ୍ଟ ସେଟ୍ କରି ଏହାକୁ ପୁଣି ସକ୍ଷମ କରିପାରିବେ।',
+  'syncCloudDataDeleted': 'କ୍ଲାଉଡ୍ ଡାଟା ଲିଭାଗଲା। ସିଙ୍କ୍ ଅକ୍ଷମ ହେଲା।',
+  'syncDeleteAccountConfirm1': 'ଏହା କ୍ଲାଉଡ୍ ଡାଟା ଓ ଲୋକାଲ୍ ସିଙ୍କ୍ ଭଲ୍ଟ ଉଭୟ ଲିଭାଇଦିଏ। ଇଚ୍ଛାଧୀନ ଭାବେ, ଏହା ସମସ୍ତ ଲୋକାଲ୍ ଆର୍ଥିକ ଡାଟା (କାରବାର, ଖାତା, ଲୋନ୍, ସମ୍ପତ୍ତି ଇତ୍ୟାଦି) ମଧ୍ୟ ଲିଭାଇପାରେ। ଏହା DPDP ଆଇନର "ବିସରିବାର ଅଧିକାର" କାର୍ଯ୍ୟ।',
+  'syncWipeLocalDataTitle': 'ଲୋକାଲ୍ ଆର୍ଥିକ ଡାଟା ମଧ୍ୟ ଲିଭାନ୍ତୁ?',
+  'syncWipeLocalDataConfirm': 'ଯଦି ଆପଣ ନିଶ୍ଚିତ କରନ୍ତି, ଏହି ଡିଭାଇସ୍ ରେ ସବୁକିଛି ଲିଭିଯିବ: କାରବାର, ଖାତା, ଲୋନ୍, ସମ୍ପତ୍ତି, ଲକ୍ଷ୍ୟ ଇତ୍ୟାଦି। ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ। ଲୋକାଲ୍ ଡାଟା ରଖିବାକୁ "ନା" ବାଛନ୍ତୁ କିନ୍ତୁ ସିଙ୍କ୍/ଖାତା ଲିଭାନ୍ତୁ।',
+  'syncAccountDeletedAll': 'ଖାତା ଲିଭାଗଲା। ସମସ୍ତ ଡାଟା ଲିଭିଗଲା।',
+  'syncAccountDeletedLocal': 'ଖାତା ଲିଭାଗଲା। ଲୋକାଲ୍ ଡାଟା ରଖାଗଲା।',
+  'syncAreYouSure': 'ଆପଣ ଆପଣା ନିଶ୍ଚିତ କି?',
+  'syncTypeDeleteToConfirm': 'ନିଶ୍ଚିତ କରିବାକୁ "DELETE" ଟାଇପ୍ କରନ୍ତୁ।',
+  'syncConfirm': 'ନିଶ୍ଚିତ କରନ୍ତୁ',
+  'syncDelete': 'DELETE',
+  'syncChange': 'ବଦଳାନ୍ତୁ',
+  'syncErrorDetails': 'ତ୍ରୁଟି: {error}',
+  'syncChipNotSynced': 'ସିଙ୍କ୍ ହୋଇନାହିଁ',
+  'syncFailedLabel': 'ବିଫଳ',
+  'syncChipSynced': 'ସିଙ୍କ୍ ହୋଇଛି',
+  'syncChipIdle': 'ନିଷ୍କ୍ରିୟ',
+  'syncChipLoading': 'ଲୋଡ୍ ହେଉଛି...',
+  'syncSnapshotCreated': 'ସ୍ନାପସଟ୍ ତିଆରି ହେଲା: {file}',
+  'syncActionFailed': 'ବିଫଳ: {error}',
+  'syncTransactionsCount': '{count} କାରବାର',
+  'syncRestore': 'ରିଷ୍ଟୋର୍ କରନ୍ତୁ',
+  'syncExportFile': 'ଫାଇଲ୍ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
+  'syncDeleteAction': 'ଲିଭାନ୍ତୁ',
+  'syncRestoredFromSnapshot': 'ସ୍ନାପସଟ୍ ରୁ ରିଷ୍ଟୋର୍ ହେଲା',
+  'syncSaveSnapshot': 'ସ୍ନାପସଟ୍ ସେଭ୍ କରନ୍ତୁ',
+  'syncSnapshotExported': 'ସ୍ନାପସଟ୍ ଏକ୍ସପୋର୍ଟ ହେଲା',
+  'syncExportCancelled': 'ଏକ୍ସପୋର୍ଟ ବାତିଲ୍ ହେଲା',
+  'syncSnapshotDeleted': 'ସ୍ନାପସଟ୍ ଲିଭାଗଲା',
+  'syncDeleteSnapshotTitle': 'ସ୍ନାପସଟ୍ ଲିଭାନ୍ତୁ?',
+  'syncDeleteSnapshotBody': 'ଏହାକୁ ପୂର୍ବବତ୍ କରିପାରିବା ସମ୍ଭବ ନୁହେଁ।',
+  'syncThisDeviceSuffix': ' (ଏହି ଡିଭାଇସ୍)',
+  'syncDeviceRevoked': 'ଡିଭାଇସ୍ ରଦ୍ଦ ହେଲା',
+  'syncKindDaily': 'ଦୈନିକ',
+  'syncKindWeekly': 'ସାପ୍ତାହିକ',
+  'syncKindMonthly': 'ମାସିକ',
+  'syncKindManual': 'ମାନୁଆଲ୍',
 };

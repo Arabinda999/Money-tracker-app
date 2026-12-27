@@ -9,6 +9,41 @@ forecast, "What changed this month" recap, bill calendar, UPI autopay / mandate
 tracker, expanded Hindi/Odia localisation, a redesigned Home, motion tokens and
 an optional weekly round-up reminder.
 
+### Bill Split, Tax Saver and GST Scanner localisation (roadmap B5, phase 9)
+
+- **Bill Split**: 33 new `split*` keys for the bill-split screen (empty state,
+  title, date, total, member editor, paid/mark status, create/edit/delete snackbars,
+  remove chip), account-type picker (`accTypeCash`, `accTypeBank`, `accTypeUpi`,
+  `accTypeWallet`, `accTypeCard`, `accTypeOther`), and copy parity with new
+  `splitBillsTitle`, `splitNew`, `splitCreateFirst` keys.
+- **Tax Saver**: 18 new `tax*` keys for FY selector (`taxFyTooltip`, `taxFyLabel`),
+  load error, summary (`taxYourDeductions`, `taxTotalDeduction`, `taxSummaryOfTotal`,
+  `taxHeadroomUsed`, `taxOfLimit`, `taxOverCap`, `taxRemainingHeadroom`),
+  section headers (`taxSection80cTitle`, `taxSection80dTitle`, `taxSection24bTitle`),
+  contribution label (`taxContributionOther` for 'Other'), empty state and disclaimer.
+- **GST Scanner**: 35 new `gst*` keys for the scanner UI (`gstRescan`, `gstPickImageError`,
+  `gstScanFailed`, `gstDraftFailed`, `gstReadingInvoice`, `gstScanTitle`, `gstScanIntro`,
+  `gstCamera`, `gstGallery`, `gstRetake`, `gstRechoose`, `gstCouldNotScan`,
+  `gstClearerPhotoHint`, `gstFieldGstin`, `gstFieldHsn`, `gstFieldInvoiceNo`,
+  `gstFieldDate`, `gstFieldSupply`, `gstSupplyIntra`, `gstSupplyInter`,
+  `gstFieldTaxable`, `gstFieldCgst`, `gstFieldSgst`, `gstFieldIgst`,
+  `gstFieldTotalGst`, `gstFieldGrandTotal`, `gstParsedFields`, `gstNoFields`,
+  `gstAddAsExpense`, `gstEmptyTitle`, `gstEmptyBody`, `gstInfoBanner`, `gstNoTextFound`,
+  `gstOcrMobileOnly`, `gstOcrReadFailed`), parsed-field chips, supply type labels
+  (`gstSupplyIntra`, `gstSupplyInter`) and OCR error messages in services via
+  `AppStrings.currentLanguageCode`.
+- **Key parity**: 92 new en/hi/or keys added (taking `app_strings.dart` from 921 to 1013),
+  five GST field keys (`gstFieldGstin`, `gstFieldHsn`, `gstFieldCgst`, `gstFieldSgst`,
+  `gstFieldIgst`) listed in `sameAcrossLanguages` for cross-language consistency;
+  Hindi/Odia entries follow existing glossary and are machine-assisted drafts pending
+  native review.
+- **Tests**: `test/localization_bills_tax_test.dart` asserts formatted-key logic,
+  Hindi/Odia translations differ from English, localized OCR/scan error messages
+  in services, and widget renders for BillSplitScreen (hi), TaxSaverScreen (hi/or) and
+  GstScanScreen (or). `test/localization_core_test.dart` maintains full parity
+  across all 1013 keys.
+
+
 ### Weekly round-up reminder (roadmap B7)
 
 - **Optional weekly round-up reminder** on the Goals round-up card, off by

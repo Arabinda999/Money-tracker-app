@@ -74,6 +74,13 @@ void main() {
     'reminderTipSamsungTitle',
     'reminderTipOppoTitle',
     'xirr',
+    'accTypeUpi',
+    'gstFieldGstin',
+    'gstFieldHsn',
+    'gstFieldCgst',
+    'gstFieldSgst',
+    'gstFieldIgst',
+    'syncDelete',
   };
 
   group('AppStrings parity (B5 localisation)', () {
@@ -221,6 +228,52 @@ void main() {
     expect(or.text('quickTemplates'), isNot(contains('Templates')));
     expect(or.text('quickReviewAndTapSave'), isNot(contains('Review')));
     expect(or.text('quickExpense'), isNot(contains('Expense')));
+  });
+
+  test('Sync strings are translated with the right script in hi and or', () {
+    final en = AppStrings('en');
+    final hi = AppStrings('hi');
+    final or = AppStrings('or');
+    final syncKeys = AppStrings.allKeys
+        .where((k) => k.startsWith('sync'))
+        .toList(growable: false);
+    expect(syncKeys.length, greaterThanOrEqualTo(106));
+    expect(syncKeys, contains('syncChange'));
+
+    // Exclude the shared danda (U+0964) used by both Hindi and Odia.
+    final deva = RegExp('[\u0900-\u0963\u0970-\u097F]');
+    final odia = RegExp('[\u0B00-\u0B7F]');
+
+    for (final key in syncKeys) {
+      final source = en.text(key);
+      if (key == 'syncDelete') {
+        expect(hi.text(key), 'DELETE');
+        expect(or.text(key), 'DELETE');
+        continue;
+      }
+      expect(hi.text(key), isNot(source), reason: 'hi:$key still English');
+      expect(or.text(key), isNot(source), reason: 'or:$key still English');
+      expect(
+        or.text(key),
+        isNot(hi.text(key)),
+        reason: 'or:$key is Hindi, not Odia',
+      );
+      expect(
+        deva.hasMatch(hi.text(key)),
+        isTrue,
+        reason: 'hi:$key missing Hindi script',
+      );
+      expect(
+        odia.hasMatch(or.text(key)),
+        isTrue,
+        reason: 'or:$key missing Odia script',
+      );
+      expect(
+        deva.hasMatch(or.text(key)),
+        isFalse,
+        reason: 'or:$key contains Devanagari',
+      );
+    }
   });
 
   group('Localised Settings and Profile render', () {

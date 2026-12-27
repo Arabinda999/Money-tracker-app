@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/widgets/snack.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../data/db/app_database.dart';
 import 'snapshot_retention.dart';
 import 'sync_engine.dart';
@@ -20,7 +21,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup & Sync')),
+      appBar: AppBar(title: Text(AppStrings.of(context).syncTitle)),
       body: const _SyncContent(),
     );
   }
@@ -35,7 +36,14 @@ class _SyncContent extends ConsumerWidget {
     return service.when(
       data: (svc) => _SyncBody(service: svc),
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('Error: $e')),
+      error: (e, st) => Center(
+        child: Text(
+          AppStrings.of(context).templateFormat(
+            AppStrings.of(context).syncErrorDetails,
+            {'error': '$e'},
+          ),
+        ),
+      ),
     );
   }
 }
@@ -62,7 +70,10 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
           const SizedBox(height: 16),
         ],
         if (configured && !unlocked) ...[
-          _UnlockCard(service: widget.service, onUnlocked: () => setState(() {})),
+          _UnlockCard(
+            service: widget.service,
+            onUnlocked: () => setState(() {}),
+          ),
           const SizedBox(height: 16),
         ],
         if (configured && unlocked) ...[
@@ -91,42 +102,49 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
     final passphrase = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Create Vault Passphrase'),
+        title: Text(AppStrings.of(context).syncCreateVault),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'This passphrase encrypts your data locally before syncing. '
-                'Choose a strong passphrase (at least 8 characters).',
-              ),
+              Text(AppStrings.of(context).syncVaultInfo),
               const SizedBox(height: 12),
               TextFormField(
                 controller: pass,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Passphrase'),
-                validator: (v) => (v == null || v.trim().length < 8) ? 'Minimum 8 characters' : null,
+                decoration: InputDecoration(
+                  labelText: AppStrings.of(context).syncPassphrase,
+                ),
+                validator: (v) => (v == null || v.trim().length < 8)
+                    ? AppStrings.of(context).syncErrMinChars
+                    : null,
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: confirm,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Confirm Passphrase'),
-                validator: (v) => v != pass.text ? 'Passphrases do not match' : null,
+                decoration: InputDecoration(
+                  labelText: AppStrings.of(context).syncConfirmPassphrase,
+                ),
+                validator: (v) =>
+                    v != pass.text ? AppStrings.of(context).syncErrMatch : null,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
             onPressed: () {
               if (formKey.currentState?.validate() == true) {
                 Navigator.pop(context, pass.text.trim());
               }
             },
-            child: const Text('Continue'),
+            child: Text(AppStrings.of(context).syncContinue),
           ),
         ],
       ),
@@ -142,25 +160,26 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          title: const Text('Save Your Recovery Key'),
+          title: Text(AppStrings.of(context).syncSaveKeyTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'If you forget your passphrase or lose this device, this 24-word recovery key is the ONLY way to recover your data.',
-              ),
+              Text(AppStrings.of(context).syncSaveKeyInfo),
               const SizedBox(height: 12),
               SelectableText(
                 vaultData.recoveryPhrase,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace',
+                ),
               ),
             ],
           ),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('I Have Saved My Recovery Key'),
+              child: Text(AppStrings.of(context).syncKeySaved),
             ),
           ],
         ),
@@ -169,7 +188,15 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
       setState(() {});
     } catch (e) {
       if (!mounted) return;
-      showSnack(ScaffoldMessenger.of(context), snack('Failed to setup sync: $e'));
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack(
+          AppStrings.of(context).templateFormat(
+            AppStrings.of(context).syncFailedSetup,
+            {'error': '$e'},
+          ),
+        ),
+      );
     }
   }
 
@@ -179,11 +206,26 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
       if (!mounted) return;
       showSnack(
         ScaffoldMessenger.of(context),
-        snack('Synced: ${stats.pushed} sent, ${stats.applied} received, ${stats.conflicts} conflicts'),
+        snack(
+          AppStrings.of(
+            context,
+          ).templateFormat(AppStrings.of(context).syncSynced, {
+            'pushed': '${stats.pushed}',
+            'applied': '${stats.applied}',
+            'conflicts': '${stats.conflicts}',
+          }),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
-      showSnack(ScaffoldMessenger.of(context), snack('Sync failed: $e'));
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack(
+          AppStrings.of(
+            context,
+          ).templateFormat(AppStrings.of(context).syncFailed, {'error': '$e'}),
+        ),
+      );
     }
   }
 }
@@ -205,32 +247,23 @@ class _ConsentCard extends StatelessWidget {
               children: [
                 Icon(Icons.sync_outlined, color: scheme.primary),
                 const SizedBox(width: 12),
-                Text('Backup & Sync', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  AppStrings.of(context).syncConsentTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Optional end-to-end encrypted sync and backup. Your financial data stays private: '
-              'a passphrase-derived key encrypts everything before it leaves this device. '
-              'No one — not us, not your cloud provider — can read it.',
-            ),
+            Text(AppStrings.of(context).syncConsentBody),
             const SizedBox(height: 12),
-            const Text(
-              '• AES-256-GCM encryption with Argon2id key derivation\n'
-              '• 24-word recovery key for disaster recovery\n'
-              '• Daily, weekly, monthly encrypted snapshots (7/4/6 retained)\n'
-              '• Conflict review instead of silent overwrite\n'
-              '• Works with any folder (local, SD card, cloud-synced folder)\n'
-              '• Guest/offline mode is the default — nothing happens until you enable it',
-            ),
+            Text(AppStrings.of(context).syncConsentFeatures),
             const SizedBox(height: 16),
-            const Text(
-              'Privacy: No analytics, no ads, no tracking. You control your data. '
-              'Card numbers, CVV, PAN, Aadhaar, passwords, and SMS bodies are never uploaded. '
-              'See Privacy Policy for details.',
-            ),
+            Text(AppStrings.of(context).syncConsentPrivacy),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onAccept, child: const Text('Enable Backup & Sync')),
+            FilledButton(
+              onPressed: onAccept,
+              child: Text(AppStrings.of(context).syncEnable),
+            ),
           ],
         ),
       ),
@@ -264,7 +297,11 @@ class _UnlockCardState extends ConsumerState<_UnlockCard> {
       widget.onUnlocked();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unlock failed: $e');
+      setState(
+        () => _error = AppStrings.of(
+          context,
+        ).templateFormat(AppStrings.of(context).syncErrUnlock, {'error': '$e'}),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -279,10 +316,13 @@ class _UnlockCardState extends ConsumerState<_UnlockCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Unlock Sync', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              AppStrings.of(context).syncUnlockTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
-              'Enter your passphrase or use the 24-word recovery key.',
+              AppStrings.of(context).syncUnlockBody,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -290,9 +330,11 @@ class _UnlockCardState extends ConsumerState<_UnlockCard> {
               controller: _pass,
               obscureText: _obscure,
               decoration: InputDecoration(
-                labelText: 'Passphrase',
+                labelText: AppStrings.of(context).syncPassphrase,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                  icon: Icon(
+                    _obscure ? Icons.visibility : Icons.visibility_off,
+                  ),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
                 errorText: _error,
@@ -301,11 +343,13 @@ class _UnlockCardState extends ConsumerState<_UnlockCard> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : _tryUnlock,
-              child: _busy ? const CircularProgressIndicator() : const Text('Unlock'),
+              child: _busy
+                  ? const CircularProgressIndicator()
+                  : Text(AppStrings.of(context).syncUnlock),
             ),
             TextButton(
               onPressed: () => _showRecoveryDialog(),
-              child: const Text('Use recovery key instead'),
+              child: Text(AppStrings.of(context).syncUseRecoveryKey),
             ),
           ],
         ),
@@ -318,23 +362,26 @@ class _UnlockCardState extends ConsumerState<_UnlockCard> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Recovery Key'),
+        title: Text(AppStrings.of(context).syncRecoveryTitle),
         content: TextField(
           controller: controller,
           maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Enter 24 words separated by spaces',
-            labelText: 'Recovery Phrase',
+          decoration: InputDecoration(
+            hintText: AppStrings.of(context).syncRecoveryHint,
+            labelText: AppStrings.of(context).syncRecoveryLabel,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               _tryUnlock(recovery: controller.text);
             },
-            child: const Text('Unlock'),
+            child: Text(AppStrings.of(context).syncUnlock),
           ),
         ],
       ),
@@ -363,16 +410,29 @@ class _StatusCard extends ConsumerWidget {
               children: [
                 Icon(Icons.info_outline, color: scheme.primary),
                 const SizedBox(width: 12),
-                Text('Sync Status', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  AppStrings.of(context).syncStatus,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const Spacer(),
-                _SyncStatusChip(status: status, conflicts: conflicts, pending: pending),
+                _SyncStatusChip(
+                  status: status,
+                  conflicts: conflicts,
+                  pending: pending,
+                ),
               ],
             ),
             const SizedBox(height: 12),
             status.when(
               data: (stats) => _buildStats(context, stats),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text('Error: $e', style: TextStyle(color: scheme.error)),
+              error: (e, _) => Text(
+                AppStrings.of(context).templateFormat(
+                  AppStrings.of(context).syncErrorDetails,
+                  {'error': '$e'},
+                ),
+                style: TextStyle(color: scheme.error),
+              ),
             ),
           ],
         ),
@@ -382,34 +442,48 @@ class _StatusCard extends ConsumerWidget {
 
   Widget _buildStats(BuildContext context, SyncStats? stats) {
     if (stats == null) {
-      return const Text('No sync yet. Tap "Sync now" to start.');
+      return Text(AppStrings.of(context).syncNoSync);
     }
     final at = stats.at.toLocal();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Last sync: ${_fmt(at)}'),
+        Text(
+          AppStrings.of(context).templateFormat(
+            AppStrings.of(context).syncLastSync,
+            {'date': _fmt(at)},
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 16,
           runSpacing: 8,
           children: [
-            _Stat('Sent', stats.pushed),
-            _Stat('Received', stats.applied),
-            _Stat('Conflicts', stats.conflicts),
-            _Stat('Skipped', stats.skipped),
-            if (stats.failed > 0) _Stat('Failed', stats.failed, isError: true),
+            _Stat(AppStrings.of(context).syncSent, stats.pushed),
+            _Stat(AppStrings.of(context).syncReceived, stats.applied),
+            _Stat(AppStrings.of(context).syncConflicts, stats.conflicts),
+            _Stat(AppStrings.of(context).syncSkipped, stats.skipped),
+            if (stats.failed > 0)
+              _Stat(
+                AppStrings.of(context).syncFailedLabel,
+                stats.failed,
+                isError: true,
+              ),
           ],
         ),
         if (stats.error != null) ...[
           const SizedBox(height: 8),
-          Text(stats.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Text(
+            stats.error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         ],
       ],
     );
   }
 
-  String _fmt(DateTime dt) => '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
+  String _fmt(DateTime dt) =>
+      '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
 }
 
 class _Stat extends StatelessWidget {
@@ -420,10 +494,19 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary;
+    final color = isError
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.primary;
     return Column(
       children: [
-        Text('$value', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+        Text(
+          '$value',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
@@ -434,20 +517,41 @@ class _SyncStatusChip extends StatelessWidget {
   final AsyncValue<SyncStats?> status;
   final AsyncValue<int> conflicts;
   final AsyncValue<int> pending;
-  const _SyncStatusChip({required this.status, required this.conflicts, required this.pending});
+  const _SyncStatusChip({
+    required this.status,
+    required this.conflicts,
+    required this.pending,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return status.when(
       data: (stats) {
-        if (stats == null) return const _ChipLabel('Not synced', Icons.cloud_off);
-        if (stats.failed > 0) return const _ChipLabel('Failed', Icons.error, color: Colors.red);
-        if (stats.conflicts > 0) return const _ChipLabel('Conflicts', Icons.warning_amber, color: Colors.orange);
-        if (stats.pulled > 0 || stats.pushed > 0) return const _ChipLabel('Synced', Icons.cloud_done, color: Colors.green);
-        return const _ChipLabel('Idle', Icons.cloud_queue);
+        if (stats == null) {
+          return _ChipLabel(s.syncChipNotSynced, Icons.cloud_off);
+        }
+        if (stats.failed > 0) {
+          return _ChipLabel(s.syncFailedLabel, Icons.error, color: Colors.red);
+        }
+        if (stats.conflicts > 0) {
+          return _ChipLabel(
+            s.syncConflicts,
+            Icons.warning_amber,
+            color: Colors.orange,
+          );
+        }
+        if (stats.pulled > 0 || stats.pushed > 0) {
+          return _ChipLabel(
+            s.syncChipSynced,
+            Icons.cloud_done,
+            color: Colors.green,
+          );
+        }
+        return _ChipLabel(s.syncChipIdle, Icons.cloud_queue);
       },
-      loading: () => const _ChipLabel('Loading...', Icons.hourglass_empty),
-      error: (_, _) => const _ChipLabel('Error', Icons.error, color: Colors.red),
+      loading: () => _ChipLabel(s.syncChipLoading, Icons.hourglass_empty),
+      error: (_, _) => _ChipLabel(s.error, Icons.error, color: Colors.red),
     );
   }
 }
@@ -489,7 +593,10 @@ class _SyncActionsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Actions', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              AppStrings.of(context).syncActionsTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -497,19 +604,24 @@ class _SyncActionsCard extends StatelessWidget {
               children: [
                 FilledButton.icon(
                   icon: const Icon(Icons.sync),
-                  label: const Text('Sync Now'),
+                  label: Text(AppStrings.of(context).syncNow),
                   onPressed: onSync,
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.folder_open),
-                  label: const Text('Change Sync Folder'),
+                  label: Text(AppStrings.of(context).syncChangeFolder),
                   onPressed: () => _pickFolder(context),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Sync folder: ${service.folder ?? 'Default (Documents/sync/remote)'}',
+              AppStrings.of(
+                context,
+              ).templateFormat(AppStrings.of(context).syncFolderLabel, {
+                'folder':
+                    service.folder ?? AppStrings.of(context).syncFolderDefault,
+              }),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -521,7 +633,7 @@ class _SyncActionsCard extends StatelessWidget {
   Future<void> _pickFolder(BuildContext context) async {
     try {
       final uri = await FilePicker.pickDirectory(
-        dialogTitle: 'Choose sync folder',
+        dialogTitle: AppStrings.of(context).syncChooseFolderTitle,
       );
       if (uri != null && context.mounted) {
         final path = uri.toFilePath();
@@ -529,7 +641,12 @@ class _SyncActionsCard extends StatelessWidget {
         if (context.mounted) {
           showSnack(
             ScaffoldMessenger.of(context),
-            snack('Sync folder set to $path'),
+            snack(
+              AppStrings.of(context).templateFormat(
+                AppStrings.of(context).syncFolderSet,
+                {'path': path},
+              ),
+            ),
           );
         }
       }
@@ -537,7 +654,12 @@ class _SyncActionsCard extends StatelessWidget {
       if (context.mounted) {
         showSnack(
           ScaffoldMessenger.of(context),
-          snack('Could not pick folder: $e'),
+          snack(
+            AppStrings.of(context).templateFormat(
+              AppStrings.of(context).syncFolderPickFailed,
+              {'error': e.toString()},
+            ),
+          ),
         );
       }
     }
@@ -558,19 +680,22 @@ class _SnapshotsCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text('Snapshots', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  AppStrings.of(context).syncSnapshotsTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const Spacer(),
                 TextButton.icon(
                   icon: const Icon(Icons.add),
-                  label: const Text('Create'),
+                  label: Text(AppStrings.of(context).syncCreateSnapshot),
                   onPressed: () => _createSnapshot(context),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Automatic: daily (7 kept), weekly on Monday (4 kept), monthly on 1st (6 kept). Manual snapshots never auto-delete.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Text(
+              AppStrings.of(context).syncSnapshotsSubtitle,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 12),
             FutureBuilder<List<SyncSnapshot>>(
@@ -580,9 +705,13 @@ class _SnapshotsCard extends ConsumerWidget {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final list = snap.data ?? [];
-                if (list.isEmpty) return const Text('No snapshots yet.');
+                if (list.isEmpty) {
+                  return Text(AppStrings.of(context).syncNoSnapshots);
+                }
                 return Column(
-                  children: list.map((s) => _SnapshotTile(snapshot: s, service: service)).toList(),
+                  children: list
+                      .map((s) => _SnapshotTile(snapshot: s, service: service))
+                      .toList(),
                 );
               },
             ),
@@ -593,16 +722,27 @@ class _SnapshotsCard extends ConsumerWidget {
   }
 
   Future<void> _createSnapshot(BuildContext context) async {
+    final strings = AppStrings.of(context);
     try {
       final s = await service.createSnapshot(label: 'Manual');
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Snapshot created: ${s.fileName}')),
+        SnackBar(
+          content: Text(
+            strings.templateFormat(strings.syncSnapshotCreated, {
+              'file': s.fileName,
+            }),
+          ),
+        ),
       );
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: $e')),
+        SnackBar(
+          content: Text(
+            strings.templateFormat(strings.syncActionFailed, {'error': '$e'}),
+          ),
+        ),
       );
     }
   }
@@ -617,16 +757,28 @@ class _SnapshotTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final created = DateTime.fromMillisecondsSinceEpoch(snapshot.createdAtMs);
     final kind = SnapshotKind.parse(snapshot.kind);
+    final s = AppStrings.of(context);
+    final kindLabel = switch (kind) {
+      SnapshotKind.daily => s.syncKindDaily,
+      SnapshotKind.weekly => s.syncKindWeekly,
+      SnapshotKind.monthly => s.syncKindMonthly,
+      SnapshotKind.manual => s.syncKindManual,
+    };
     return ListTile(
-      leading: Icon(_kindIcon(kind), color: Theme.of(context).colorScheme.primary),
-      title: Text('${kind.label} - ${_fmt(created)}'),
-      subtitle: Text('${_fmtBytes(snapshot.byteSize)} • ${snapshot.transactionCount} transactions'),
+      leading: Icon(
+        _kindIcon(kind),
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      title: Text('$kindLabel - ${_fmt(created)}'),
+      subtitle: Text(
+        '${_fmtBytes(snapshot.byteSize)} • ${s.templateFormat(s.syncTransactionsCount, {'count': '${snapshot.transactionCount}'})}',
+      ),
       trailing: PopupMenuButton<String>(
         onSelected: (v) => _onAction(v, context),
         itemBuilder: (_) => [
-          const PopupMenuItem(value: 'restore', child: Text('Restore')),
-          const PopupMenuItem(value: 'export', child: Text('Export file')),
-          const PopupMenuItem(value: 'delete', child: Text('Delete')),
+          PopupMenuItem(value: 'restore', child: Text(s.syncRestore)),
+          PopupMenuItem(value: 'export', child: Text(s.syncExportFile)),
+          PopupMenuItem(value: 'delete', child: Text(s.syncDeleteAction)),
         ],
       ),
     );
@@ -639,7 +791,8 @@ class _SnapshotTile extends ConsumerWidget {
     SnapshotKind.manual => Icons.flag,
   };
 
-  String _fmt(DateTime dt) => '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
+  String _fmt(DateTime dt) =>
+      '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
 
   String _fmtBytes(int b) {
     if (b < 1024) return '$b B';
@@ -648,30 +801,35 @@ class _SnapshotTile extends ConsumerWidget {
   }
 
   Future<void> _onAction(String action, BuildContext context) async {
+    final s = AppStrings.of(context);
     try {
       switch (action) {
         case 'restore':
           await service.restoreSnapshot(snapshot);
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Restored from snapshot')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(s.syncRestoredFromSnapshot)));
           break;
         case 'export':
           final bytes = await service.exportSnapshot(snapshot);
           final fileName = snapshot.fileName;
           try {
-            await FilePicker.saveFile(dialogTitle: 'Save snapshot', fileName: fileName, bytes: bytes);
+            await FilePicker.saveFile(
+              dialogTitle: s.syncSaveSnapshot,
+              fileName: fileName,
+              bytes: bytes,
+            );
             if (!context.mounted) return;
             showSnack(
               ScaffoldMessenger.of(context),
-              snack('Snapshot exported'),
+              snack(s.syncSnapshotExported),
             );
           } catch (_) {
             if (!context.mounted) return;
             showSnack(
               ScaffoldMessenger.of(context),
-              snack('Export cancelled'),
+              snack(s.syncExportCancelled),
             );
           }
           break;
@@ -679,9 +837,10 @@ class _SnapshotTile extends ConsumerWidget {
           final ok = await _confirmDelete(context);
           if (ok && context.mounted) {
             await service.deleteSnapshot(snapshot.id);
+            if (!context.mounted) return;
             showSnack(
               ScaffoldMessenger.of(context),
-              snack('Snapshot deleted'),
+              snack(s.syncSnapshotDeleted),
             );
           }
           break;
@@ -689,27 +848,36 @@ class _SnapshotTile extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(
+          content: Text(s.templateFormat(s.syncErrorDetails, {'error': '$e'})),
+        ),
       );
     }
   }
 
   Future<bool> _confirmDelete(BuildContext context) async {
+    final s = AppStrings.of(context);
     return await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Delete snapshot?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+          context: context,
+          builder: (_) => AlertDialog(
+            title: Text(s.syncDeleteSnapshotTitle),
+            content: Text(s.syncDeleteSnapshotBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(s.syncCancel),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(s.syncDeleteAction),
+              ),
+            ],
           ),
-        ],
-      ),
-    ) ?? false;
+        ) ??
+        false;
   }
 }
 
@@ -725,11 +893,14 @@ class _DevicesCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Devices', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              AppStrings.of(context).syncDevicesTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
-            const Text(
-              'Revoke a device to stop it from syncing. Its data stays on that device but will no longer merge.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Text(
+              AppStrings.of(context).syncDevicesSubtitle,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 12),
             FutureBuilder<List<SyncDevice>>(
@@ -740,7 +911,9 @@ class _DevicesCard extends ConsumerWidget {
                 }
                 final list = snap.data ?? [];
                 return Column(
-                  children: list.map((d) => _DeviceTile(device: d, service: service)).toList(),
+                  children: list
+                      .map((d) => _DeviceTile(device: d, service: service))
+                      .toList(),
                 );
               },
             ),
@@ -760,9 +933,17 @@ class _DeviceTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isThis = device.isThisDevice;
     return ListTile(
-      leading: CircleAvatar(child: Text(device.platform.isNotEmpty ? device.platform[0] : '?')),
-      title: Text('${device.name}${isThis ? ' (this device)' : ''}'),
-      subtitle: Text('Last seen: ${_fmt(device.lastSeenAtMs)}'),
+      leading: CircleAvatar(
+        child: Text(device.platform.isNotEmpty ? device.platform[0] : '?'),
+      ),
+      title: Text(
+        '${device.name}${isThis ? AppStrings.of(context).syncThisDeviceSuffix : ''}',
+      ),
+      subtitle: Text(
+        AppStrings.of(
+          context,
+        ).syncDeviceLastSeen.replaceAll('{date}', _fmt(device.lastSeenAtMs)),
+      ),
       trailing: isThis
           ? null
           : IconButton(
@@ -781,14 +962,23 @@ class _DeviceTile extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Revoke "${device.name}"?'),
-        content: const Text('This device will no longer be able to sync. Its local data is not affected.'),
+        title: Text(
+          AppStrings.of(
+            context,
+          ).syncRevokeDeviceTitle.replaceAll('{name}', device.name),
+        ),
+        content: Text(AppStrings.of(context).syncRevokeDeviceBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Revoke'),
+            child: Text(AppStrings.of(context).syncRevoke),
           ),
         ],
       ),
@@ -798,7 +988,7 @@ class _DeviceTile extends ConsumerWidget {
       if (context.mounted) {
         showSnack(
           ScaffoldMessenger.of(context),
-          snack('Device revoked'),
+          snack(AppStrings.of(context).syncDeviceRevoked),
         );
       }
     }
@@ -817,7 +1007,10 @@ class _SecurityCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Security', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              AppStrings.of(context).syncSecurityTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -825,22 +1018,18 @@ class _SecurityCard extends ConsumerWidget {
               children: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.lock_reset),
-                  label: const Text('Change Passphrase'),
+                  label: Text(AppStrings.of(context).syncChangePassphrase),
                   onPressed: () => _changePassphrase(context),
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.key),
-                  label: const Text('New Recovery Key'),
+                  label: Text(AppStrings.of(context).syncNewRecoveryKey),
                   onPressed: () => _newRecoveryKey(context),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Your passphrase unlocks the vault. The 24-word recovery key can restore everything '
-              'if you forget the passphrase or reinstall the app. Store it securely offline.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
+            Text(AppStrings.of(context).syncSecuritySubtitle),
           ],
         ),
       ),
@@ -856,7 +1045,7 @@ class _SecurityCard extends ConsumerWidget {
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Change Passphrase'),
+        title: Text(AppStrings.of(context).syncChangePassphrase),
         content: Form(
           key: formKey,
           child: Column(
@@ -865,26 +1054,41 @@ class _SecurityCard extends ConsumerWidget {
               TextFormField(
                 controller: current,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Current passphrase'),
-                validator: (v) => v == null || v.length < 8 ? 'At least 8 chars' : null,
+                decoration: InputDecoration(
+                  labelText: AppStrings.of(context).syncCurrentPassphrase,
+                ),
+                validator: (v) => v == null || v.length < 8
+                    ? AppStrings.of(context).syncAtLeast8Chars
+                    : null,
               ),
               TextFormField(
                 controller: next,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'New passphrase'),
-                validator: (v) => v == null || v.length < 8 ? 'At least 8 chars' : null,
+                decoration: InputDecoration(
+                  labelText: AppStrings.of(context).syncNewPassphrase,
+                ),
+                validator: (v) => v == null || v.length < 8
+                    ? AppStrings.of(context).syncAtLeast8Chars
+                    : null,
               ),
               TextFormField(
                 controller: confirm,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Confirm new passphrase'),
-                validator: (v) => v != next.text ? 'Must match' : null,
+                decoration: InputDecoration(
+                  labelText: AppStrings.of(context).syncConfirmNewPassphrase,
+                ),
+                validator: (v) => v != next.text
+                    ? AppStrings.of(context).syncMustMatch
+                    : null,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
             onPressed: () async {
               if (formKey.currentState?.validate() != true) return;
@@ -893,16 +1097,25 @@ class _SecurityCard extends ConsumerWidget {
                 await service.changePassphrase(current.text, next.text);
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Passphrase changed')),
+                  SnackBar(
+                    content: Text(AppStrings.of(context).syncPassphraseChanged),
+                  ),
                 );
               } catch (e) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: $e')),
+                  SnackBar(
+                    content: Text(
+                      AppStrings.of(context).templateFormat(
+                        AppStrings.of(context).syncActionFailed,
+                        {'error': '$e'},
+                      ),
+                    ),
+                  ),
                 );
               }
             },
-            child: const Text('Change'),
+            child: Text(AppStrings.of(context).syncChange),
           ),
         ],
       ),
@@ -916,12 +1129,12 @@ class _SecurityCard extends ConsumerWidget {
       await showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          title: const Text('New Recovery Key — Save This!'),
+          title: Text(AppStrings.of(context).syncNewRecoveryKeyTitle),
           content: SelectableText(phrase),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('I have saved it'),
+              child: Text(AppStrings.of(context).syncSavedRecoveryKey),
             ),
           ],
         ),
@@ -929,7 +1142,14 @@ class _SecurityCard extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed: $e')),
+        SnackBar(
+          content: Text(
+            AppStrings.of(context).templateFormat(
+              AppStrings.of(context).syncActionFailed,
+              {'error': '$e'},
+            ),
+          ),
+        ),
       );
     }
   }
@@ -953,14 +1173,16 @@ class _DangerZoneCard extends ConsumerWidget {
               children: [
                 Icon(Icons.warning, color: scheme.error),
                 const SizedBox(width: 12),
-                Text('Danger Zone', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: scheme.error)),
+                Text(
+                  AppStrings.of(context).syncDangerZoneTitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: scheme.error),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'These actions are irreversible. Cloud data deletion removes encrypted blobs from the sync folder. '
-              'Account deletion also wipes the local vault and can optionally erase all local financial data.',
-            ),
+            Text(AppStrings.of(context).syncDangerZoneSubtitle),
             const SizedBox(height: 16),
             Wrap(
               spacing: 12,
@@ -968,14 +1190,18 @@ class _DangerZoneCard extends ConsumerWidget {
               children: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.cloud_off),
-                  label: const Text('Delete Cloud Data'),
-                  style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
+                  label: Text(AppStrings.of(context).syncDeleteCloudData),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: scheme.error,
+                  ),
                   onPressed: () => _deleteCloudData(context),
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.delete_forever),
-                  label: const Text('Delete Account (DPDP)'),
-                  style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
+                  label: Text(AppStrings.of(context).syncDeleteAccount),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: scheme.error,
+                  ),
                   onPressed: () => _deleteAccount(context),
                 ),
               ],
@@ -987,69 +1213,93 @@ class _DangerZoneCard extends ConsumerWidget {
   }
 
   Future<void> _deleteCloudData(BuildContext context) async {
-    final ok = await _doubleConfirm(context, 'Delete Cloud Data', 
-      'This removes ALL encrypted sync data from the sync folder. Your local financial data is NOT affected. '
-      'Sync will be disabled. You can re-enable it later by setting up a new vault.',
+    final ok = await _doubleConfirm(
+      context,
+      AppStrings.of(context).syncDeleteCloudData,
+      AppStrings.of(context).syncDeleteCloudDataConfirm,
     );
     if (ok && context.mounted) {
       await service.deleteCloudData();
+      if (!context.mounted) return;
       showSnack(
         ScaffoldMessenger.of(context),
-        snack('Cloud data deleted. Sync disabled.'),
+        snack(AppStrings.of(context).syncCloudDataDeleted),
       );
     }
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
-    final wipeLocal = await _doubleConfirm(context, 'Delete Account (DPDP)',
-      'This deletes cloud data AND the local sync vault. Optionally, it can also erase ALL local financial data '
-      '(transactions, accounts, loans, assets, etc.). This is a DPDP Act "right to be forgotten" operation.',
+    final wipeLocal = await _doubleConfirm(
+      context,
+      AppStrings.of(context).syncDeleteAccount,
+      AppStrings.of(context).syncDeleteAccountConfirm1,
     );
     if (wipeLocal != true || !context.mounted) return;
 
-    final wipeAll = await _doubleConfirm(context, 'Also wipe local financial data?',
-      'If you confirm, EVERYTHING on this device will be erased: transactions, accounts, loans, assets, goals, etc. '
-      'This cannot be undone. Choose "No" to keep local data but remove sync/account only.',
+    final wipeAll = await _doubleConfirm(
+      context,
+      AppStrings.of(context).syncWipeLocalDataTitle,
+      AppStrings.of(context).syncWipeLocalDataConfirm,
     );
-
     if (!context.mounted) return;
     await service.deleteAccount(wipeLocal: wipeAll);
     if (!context.mounted) return;
     showSnack(
       ScaffoldMessenger.of(context),
-      snack(wipeAll ? 'Account deleted. All data erased.' : 'Account deleted. Local data kept.'),
+      snack(
+        wipeAll
+            ? AppStrings.of(context).syncAccountDeletedAll
+            : AppStrings.of(context).syncAccountDeletedLocal,
+      ),
     );
   }
 
-  Future<bool> _doubleConfirm(BuildContext context, String title, String message) async {
+  Future<bool> _doubleConfirm(
+    BuildContext context,
+    String title,
+    String message,
+  ) async {
     final first = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm'),
+            child: Text(AppStrings.of(context).syncConfirm),
           ),
         ],
       ),
     );
     if (first != true) return false;
+    if (!context.mounted) return false;
 
     final second = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Are you absolutely sure?'),
-        content: Text('$message\n\nType "DELETE" to confirm.'),
+        title: Text(AppStrings.of(context).syncAreYouSure),
+        content: Text(
+          '$message\n\n${AppStrings.of(context).syncTypeDeleteToConfirm}',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppStrings.of(context).syncCancel),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('DELETE'),
+            child: Text(AppStrings.of(context).syncDelete),
           ),
         ],
       ),

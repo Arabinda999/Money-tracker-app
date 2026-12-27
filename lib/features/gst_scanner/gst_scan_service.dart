@@ -3,9 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/i18n/app_strings.dart';
 import 'gst_invoice_parser.dart';
 import 'gst_ocr_service.dart';
 import '../quick_entry/quick_entry_sheet.dart';
+
+String _t(String key) => AppStrings(AppStrings.currentLanguageCode).text(key);
 
 /// Orchestrates the scan flow: image → OCR → parse → prefill.
 ///
@@ -21,7 +24,7 @@ class GstScanService {
   Future<GstInvoice> scanImage(XFile image) async {
     final text = await ocr.recognizeImage(image);
     if (text.trim().isEmpty) {
-      throw const GstScanException('No text was found in that image.');
+      throw GstScanException(_t('gstNoTextFound'));
     }
     return parser.parse(text);
   }
@@ -30,7 +33,7 @@ class GstScanService {
   Future<GstInvoice> scanBytes(Uint8List bytes) async {
     final text = await ocr.recognizeBytes(bytes);
     if (text.trim().isEmpty) {
-      throw const GstScanException('No text was found in that image.');
+      throw GstScanException(_t('gstNoTextFound'));
     }
     return parser.parse(text);
   }

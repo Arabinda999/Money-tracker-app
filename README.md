@@ -61,7 +61,7 @@ See [`docs/PLAY_COMPLIANCE.md`](docs/PLAY_COMPLIANCE.md).
   bills and recent activity.
 - **Settings, Profile, app-lock, Quick Entry, Home, Goals, Net Worth, Budgets,
   Cards, Loans/Reports, Reminders, Assets and Gold screens in English, Hindi
-  and Odia**: B5 phases 1–8 (921 en/hi/or strings at full key parity), with
+  and Odia**: B5 phases 1-9 (1013 en/hi/or strings at full key parity), with
   localized TalkBack labels and localised month/weekday names. Older surfaces
   such as Sync, SMS capture, import, GST scanner, bill split, voice entry and
   tax saver remain English, so B5 stays open; Hindi and Odia drafts await

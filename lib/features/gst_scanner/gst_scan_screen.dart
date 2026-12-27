@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/widgets/snack.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import '../settings/theme_controller.dart';
@@ -58,7 +59,8 @@ class _GstScanScreenState extends ConsumerState<GstScanScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'Could not pick image: $e';
+        _error = AppStrings.of(context)
+            .format('gstPickImageError', {'error': '$e'});
       });
     }
     return;
@@ -88,7 +90,8 @@ class _GstScanScreenState extends ConsumerState<GstScanScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'Scan failed: $e';
+        _error =
+            AppStrings.of(context).format('gstScanFailed', {'error': '$e'});
       });
     }
   }
@@ -105,7 +108,8 @@ class _GstScanScreenState extends ConsumerState<GstScanScreen> {
         return;
       }
       showSnack(
-          ScaffoldMessenger.of(context), snack('Could not build a draft from this invoice.'));
+          ScaffoldMessenger.of(context),
+          snack(AppStrings.of(context).text('gstDraftFailed')));
       return;
     }
 
@@ -131,15 +135,16 @@ class _GstScanScreenState extends ConsumerState<GstScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final invoice = _invoice;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('GST invoice scanner'),
+        title: Text(t.text('gstScannerTitle')),
         actions: [
           if (_pickedImage != null && !_busy && invoice != null)
             IconButton(
-              tooltip: 'Re-scan',
+              tooltip: t.text('gstRescan'),
               icon: const Icon(Icons.refresh_outlined),
               onPressed: () => _scan(_pickedImage!, _imageBytes!),
             ),
@@ -164,14 +169,14 @@ class _GstScanScreenState extends ConsumerState<GstScanScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (_busy) ...[
-                  const Center(
+                  Center(
                     child: Padding(
-                      padding: EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
-                          CircularProgressIndicator(),
-                          SizedBox(height: 12),
-                          Text('Reading invoice…'),
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 12),
+                          Text(t.text('gstReadingInvoice')),
                         ],
                       ),
                     ),
@@ -206,6 +211,7 @@ class _PickerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
@@ -218,14 +224,14 @@ class _PickerCard extends StatelessWidget {
               color: scheme.primary,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Scan a GST invoice',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            Text(
+              t.text('gstScanTitle'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
-              'Take a photo or choose an image. The app reads the text on this phone — nothing is uploaded.',
+              t.text('gstScanIntro'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 13.5,
@@ -240,7 +246,7 @@ class _PickerCard extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: onCamera,
                     icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Camera'),
+                    label: Text(t.text('gstCamera')),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -251,7 +257,7 @@ class _PickerCard extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onGallery,
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Gallery'),
+                    label: Text(t.text('gstGallery')),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -280,6 +286,7 @@ class _ImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -297,13 +304,13 @@ class _ImagePreview extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onRetake,
                   icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                  label: const Text('Retake'),
+                  label: Text(t.text('gstRetake')),
                 ),
                 const SizedBox(width: 12),
                 OutlinedButton.icon(
                   onPressed: onRechoose,
                   icon: const Icon(Icons.photo_library_outlined, size: 18),
-                  label: const Text('Rechoose'),
+                  label: Text(t.text('gstRechoose')),
                 ),
               ],
             ),
@@ -322,6 +329,7 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       color: scheme.errorContainer,
@@ -335,7 +343,7 @@ class _ErrorCard extends StatelessWidget {
                 Icon(Icons.error_outline, color: scheme.onErrorContainer),
                 const SizedBox(width: 8),
                 Text(
-                  'Could not scan',
+                  t.text('gstCouldNotScan'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: scheme.onErrorContainer,
@@ -350,7 +358,7 @@ class _ErrorCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Try a clearer photo with good lighting, or choose a different image.',
+              t.text('gstClearerPhotoHint'),
               style: TextStyle(
                 color: scheme.onErrorContainer.withValues(alpha: 0.8),
                 fontSize: 12.5,
@@ -372,37 +380,45 @@ class _ParsedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     final fields = <_Field>[
       if (invoice.gstin != null)
-        _Field('GSTIN', invoice.gstin!, Icons.badge_outlined),
+        _Field(t.text('gstFieldGstin'), invoice.gstin!, Icons.badge_outlined),
       if (invoice.hsn != null)
-        _Field('HSN/SAC', invoice.hsn!, Icons.tag_outlined),
+        _Field(t.text('gstFieldHsn'), invoice.hsn!, Icons.tag_outlined),
       if (invoice.invoiceNumber != null)
-        _Field('Invoice #', invoice.invoiceNumber.toString(), Icons.receipt_outlined),
+        _Field(t.text('gstFieldInvoiceNo'), invoice.invoiceNumber.toString(),
+            Icons.receipt_outlined),
       if (invoice.invoiceDate != null)
-        _Field('Date', _formatDate(invoice.invoiceDate!), Icons.calendar_month_outlined),
+        _Field(t.text('gstFieldDate'), _formatDate(invoice.invoiceDate!),
+            Icons.calendar_month_outlined),
       if (invoice.supplyType != null)
-        _Field('Supply', invoice.supplyType!.toUpperCase(), Icons.swap_horiz_outlined),
+        _Field(t.text('gstFieldSupply'), _supplyLabel(t, invoice.supplyType!),
+            Icons.swap_horiz_outlined),
       if (invoice.taxableAmountMinor != null)
-        _Field('Taxable', _fmt(invoice.taxableAmountMinor!),
+        _Field(t.text('gstFieldTaxable'), _fmt(invoice.taxableAmountMinor!),
             Icons.attach_money_outlined,
             minor: invoice.taxableAmountMinor),
       if (invoice.cgstMinor != null)
-        _Field('CGST', _fmt(invoice.cgstMinor!), Icons.percent_outlined,
+        _Field(t.text('gstFieldCgst'), _fmt(invoice.cgstMinor!),
+            Icons.percent_outlined,
             minor: invoice.cgstMinor),
       if (invoice.sgstMinor != null)
-        _Field('SGST', _fmt(invoice.sgstMinor!), Icons.percent_outlined,
+        _Field(t.text('gstFieldSgst'), _fmt(invoice.sgstMinor!),
+            Icons.percent_outlined,
             minor: invoice.sgstMinor),
       if (invoice.igstMinor != null)
-        _Field('IGST', _fmt(invoice.igstMinor!), Icons.percent_outlined,
+        _Field(t.text('gstFieldIgst'), _fmt(invoice.igstMinor!),
+            Icons.percent_outlined,
             minor: invoice.igstMinor),
       if (invoice.totalTaxMinor != null)
-        _Field('Total GST', _fmt(invoice.totalTaxMinor!), Icons.percent_outlined,
+        _Field(t.text('gstFieldTotalGst'), _fmt(invoice.totalTaxMinor!),
+            Icons.percent_outlined,
             minor: invoice.totalTaxMinor),
       if (invoice.grandTotalMinor != null)
-        _Field('Grand Total', _fmt(invoice.grandTotalMinor!),
+        _Field(t.text('gstFieldGrandTotal'), _fmt(invoice.grandTotalMinor!),
             Icons.monetization_on_outlined,
             minor: invoice.grandTotalMinor),
     ];
@@ -414,7 +430,7 @@ class _ParsedCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Parsed fields',
+              t.text('gstParsedFields'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -424,7 +440,7 @@ class _ParsedCard extends StatelessWidget {
             const SizedBox(height: 12),
             if (fields.isEmpty)
               Text(
-                'No GST fields were recognized. The image may be too blurry or not an invoice.',
+                t.text('gstNoFields'),
                 style: TextStyle(
                   color: scheme.onSurfaceVariant,
                   fontSize: 13.5,
@@ -443,7 +459,7 @@ class _ParsedCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add_task_outlined),
-              label: const Text('Add as expense'),
+              label: Text(t.text('gstAddAsExpense')),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -459,6 +475,12 @@ class _ParsedCard extends StatelessWidget {
   static String _formatDate(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
+
+String _supplyLabel(AppStrings t, String raw) => switch (raw) {
+      'intra-state' => t.text('gstSupplyIntra'),
+      'inter-state' => t.text('gstSupplyInter'),
+      _ => raw.toUpperCase(),
+    };
 
 class _Field {
   final String label;
@@ -524,6 +546,7 @@ class _EmptyResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
@@ -537,7 +560,7 @@ class _EmptyResultCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'No invoice data found',
+              t.text('gstEmptyTitle'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
@@ -546,8 +569,7 @@ class _EmptyResultCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'The image was read but no GSTIN, HSN or tax amounts were detected. '
-              'Try a clearer photo of the invoice header.',
+              t.text('gstEmptyBody'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 13.5,
@@ -567,6 +589,7 @@ class _EmptyResultCard extends StatelessWidget {
 class _InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
@@ -581,8 +604,7 @@ class _InfoBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'All OCR happens on this device using Google ML Kit. The image never leaves your phone. '
-              'Parsed amounts are shown for review before anything is saved.',
+              t.text('gstInfoBanner'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 11.5,

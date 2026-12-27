@@ -6,6 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/i18n/app_strings.dart';
+
+String _t(String key) => AppStrings(AppStrings.currentLanguageCode).text(key);
+String _f(String key, Map<String, String> params) =>
+    AppStrings(AppStrings.currentLanguageCode).format(key, params);
+
 /// Thrown when the image cannot be processed by OCR.
 class GstOcrException implements Exception {
   final String message;
@@ -29,7 +35,7 @@ class GstOcrService {
   /// Returns the full recognized text (all blocks concatenated).
   Future<String> recognizeImage(XFile image) async {
     if (!_isMobile) {
-      throw const GstOcrException('OCR is only available on Android and iOS.');
+      throw GstOcrException(_t('gstOcrMobileOnly'));
     }
 
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
@@ -40,14 +46,14 @@ class GstOcrService {
       return recognized.text;
     } on Exception catch (e) {
       await recognizer.close();
-      throw GstOcrException('Could not read the image: $e');
+      throw GstOcrException(_f('gstOcrReadFailed', {'error': '$e'}));
     }
   }
 
   /// Recognize text from raw bytes (e.g. from a camera frame or gallery pick).
   Future<String> recognizeBytes(Uint8List bytes) async {
     if (!_isMobile) {
-      throw const GstOcrException('OCR is only available on Android and iOS.');
+      throw GstOcrException(_t('gstOcrMobileOnly'));
     }
 
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
@@ -63,7 +69,7 @@ class GstOcrService {
       return recognized.text;
     } on Exception catch (e) {
       await recognizer.close();
-      throw GstOcrException('Could not read the image: $e');
+      throw GstOcrException(_f('gstOcrReadFailed', {'error': '$e'}));
     }
   }
 }

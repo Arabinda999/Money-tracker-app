@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../data/repositories/tax_saver_service.dart';
+import '../settings/theme_controller.dart';
 import 'tax_saver_providers.dart';
 
 /// India-first tax-saver dashboard: rolls up existing transactions into the
@@ -17,15 +20,16 @@ class TaxSaverScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
     final async = ref.watch(taxSaverSummaryProvider);
     final fy = ref.watch(selectedTaxFyProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tax saver'),
+        title: Text(t.text('taxSaverTitle')),
         actions: [
           PopupMenuButton<int>(
-            tooltip: 'Financial year',
+            tooltip: t.text('taxFyTooltip'),
             initialValue: fy,
             onSelected: (year) =>
                 ref.read(selectedTaxFyProvider.notifier).select(year),
@@ -33,7 +37,9 @@ class TaxSaverScreen extends ConsumerWidget {
               for (final year in ref.watch(taxFyOptionsProvider))
                 PopupMenuItem<int>(
                   value: year,
-                  child: Text('FY ${TaxSaverService.fyLabel(year)}'),
+                  child: Text(
+                    t.format('taxFyLabel', {'fy': TaxSaverService.fyLabel(year)}),
+                  ),
                 ),
             ],
             child: Padding(
@@ -43,7 +49,7 @@ class TaxSaverScreen extends ConsumerWidget {
                   const Icon(Icons.calendar_month_outlined, size: 18),
                   const SizedBox(width: 6),
                   Text(
-                    'FY ${TaxSaverService.fyLabel(fy)}',
+                    t.format('taxFyLabel', {'fy': TaxSaverService.fyLabel(fy)}),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -57,7 +63,7 @@ class TaxSaverScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Could not compute tax estimates: $e'),
+            child: Text(t.format('taxLoadError', {'error': '$e'})),
           ),
         ),
         data: (summary) => RefreshIndicator(
@@ -71,7 +77,7 @@ class TaxSaverScreen extends ConsumerWidget {
               if (!summary.hasAnyContribution) const _EmptyHint(),
               _SummaryCard(summary: summary),
               const SizedBox(height: 18),
-              const SectionHeader('Your deductions'),
+              SectionHeader(t.text('taxYourDeductions')),
               for (final section in summary.sections) ...[
                 _SectionCard(result: section),
                 const SizedBox(height: 12),
@@ -86,12 +92,14 @@ class TaxSaverScreen extends ConsumerWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
+class _SummaryCard extends ConsumerWidget {
   final TaxSaverSummary summary;
   const _SummaryCard({required this.summary});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
     final scheme = Theme.of(context).colorScheme;
     final ratio = summary.totalLimitMinor == 0
         ? 0.0
@@ -103,7 +111,7 @@ class _SummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Total deduction',
+              t.text('taxTotalDeduction'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -117,22 +125,11 @@ class _SummaryCard extends StatelessWidget {
               style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 2),
-            Row(
-              children: [
-                Text(
-                  'of ',
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-                ),
-                AmountText(
-                  summary.totalLimitMinor,
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'across 80C, 80D & 24(b)',
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
-                ),
-              ],
+            Text(
+              t.format('taxSummaryOfTotal', {
+                'limit': privacy ? '₹••••' : Money.inr(summary.totalLimitMinor),
+              }),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 14),
             ClipRRect(
@@ -149,8 +146,10 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               summary.hasAnyContribution
-                  ? '${(ratio * 100).clamp(0, 100).round()}% of your total head-room used'
-                  : 'Add tax-saving entries to see them counted here',
+                  ? t.format('taxHeadroomUsed', {
+                      'percent': '${(ratio * 100).clamp(0, 100).round()}',
+                    })
+                  : t.text('taxAddEntriesHint'),
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
             ),
           ],
@@ -160,7 +159,13 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-class _SectionCard extends StatelessWidget {
+String _sectionTitle(AppStrings t, TaxSection section) => switch (section) {
+      TaxSection.sec80c => t.text('taxSection80cTitle'),
+      TaxSection.sec80d => t.text('taxSection80dTitle'),
+      TaxSection.sec24b => t.text('taxSection24bTitle'),
+    };
+
+class _SectionCard extends ConsumerWidget {
   final TaxSectionResult result;
   const _SectionCard({required this.result});
 
@@ -172,7 +177,9 @@ class _SectionCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppStrings.of(context);
+    final privacy = ref.watch(themeControllerProvider).privacyMode;
     final scheme = Theme.of(context).colorScheme;
     final accent = _accent(scheme);
     return Card(
@@ -202,7 +209,7 @@ class _SectionCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    result.section.title,
+                    _sectionTitle(t, result.section),
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
@@ -232,13 +239,16 @@ class _SectionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'of ',
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
-                ),
-                AmountText(
-                  result.limitMinor,
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
+                Flexible(
+                  child: Text(
+                    t.format('taxOfLimit', {
+                      'limit': privacy
+                          ? '₹••••'
+                          : Money.inr(result.limitMinor),
+                    }),
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant, fontSize: 12.5),
+                  ),
                 ),
               ],
             ),
@@ -255,7 +265,7 @@ class _SectionCard extends StatelessWidget {
             const SizedBox(height: 10),
             if (result.isOverLimit)
               Text(
-                'Over the ${result.section.label} cap — the extra does not add to your deduction',
+                t.format('taxOverCap', {'section': result.section.label}),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.danger,
@@ -265,7 +275,7 @@ class _SectionCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'Remaining head-room: ',
+                    t.text('taxRemainingHeadroom'),
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
@@ -292,7 +302,9 @@ class _SectionCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          c.label,
+                          c.label == 'Other'
+                              ? t.text('taxContributionOther')
+                              : c.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 13),
@@ -329,6 +341,7 @@ class _EmptyHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       color: scheme.surfaceContainerHigh,
@@ -343,14 +356,13 @@ class _EmptyHint extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'No tax-relevant entries yet',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  Text(
+                    t.text('taxEmptyTitle'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Add investments or premiums with categories like PPF, '
-                    'LIC, ELSS, or Health insurance and they will appear here.',
+                    t.text('taxEmptyBody'),
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.4,
@@ -372,6 +384,7 @@ class _Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,8 +393,7 @@ class _Disclaimer extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Estimates are derived from your transactions and the standard '
-            '80C / 80D / 24(b) limits. Verify figures with your CA before filing.',
+            t.text('taxDisclaimer'),
             style: TextStyle(
               fontSize: 11.5,
               height: 1.4,

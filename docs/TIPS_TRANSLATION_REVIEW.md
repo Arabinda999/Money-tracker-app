@@ -697,15 +697,23 @@ Hindi list/editor and Odia calendar/calendar-header renders;
 `test/localization_core_test.dart` keeps full key/placeholder parity and marks
 the three brand-only guide titles as `sameAcrossLanguages`.
 
-## B5 Phase 8 - Assets and Gold Tracker
+## B5 Phase 9 - Bills, Tax and GST Scanner
 
-The Assets hub and Gold Tracker now use `AppStrings` for the holdings list,
-summary cards, live/stale rate hints, purity chips, add/edit holding sheets,
-making-charge and value previews, delete/undo copy, empty and error states and
-wealth-hub allocation labels.
+Phase 9 localises the remaining "bills & tax tools" slice: Bill Split,
+Tax Saver and the GST invoice scanner. This includes the bill-split list,
+payer/member editor, shares breakdown, calculation status, tax-saver
+summary, headroom indicators, section headers, disclaimer, GST scanner
+intro, OCR status, parsed fields, supply types and OCR exception messages.
 
-67 new en/hi/or keys were added, taking `lib/core/i18n/app_strings.dart` to
-921 keys at full parity. Hindi and Odia entries remain machine-assisted drafts
-and are listed for native review alongside the earlier phases; the parity test
-(`test/localization_core_test.dart`) only verifies presence and placeholder
-matching, not translation quality.
+92 new en/hi/or keys were added, taking `lib/core/i18n/app_strings.dart` to
+1013 keys at full parity. Hindi and Odia entries follow the established
+glossary (machine-assisted drafts) and are tracked for native review.
+Account type names used in the payer picker (`accTypeCash`, etc.) are now
+localised and five identical-across-language GST field keys (`gstFieldGstin`,
+etc.) were added to the parity whitelist.
+
+Tests: `test/localization_bills_tax_test.dart` verifies formatted-key logic
+for phase 9, confirms Hindi/Odia translations differ from English, checks
+localized OCR/scan error messages in services, and asserts localized widget
+renders for BillSplitScreen (hi), TaxSaverScreen (hi/or) and GstScanScreen (or).
+`test/localization_core_test.dart` keeps full parity across all 1013 keys.
