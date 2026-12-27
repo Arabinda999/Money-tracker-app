@@ -36,3 +36,8 @@ Breakdown of the 10 non-passing tests:
 Conclusion: All 10 are environment/device/backend-specific, NOT app defects.
 The 1,058 passing tests cover the Dart/Flutter logic across models, repos,
 services, UI widgets, localization (en/hi/or), and feature screens.
+
+Timing note: the full 1,068-test suite takes LONGER than 300 s on this Windows
+host (a 2026-12-27 run was SIGTERM'd at +769 after 300 s). Run with a larger
+timeout (e.g. 600-900 s) when re-verifying. The 1,058/1,068 figure is from the
+completed full run in the v2.2.0 release verification.
