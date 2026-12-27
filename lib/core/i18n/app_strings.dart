@@ -1124,7 +1124,7 @@ const _english = <String, String>{
   'exportData': 'Export data',
   'exportCsv': 'Export CSV',
   'exportPdf': 'Export PDF',
-  'exportJson': 'Export JSON (full backup)',
+
   'importData': 'Import data',
   'importCsv': 'Import from CSV',
   'importPdf': 'Import bank statement (PDF)',
@@ -1493,6 +1493,36 @@ const _english = <String, String>{
   'smsCaptureTitle': 'SMS capture',
   'smsImportSubtitle': 'Paste a bank or UPI text, or share it to Dhan Diary',
   'smsCaptureSubtitle': 'Turn bank & UPI texts into drafts — on-device',
+  'smsAccessIsOff': 'Android only',
+  'smsPermissionRequired':
+      'SMS capture reads the phone inbox, so it is available on Android phones only.',
+  'smsPermissionDescription':
+      'Dhan Diary can read bank and UPI SMS to suggest transactions. You review every message — nothing is added automatically.',
+  'smsNothingFound': 'No new payment messages found.',
+  'smsScanAgain': 'Scan again',
+  'smsPasteInstead': 'Paste a message instead',
+  'smsDays7': 'Last 7 days',
+  'smsDays30': 'Last 30 days',
+  'smsDays90': 'Last 90 days',
+  'smsMessageDismissed': 'Message dismissed',
+  'smsTryAgain': 'Try again',
+  'smsAllow': 'Allow',
+  'smsReadOnly': 'Could not scan',
+  'smsOnPhone': 'Parsing happens entirely on this phone.',
+  'smsNothingEntered': 'No payment details found in that message.',
+  'smsBankUpipayment': 'bank or UPI payment',
+  'smsPrivacyReadOnly':
+      'Read-only access — messages are never sent or changed.',
+  'smsParsingOnPhone': 'Parsing happens entirely on this phone.',
+  'smsNothingUntilAdd': 'Nothing enters your ledger until you tap Add.',
+  'smsOptionalManual':
+      'Optional — manual entry, voice and CSV import work without it.',
+  'smsBullet1': 'Turn payment texts into drafts',
+  'smsBullet2':
+      'Dhan Diary can read bank and UPI SMS to suggest transactions. You review every message — nothing is added automatically.',
+  'smsBullet3': 'Parsing happens entirely on this phone.',
+  'smsBullet4': 'Nothing enters your ledger until you tap Add.',
+  'updated': 'Updated',
   'gstScannerTitle': 'GST invoice scanner',
   'gstScannerSubtitle':
       'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
@@ -2388,7 +2418,7 @@ const _hindi = <String, String>{
   'exportData': 'डेटा एक्सपोर्ट करें',
   'exportCsv': 'CSV एक्सपोर्ट करें',
   'exportPdf': 'PDF एक्सपोर्ट करें',
-  'exportJson': 'JSON एक्सपोर्ट करें (पूर्ण बैकअप)',
+
   'importData': 'डेटा इम्पोर्ट करें',
   'importCsv': 'CSV से इम्पोर्ट करें',
   'importPdf': 'बैंक स्टेटमेंट इम्पोर्ट करें (PDF)',
@@ -2767,6 +2797,35 @@ const _hindi = <String, String>{
   'smsImportSubtitle':
       'बैंक या UPI टेक्स्ट पेस्ट करें, या Dhan Diary को शेयर करें',
   'smsCaptureSubtitle': 'बैंक और UPI टेक्स्ट को ड्राफ्ट बनाएँ — फोन पर ही',
+  'smsAccessIsOff': 'केवल Android',
+  'smsPermissionRequired':
+      'SMS कैप्चर फोन के इनबॉक्स को पढ़ता है, इसलिए यह केवल Android फोन पर उपलब्ध है।',
+  'smsPermissionDescription':
+      'Dhan Diary बैंक और UPI SMS पढ़कर लेन-देन सुझा सकता है। हर संदेश आप जाँचते हैं — कुछ भी अपने-आप नहीं जुड़ता।',
+  'smsNothingFound': 'कोई नया भुगतान संदेश नहीं मिला।',
+  'smsScanAgain': 'फिर से स्कैन करें',
+  'smsPasteInstead': 'इसके बजाय संदेश पेस्ट करें',
+  'smsDays7': 'पिछले 7 दिन',
+  'smsDays30': 'पिछले 30 दिन',
+  'smsDays90': 'पिछले 90 दिन',
+  'smsMessageDismissed': 'संदेश हटाया गया',
+  'smsTryAgain': 'फिर कोशिश करें',
+  'smsAllow': 'अनुमति दें',
+  'smsReadOnly': 'स्कैन नहीं हो सका',
+  'smsOnPhone': 'पढ़ना पूरी तरह इसी फोन पर होता है।',
+  'smsNothingEntered': 'उस संदेश में भुगतान का कोई विवरण नहीं मिला।',
+  'smsBankUpipayment': 'बैंक या UPI भुगतान',
+  'smsPrivacyReadOnly': 'केवल पढ़ने की पहुँच — संदेश कभी भेजे या बदले नहीं जाते।',
+  'smsParsingOnPhone': 'पार्सिंग पूरी तरह इसी फोन पर होती है।',
+  'smsNothingUntilAdd': 'जब तक आप जोड़ें नहीं दबाते, कुछ भी खाते में नहीं जुड़ता।',
+  'smsOptionalManual':
+      'वैकल्पिक — मैनुअल एंट्री, वॉइस और CSV आयात इसके बिना भी काम करते हैं।',
+  'smsBullet1': 'भुगतान के संदेशों को ड्राफ्ट में बदलें',
+  'smsBullet2':
+      'Dhan Diary बैंक और UPI SMS पढ़कर लेन-देन सुझा सकता है। हर संदेश आप जाँचते हैं — कुछ भी अपने-आप नहीं जुड़ता।',
+  'smsBullet3': 'पार्सिंग पूरी तरह इसी फोन पर होती है।',
+  'smsBullet4': 'जब तक आप जोड़ें नहीं दबाते, कुछ भी खाते में नहीं जुड़ता।',
+  'updated': 'अपडेट किया गया',
   'gstScannerTitle': 'GST इनवॉइस स्कैनर',
   'gstScannerSubtitle':
       'GSTIN, HSN और टैक्स रकम के लिए इनवॉइस फोटो स्कैन करें — फोन पर ही OCR',
@@ -3626,7 +3685,6 @@ const _odia = <String, String>{
   'exportData': 'ଡେଟା ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
   'exportCsv': 'CSV ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
   'exportPdf': 'PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
-  'exportJson': 'JSON ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ (ପୂର୍ଣ୍ଣ ବ୍ୟାକଅପ)',
   'importData': 'ଡେଟା ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
   'importCsv': 'CSV ରୁ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
   'importPdf': 'ବ୍ୟାଙ୍କ ଷ୍ଟେଟମେଣ୍ଟ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ (PDF)',
@@ -4008,6 +4066,36 @@ const _odia = <String, String>{
   'smsImportSubtitle':
       'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଟେକ୍ସଟ୍ ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା Dhan Diary କୁ ସେୟାର କରନ୍ତୁ',
   'smsCaptureSubtitle': 'ବ୍ୟାଙ୍କ ଓ UPI ଟେକ୍ସଟ୍ କୁ ଡ୍ରାଫ୍ଟ କରନ୍ତୁ — ଫୋନରେ ହିଁ',
+  'smsAccessIsOff': 'କେବଳ Android',
+  'smsPermissionRequired':
+      'SMS କ୍ୟାପଚର ଫୋନର ଇନବକ୍ସ ପଢ଼େ, ତେଣୁ ଏହା କେବଳ Android ଫୋନରେ ଉପଲବ୍ଧ।',
+  'smsPermissionDescription':
+      'Dhan Diary ବ୍ୟାଙ୍କ ଓ UPI SMS ପଢ଼ି କାରବାର ସୁଝାଇପାରେ। ପ୍ରତ୍ୟେକ ସନ୍ଦେଶ ଆପଣ ଯାଞ୍ଚ କରନ୍ତି — କିଛି ବି ନିଜେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsNothingFound': 'କୌଣସି ନୂଆ ଦେୟ ସନ୍ଦେଶ ମିଳିଲା ନାହିଁ।',
+  'smsScanAgain': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
+  'smsPasteInstead': 'ଏହାବଦଳେ ସନ୍ଦେଶ ପେଷ୍ଟ କରନ୍ତୁ',
+  'smsDays7': 'ଗତ 7 ଦିନ',
+  'smsDays30': 'ଗତ 30 ଦିନ',
+  'smsDays90': 'ଗତ 90 ଦିନ',
+  'smsMessageDismissed': 'ସନ୍ଦେଶ ହଟାଗଲା',
+  'smsTryAgain': 'ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ',
+  'smsAllow': 'ଅନୁମତି ଦିଅନ୍ତୁ',
+  'smsReadOnly': 'ସ୍କାନ୍ ହୋଇପାରିଲା ନାହିଁ',
+  'smsOnPhone': 'ପଢ଼ିବା ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsNothingEntered': 'ସେହି ସନ୍ଦେଶରେ ଦେୟର କୌଣସି ବିବରଣୀ ମିଳିଲା ନାହିଁ।',
+  'smsBankUpipayment': 'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଦେୟ',
+  'smsPrivacyReadOnly':
+      'କେବଳ ପଢ଼ିବା ଅନୁମତି — ସନ୍ଦେଶ କେବେ ପଠାଯାଏ ନାହିଁ କିମ୍ବା ବଦଳାଯାଏ ନାହିଁ।',
+  'smsParsingOnPhone': 'ପାର୍ସିଂ ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsNothingUntilAdd': 'ଆପଣ ଯୋଡ଼ନ୍ତୁ ଦବାଇବା ପର୍ଯ୍ୟନ୍ତ କିଛି ବି ଖାତାରେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsOptionalManual':
+      'ବୈକଳ୍ପିକ — ମାନୁଆଲ୍ ଏଣ୍ଟ୍ରି, ଭଏସ୍ ଓ CSV ଆମଦାନୀ ଏହା ବିନା ବି କାମ କରେ।',
+  'smsBullet1': 'ଦେୟ ଲେଖାକୁ ଡ୍ରାଫ୍ଟରେ ବଦଳାନ୍ତୁ',
+  'smsBullet2':
+      'Dhan Diary ବ୍ୟାଙ୍କ ଓ UPI SMS ପଢ଼ି କାରବାର ସୁଝାଇପାରେ। ପ୍ରତ୍ୟେକ ସନ୍ଦେଶ ଆପଣ ଯାଞ୍ଚ କରନ୍ତି — କିଛି ବି ନିଜେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsBullet3': 'ପାର୍ସିଂ ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsBullet4': 'ଆପଣ ଯୋଡ଼ନ୍ତୁ ଦବାଇବା ପର୍ଯ୍ୟନ୍ତ କିଛି ବି ଖାତାରେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'updated': 'ଅପଡେଟ୍ ହେଲା',
   'gstScannerTitle': 'GST ଇନଭଏସ୍ ସ୍କାନର୍',
   'gstScannerSubtitle':
       'GSTIN, HSN ଓ ଟ୍ୟାକ୍ସ ରାଶି ପାଇଁ ଇନଭଏସ୍ ଫୋଟୋ ସ୍କାନ୍ କରନ୍ତୁ — ଫୋନରେ ହିଁ OCR',

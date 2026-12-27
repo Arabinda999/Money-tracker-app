@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/data/db/app_database.dart';
 import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
 import 'package:dhan_diary/features/transactions/transactions_screen.dart';
+import 'package:dhan_diary/features/transactions/tx_period.dart';
 
 import 'db_helper.dart';
 
@@ -243,39 +245,35 @@ void main() {
     }
   });
 
-  testWidgets('period control shows the range and opens every period option',
+  testWidgets('period chips list every period and select without a sheet',
       (tester) async {
     await addMany(count: 3);
     await pumpScreen(tester);
 
-    // Default is this month, with the concrete range spelled out.
-    expect(find.text('This month'), findsOneWidget);
+    // Default is this month: the concrete range is spelled out below the
+    // strip (the selected chip also carries the "This month" label).
     expect(find.textContaining('–'), findsWidgets);
+    expect(find.textContaining('This month · '), findsOneWidget);
 
-    await tester.tap(find.text('This month'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 250));
-
-    for (final label in const [
-      'Today',
-      'Yesterday',
-      'This week',
-      'Last week',
-      'Last 7 days',
-      'Last 30 days',
-      'This quarter',
-      'Current FY (Apr–Mar)',
-      'Last FY',
-      'This year',
-      'All time',
-      'Custom range',
-    ]) {
-      expect(find.widgetWithText(ListTile, label), findsOneWidget,
-          reason: 'missing $label');
+    // Every period is offered as a compact chip in the horizontal strip —
+    // no bottom sheet of ListTiles any more.
+    final en = AppStrings('en');
+    for (final p in TxPeriod.values) {
+      expect(
+        find.text(en.text(txPeriodNameKey(p))),
+        findsWidgets,
+        reason: 'missing ${p.name}',
+      );
     }
+    expect(find.widgetWithText(ListTile, 'Today'), findsNothing);
 
-    await tester.tap(find.text('Last 7 days').last);
+    // Tapping a chip switches the period immediately.
+    final last7 = find.text('Last 7 days').first;
+    await tester.ensureVisible(last7);
+    await tester.pumpAndSettle();
+    await tester.tap(last7);
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
-    expect(find.text('Last 7 days'), findsOneWidget);
+    expect(find.textContaining('Last 7 days · '), findsOneWidget);
 
     await unmount(tester);
   });

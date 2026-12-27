@@ -10,11 +10,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
-import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
-import '../quick_entry/quick_entry_providers.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import 'tx_providers.dart';
 
@@ -328,18 +326,28 @@ class _PeriodSummary extends ConsumerWidget {
     final summary = ref.watch(txSummaryProvider).value;
     final hasFilter = f.isActive || query.trim().isNotEmpty;
 
-    final periodName = strings.text(txPeriodNameKey(f.period));
-    final accountSuffix = f.accountIds.isEmpty
-        ? ''
-        : ' · ${f.accountIds.length} ${strings.text('accounts')}';
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Compact period chip strip replaces the bottom-sheet pill.
-          _PeriodChipStrip(ref, context, '$periodName$accountSuffix'),
+          // Compact horizontal strip of period chips replaces the old
+          // bottom-sheet pill.
+          _periodChipStrip(ref, context),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+            child: Text(
+              '${strings.text(txPeriodNameKey(f.period))} · '
+              '${range.rangeText}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
           Wrap(
             spacing: 10,
             runSpacing: 0,
@@ -357,6 +365,16 @@ class _PeriodSummary extends ConsumerWidget {
                 label: strings.spend,
                 amountMinor: summary?.expenseMinor,
               ),
+              if (summary != null)
+                Text(
+                  '${summary.count} '
+                  '${summary.count == 1 ? strings.text('entry') : strings.text('entries')}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               if (hasFilter)
                 TextButton.icon(
                   onPressed: onClear,
@@ -435,92 +453,41 @@ class _EdgeFade extends StatelessWidget {
   }
 }
 
-/// Compact period selector: horizontal strip of 40 dp chips. Tapping a chip
-/// sets the period and dismisses the sheet. The currently active period is
-/// highlighted.
-Widget _PeriodChipStrip(WidgetRef ref, BuildContext context, String label) {
+/// Compact period selector: one horizontally scrollable strip of 40 dp chips
+/// (48 dp tap targets) matching the type-filter row. Tapping a chip selects
+/// that period immediately; Custom opens the date-range picker.
+Widget _periodChipStrip(WidgetRef ref, BuildContext context) {
   final strings = AppStrings.of(context);
-  final scheme = Theme.of(context).colorScheme;
   final f = ref.watch(txFiltersProvider);
   final period = f.period;
 
-  // Map TxPeriod → display label key (already localized in tx_period.dart).
-  final periodLabels = {
-    TxPeriod.today: 'periodToday',
-    TxPeriod.yesterday: 'periodYesterday',
-    TxPeriod.thisWeek: 'periodThisWeek',
-    TxPeriod.lastWeek: 'periodLastWeek',
-    TxPeriod.last7Days: 'periodLast7Days',
-    TxPeriod.last30Days: 'periodLast30Days',
-    TxPeriod.thisMonth: 'periodThisMonth',
-    TxPeriod.lastMonth: 'periodLastMonth',
-    TxPeriod.thisQuarter: 'periodThisQuarter',
-    TxPeriod.currentFy: 'periodCurrentFy',
-    TxPeriod.lastFy: 'periodLastFy',
-    TxPeriod.thisYear: 'periodThisYear',
-    TxPeriod.all: 'periodAllTime',
-    TxPeriod.custom: 'periodCustom',
-  };
-
-  return Wrap(
-    spacing: 6,
-    runSpacing: 0,
-    children: [
-      for (final p in TxPeriod.values)
-        FilterChip(
-          label: Text(strings.text(periodLabels[p]!)),
-          selected: period == p,
-          onSelected: (_) {
-            HapticFeedback.selectionClick();
-            ref.read(txFiltersProvider.notifier).setPeriod(p);
-          },
-          // 40 dp visual pill with 48 dp tap target (handled by SizedBox height)
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          checkmarkColor: scheme.onSecondaryContainer,
-          backgroundColor: scheme.surfaceContainerHigh,
-          selectedColor: scheme.secondaryContainer,
-          disabledColor: scheme.surfaceContainerHigh,
+  return SizedBox(
+    height: 48,
+    child: _EdgeFade(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final p in TxPeriod.values) ...[
+              _FilterChip(
+                label: strings.text(txPeriodNameKey(p)),
+                selected: period == p,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  if (p == TxPeriod.custom) {
+                    _pickCustomRange(context, ref);
+                  } else {
+                    ref.read(txFiltersProvider.notifier).setPeriod(p);
+                  }
+                },
+              ),
+              if (p != TxPeriod.values.last) const SizedBox(width: 8),
+            ],
+          ],
         ),
-    ],
-  );
-}
-
-/// Shows a compact period picker as a horizontal chip strip (see _PeriodChipStrip)
-/// instead of a bottom-sheet of ListTiles. Returns the selected [TxPeriod].
-Future<void> _showPeriodChipSelector(
-  BuildContext context,
-  WidgetRef ref, {
-  required Widget label,
-}) async {
-  final picked = await showDialog<TxPeriod>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(AppStrings.of(context).text('selectPeriod')),
-      content: _PeriodChipStrip(ref, context, label),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, TxPeriod.all),
-          child: Text(AppStrings.of(context).text('clearFilters')),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(AppStrings.of(context).text('close')),
-        ),
-      ],
+      ),
     ),
   );
-
-  if (picked == null) return;
-  if (!context.mounted) return;
-  if (picked == TxPeriod.custom) {
-    await _pickCustomRange(context, ref);
-  } else {
-    HapticFeedback.selectionClick();
-    ref.read(txFiltersProvider.notifier).setPeriod(picked);
-  }
 }
 
 /// Picks a custom date range and sets it as the period.

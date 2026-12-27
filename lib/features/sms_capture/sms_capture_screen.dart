@@ -324,7 +324,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       return EmptyState(
         emoji: '🔒',
         title: AppStrings.of(context).smsReadOnly,
-        message: AppStrings.of(context).smsOnPhone,
+        message: _error!,
         action: FilledButton.icon(
           onPressed: _scan,
           icon: const Icon(Icons.refresh_rounded),

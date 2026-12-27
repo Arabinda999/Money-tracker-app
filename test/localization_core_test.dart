@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,6 +123,37 @@ void main() {
           }
         }
       }
+    });
+
+    test('every getter in AppStrings points at a key in all three maps', () {
+      // A getter that calls `_t('smsBullet1')` passes the parity test above
+      // when the key is missing from every map — the loop never sees it and
+      // the UI falls back to the raw key string. Read the source to catch it.
+      final source = File('lib/core/i18n/app_strings.dart').readAsStringSync();
+      final referenced = RegExp(r"_t\('([A-Za-z0-9_]+)'\)")
+          .allMatches(source)
+          .map((m) => m.group(1)!)
+          .toSet();
+      expect(referenced.length, greaterThanOrEqualTo(614));
+      final known = AppStrings.allKeys.toSet();
+      final missing = referenced.difference(known);
+      expect(
+        missing,
+        isEmpty,
+        reason: 'AppStrings getters reference keys missing from maps: $missing',
+      );
+      // The parity test above guarantees hi/or carry every English key.
+    });
+
+    test('SMS capture permission copy is translated', () {
+      final hi = AppStrings('hi');
+      final or = AppStrings('or');
+      expect(hi.smsBullet1, isNot(contains('payment texts')));
+      expect(hi.smsBullet2, isNot(contains('Dhan Diary can read')));
+      expect(hi.smsOptionalManual, isNot(contains('Optional')));
+      expect(or.smsBullet1, isNot(contains('payment texts')));
+      expect(or.smsBullet2, isNot(contains('Dhan Diary can read')));
+      expect(or.smsDays30, isNot(contains('Last')));
     });
 
     test('public format fills placeholders for Settings/Profile keys', () {
