@@ -1,7 +1,8 @@
-# v2.3.0 Steps 2–5 — Execution Plan (Draft for approval)
+# v2.3.0 Steps 2–5 — Execution Plan (Confirmed)
 
 Prepared: 2026-12-27 on `feat/v2.3.0` after Step 1 evidence (see `qa/v2.2.0/EVIDENCE_SUMMARY.md`).
-**This plan is NOT started. It is presented for review; work begins only on "go".**
+**Decisions confirmed by user 2026-12-27:** Bug 5 → **Option B** (improve local export UX + document scope). Bug 7 → **restyle period selector as compact chips + add missing periods**. Step 3 → **Recommended 5** (B5 localisation, goal streaks, sync pairing UX, subscription auditor, tax-pack export); B8 ledger and network-requiring items gated separately.
+**This plan is NOT started. Work begins only on "go".**
 Each step ships on a small branch/PR off `feat/v2.3.0`. No direct pushes to `main`.
 
 ---
@@ -34,14 +35,20 @@ Confirmed by exploration (`bug5_root_cause.md`):
 - **No Drive `appDataFolder` / Google sign-in.** Sync is a folder-backend; `backupGDrive` string is unused.
 - R8 keep rules are complete (backup/export classes are Dart, not R8-touched).
 
-**Decision needed (3 options, recommend B):**
-- **A. Implement Drive** — add `google_sign_in` + Drive API + SHA-1 + `appDataFolder`. Largest effort; new permission/network surface; conflicts with offline-first rule.
-- **B. (Recommended) Improve local export UX + document scope** — add a SAF save option alongside share, surface the result path, be explicit that "Excel" = CSV-BOM, drop or rename any "JSON" promise, and keep folder-sync as the sync story. Drive deferred to a later release.
-- **C. Descope entirely** — leave export as-is; only fix R8/backup round-trip smoke test.
+**Decision (confirmed: Option B):** Improve local export UX + document scope.
+- Add a **SAF save option** alongside share_plus so the user can choose where to save (not just a temp-file share).
+- Surface the resulting file **path + a result card** after export.
+- Be explicit in copy that **"Excel" = CSV with UTF-8 BOM** (no `.xlsx` writer will be added this cycle).
+- Drop or rename any "JSON export" promise (only the encrypted backup manifest is JSON).
+- Keep **folder-sync** as the sync story; **Drive `appDataFolder` deferred** to a later release.
+- Add an **R8/backup round-trip smoke test** (backup after minify still restores).
 
 ### 2.3 Bug 7 period-selector scope
 
-Chips meet the 40dp spec; the gap is the **period selector** (currently a bottom-sheet of ListTiles) and whether `TxPeriod` covers the full requested set (Today / This week / This month / Last month / This year / Custom). **Decision:** either (a) restyle as compact chips + add missing periods, or (b) keep the sheet but add the missing periods and verify labels.
+Chips meet the 40dp spec. **Decision (confirmed): restyle the period selector as compact chips and add the missing periods.**
+- Convert the period picker (currently a bottom-sheet of ListTiles, `transactions_screen.dart:509-574`) into a horizontal strip of **compact 40dp chips** matching the type-filter row.
+- Extend `TxPeriod` to cover the requested set: Today / This week / This month / Last month / This year / Custom (verify which are already present via `tx_period.dart:172-187`).
+- Verify labels localised (en/hi/or) and no clipping at 200% font / 360dp.
 
 ### 2.4 Performance baselines → targets
 
@@ -65,22 +72,20 @@ Frame stats (Home / History 10k / Quick Add), cold start on real hardware, real 
 
 Existing dirs that already cover part of the request: `recurring_detection`, `upi_mandates`, `voice_entry`, `sms_capture`, `gst_scanner`, `bill_split`, `home_widget`. **These are skipped/audited, not rebuilt.**
 
-Ranked remaining backlog (RICE from `docs/ROADMAP.md` §4.2), with the offline-first rule applied:
+**Confirmed Step 3 scope (Recommended 5):** B5 localisation + round-up goal contribution streaks + B10 sync pairing UX + subscription auditor + tax-pack export. **Gated on separate confirmation (not started):** B8 offline shared-expense ledger, B9 MF/price opt-in, UPI share-intent. **Skipped:** B11 AA (compliance), gold real feed (licensing). **Everything ships offline-first; no new cloud custody of plaintext.**
 
 | Rank | Item | RICE | R | I | C | E(wk) | Decision |
 |------|------|------|---|---|---|---|---|
-| 1 | B5 Finish hi/or localisation (Sync, SMS capture, import, voice entry + native review) | 2.7 | 9 | 1.5 | 0.8 | 4.0 | **Do** — largest remaining trust item, no new permissions |
-| 2 | Round-up **goal contribution streaks** (factual, no shaming) | — | — | — | — | ~1.0 | **Do** — open v2.3.0 roadmap item |
-| 3 | B10 Multi-device sync pairing UX (QR/key exchange on folder sync) | 1.3 | 3 | 2.5 | 0.7 | 4.0 | **Do** — offline, privacy-preserving |
-| 4 | B8 Offline shared-expense ledger / settle-up (Splitwise gap) | 0.8 | 4 | 2.0 | 0.6 | 6.0 | **Candidate** — large; confirm before starting |
-| 5 | B9 Investment/MF price tracking (manual folio + optional daily NAV) | 1.0 | 4 | 2.5 | 0.6 | 6.0 | **Opt-in only** — needs network; privacy review required |
-| 6 | Subscription auditor + price-hike alerts | — | 5 | 1.5 | 0.6 | 2.0 | **Candidate** — reuses recurring detection |
-| 7 | Tax pack export (80C/80D/24b PDF+CSV for CA) | — | 4 | 1.5 | 0.6 | 2.0 | **Candidate** — reporting only |
-| 8 | B11 Bank account aggregation (AA) | 0.9 | 9 | 3.0 | 0.4 | 12.0 | **Skip** — compliance/cost/privacy risk, offline promise |
-| 9 | Gold real price feed + alerts | — | 4 | 1.5 | 0.5 | 2.0 | **Skip unless opted-in** — needs network/licensing |
-| 10 | UPI share-intent entry / VPA history | — | 5 | 1.5 | 0.6 | 2.0 | **Candidate** — Android-only, no network |
-
-**Proposed Step 3 scope (pending your call):** B5 localisation + goal streaks + sync pairing UX + subscription auditor + tax-pack export. Shared-expense ledger (B8) and MF/price items are gated on a separate confirmation. **Everything ships offline-first; no new cloud custody of plaintext.**
+| 1 | B5 Finish hi/or localisation (Sync, SMS capture, import, voice entry + native review) | 2.7 | 9 | 1.5 | 0.8 | 4.0 | ✅ **Do** — largest remaining trust item, no new permissions |
+| 2 | Round-up **goal contribution streaks** (factual, no shaming) | — | — | — | — | ~1.0 | ✅ **Do** — open v2.3.0 roadmap item |
+| 3 | B10 Multi-device sync pairing UX (QR/key exchange on folder sync) | 1.3 | 3 | 2.5 | 0.7 | 4.0 | ✅ **Do** — offline, privacy-preserving |
+| 4 | Subscription auditor + price-hike alerts | — | 5 | 1.5 | 0.6 | 2.0 | ✅ **Do** — reuses recurring detection |
+| 5 | Tax pack export (80C/80D/24b PDF+CSV for CA) | — | 4 | 1.5 | 0.6 | 2.0 | ✅ **Do** — reporting only |
+| 6 | B8 Offline shared-expense ledger / settle-up | 0.8 | 4 | 2.0 | 0.6 | 6.0 | ⏸️ **Gated** — large; separate confirmation |
+| 7 | B9 Investment/MF price tracking (manual folio + optional NAV) | 1.0 | 4 | 2.5 | 0.6 | 6.0 | ⏸️ **Gated** — needs network; privacy review |
+| 8 | UPI share-intent entry / VPA history | — | 5 | 1.5 | 0.6 | 2.0 | ⏸️ **Gated** — Android-only, no network |
+| 9 | B11 Bank account aggregation (AA) | 0.9 | 9 | 3.0 | 0.4 | 12.0 | ❌ **Skip** — compliance/cost/privacy risk |
+| 10 | Gold real price feed + alerts | — | 4 | 1.5 | 0.5 | 2.0 | ❌ **Skip unless opted-in** — licensing/network |
 
 ---
 
@@ -123,4 +128,4 @@ Step 5 (release)     → PR #4  → tag v2.3.0, GitHub Release, merge to main
 
 **Gate after Step 2:** show updated baselines (APK size, cold start) before starting Step 3. **Gate after Step 3:** RICE-scope review before Step 4. **Step 5 only after user confirms.**
 
-**Open decisions for you (blocking):** (a) Bug 5 scope A/B/C, (b) Bug 7 period selector, (c) Step 3 feature set — especially shared-expense ledger and MF/price opt-in.
+**Open decisions for you (blocking):** ~~(a) Bug 5 scope~~ ✅ B, ~~(b) Bug 7 period selector~~ ✅ chips+periods, ~~(c) Step 3 feature set~~ ✅ Recommended 5. **All three confirmed. Only the final "go" remains.**
