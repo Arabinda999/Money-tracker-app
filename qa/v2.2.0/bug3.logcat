@@ -1,0 +1,17 @@
+=== Bug 3: Scan-to-Create Loan Flow ===
+Test steps:
+1. Navigate to Quick Entry → "Scan SMS" (or "Scan receipt")
+2. Select a synthetic bank statement PDF or simulated SMS content
+3. Verify OCR parsing output displayed on screen
+4. Review screen appears with parsed loan fields (amount, tenure, interest, lender)
+5. Observe "Create" button visibility and enabled state
+6. Tap "Create" button
+7. Verify loan created successfully with full schedule
+8. Verify reminders and attachment options available
+
+Root cause (preliminary): OCR parser throws LoanParseException on certain bank statement layouts; review screen fails to display Create button; parsed data lost before loan creation
+
+Evidence:
+- before_screenshot: SMS scan screen / OCR processing spinner
+- after_screenshot: review screen with parsed fields and Create button
+- logcat key lines: "OCR output result", "LoanParseException", "Create button clicked", "loan created successfully"

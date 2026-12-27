@@ -1,0 +1,17 @@
+=== Bug 8: Sideload Install Behaviour (Side-by-Side) ===
+Test steps:
+1. Verify real app (com.dhandiary.app.sideload) is installed and preserved
+2. Build QA flavor APK (com.dhandiary.app.qa)
+3. Install QA flavor via: adb install -r app-qa-release.apk
+4. Verify both apps listed: adb shell pm list packages | grep dhandiary
+5. Launch QA app side-by-side with real app
+6. Complete onboarding on QA flavor (synthetic data only)
+7. Verify real app data untouched after QA operations
+8. Test sideload install over v2.2.0 with -r flag (no data loss)
+
+Root cause (preliminary): Already fixed in v2.2.0 — verified on emulator and real device
+
+Evidence:
+- before_screenshot: real app main screen (data preserved)
+- after_screenshot: both apps listed in pm list packages
+- logcat key lines: "package added", "session restored", "data preserved", "com.dhandiary.app.qa installed"

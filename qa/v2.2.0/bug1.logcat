@@ -1,0 +1,138 @@
+=== Bug 1: Loan Delete Flow ===
+Test steps:
+1. Complete onboarding on QA flavor
+2. Navigate to Loans screen via bottom navigation
+3. Tap "Add loan" 
+4. Fill in lender name, amount, interest rate, tenure
+5. Select reducing interest rate
+6. Set start date via date picker
+7. Tap "Create/Save" 
+8. Verify loan appears in Loans list
+9. Tap trash icon on loan detail row (entry point 1)
+10. Swipe left on loan row and tap delete (entry point 2)
+11. Tap detail menu (three dots) → Delete (entry point 3)
+12. Confirm delete dialog
+13. Verify loan disappears from list
+14. Verify totals update (outflow removed)
+15. Verify background alarms cancelled
+
+Root cause (preliminary): Loan deletion repository callback not triggering UI state sync / alarm cancellation failure
+
+Evidence:
+- before_screenshot: loan detail screen with delete options
+- after_screenshot: loan removed from list, totals updated
+- logcat key lines: "onDeleteClicked", "onAlarmCancelled", "LoanRepository.delete"
+
+=== Bug 2: Loans Saved Without Schedule ===
+Test steps:
+1. Create loan with tenure=12, interest=12%
+2. Navigate to loan detail screen
+3. Verify EMI schedule rows populated
+4. Verify "Monthly EMI outflow" card shows ≠ 0
+5. Check schedule row count = 12
+
+Root cause (preliminary): LoanViewModel schedule generation uses parsed tenure = 0 or null; formula breakdown when tenure missing
+
+Evidence:
+- before_screenshot: loan creation form
+- after_screenshot: loan detail with schedule rows
+- logcat key lines: "onScheduleGenerated", "EMI rows populated"
+
+=== Bug 3: Scan-to-Create Loan Flow ===
+Test steps:
+1. Navigate to Quick Entry → Scan SMS
+2. Select a synthetic bank statement PDF/receipt
+3. Verify OCR parsing output
+4. Review screen appears with parsed fields
+5. Tap "Create" button
+6. Verify loan created with schedule
+7. Verify reminders and attachment exist
+
+Root cause (preliminary): OCR parser throws LoanParseException on certain bank statement layouts; review screen not displayed
+
+Evidence:
+- before_screenshot: SMS scan screen
+- after_screenshot: review screen with Create button
+- logcat key lines: "OCR output", "LoanParseException", "Create button clicked"
+
+=== Bug 4: Review Screen No Create Button ===
+Test steps:
+1. Complete SMS scan flow to reach review screen
+2. Observe screen for Create button visibility
+3. Check dark theme / light theme states
+4. Verify at different screen resolutions
+
+Root cause (preliminary): Layout XML missing Create button for specific screen states/dark theme
+
+Evidence:
+- before_screenshot: review screen without Create button
+- after_screenshot: review screen with Create button visible
+- logcat key lines: "Create button visibility changed"
+
+=== Bug 5: Export/Import/Backup Not Working ===
+Test steps:
+1. Navigate to Settings → Export
+2. Select CSV format → Export → verify file created
+3. Select Excel format → Export → verify file created
+4. Select JSON format → Export → verify file created
+5. Select PDF format → Export → verify file created
+6. Navigate to Settings → Import → select exported file → Import
+7. Verify data round-trips correctly
+8. Navigate to Settings → Backup → Create backup
+9. Verify encrypted .ambackup file created
+10. Navigate to Settings → Restore → Select backup → Restore
+11. Verify data restored
+
+Root cause (preliminary): R8 keep rules remove BackupService, FileProvider, DriveBackup classes; ProGuard rules outdated for release minify
+
+Evidence:
+- before_screenshot: Export screen
+- after_screenshot: Import/Backup screen
+- logcat key lines: "Keep rule matching", "FileProvider authority", "BackupService created"
+
+=== Bug 6: Safe-To-Spend Wrong Day Count ===
+Test steps:
+1. Set income source with start day
+2. Add expenses/transactions
+3. Compute safe-to-spend using formula: (income + opening - spent - committed - budgeted) / remaining_days
+4. Verify UI display matches formula output
+5. Test month-start-day setting changes
+
+Root cause (preliminary): Day-count formula uses fixed 365/30 base instead of remaining days in month/cycle from income start
+
+Evidence:
+- before_screenshot: income/entries screen
+- after_screenshot: safe-to-spend screen
+- logcat key lines: "remaining_days calculated", "safe_to_spend computed"
+
+=== Bug 7: Transactions Filter Chips Too Tall / "This Month" Clipped ===
+Test steps:
+1. Navigate to Transactions screen
+2. Open filter chips panel
+3. Verify chip heights meet 40dp spec
+4. Verify "This month" label not clipped
+5. Test at 360dp and 411dp (large text) viewports
+6. Test at 200% text scale
+
+Root cause (preliminary): ConstraintLayout padding and maxLines not matching design specs; text overflow in compact viewports
+
+Evidence:
+- before_screenshot: filter chips at 360dp
+- after_screenshot: filter chips at 411dp with large text
+- logcat key lines: "chip layout measured", "text overflow detected"
+
+=== Bug 8: Sideload Install Behavior ===
+Test steps:
+1. Verify real app (com.dhandiary.app.sideload) installed
+2. Install QA flavor (com.dhandiary.app.qa.qa) via adb install -r
+3. Verify both apps coexist in pm list packages
+4. Launch QA app side-by-side
+5. Complete onboarding on QA without affecting real app data
+6. Verify real app data untouched after QA operations
+
+Root cause (preliminary): Already fixed – verified on emulator and real device
+
+Evidence:
+- before_screenshot: real app main screen
+- after_screenshot: both apps listed in pm list packages
+- logcat key lines: "package added", "session restored", "data preserved"

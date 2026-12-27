@@ -1,0 +1,23 @@
+=== v2.3.0 Step 1 Baseline: APK Size per ABI (release, R8 + shrinkResources) ===
+Build date: 2026-12-27
+Flavors: play, sideload, qa
+
+arm64-v8a:
+  play      : 44.7 MB
+  sideload  : 44.7 MB
+
+armeabi-v7a:
+  play      : 39.1 MB
+  sideload  : 39.1 MB
+
+x86_64:
+  play      : 46.8 MB
+  sideload  : 46.8 MB
+
+Universal (all ABIs):
+  play      : 116.0 MB
+  sideload  : 116.0 MB
+  qa        : 116.0 MB
+
+NOTE: Step 2 target is arm64-v8a under 40 MB. Current arm64-v8a = 44.7 MB → 4.7 MB over target.
+Possible reductions: remove unused assets/fonts/models, split resources, tune R8 keep rules.
