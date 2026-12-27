@@ -1,6 +1,6 @@
 # Dhan Diary — Product Roadmap
 
-_Last updated: 2026-12-25 (v2.2.0 released: B4 onboarding, B1 spending forecast, B2 month recap, B3 bill calendar, B6 UPI autopay / mandate tracker, B7 round-up reminder, Home redesign, motion tokens and B5 localisation phases 1-8 merged to `main` and shipped; B5 remains open pending earlier surfaces and native review)_
+_Last updated: 2026-12-27 (v2.2.0 released: B4 onboarding, B1 spending forecast, B2 month recap, B3 bill calendar, B6 UPI autopay / mandate tracker, B7 round-up reminder, Home redesign, motion tokens and B5 localisation phases 1-9 complete and Sync surface fully localised)_
 
 This document is intentionally short and honest. It records where the app
 really is, what the competition does better, what we will build next (and in
@@ -32,14 +32,12 @@ what order), and how we will know whether it worked.
 - **Not every screen is localised.** Navigation, quick entry, Settings,
   Profile, the app-lock manager / PIN / lock-screen flow, Home, Goals, Net
   Worth, Budgets, Cards detail, Loans/Reports/Transactions labels and Reminders
-  have en/hi/or strings, while older surfaces (Assets, Gold, Sync, SMS capture,
-  import, GST scanner, bill split, voice entry, tax saver and secondary labels
-  inside partially localised screens) are still English. The in-app language
-  switcher is all-or-nothing, so mixed-language screens remain visible; B5
-  phases 1-8 shipped in v2.2.0 (Settings, Profile, app-lock, Quick Entry, Home,
-  Goals, Net Worth, Budgets, Cards, Loans/Reports/Transactions, Reminders,
-  Assets and Gold, plus localised date names), but B5 stays open until the
-  remaining surfaces and native review are complete.
+  have en/hi/or strings. **Sync and SMS capture are now fully localised en/hi/or**,
+  while older surfaces (Assets, Gold, import, GST scanner, bill split, voice
+  entry, tax saver and secondary labels inside partially localised screens) are
+  still English. The in-app language switcher is all-or-nothing, so mixed-language
+  screens may remain visible; B5 phases 1-9 completed, but native Hindi/Odia
+  review continues.
 - **Advice is thin.** The app records and reports well, but does little to
   help a user decide what to do next. The new savings-rate insight and
   round-up planner are first steps; there is no forecasting or nudge engine.
@@ -248,7 +246,7 @@ transactions to a server.
 ## 7. Risks and open questions
 
 - **Localisation debt:** partial hi/or coverage makes the language selector
-  show mixed screens. Guided onboarding (B4) and B5 phases 1-8 (Settings,
+  show mixed screens. Guided onboarding (B4) and B5 phases 1-9 (Settings,
   Profile, preference sheets, app-lock / screenshot tiles, app-lock manager /
   PIN sheets, lock screen, startup error, Quick Entry sheet, Home, Goals,
   Net Worth, Budgets, Cards detail, Loans detail/editor, Reports/Transactions
@@ -263,7 +261,7 @@ transactions to a server.
 - **Translation quality:** Hindi and Odia strings added for tips, v2.1.0
   quick wins, guided onboarding, the spending forecast, the month recap, the
   bill calendar, the UPI autopay / mandate tracker, the weekly round-up
-  reminder (7 keys) and B5 phases 1-8 (Settings
+  reminder (7 keys) and B5 phases 1-9 (Settings
   / Profile / security tiles / startup error plus app-lock manager / PIN
   sheets / lock screen / Quick Entry / Home / Goals / Net Worth / Budgets /
   Cards / Loans sheets / Reports-Transactions labels, localised `AppDate`
@@ -280,3 +278,4 @@ transactions to a server.
   `docs/LOAN_DELETE_ROOT_CAUSE.md`).
 - **Measurement:** without telemetry, retention claims must stay modest and
   be backed by tester cohorts, not vanity numbers.
+
