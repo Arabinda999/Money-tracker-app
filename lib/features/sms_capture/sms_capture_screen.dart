@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
@@ -37,6 +38,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   bool _requesting = false;
   bool _supported = true;
   bool _hasPermission = false;
+
   /// False in the Play Store flavor, which ships without SMS permissions.
   /// The screen then offers paste/share import instead of a dead prompt.
   bool _inboxAvailable = true;
@@ -220,7 +222,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SMS capture'),
+        title: Text(AppStrings.of(context).smsCaptureTitle),
         actions: [
           if (_supported)
             IconButton(
@@ -237,10 +239,19 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
                 setState(() => _days = value);
                 _scan();
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 7, child: Text('Last 7 days')),
-                PopupMenuItem(value: 30, child: Text('Last 30 days')),
-                PopupMenuItem(value: 90, child: Text('Last 90 days')),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 7,
+                  child: Text(AppStrings.of(context).smsDays7),
+                ),
+                PopupMenuItem(
+                  value: 30,
+                  child: Text(AppStrings.of(context).smsDays30),
+                ),
+                PopupMenuItem(
+                  value: 90,
+                  child: Text(AppStrings.of(context).smsDays90),
+                ),
               ],
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -278,11 +289,10 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_supported) {
-      return const EmptyState(
+      return EmptyState(
         emoji: '📱',
-        title: 'Android only',
-        message:
-            'SMS capture reads the phone inbox, so it is available on Android phones only.',
+        title: AppStrings.of(context).smsAccessIsOff,
+        message: AppStrings.of(context).smsPermissionRequired,
       );
     }
     if (!_inboxAvailable) {
@@ -313,12 +323,12 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
     if (_error != null && _candidates.isEmpty) {
       return EmptyState(
         emoji: '🔒',
-        title: 'Could not scan',
-        message: _error!,
+        title: AppStrings.of(context).smsReadOnly,
+        message: AppStrings.of(context).smsOnPhone,
         action: FilledButton.icon(
           onPressed: _scan,
           icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Try again'),
+          label: Text(AppStrings.of(context).smsTryAgain),
         ),
       );
     }
@@ -341,7 +351,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
             TextButton.icon(
               onPressed: _paste,
               icon: const Icon(Icons.content_paste_go_rounded),
-              label: const Text('Paste a message instead'),
+              label: Text(AppStrings.of(context).smsPasteInstead),
             ),
           ],
         ),
@@ -403,10 +413,9 @@ class _PasteOnlyCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Import a payment message',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -567,7 +576,7 @@ class _PermissionView extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'Turn payment texts into drafts',
+          AppStrings.of(context).smsBullet1,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -575,8 +584,7 @@ class _PermissionView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Dhan Diary can read bank and UPI SMS to suggest transactions. '
-          'You review every message — nothing is added automatically.',
+          AppStrings.of(context).smsBullet2,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: scheme.onSurfaceVariant,
@@ -585,25 +593,24 @@ class _PermissionView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const _Bullet(
+        _Bullet(
           icon: Icons.visibility_outlined,
           text: 'Read-only access — messages are never sent or changed.',
         ),
         const SizedBox(height: 10),
-        const _Bullet(
+        _Bullet(
           icon: Icons.phone_android_rounded,
-          text: 'Parsing happens entirely on this phone.',
+          text: AppStrings.of(context).smsBullet3,
         ),
         const SizedBox(height: 10),
-        const _Bullet(
+        _Bullet(
           icon: Icons.check_circle_outline_rounded,
-          text: 'Nothing enters your ledger until you tap Add.',
+          text: AppStrings.of(context).smsBullet4,
         ),
         const SizedBox(height: 10),
-        const _Bullet(
+        _Bullet(
           icon: Icons.alt_route_rounded,
-          text:
-              'Optional — manual entry, voice and CSV import work without it.',
+          text: AppStrings.of(context).smsOptionalManual,
         ),
         if (error != null) ...[
           const SizedBox(height: 16),
@@ -656,7 +663,7 @@ class _PermissionView extends StatelessWidget {
 class _Bullet extends StatelessWidget {
   final IconData icon;
   final String text;
-  const _Bullet({required this.icon, required this.text});
+  _Bullet({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -669,7 +676,7 @@ class _Bullet extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 12.5, height: 1.4),
+            style: TextStyle(fontSize: 12.5, height: 1.4),
           ),
         ),
       ],
@@ -949,3 +956,4 @@ class _CandidateCard extends ConsumerWidget {
     '₹••••',
   );
 }
+
