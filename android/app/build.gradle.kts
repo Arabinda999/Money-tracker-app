@@ -52,7 +52,8 @@ android {
     // Two distribution channels share one codebase:
     //  - play     : Play Store build. No SMS permissions at all (paste/share only).
     //  - sideload : GitHub / direct APK build. Keeps opt-in SMS inbox capture.
-    // The merged manifests are deliberately different (see src/play + src/sideload).
+    //  - qa       : Quality-assurance build for automated testing, side-by-side with the real app.
+    // The merged manifests are deliberately different (see src/play + src/sideload + src/qa).
     flavorDimensions += "distribution"
     productFlavors {
         create("play") {
@@ -66,6 +67,13 @@ android {
             applicationId = "com.dhandiary.app.sideload"
             resValue("string", "app_name", "Dhan Diary Sideload")
             manifestPlaceholders["appLabel"] = "Dhan Diary Sideload"
+        }
+        create("qa") {
+            dimension = "distribution"
+            applicationId = "com.dhandiary.app.qa"
+            applicationIdSuffix = ".qa"
+            resValue("string", "app_name", "Dhan Diary QA")
+            manifestPlaceholders["appLabel"] = "Dhan Diary QA"
         }
     }
 
