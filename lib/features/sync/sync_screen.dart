@@ -66,7 +66,7 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
       padding: const EdgeInsets.all(16),
       children: [
         if (!configured) ...[
-          _ConsentCard(onAccept: _setupSync),
+          _ConsentCard(onAccept: _setupSync, onPair: _pairExisting),
           const SizedBox(height: 16),
         ],
         if (configured && !unlocked) ...[
@@ -200,6 +200,34 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
     }
   }
 
+  Future<void> _pairExisting() async {
+    final s = AppStrings.of(context);
+    final result = await showDialog<_PairRequest>(
+      context: context,
+      builder: (_) => const _PairDialog(),
+    );
+    if (result == null || !mounted) return;
+
+    try {
+      await widget.service.pairWithVault(
+        folderPath: result.folderPath,
+        passphrase: result.useRecovery ? null : result.secret,
+        recoveryPhrase: result.useRecovery ? result.secret : null,
+      );
+      if (!mounted) return;
+      showSnack(ScaffoldMessenger.of(context), snack(s.syncPairSuccess));
+      setState(() {});
+    } catch (e) {
+      if (!mounted) return;
+      showSnack(
+        ScaffoldMessenger.of(context),
+        snack(
+          s.templateFormat(s.syncPairFailed, {'error': '$e'}),
+        ),
+      );
+    }
+  }
+
   Future<void> _syncNow() async {
     try {
       final stats = await widget.service.syncNow();
@@ -230,9 +258,155 @@ class _SyncBodyState extends ConsumerState<_SyncBody> {
   }
 }
 
+class _PairRequest {
+  final String folderPath;
+  final String secret;
+  final bool useRecovery;
+  const _PairRequest({
+    required this.folderPath,
+    required this.secret,
+    required this.useRecovery,
+  });
+}
+
+/// Dialog that gathers the sync folder + passphrase/recovery key needed to
+/// pair this (fresh) device with an existing encrypted backup.
+class _PairDialog extends StatefulWidget {
+  const _PairDialog();
+
+  @override
+  State<_PairDialog> createState() => _PairDialogState();
+}
+
+class _PairDialogState extends State<_PairDialog> {
+  final _secret = TextEditingController();
+  String? _folder;
+  bool _useRecovery = false;
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _secret.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFolder() async {
+    final s = AppStrings.of(context);
+    try {
+      final uri = await FilePicker.pickDirectory(
+        dialogTitle: s.syncPairFolderPick,
+      );
+      if (uri != null && mounted) {
+        setState(() => _folder = uri.toFilePath());
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = '$e');
+    }
+  }
+
+  void _submit() {
+    final s = AppStrings.of(context);
+    final secret = _secret.text.trim();
+    if (_folder == null || _folder!.isEmpty) {
+      setState(() => _error = s.syncPairFolderRequired);
+      return;
+    }
+    if (secret.isEmpty || (!_useRecovery && secret.length < 8)) {
+      setState(() => _error = s.syncErrMinChars);
+      return;
+    }
+    Navigator.pop(
+      context,
+      _PairRequest(
+        folderPath: _folder!,
+        secret: secret,
+        useRecovery: _useRecovery,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return AlertDialog(
+      title: Text(s.syncPairTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.syncPairBody),
+            const SizedBox(height: 16),
+            Text(s.syncPairFolderLabel, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.folder_open),
+              label: Text(
+                _folder == null
+                    ? s.syncPairFolderHint
+                    : s.templateFormat(s.syncPairFolderPicked, {'path': _folder!}),
+                overflow: TextOverflow.ellipsis,
+              ),
+              onPressed: _pickFolder,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _secret,
+              obscureText: _useRecovery ? false : _obscure,
+              maxLines: _useRecovery ? 4 : 1,
+              decoration: InputDecoration(
+                labelText: _useRecovery
+                    ? s.syncRecoveryLabel
+                    : s.syncPassphrase,
+                hintText: _useRecovery ? s.syncRecoveryHint : null,
+                suffixIcon: _useRecovery
+                    ? null
+                    : IconButton(
+                        icon: Icon(
+                          _obscure ? Icons.visibility : Icons.visibility_off,
+                        ),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
+                errorText: _error,
+                errorMaxLines: 3,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: Icon(
+                  _useRecovery ? Icons.password : Icons.key,
+                  size: 18,
+                ),
+                label: Text(s.syncPairUseRecovery),
+                onPressed: () => setState(() => _useRecovery = !_useRecovery),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(s.syncCancel),
+        ),
+        FilledButton.icon(
+          icon: const Icon(Icons.link),
+          label: Text(s.syncPairUnlock),
+          onPressed: _submit,
+        ),
+      ],
+    );
+  }
+}
+
 class _ConsentCard extends StatelessWidget {
   final VoidCallback onAccept;
-  const _ConsentCard({required this.onAccept});
+  final VoidCallback onPair;
+  const _ConsentCard({required this.onAccept, required this.onPair});
 
   @override
   Widget build(BuildContext context) {
@@ -263,6 +437,12 @@ class _ConsentCard extends StatelessWidget {
             FilledButton(
               onPressed: onAccept,
               child: Text(AppStrings.of(context).syncEnable),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              icon: const Icon(Icons.link),
+              label: Text(AppStrings.of(context).syncPairButton),
+              onPressed: onPair,
             ),
           ],
         ),

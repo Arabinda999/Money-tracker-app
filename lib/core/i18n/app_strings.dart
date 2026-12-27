@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show SynchronousFuture;
+﻿import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 
 /// Localization policy (Sprint 2 / Sprint 3).
@@ -169,6 +169,9 @@ class AppStrings {
   String get quickReviewAndTapSave => _t('quickReviewAndTapSave');
   String get quickExpense => _t('quickExpense');
   String get goalReview => _t('goalReview');
+  String get goalStreakToday => _t('goalStreakToday');
+  String goalStreakDays(int days) => format(_t('goalStreakDays'), {'days': '$days'});
+  String goalBestStreak(int days) => format(_t('goalBestStreak'), {'days': '$days'});
 
   String get quickAdd => _t('quickAdd');
   String get editEntry => _t('editEntry');
@@ -275,6 +278,17 @@ class AppStrings {
       _t('subscriptionAuditEmptySubtitle');
   String get subscriptionAuditScanNow => _t('subscriptionAuditScanNow');
   String get subscriptionAuditError => _t('subscriptionAuditError');
+
+  /// Tax pack export
+  String get taxPackTitle => _t('taxPackTitle');
+  String get taxPackExport => _t('taxPackExport');
+  String get taxPackDeductionsSection => _t('taxPackDeductionsSection');
+  String get taxPackSection80c => _t('taxPackSection80c');
+  String get taxPackSection80d => _t('taxPackSection80d');
+  String get taxPackSection24b => _t('taxPackSection24b');
+  String get taxPackTotalDeductions => _t('taxPackTotalDeductions');
+  String get taxPackExportSuccess => _t('taxPackExportSuccess');
+  String get taxPackError => _t('taxPackError');
 
   /// Localized display/semantics name for the accent swatches, in the same
   /// order as `accentOptions` in `app_theme.dart`.
@@ -747,6 +761,19 @@ class AppStrings {
   String get syncKindWeekly => _t('syncKindWeekly');
   String get syncKindMonthly => _t('syncKindMonthly');
   String get syncKindManual => _t('syncKindManual');
+  String get syncPairTitle => _t('syncPairTitle');
+  String get syncPairBody => _t('syncPairBody');
+  String get syncPairButton => _t('syncPairButton');
+  String get syncPairFolderLabel => _t('syncPairFolderLabel');
+  String get syncPairFolderHint => _t('syncPairFolderHint');
+  String get syncPairFolderPick => _t('syncPairFolderPick');
+  String get syncPairFolderPicked => _t('syncPairFolderPicked');
+  String get syncPairUseRecovery => _t('syncPairUseRecovery');
+  String get syncPairUnlock => _t('syncPairUnlock');
+  String get syncPairSuccess => _t('syncPairSuccess');
+  String get syncPairFailed => _t('syncPairFailed');
+  String get syncPairErrNoVault => _t('syncPairErrNoVault');
+  String get syncPairFolderRequired => _t('syncPairFolderRequired');
 
   String templateFormat(String template, Map<String, String> params) {
     var result = template;
@@ -1044,6 +1071,9 @@ const _english = <String, String>{
   'goalMilestone50': '50% milestone reached!',
   'goalMilestone75': '75% milestone reached!',
   'goalMilestone100': 'Goal achieved! 🎉',
+  'goalStreakDays': '{days}-day streak',
+  'goalStreakToday': 'Contributed today',
+  'goalBestStreak': 'Best {days} days',
   // Profile
   'profileTitle': 'Profile',
   'unsavedChanges': 'Unsaved changes',
@@ -1466,6 +1496,15 @@ const _english = <String, String>{
   'gstScannerTitle': 'GST invoice scanner',
   'gstScannerSubtitle':
       'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
+  'taxPackTitle': 'Tax pack export',
+  'taxPackExport': 'Tax pack export',
+  'taxPackDeductionsSection': 'Tax pack deductions',
+  'taxPackSection80c': 'Section 80C',
+  'taxPackSection80d': 'Section 80D',
+  'taxPackSection24b': 'Section 24(b)',
+  'taxPackTotalDeductions': 'Total deductions',
+  'taxPackExportSuccess': 'Tax pack exported successfully',
+  'taxPackError': 'Tax pack export error',
   'recurringBillDetectionTitle': 'Recurring bill detection',
   'recurringBillDetectionSubtitle':
       'Scan transactions for recurring patterns and create reminders',
@@ -2014,6 +2053,19 @@ const _english = <String, String>{
   'syncKindWeekly': 'Weekly',
   'syncKindMonthly': 'Monthly',
   'syncKindManual': 'Manual',
+  'syncPairTitle': 'Pair This Device',
+  'syncPairBody': 'Already have Dhan Diary on another phone? Pair this device with the same encrypted backup using your passphrase or 24-word recovery key.',
+  'syncPairButton': 'Pair existing device',
+  'syncPairFolderLabel': 'Backup folder',
+  'syncPairFolderHint': 'Choose the folder that holds your encrypted backup (vault.json)',
+  'syncPairFolderPick': 'Choose folder',
+  'syncPairFolderPicked': 'Folder: {path}',
+  'syncPairUseRecovery': 'Use recovery key instead',
+  'syncPairUnlock': 'Pair & Sync',
+  'syncPairSuccess': 'Device paired! Pulling your data…',
+  'syncPairFailed': 'Pairing failed: {error}',
+  'syncPairErrNoVault': 'No encrypted backup found in that folder. Pick the folder that holds your vault.json.',
+  'syncPairFolderRequired': 'Choose the backup folder first.',
 };
 
 const _hindi = <String, String>{
@@ -2122,6 +2174,15 @@ const _hindi = <String, String>{
       'हमने आवर्ती सब्सक्रिप्शन के लिए स्कैन किया लेकिन कोई नहीं मिला। और लेन-देन जोड़ें या बाद में फिर से कोशिश करें।',
   'subscriptionAuditScanNow': 'फिर से स्कैन करें',
   'subscriptionAuditError': 'सब्सक्रिप्शन ऑडिट नहीं कर सके',
+  'taxPackTitle': 'टैक्स पैक एक्सपोर्ट',
+  'taxPackExport': 'टैक्स पैक एक्सपोर्ट',
+  'taxPackDeductionsSection': 'टैक्स पैक कटौतियाँ',
+  'taxPackSection80c': 'धारा 80C',
+  'taxPackSection80d': 'धारा 80D',
+  'taxPackSection24b': 'धारा 24(b)',
+  'taxPackTotalDeductions': 'कुल कटौतियाँ',
+  'taxPackExportSuccess': 'टैक्स पैक सफलतापूर्वक एक्सपोर्ट हुआ',
+  'taxPackError': 'टैक्स पैक एक्सपोर्ट त्रुटि',
   // Gold Tracker
   'goldTracker': 'गोल्ड ट्रैकर',
   'goldSummaryTitle': 'सोने का सारांश',
@@ -2274,6 +2335,9 @@ const _hindi = <String, String>{
   'goalMilestone50': '50% मील का पत्थर पहुँचा!',
   'goalMilestone75': '75% मील का पत्थर पहुँचा!',
   'goalMilestone100': 'लक्ष्य प्राप्त! 🎉',
+  'goalStreakDays': '{days} दिन की स्ट्रीक',
+  'goalStreakToday': 'आज योगदान दिया',
+  'goalBestStreak': 'सर्वश्रेष्ठ {days} दिन',
   // Profile
   'profileTitle': 'प्रोफाइल',
   'unsavedChanges': 'अनसेव्ड बदलाव',
@@ -3238,6 +3302,19 @@ const _hindi = <String, String>{
   'syncKindWeekly': 'साप्ताहिक',
   'syncKindMonthly': 'मासिक',
   'syncKindManual': 'मैनुअल',
+  'syncPairTitle': 'इस डिवाइस को जोड़ें',
+  'syncPairBody': 'क्या आपके पास दूसरे फ़ोन पर पहले से धन डायरी है? अपने पासफ़्रेज़ या 24-शब्दों की रिकवरी कुंजी से इस डिवाइस को उसी एन्क्रिप्टेड बैकअप से जोड़ें।',
+  'syncPairButton': 'मौजूदा डिवाइस से जोड़ें',
+  'syncPairFolderLabel': 'बैकअप फ़ोल्डर',
+  'syncPairFolderHint': 'वह फ़ोल्डर चुनें जिसमें आपका एन्क्रिप्टेड बैकअप (vault.json) है',
+  'syncPairFolderPick': 'फ़ोल्डर चुनें',
+  'syncPairFolderPicked': 'फ़ोल्डर: {path}',
+  'syncPairUseRecovery': 'इसके बजाय रिकवरी कुंजी का उपयोग करें',
+  'syncPairUnlock': 'जोड़ें और सिंक करें',
+  'syncPairSuccess': 'डिवाइस जुड़ गया! आपका डेटा लाया जा रहा है…',
+  'syncPairFailed': 'जोड़ने में विफल: {error}',
+  'syncPairErrNoVault': 'उस फ़ोल्डर में कोई एन्क्रिप्टेड बैकअप नहीं मिला। वह फ़ोल्डर चुनें जिसमें आपका vault.json है।',
+  'syncPairFolderRequired': 'पहले बैकअप फ़ोल्डर चुनें।',
 };
 
 const _odia = <String, String>{
@@ -3334,6 +3411,15 @@ const _odia = <String, String>{
       'ଆମେ ଆବର୍ତ୍ତି ସବସ୍କ୍ରିପସନ ପାଇଁ ସ୍କାନ୍ କଲାମ କିନ୍ତୁ କୌଣସି ମିଳିଲା ନାହିଁ। ଅଧିକ ଲେନଦେନ ଯୋଡ଼ନ୍ତୁ କିମ୍ବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'subscriptionAuditScanNow': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
   'subscriptionAuditError': 'ସବସ୍କ୍ରିପସନ ଅଡିଟ କରିପାରିଲା ନାହିଁ',
+  'taxPackTitle': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ',
+  'taxPackExport': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ',
+  'taxPackDeductionsSection': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଛାଡ଼',
+  'taxPackSection80c': 'ଧାରା 80C',
+  'taxPackSection80d': 'ଧାରା 80D',
+  'taxPackSection24b': 'ଧାରା 24(b)',
+  'taxPackTotalDeductions': 'ମୋଟ ଛାଡ଼',
+  'taxPackExportSuccess': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ସଫଳତାର ସହ ଏକ୍ସପୋର୍ଟ ହେଲା',
+  'taxPackError': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ ତ୍ରୁଟି',
   // Gold Tracker
   'goldTracker': 'ସୁନା ଟ୍ରାକର୍',
   'goldSummaryTitle': 'ସୁନା ସାରାଂଶ',
@@ -3487,6 +3573,9 @@ const _odia = <String, String>{
   'goalMilestone50': '50% ମିଳର୍କାର ପ୍ରାପ୍ତ!',
   'goalMilestone75': '75% ମିଳର୍କାର ପ୍ରାପ୍ତ!',
   'goalMilestone100': 'ଲକ୍ଷ୍ୟ ପ୍ରାପ୍ତ! 🎉',
+  'goalStreakDays': '{days} ଦିନର ଷ୍ଟ୍ରିକ୍',
+  'goalStreakToday': 'ଆଜି ଯୋଗଦାନ କଲେ',
+  'goalBestStreak': 'ସର୍ବୋତ୍ତମ {days} ଦିନ',
   // Profile
   'profileTitle': 'ପ୍ରୋଫାଇଲ',
   'unsavedChanges': 'ଅସେଭ୍ ବଦଳାବ',
@@ -4471,4 +4560,17 @@ const _odia = <String, String>{
   'syncKindWeekly': 'ସାପ୍ତାହିକ',
   'syncKindMonthly': 'ମାସିକ',
   'syncKindManual': 'ମାନୁଆଲ୍',
+  'syncPairTitle': 'ଏହି ଡିଭାଇସ୍ ଯୋଡ଼ନ୍ତୁ',
+  'syncPairBody': 'ଆପଣଙ୍କ ପାଖରେ ଅନ୍ୟ ଫୋନରେ ଆଗରୁ ଧନ ଡାଏରୀ ଅଛି କି? ଆପଣଙ୍କ ପାସଫ୍ରେଜ୍ କିମ୍ବା 24-ଶବ୍ଦ ରିକଭରି କି ବ୍ୟବହାର କରି ଏହି ଡିଭାଇସ୍‌କୁ ସେହି ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ସହ ଯୋଡ଼ନ୍ତୁ।',
+  'syncPairButton': 'ବିଦ୍ୟମାନ ଡିଭାଇସ୍ ସହ ଯୋଡ଼ନ୍ତୁ',
+  'syncPairFolderLabel': 'ବ୍ୟାକଅପ୍ ଫୋଲ୍ଡର',
+  'syncPairFolderHint': 'ଆପଣଙ୍କ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ (vault.json) ଥିବା ଫୋଲ୍ଡର ବାଛନ୍ତୁ',
+  'syncPairFolderPick': 'ଫୋଲ୍ଡର ବାଛନ୍ତୁ',
+  'syncPairFolderPicked': 'ଫୋଲ୍ଡର: {path}',
+  'syncPairUseRecovery': 'ଏହା ବଦଳରେ ରିକଭରି କି ବ୍ୟବହାର କରନ୍ତୁ',
+  'syncPairUnlock': 'ଯୋଡ଼ନ୍ତୁ ଏବଂ ସିଙ୍କ୍ କରନ୍ତୁ',
+  'syncPairSuccess': 'ଡିଭାଇସ୍ ଯୋଡ଼ିହେଲା! ଆପଣଙ୍କ ଡାଟା ଆସୁଛି…',
+  'syncPairFailed': 'ଯୋଡ଼ିବାରେ ବିଫଳ: {error}',
+  'syncPairErrNoVault': 'ସେହି ଫୋଲ୍ଡରରେ କୌଣସି ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ମିଳିଲା ନାହିଁ। ଯେଉଁ ଫୋଲ୍ଡରରେ ଆପଣଙ୍କ vault.json ଅଛି ସେହି ଫୋଲ୍ଡର ବାଛନ୍ତୁ।',
+  'syncPairFolderRequired': 'ପ୍ରଥମେ ବ୍ୟାକଅପ୍ ଫୋଲ୍ଡର ବାଛନ୍ତୁ।',
 };

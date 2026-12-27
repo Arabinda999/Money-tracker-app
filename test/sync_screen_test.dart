@@ -93,4 +93,56 @@ void main() {
     expect(find.text(en.syncEnable), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('consent card offers pair-existing and opens the pair dialog', (
+    tester,
+  ) async {
+    final service = await makeService();
+    await tester.pumpWidget(app(service, 'en'));
+    await tester.pumpAndSettle();
+
+    final en = AppStrings('en');
+    // The new pair entry point must be visible on the consent card.
+    expect(find.text(en.syncPairButton), findsOneWidget);
+
+    await tester.ensureVisible(find.text(en.syncPairButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.syncPairButton));
+    await tester.pumpAndSettle();
+
+    // The pair dialog renders with folder picker + secret field + submit.
+    expect(find.text(en.syncPairTitle), findsOneWidget);
+    expect(find.text(en.syncPairBody), findsOneWidget);
+    expect(find.text(en.syncPairFolderLabel), findsOneWidget);
+    expect(find.text(en.syncPairFolderHint), findsOneWidget);
+    expect(find.text(en.syncPairUseRecovery), findsOneWidget);
+    expect(find.text(en.syncPairUnlock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pair dialog requires a folder before submitting', (
+    tester,
+  ) async {
+    final service = await makeService();
+    await tester.pumpWidget(app(service, 'en'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppStrings('en').syncPairButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings('en').syncPairButton));
+    await tester.pumpAndSettle();
+
+    // Enter a passphrase but no folder, then submit -> folder-required error.
+    await tester.enterText(find.byType(TextField).last, 'a-secret-passphrase');
+    await tester.tap(find.text(AppStrings('en').syncPairUnlock));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(AppStrings('en').syncPairFolderRequired),
+      findsOneWidget,
+    );
+    // Dialog stays open for the user to pick a folder.
+    expect(find.text(AppStrings('en').syncPairTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

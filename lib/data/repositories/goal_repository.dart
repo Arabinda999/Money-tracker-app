@@ -82,4 +82,24 @@ class GoalRepository {
     ).getSingle();
     return row.read<int>('saved');
   }
+
+  /// Per goal, the set of date keys (YYYY-MM-DD) whose net contribution is
+  /// positive. Used to compute daily contribution streaks without loading
+  /// every row into memory per card.
+  Future<Map<int, Set<String>>> positiveDayKeysByGoal() async {
+    final rows = await db.customSelect(
+      'SELECT goal_id AS goal_id, date_key AS date_key, '
+      'SUM(amount_minor) AS net '
+      'FROM goal_contributions '
+      'GROUP BY goal_id, date_key '
+      'HAVING SUM(amount_minor) > 0',
+    ).get();
+    final out = <int, Set<String>>{};
+    for (final r in rows) {
+      out
+          .putIfAbsent(r.read<int>('goal_id'), () => <String>{})
+          .add(r.read<String>('date_key'));
+    }
+    return out;
+  }
 }

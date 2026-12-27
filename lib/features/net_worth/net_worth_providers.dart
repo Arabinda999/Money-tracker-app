@@ -147,7 +147,10 @@ final assetsStreamProvider = StreamProvider<List<Asset>>(
 class GoalWithSaved {
   final Goal goal;
   final int savedMinor;
-  const GoalWithSaved(this.goal, this.savedMinor);
+
+  /// Date keys (YYYY-MM-DD) with a positive net contribution — for streaks.
+  final Set<String> positiveDayKeys;
+  const GoalWithSaved(this.goal, this.savedMinor, [this.positiveDayKeys = const {}]);
 }
 
 final goalsWithSavedProvider = StreamProvider<List<GoalWithSaved>>((ref) async* {
@@ -157,8 +160,10 @@ final goalsWithSavedProvider = StreamProvider<List<GoalWithSaved>>((ref) async* 
   Future<List<GoalWithSaved>> load() async {
     final goals = await repo.getAll();
     final saved = await repo.savedByGoal();
+    final days = await repo.positiveDayKeysByGoal();
     return [
-      for (final g in goals) GoalWithSaved(g, saved[g.id] ?? 0),
+      for (final g in goals)
+        GoalWithSaved(g, saved[g.id] ?? 0, days[g.id] ?? const {}),
     ];
   }
 

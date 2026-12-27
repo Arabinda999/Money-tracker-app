@@ -154,6 +154,56 @@ class SyncService {
     await secure.delete(key: _dekKey);
   }
 
+  /// True when a vault.json (a valid encrypted backup) is present in the
+  /// given folder, or in the current sync folder when [folderPath] is null.
+  Future<bool> remoteVaultExists({String? folderPath}) async {
+    final dir = Directory(
+      folderPath ??
+          store.syncFolder ??
+          '${documents.path}/sync/remote',
+    );
+    return File('${dir.path}/vault.json').exists();
+  }
+
+  /// Pairs this device with an existing encrypted backup in [folderPath].
+  ///
+  /// Used on a fresh install (or a second phone): the user points at the
+  /// folder that already holds the vault and supplies their passphrase or
+  /// 24-word recovery key. After a successful unlock the device is registered
+  /// and a sync is triggered so the local DB is populated.
+  Future<void> pairWithVault({
+    required String folderPath,
+    String? passphrase,
+    String? recoveryPhrase,
+  }) async {
+    if (passphrase == null && (recoveryPhrase == null || recoveryPhrase.isEmpty)) {
+      throw const SyncServiceException(
+        'Enter your passphrase or recovery key.',
+      );
+    }
+    await store.setSyncFolder(folderPath);
+    if (!await _remoteVaultFile.exists()) {
+      throw const SyncServiceException(
+        'No encrypted backup found in that folder. Choose the folder that '
+        'holds your vault.json, or start fresh.',
+      );
+    }
+    final json = await _remoteVaultFile.readAsString();
+    final vault = await SyncVault.unlock(
+      json,
+      passphrase: passphrase,
+      recoveryPhrase: recoveryPhrase,
+    );
+    _vault = vault;
+    await _localVaultFile.parent.create(recursive: true);
+    await _localVaultFile.writeAsString(json, flush: true);
+    await secure.write(key: _dekKey, value: base64Encode(vault.dataKey));
+    await store.setSyncEnabled(true);
+    await (await _engine()).registerThisDevice();
+    // Prime the local copy of any remote ops so the first sync merges.
+    await syncNow();
+  }
+
   Future<void> changePassphrase(String current, String next) async {
     final updated = await vault.changePassphrase(current, next);
     _vault = updated;
