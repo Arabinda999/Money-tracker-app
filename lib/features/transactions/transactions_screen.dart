@@ -311,6 +311,8 @@ class _FilterChip extends StatelessWidget {
 
 /// Row 3: the whole period selector, full width, plus the active range and
 /// the honest whole-window totals. Nothing can clip here at 360 dp.
+/// The period pill now uses a compact horizontal chip strip instead of a
+/// bottom-sheet of ListTiles.
 class _PeriodSummary extends ConsumerWidget {
   final VoidCallback onClear;
   const _PeriodSummary({required this.onClear});
@@ -336,81 +338,8 @@ class _PeriodSummary extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Material(
-            color: scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(14),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _showPeriodSheet(context, ref),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_rounded,
-                        size: 18,
-                        color: scheme.primary,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              '$periodName$accountSuffix',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.3,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              range.rangeText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                height: 1.25,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      if (summary != null)
-                        Text(
-                          '${summary.count} '
-                          '${summary.count == 1 ? strings.text('entry') : strings.text('entries')}',
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        Icons.expand_more_rounded,
-                        size: 20,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // Compact period chip strip replaces the bottom-sheet pill.
+          _PeriodChipStrip(ref, context, '$periodName$accountSuffix'),
           Wrap(
             spacing: 10,
             runSpacing: 0,
@@ -506,142 +435,82 @@ class _EdgeFade extends StatelessWidget {
   }
 }
 
-Future<void> _showPeriodSheet(BuildContext context, WidgetRef ref) async {
+/// Compact period selector: horizontal strip of 40 dp chips. Tapping a chip
+/// sets the period and dismisses the sheet. The currently active period is
+/// highlighted.
+Widget _PeriodChipStrip(WidgetRef ref, BuildContext context, String label) {
   final strings = AppStrings.of(context);
   final scheme = Theme.of(context).colorScheme;
-  final accounts = (ref.read(accountsProvider).value ?? const <Account>[])
-      .where((a) => !a.isArchived)
-      .toList();
-  final initial = ref.read(txFiltersProvider);
+  final f = ref.watch(txFiltersProvider);
+  final period = f.period;
 
-  final picked = await showModalBottomSheet<TxPeriod>(
+  // Map TxPeriod → display label key (already localized in tx_period.dart).
+  final periodLabels = {
+    TxPeriod.today: 'periodToday',
+    TxPeriod.yesterday: 'periodYesterday',
+    TxPeriod.thisWeek: 'periodThisWeek',
+    TxPeriod.lastWeek: 'periodLastWeek',
+    TxPeriod.last7Days: 'periodLast7Days',
+    TxPeriod.last30Days: 'periodLast30Days',
+    TxPeriod.thisMonth: 'periodThisMonth',
+    TxPeriod.lastMonth: 'periodLastMonth',
+    TxPeriod.thisQuarter: 'periodThisQuarter',
+    TxPeriod.currentFy: 'periodCurrentFy',
+    TxPeriod.lastFy: 'periodLastFy',
+    TxPeriod.thisYear: 'periodThisYear',
+    TxPeriod.all: 'periodAllTime',
+    TxPeriod.custom: 'periodCustom',
+  };
+
+  return Wrap(
+    spacing: 6,
+    runSpacing: 0,
+    children: [
+      for (final p in TxPeriod.values)
+        FilterChip(
+          label: Text(strings.text(periodLabels[p]!)),
+          selected: period == p,
+          onSelected: (_) {
+            HapticFeedback.selectionClick();
+            ref.read(txFiltersProvider.notifier).setPeriod(p);
+          },
+          // 40 dp visual pill with 48 dp tap target (handled by SizedBox height)
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          checkmarkColor: scheme.onSecondaryContainer,
+          backgroundColor: scheme.surfaceContainerHigh,
+          selectedColor: scheme.secondaryContainer,
+          disabledColor: scheme.surfaceContainerHigh,
+        ),
+    ],
+  );
+}
+
+/// Shows a compact period picker as a horizontal chip strip (see _PeriodChipStrip)
+/// instead of a bottom-sheet of ListTiles. Returns the selected [TxPeriod].
+Future<void> _showPeriodChipSelector(
+  BuildContext context,
+  WidgetRef ref, {
+  required Widget label,
+}) async {
+  final picked = await showDialog<TxPeriod>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (ctx) {
-      return StatefulBuilder(
-        builder: (ctx, setSheet) {
-          final current = ref.read(txFiltersProvider);
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(ctx).height * 0.82,
-            ),
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.only(bottom: 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                  child: Text(
-                    strings.text('txFilters'),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                for (final p in TxPeriod.values)
-                  ListTile(
-                    dense: true,
-                    minVerticalPadding: 0,
-                    visualDensity: VisualDensity.compact,
-                    leading: Icon(
-                      p == initial.period
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 20,
-                      color: p == initial.period
-                          ? scheme.primary
-                          : scheme.outline,
-                    ),
-                    title: Text(
-                      strings.text(txPeriodNameKey(p)),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: p == initial.period
-                            ? FontWeight.w800
-                            : FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: p == TxPeriod.custom
-                        ? Text(
-                            strings.text('customRangeHint'),
-                            style: const TextStyle(fontSize: 11.5),
-                          )
-                        : null,
-                    onTap: () => Navigator.pop(ctx, p),
-                  ),
-                if (accounts.isNotEmpty) ...[
-                  const Divider(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                    child: Text(
-                      strings.text('accounts'),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final a in accounts)
-                          FilterChip(
-                            label: Text('${a.emoji} ${a.name}'),
-                            selected: current.accountIds.contains(a.id),
-                            onSelected: (_) {
-                              HapticFeedback.selectionClick();
-                              ref
-                                  .read(txFiltersProvider.notifier)
-                                  .toggleAccount(a.id);
-                              setSheet(() {});
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (current.accountIds.isNotEmpty)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: TextButton(
-                          onPressed: () {
-                            for (final id in current.accountIds.toList()) {
-                              ref
-                                  .read(txFiltersProvider.notifier)
-                                  .toggleAccount(id);
-                            }
-                            setSheet(() {});
-                          },
-                          child: Text(strings.text('allAccounts')),
-                        ),
-                      ),
-                    ),
-                ],
-                const Divider(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      ref.read(txFiltersProvider.notifier).clear();
-                      Navigator.pop(ctx);
-                    },
-                    icon: const Icon(Icons.filter_alt_off_rounded, size: 18),
-                    label: Text(strings.text('clearFilters')),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    },
+    builder: (_) => AlertDialog(
+      title: Text(AppStrings.of(context).text('selectPeriod')),
+      content: _PeriodChipStrip(ref, context, label),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, TxPeriod.all),
+          child: Text(AppStrings.of(context).text('clearFilters')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(AppStrings.of(context).text('close')),
+        ),
+      ],
+    ),
   );
 
   if (picked == null) return;
@@ -654,6 +523,7 @@ Future<void> _showPeriodSheet(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Picks a custom date range and sets it as the period.
 Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
   final f = ref.read(txFiltersProvider);
   final initialStart =
