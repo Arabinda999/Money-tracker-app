@@ -162,11 +162,23 @@ gradle.taskGraph.whenReady {
 // com.gemalto.jp2 classes that PdfBox uses at runtime.
 configurations.configureEach {
     exclude(group = "com.github.Tgo1014", module = "JP2ForAndroid")
+
+    // ML Kit OCR: the Flutter plugin pulls the *bundled* text-recognition
+    // artifact, which ships libmlkit_google_ocr_pipeline.so (~10.8 MB) plus
+    // ~1.5 MB of .tflite models inside every APK — pushing arm64 past the
+    // 40 MB target. Swap it for the *unbundled* Play-services artifact
+    // (78 KB in the APK): Google Play services downloads the Latin model on
+    // first use. OCR is optional (GST scanner, receipt/PDF scan); everything
+    // else stays fully offline. Devices without Play services get a normal
+    // OCR error instead of a crash.
+    exclude(group = "com.google.mlkit", module = "text-recognition")
+    exclude(group = "com.google.mlkit", module = "text-recognition-bundled-common")
 }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("io.github.michaldvorak-gemalto:jp2-android:1.0.5")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
 }
 
 flutter {
