@@ -70,7 +70,6 @@ android {
         create("qa") {
             dimension = "distribution"
             applicationId = "com.dhandiary.app.qa"
-            applicationIdSuffix = ".qa"
             resValue("string", "app_name", "Dhan Diary QA")
             manifestPlaceholders["appLabel"] = "Dhan Diary QA"
         }
