@@ -4,12 +4,28 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/providers.dart';
 import '../budgets/budgets_providers.dart';
 import 'csv_import_service.dart';
 import 'csv_mapping_editor.dart';
+
+String _csvErrorText(AppStrings s, CsvImportException e) {
+  switch (e.code) {
+    case 'csvInvalid':
+      return s.csvInvalid;
+    case 'csvEmpty':
+      return s.csvEmpty;
+    case 'csvMissingColumns':
+      return s.csvMissingColumns;
+    case 'csvNoAccounts':
+      return s.csvNoAccounts;
+    default:
+      return e.message;
+  }
+}
 
 Future<void> showCsvImportSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -40,16 +56,20 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
   bool _skipDuplicates = true;
 
   Future<void> _pickFile() async {
+    final s = AppStrings.of(context);
     final List<PlatformFile> files;
     try {
       files = await FilePicker.pickFiles(
-        dialogTitle: 'Choose a CSV statement',
+        dialogTitle: s.csvImportPickerTitle,
         type: FileType.custom,
         allowedExtensions: const ['csv'],
       );
     } catch (e) {
-      if (mounted)
-        setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted) {
+        setState(
+          () => _error = s.format('importPickerFailed', {'error': '$e'}),
+        );
+      }
       return;
     }
     if (files.isEmpty || !mounted) return;
@@ -59,7 +79,11 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     try {
       bytes = await file.readAsBytes();
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not read that file: $e');
+      if (mounted) {
+        setState(
+          () => _error = s.format('importReadFileFailed', {'error': '$e'}),
+        );
+      }
       return;
     }
     if (!mounted) return;
@@ -73,7 +97,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
           _fileName = null;
           _source = null;
           _plan = null;
-          _error = 'Could not read that CSV: $e';
+          _error = s.format('csvImportReadCsvFailed', {'error': '$e'});
         });
       }
       return;
@@ -84,7 +108,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
           _fileName = null;
           _source = null;
           _plan = null;
-          _error = 'That file is empty.';
+          _error = s.csvImportEmptyFile;
         });
       }
       return;
@@ -121,17 +145,19 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
       });
     } on CsvImportException catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _plan = null;
         _busy = false;
-        _error = e.message;
+        _error = _csvErrorText(s, e);
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _plan = null;
         _busy = false;
-        _error = 'Could not read that CSV: $e';
+        _error = s.format('csvImportReadCsvFailed', {'error': '$e'});
       });
     }
   }
@@ -149,7 +175,9 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
   Future<void> _customiseColumns() async {
     final source = _source;
     if (source == null) {
-      setState(() => _error = 'Choose a CSV file before mapping its columns.');
+      setState(
+        () => _error = AppStrings.of(context).csvImportChooseBeforeMap,
+      );
       return;
     }
     final store = ref.read(csvMappingPresetStoreProvider);
@@ -215,27 +243,36 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
         _fileName = null;
         _busy = false;
       });
+      final s = AppStrings.of(context);
+      final parts = <String>[
+        s.format('importSnackImported', {'count': '${result.imported}'}),
+        if (result.createdCategories > 0)
+          s.format('importSnackNewCategories', {
+            'count': '${result.createdCategories}',
+          }),
+      ];
       showSnack(
         ScaffoldMessenger.of(context),
         snack(
-          'Imported ${result.imported} transactions'
-          '${result.createdCategories > 0 ? ' · ${result.createdCategories} new categories' : ''}.',
+          '${parts.join(' · ')}.',
           action: result.imported > 0
-              ? SnackBarAction(label: 'Undo', onPressed: _undo)
+              ? SnackBarAction(label: s.undo, onPressed: _undo)
               : null,
         ),
       );
     } on CsvImportException catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = _csvErrorText(s, e);
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = 'Could not import those transactions: $e';
+        _error = s.format('importImportFailed', {'error': '$e'});
       });
     }
   }
@@ -248,11 +285,16 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     if (!mounted) return;
     ref.invalidate(expenseCategoriesProvider);
     setState(() => _result = null);
-    showSnack(messenger, snack('Removed $removed imported transactions.'));
+    final s = AppStrings.of(context);
+    showSnack(
+      messenger,
+      snack(s.format('importRemovedCount', {'count': '$removed'})),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final plan = _plan;
     final result = _result;
@@ -276,16 +318,17 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Import from CSV',
+                Text(
+                  s.importCsv,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Bring in transactions from a CSV file. Columns are detected '
-                  'automatically (including separate debit/credit amounts) or '
-                  'you can pick a preset. Nothing is uploaded.',
+                  s.csvImportIntro,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
@@ -312,7 +355,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Import complete',
+                              s.importComplete,
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: scheme.onPrimaryContainer,
@@ -322,9 +365,19 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${result.imported} transactions added'
-                          '${result.createdCategories > 0 ? ', ${result.createdCategories} categories created' : ''}'
-                          '${result.skippedDuplicates > 0 ? ', ${result.skippedDuplicates} duplicates skipped' : ''}.',
+                          '${[
+                            s.format('importSnackAddedCount', {
+                              'count': '${result.imported}',
+                            }),
+                            if (result.createdCategories > 0)
+                              s.format('importSnackAddedCategories', {
+                                'count': '${result.createdCategories}',
+                              }),
+                            if (result.skippedDuplicates > 0)
+                              s.format('importSnackDuplicatesSkipped', {
+                                'count': '${result.skippedDuplicates}',
+                              }),
+                          ].join(', ')}.',
                           style: TextStyle(
                             color: scheme.onPrimaryContainer,
                             fontSize: 12.5,
@@ -336,7 +389,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: _busy ? null : _undo,
-                              child: const Text('Undo import'),
+                              child: Text(s.importUndoImport),
                             ),
                           ),
                       ],
@@ -347,22 +400,22 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                 DropdownButtonFormField<String>(
                   initialValue: activePresetKey,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'CSV format preset',
-                    border: OutlineInputBorder(),
-                    helperText:
-                        'Pick a preset that matches your CSV export format',
+                  decoration: InputDecoration(
+                    labelText: s.csvImportPresetLabel,
+                    border: const OutlineInputBorder(),
+                    helperText: s.csvImportPresetHelper,
                   ),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: autoKey,
-                      child: Text('Auto-detect columns'),
+                      child: Text(s.csvImportAutoDetect),
                     ),
                     for (final preset in presets)
                       DropdownMenuItem(
                         value: preset.key,
                         child: Text(
-                          preset.name + (preset.builtIn ? '' : ' (custom)'),
+                          preset.name +
+                              (preset.builtIn ? '' : s.importCustomSuffix),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -380,8 +433,8 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                     icon: const Icon(Icons.tune, size: 18),
                     label: Text(
                       selectedIsCustom
-                          ? 'Edit column mapping'
-                          : 'Customise columns',
+                          ? s.csvImportEditMapping
+                          : s.csvImportCustomiseColumns,
                     ),
                   ),
                 ),
@@ -403,13 +456,13 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                       ),
                     ),
                     title: Text(
-                      _fileName ?? 'Choose a CSV file',
+                      _fileName ?? s.csvImportChooseFile,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
                       _fileName == null
-                          ? 'Tap to browse your phone'
-                          : 'Tap to choose a different file',
+                          ? s.importTapBrowse
+                          : s.importTapDifferentFile,
                     ),
                     trailing: const Icon(Icons.folder_open_outlined),
                     enabled: !_busy,
@@ -433,7 +486,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
                   Text(
-                    'Reading your statement…',
+                    s.importReading,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
@@ -452,8 +505,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                         children: [
                           Text(
                             plan.canImport
-                                ? '${plan.importCount} transactions ready'
-                                : 'Nothing to import',
+                                ? s.format('importReadyCount', {
+                                    'count': '${plan.importCount}',
+                                  })
+                                : s.importNothingToImport,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
@@ -461,28 +516,32 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                           ),
                           const SizedBox(height: 8),
                           _StatRow(
-                            label: 'Rows in file',
+                            label: s.csvImportRowsInFile,
                             value: '${plan.totalRows}',
                           ),
                           if (plan.duplicateCount > 0)
                             _StatRow(
-                              label: 'Already in the app',
-                              value: '${plan.duplicateCount} skipped',
+                              label: s.importAlreadyInApp,
+                              value: s.format('importSkippedCount', {
+                                'count': '${plan.duplicateCount}',
+                              }),
                             ),
                           if (plan.errorCount > 0)
                             _StatRow(
-                              label: 'Rows that need fixing',
-                              value: '${plan.errorCount} skipped',
+                              label: s.csvImportRowsNeedFix,
+                              value: s.format('importSkippedCount', {
+                                'count': '${plan.errorCount}',
+                              }),
                               danger: true,
                             ),
                           if (plan.newCategories.isNotEmpty)
                             _StatRow(
-                              label: 'New categories',
+                              label: s.csvImportNewCategories,
                               value: plan.newCategories.join(', '),
                             ),
                           for (final entry in plan.fallbackAccounts.entries)
                             _StatRow(
-                              label: 'Unknown account rows',
+                              label: s.csvImportUnknownAccountRows,
                               value: '${entry.value} → ${entry.key}',
                             ),
                           if (plan.errorSamples.isNotEmpty) ...[
@@ -499,10 +558,8 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                           const Divider(height: 24),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Skip duplicates'),
-                            subtitle: const Text(
-                              'Ignore rows that match a transaction already here',
-                            ),
+                            title: Text(s.importSkipDuplicates),
+                            subtitle: Text(s.importSkipDuplicatesSubtitle),
                             value: _skipDuplicates,
                             onChanged: _busy ? null : _toggleSkipDuplicates,
                           ),
@@ -517,8 +574,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                     icon: const Icon(Icons.download_done_outlined),
                     label: Text(
                       plan.importCount == 1
-                          ? 'Import 1 transaction'
-                          : 'Import ${plan.importCount} transactions',
+                          ? s.importOneTransaction
+                          : s.format('importNTransactions', {
+                              'count': '${plan.importCount}',
+                            }),
                     ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
@@ -537,10 +596,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Accounts and categories are matched by name. Unknown '
-                        'accounts fall back to your first account; unknown '
-                        'categories are created. Amounts are imported exactly '
-                        'as written in the file.',
+                        s.csvImportFooter,
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 11.5,

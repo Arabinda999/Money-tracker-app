@@ -19,6 +19,8 @@ import 'package:dhan_diary/features/security/security_settings.dart';
 import 'package:dhan_diary/features/security/security_store.dart';
 import 'package:dhan_diary/features/settings/settings_screen.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/sms_capture/transaction_text_import.dart';
+import 'package:dhan_diary/features/voice_entry/voice_entry_sheet.dart';
 
 import 'db_helper.dart';
 
@@ -309,6 +311,90 @@ void main() {
     }
   });
 
+  test('Import, paste and voice strings use Hindi and Odia scripts', () {
+    final en = AppStrings('en');
+    final hi = AppStrings('hi');
+    final or = AppStrings('or');
+    const sharedImportKeys = {
+      'importPickerFailed',
+      'importReadFileFailed',
+      'importImportFailed',
+      'importComplete',
+      'importSnackImported',
+      'importSnackNewCategories',
+      'importSnackDuplicatesSkipped',
+      'importSnackAddedCount',
+      'importSnackAddedCategories',
+      'importRemovedCount',
+      'importUndoImport',
+      'importCustomSuffix',
+      'importTapBrowse',
+      'importTapDifferentFile',
+      'importReading',
+      'importReadyCount',
+      'importNothingToImport',
+      'importAlreadyInApp',
+      'importSkippedCount',
+      'importSkipDuplicates',
+      'importSkipDuplicatesSubtitle',
+      'importOneTransaction',
+      'importNTransactions',
+      'csvInvalid',
+      'csvEmpty',
+      'csvMissingColumns',
+      'csvNoAccounts',
+      'pdfEmpty',
+      'pdfNotPdf',
+      'pdfNoText',
+      'pdfFontEncoding',
+      'pdfPassword',
+      'pdfReadError',
+      'pdfNoAccount',
+      'pdfNoRows',
+    };
+    final keys = AppStrings.allKeys
+        .where(
+          (k) =>
+              k.startsWith('csvImport') ||
+              k.startsWith('pdfImport') ||
+              k.startsWith('csvMapping') ||
+              k.startsWith('textImport') ||
+              k.startsWith('voice') ||
+              k.startsWith('sms') ||
+              sharedImportKeys.contains(k),
+        )
+        .toList(growable: false);
+    expect(keys.length, greaterThanOrEqualTo(100));
+
+    final deva = RegExp('[\u0900-\u0963\u0970-\u097F]');
+    final odia = RegExp('[\u0B00-\u0B7F]');
+    for (final key in keys) {
+      final source = en.text(key);
+      expect(hi.text(key), isNot(source), reason: 'hi:$key still English');
+      expect(or.text(key), isNot(source), reason: 'or:$key still English');
+      expect(
+        or.text(key),
+        isNot(hi.text(key)),
+        reason: 'or:$key is Hindi, not Odia',
+      );
+      expect(
+        deva.hasMatch(hi.text(key)),
+        isTrue,
+        reason: 'hi:$key missing Hindi script',
+      );
+      expect(
+        odia.hasMatch(or.text(key)),
+        isTrue,
+        reason: 'or:$key missing Odia script',
+      );
+      expect(
+        deva.hasMatch(or.text(key)),
+        isFalse,
+        reason: 'or:$key contains Devanagari',
+      );
+    }
+  });
+
   group('Localised Settings and Profile render', () {
     AppDatabase? db;
 
@@ -381,6 +467,67 @@ void main() {
       expect(find.text('ବ୍ୟକ୍ତିଗତ ପ୍ରୋଫାଇଲ'), findsOneWidget);
       expect(find.text('ଆପଣଙ୍କ ନାମ'), findsWidgets);
       expect(find.text('Your Name'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await unmount(tester);
+    });
+
+    testWidgets('Pasted-message import sheet renders Hindi labels', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await localizedApp(
+          'hi',
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => showTransactionTextImport(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings('hi').textImportTitle), findsOneWidget);
+      expect(find.text(AppStrings('en').textImportTitle), findsNothing);
+      expect(find.text(AppStrings('hi').textImportFind), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      await unmount(tester);
+    });
+
+    testWidgets('Voice entry sheet renders Odia labels', (tester) async {
+      await tester.pumpWidget(
+        await localizedApp(
+          'or',
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => showVoiceEntrySheet(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings('or').voiceTitle), findsOneWidget);
+      expect(find.text(AppStrings('en').voiceTitle), findsNothing);
+      expect(
+        find.text(AppStrings('or').voiceSpeechUnavailable),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       await unmount(tester);

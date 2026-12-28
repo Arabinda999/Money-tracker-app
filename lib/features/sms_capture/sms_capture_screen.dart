@@ -102,6 +102,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   }
 
   Future<void> _requestAccess() async {
+    final s = AppStrings.of(context);
     setState(() {
       _requesting = true;
       _error = null;
@@ -117,7 +118,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
     } else {
       setState(() {
         _booting = false;
-        _error = 'SMS access was not granted.';
+        _error = s.smsAccessNotGranted;
       });
     }
   }
@@ -150,20 +151,21 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _loading = false;
         _booting = false;
-        _error = 'Could not read SMS: $e';
+        _error = s.format('smsReadFailed', {'error': '$e'});
       });
     }
   }
 
-  static String _friendlyError(SmsReadException e) {
+  String _friendlyError(SmsReadException e) {
+    final s = AppStrings.of(context);
     return switch (e.code) {
-      'permission_denied' =>
-        'SMS access is not allowed. Grant it to scan payment messages.',
-      'unsupported' => 'SMS capture is not available in this build.',
-      _ => 'Could not read SMS (${e.code}).',
+      'permission_denied' => s.smsReadPermissionDenied,
+      'unsupported' => s.smsReadUnsupported,
+      _ => s.format('smsReadFailedCode', {'code': e.code}),
     };
   }
 
@@ -215,24 +217,28 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
       ];
     });
     ref.invalidate(smsAutoScanProvider);
-    showSnack(ScaffoldMessenger.of(context), snack('Message dismissed'));
+    showSnack(
+      ScaffoldMessenger.of(context),
+      snack(AppStrings.of(context).smsMessageDismissed),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.of(context).smsCaptureTitle),
+        title: Text(s.smsCaptureTitle),
         actions: [
           if (_supported)
             IconButton(
-              tooltip: 'Paste a payment message',
+              tooltip: s.textImportTitle,
               onPressed: _paste,
               icon: const Icon(Icons.content_paste_go_rounded),
             ),
           if (_supported && _inboxAvailable && _hasPermission) ...[
             PopupMenuButton<int>(
-              tooltip: 'Scan window',
+              tooltip: s.smsScanWindow,
               initialValue: _days,
               onSelected: (value) {
                 if (value == _days) return;
@@ -240,18 +246,9 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
                 _scan();
               },
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 7,
-                  child: Text(AppStrings.of(context).smsDays7),
-                ),
-                PopupMenuItem(
-                  value: 30,
-                  child: Text(AppStrings.of(context).smsDays30),
-                ),
-                PopupMenuItem(
-                  value: 90,
-                  child: Text(AppStrings.of(context).smsDays90),
-                ),
+                PopupMenuItem(value: 7, child: Text(s.smsDays7)),
+                PopupMenuItem(value: 30, child: Text(s.smsDays30)),
+                PopupMenuItem(value: 90, child: Text(s.smsDays90)),
               ],
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -267,7 +264,7 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Scan again',
+              tooltip: s.smsScanAgain,
               onPressed: _loading ? null : _scan,
               icon: _loading
                   ? const SizedBox(
@@ -285,14 +282,15 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
   }
 
   Widget _body() {
+    final s = AppStrings.of(context);
     if (_booting) {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_supported) {
       return EmptyState(
         emoji: '📱',
-        title: AppStrings.of(context).smsAccessIsOff,
-        message: AppStrings.of(context).smsPermissionRequired,
+        title: s.smsAccessIsOff,
+        message: s.smsPermissionRequired,
       );
     }
     if (!_inboxAvailable) {
@@ -323,12 +321,12 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
     if (_error != null && _candidates.isEmpty) {
       return EmptyState(
         emoji: '🔒',
-        title: AppStrings.of(context).smsReadOnly,
+        title: s.smsReadOnly,
         message: _error!,
         action: FilledButton.icon(
           onPressed: _scan,
           icon: const Icon(Icons.refresh_rounded),
-          label: Text(AppStrings.of(context).smsTryAgain),
+          label: Text(s.smsTryAgain),
         ),
       );
     }
@@ -338,20 +336,20 @@ class _SmsCaptureScreenState extends ConsumerState<SmsCaptureScreen> {
     if (_candidates.isEmpty) {
       return EmptyState(
         emoji: '✅',
-        title: 'All caught up',
-        message: 'No new bank or UPI payment messages in the last $_days days.',
+        title: s.smsAllCaughtUp,
+        message: s.format('smsNoNewMessages', {'days': '$_days'}),
         action: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             OutlinedButton.icon(
               onPressed: _scan,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Scan again'),
+              label: Text(s.smsScanAgain),
             ),
             TextButton.icon(
               onPressed: _paste,
               icon: const Icon(Icons.content_paste_go_rounded),
-              label: Text(AppStrings.of(context).smsPasteInstead),
+              label: Text(s.smsPasteInstead),
             ),
           ],
         ),
@@ -386,6 +384,7 @@ class _PasteOnlyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
@@ -412,7 +411,7 @@ class _PasteOnlyCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Import a payment message',
+                    s.smsImportMessageTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -422,10 +421,7 @@ class _PasteOnlyCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Copy a bank or UPI message, then paste it here — or share it '
-              'from Messages or WhatsApp straight to Dhan Diary. The app reads '
-              'only the message you choose, parses it on this phone, and asks '
-              'you to confirm before saving.',
+              s.smsPasteOnlyBody,
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
@@ -436,11 +432,11 @@ class _PasteOnlyCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onPaste,
               icon: const Icon(Icons.content_paste_go_rounded),
-              label: const Text('Paste a message'),
+              label: Text(s.smsPasteMessage),
             ),
             const SizedBox(height: 6),
             Text(
-              'No SMS permission is requested in this build.',
+              s.smsNoPermissionRequested,
               style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
             ),
           ],
@@ -456,6 +452,7 @@ class _AccessOffCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       color: scheme.surfaceContainerHigh,
@@ -471,7 +468,7 @@ class _AccessOffCard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'SMS access is off. These saved drafts are still on this phone.',
+                s.smsAccessOffDrafts,
                 style: TextStyle(
                   fontSize: 12.5,
                   height: 1.35,
@@ -479,7 +476,7 @@ class _AccessOffCard extends StatelessWidget {
                 ),
               ),
             ),
-            TextButton(onPressed: onAllow, child: const Text('Allow')),
+            TextButton(onPressed: onAllow, child: Text(s.smsAllow)),
           ],
         ),
       ),
@@ -494,6 +491,7 @@ class _PrivacyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
@@ -520,7 +518,9 @@ class _PrivacyBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$count payment message${count == 1 ? '' : 's'} found',
+                    count == 1
+                        ? s.format('smsMessagesFoundOne', {'count': '$count'})
+                        : s.format('smsMessagesFoundMany', {'count': '$count'}),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -528,7 +528,7 @@ class _PrivacyBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Last $days days · parsed & saved on-device · nothing uploaded',
+                    s.format('smsLastDaysParsed', {'days': '$days'}),
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontSize: 11.5,
@@ -558,6 +558,7 @@ class _PermissionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
@@ -576,7 +577,7 @@ class _PermissionView extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          AppStrings.of(context).smsBullet1,
+          s.smsBullet1,
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
@@ -584,7 +585,7 @@ class _PermissionView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          AppStrings.of(context).smsBullet2,
+          s.smsBullet2,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: scheme.onSurfaceVariant,
@@ -595,22 +596,22 @@ class _PermissionView extends StatelessWidget {
         const SizedBox(height: 20),
         _Bullet(
           icon: Icons.visibility_outlined,
-          text: 'Read-only access — messages are never sent or changed.',
+          text: s.smsReadOnlyBullet,
         ),
         const SizedBox(height: 10),
         _Bullet(
           icon: Icons.phone_android_rounded,
-          text: AppStrings.of(context).smsBullet3,
+          text: s.smsBullet3,
         ),
         const SizedBox(height: 10),
         _Bullet(
           icon: Icons.check_circle_outline_rounded,
-          text: AppStrings.of(context).smsBullet4,
+          text: s.smsBullet4,
         ),
         const SizedBox(height: 10),
         _Bullet(
           icon: Icons.alt_route_rounded,
-          text: AppStrings.of(context).smsOptionalManual,
+          text: s.smsOptionalManual,
         ),
         if (error != null) ...[
           const SizedBox(height: 16),
@@ -621,8 +622,7 @@ class _PermissionView extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '$error\n\nIf you blocked the permission earlier, enable SMS for '
-              'Dhan Diary in Android Settings → Apps → Permissions.',
+              '$error\n\n${s.smsBlockedPermissionHelp}',
               style: const TextStyle(
                 fontSize: 12.5,
                 color: AppColors.danger,
@@ -641,11 +641,11 @@ class _PermissionView extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.sms_outlined),
-          label: Text(requesting ? 'Requesting…' : 'Allow SMS access'),
+          label: Text(requesting ? s.smsRequesting : s.smsAllowAccess),
         ),
         const SizedBox(height: 10),
         Text(
-          'You can revoke access at any time in Android settings.',
+          s.smsRevokeAnytime,
           textAlign: TextAlign.center,
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11.5),
         ),
@@ -653,7 +653,7 @@ class _PermissionView extends StatelessWidget {
         TextButton.icon(
           onPressed: onPaste,
           icon: const Icon(Icons.content_paste_go_rounded),
-          label: const Text('Paste a message instead'),
+          label: Text(s.smsPasteInstead),
         ),
       ],
     );
@@ -696,6 +696,7 @@ class _CandidateCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final privacy = ref.watch(themeControllerProvider).privacyMode;
     final isExpense = candidate.isExpense;
@@ -781,7 +782,7 @@ class _CandidateCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isExpense ? 'Spent' : 'Received',
+                      isExpense ? s.smsSpent : s.smsReceived,
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontSize: 10.5,
@@ -816,7 +817,7 @@ class _CandidateCard extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Sender not recognised — please verify this message.',
+                      s.smsSenderNotVerified,
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontSize: 11,
@@ -843,9 +844,7 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack(
-                            'Sender trusted. Future messages will be verified.',
-                          ),
+                          snack(s.smsSenderTrusted),
                         );
                         // Refresh the badge/candidate list
                         ref.invalidate(smsAutoScanProvider);
@@ -855,7 +854,7 @@ class _CandidateCard extends ConsumerWidget {
                         Icons.check_circle_outline_rounded,
                         size: 16,
                       ),
-                      label: const Text('Trust sender'),
+                      label: Text(s.smsTrustSender),
                     ),
                   if (isAllowed) ...[
                     const SizedBox(width: 8),
@@ -865,13 +864,13 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack('Sender trust removed.'),
+                          snack(s.smsTrustRemoved),
                         );
                         ref.invalidate(smsAutoScanProvider);
                         ref.invalidate(smsBackgroundCaptureProvider);
                       },
                       icon: const Icon(Icons.block_outlined, size: 16),
-                      label: const Text('Remove trust'),
+                      label: Text(s.smsRemoveTrust),
                     ),
                   ],
                   if (!isBlocked) ...[
@@ -885,9 +884,7 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack(
-                            'Sender blocked. Future messages will be ignored.',
-                          ),
+                          snack(s.smsSenderBlocked),
                         );
                         // Remove this candidate from the queue
                         onDismiss();
@@ -895,7 +892,7 @@ class _CandidateCard extends ConsumerWidget {
                         ref.invalidate(smsBackgroundCaptureProvider);
                       },
                       icon: const Icon(Icons.block_outlined, size: 16),
-                      label: const Text('Block sender'),
+                      label: Text(s.smsBlockSender),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: scheme.error,
                         side: BorderSide(color: scheme.error),
@@ -910,7 +907,7 @@ class _CandidateCard extends ConsumerWidget {
                         if (!context.mounted) return;
                         showSnack(
                           ScaffoldMessenger.of(context),
-                          snack('Sender unblocked.'),
+                          snack(s.smsSenderUnblocked),
                         );
                         ref.invalidate(smsAutoScanProvider);
                         ref.invalidate(smsBackgroundCaptureProvider);
@@ -919,7 +916,7 @@ class _CandidateCard extends ConsumerWidget {
                         Icons.check_circle_outline_rounded,
                         size: 16,
                       ),
-                      label: const Text('Unblock sender'),
+                      label: Text(s.smsUnblockSender),
                     ),
                   ],
                 ],
@@ -931,13 +928,13 @@ class _CandidateCard extends ConsumerWidget {
                 TextButton.icon(
                   onPressed: onDismiss,
                   icon: const Icon(Icons.close_rounded, size: 17),
-                  label: const Text('Dismiss'),
+                  label: Text(s.smsDismiss),
                 ),
                 const Spacer(),
                 FilledButton.tonalIcon(
                   onPressed: onAdd,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add'),
+                  label: Text(s.smsAdd),
                 ),
               ],
             ),

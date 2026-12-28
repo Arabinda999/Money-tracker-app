@@ -239,7 +239,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
     expect(find.text('Export report'), findsOneWidget);
-    expect(find.text('A4 PDF, ready to share'), findsOneWidget);
+    expect(find.text('A4 PDF, ready to share or save'), findsOneWidget);
     expect(find.text('Month'), findsOneWidget);
     expect(find.text('Year'), findsOneWidget);
     expect(find.text('Everything'), findsOneWidget);

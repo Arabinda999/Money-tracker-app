@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import 'csv_mapping_presets.dart';
 
@@ -121,10 +122,13 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
   }
 
   String _label(int index) {
-    if (!_hasHeader) return 'Column ${index + 1}';
-    if (index < 0 || index >= widget.columns.length) return 'Column ${index + 1}';
+    final columnLabel = AppStrings.of(
+      context,
+    ).format('csvMappingColumnN', {'n': '${index + 1}'});
+    if (!_hasHeader) return columnLabel;
+    if (index < 0 || index >= widget.columns.length) return columnLabel;
     final label = widget.columns[index].trim();
-    return label.isEmpty ? 'Column ${index + 1}' : label;
+    return label.isEmpty ? columnLabel : label;
   }
 
   Future<void> _save() async {
@@ -157,9 +161,10 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
       Navigator.of(context).pop(preset);
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = 'Could not save this preset: $e';
+        _error = s.format('csvMappingSaveFailed', {'error': '$e'});
       });
     }
   }
@@ -171,21 +176,24 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       animationStyle: AppMotion.dialog(context),
-      builder: (context) => AlertDialog(
-        title: const Text('Delete preset?'),
-        content: Text('“${initial.name}” will be removed from this device.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey('csv_preset_delete_confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final s = AppStrings.of(context);
+        return AlertDialog(
+          title: Text(s.csvMappingDeleteTitle),
+          content: Text(s.format('csvMappingDeleteBody', {'name': initial.name})),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('csv_preset_delete_confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(s.delete),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
@@ -195,15 +203,17 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = 'Could not delete this preset: $e';
+        _error = s.format('csvMappingDeleteFailed', {'error': '$e'});
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return SafeArea(
@@ -217,15 +227,17 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Column mapping',
+                Text(
+                  s.csvMappingTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Tell the app which column holds each field, then save the '
-                  'mapping so the next import is one tap.',
+                  s.csvMappingIntro,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
@@ -239,29 +251,26 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                   controller: _name,
                   enabled: !_busy,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Preset name',
-                    hintText: 'e.g. HDFC savings CSV',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: s.csvMappingPresetName,
+                    hintText: s.csvMappingPresetNameHint,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('First row is a header'),
-                  subtitle: const Text(
-                    'Skip the first row when it contains column names',
-                  ),
+                  title: Text(s.csvMappingFirstRowHeader),
+                  subtitle: Text(s.csvMappingFirstRowHeaderSub),
                   value: _hasHeader,
                   onChanged: _busy ? null : (v) => setState(() => _hasHeader = v),
                 ),
                 if (!_hasEnoughColumns) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'This file has fewer than four columns, so it cannot be '
-                    'mapped to Date, Type, Amount and Account.',
-                    key: ValueKey('csv_preset_too_few_columns'),
-                    style: TextStyle(
+                  Text(
+                    s.csvMappingTooFewColumns,
+                    key: const ValueKey('csv_preset_too_few_columns'),
+                    style: const TextStyle(
                       color: AppColors.danger,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -270,53 +279,53 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                 ],
                 _columnField(
                   key: 'csv_preset_date',
-                  label: 'Date column',
+                  label: s.csvMappingDateColumn,
                   value: _dateCol,
                   onChanged: (v) => setState(() => _dateCol = v!),
                   required: true,
                 ),
                 _columnField(
                   key: 'csv_preset_type',
-                  label: 'Type column',
+                  label: s.csvMappingTypeColumn,
                   value: _typeCol,
                   onChanged: (v) => setState(() => _typeCol = v!),
                   required: true,
                 ),
                 _columnField(
                   key: 'csv_preset_amount',
-                  label: 'Amount column',
+                  label: s.csvMappingAmountColumn,
                   value: _amountCol,
                   onChanged: (v) => setState(() => _amountCol = v!),
                   required: true,
                 ),
                 _columnField(
                   key: 'csv_preset_account',
-                  label: 'Account column',
+                  label: s.csvMappingAccountColumn,
                   value: _accountCol,
                   onChanged: (v) => setState(() => _accountCol = v!),
                   required: true,
                 ),
                 _columnField(
                   key: 'csv_preset_category',
-                  label: 'Category column',
+                  label: s.csvMappingCategoryColumn,
                   value: _categoryCol,
                   onChanged: (v) => setState(() => _categoryCol = v),
                 ),
                 _columnField(
                   key: 'csv_preset_to_account',
-                  label: 'To-account column (transfers)',
+                  label: s.csvMappingToAccountColumn,
                   value: _toAccountCol,
                   onChanged: (v) => setState(() => _toAccountCol = v),
                 ),
                 _columnField(
                   key: 'csv_preset_note',
-                  label: 'Note column',
+                  label: s.csvMappingNoteColumn,
                   value: _noteCol,
                   onChanged: (v) => setState(() => _noteCol = v),
                 ),
                 _columnField(
                   key: 'csv_preset_merchant',
-                  label: 'Merchant column',
+                  label: s.csvMappingMerchantColumn,
                   value: _merchantCol,
                   onChanged: (v) => setState(() => _merchantCol = v),
                 ),
@@ -325,9 +334,9 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                   key: const ValueKey('csv_preset_date_format'),
                   initialValue: _dateFormat,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Date format',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: s.csvMappingDateFormat,
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final format in csvDateFormats)
@@ -339,8 +348,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Type must read Expense, Income or Transfer. Amounts are '
-                  'positive numbers; the type column decides the direction.',
+                  s.csvMappingTypeNote,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 11.5,
@@ -365,7 +373,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                   onPressed: _valid ? _save : null,
                   icon: const Icon(Icons.save_outlined),
                   label: Text(
-                    _editingCustom ? 'Save changes' : 'Save preset',
+                    _editingCustom ? s.saveChanges : s.csvMappingSavePreset,
                   ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
@@ -377,7 +385,7 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
                     key: const ValueKey('csv_preset_delete'),
                     onPressed: _busy ? null : _delete,
                     icon: const Icon(Icons.delete_outline),
-                    label: const Text('Delete preset'),
+                    label: Text(s.csvMappingDeletePreset),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(46),
                       foregroundColor: AppColors.danger,
@@ -414,9 +422,9 @@ class _CsvMappingEditorSheetState extends State<CsvMappingEditorSheet> {
         ),
         items: [
           if (!required)
-            const DropdownMenuItem<int?>(
+            DropdownMenuItem<int?>(
               value: null,
-              child: Text('None'),
+              child: Text(AppStrings.of(context).csvMappingNone),
             ),
           for (var i = 0; i < widget.columns.length; i++)
             DropdownMenuItem<int?>(
