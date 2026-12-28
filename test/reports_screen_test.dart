@@ -248,7 +248,10 @@ void main() {
 
     await tester.tap(find.text('CSV'));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
-    expect(find.text('Spreadsheet-ready CSV'), findsOneWidget);
+    expect(
+      find.text('Excel-compatible CSV (UTF-8 BOM, not .xlsx)'),
+      findsOneWidget,
+    );
 
     await unmount(tester);
   });
