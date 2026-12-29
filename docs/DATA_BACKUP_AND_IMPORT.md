@@ -74,6 +74,28 @@ After an import, the confirmation snackbar and the result card offer **Undo**.
 Undo deletes exactly the transaction ids created by that run and removes
 categories that the run created and nothing else now uses.
 
+## Release (minified / R8) backup smoke
+
+The backup format, KDF/AES-GCM and SQLite snapshot are Dart/JNI code and are
+not touched by R8. R8 can only break the native glue around the flow:
+`flutter_secure_storage` (Tink) for the attachment key, `file_picker` (SAF)
+for the save/open dialogs, and `share_plus`. Run this once on every release APK
+after `flutter build apk --release ...` on a real device:
+
+1. Add an account, two transactions and attach a receipt photo.
+2. Profile → Data → **Backup now**, save the `.ambackup` to a folder (SAF).
+3. Confirm the file exists and is non-empty; note the row counts in the sheet.
+4. Uninstall (or **Delete all data**), reinstall the release APK.
+5. **Restore backup** → wrong passphrase → unchanged/empty, error shown.
+6. Restore with the right passphrase → counts match, the receipt opens
+   (proves Tink key import survived R8) and a new transaction can be saved.
+7. Create a second backup after the restore → it restores again.
+
+The host-side half of this smoke is `test/backup_release_roundtrip_test.dart`
+(production defaults: 120,000 PBKDF2 iterations, `Isolate.run`, real file I/O,
+fresh database + fresh attachment key). It runs in the normal `flutter test`
+suite; the steps above cover the JNI/Tink/SAF layer the host cannot.
+
 ## Phone checklist (release APK)
 
 1. Install the release APK with the existing signing key and confirm the app

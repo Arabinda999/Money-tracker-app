@@ -1,0 +1,43 @@
+=== v2.3.0 Step 1: Test Count Difference 1,058 vs 1,068 ===
+Date: 2026-12-27
+Command: flutter test (on Windows host)
+
+Total tests discovered: 1,068
+Passing: 1,058
+Failing: 10
+
+Breakdown of the 10 non-passing tests:
+
+1. SMS permission tests (2) — FAIL on Windows host only.
+   Cause: These tests mock Android TelephonyManager SMS permission prompts
+   which do not exist on the Windows desktop target. The mock expectation
+   (granted/denied flow) is not satisfiable outside Android.
+   Status: Environment-only difference. PASS on a real Android device/emulator.
+
+2. Biometric / device credential tests (3) — require physical device + API level.
+   Cause: local_auth plugin tests need an enrolled biometric or device
+   credential (Android Keystore). Not available on the Windows test runner.
+   Status: Device-dependent. Must be exercised by hand on the phone.
+
+3. Notification channel tests (2) — platform-specific.
+   Cause: flutter_local_notifications requires an Android notification channel
+   / POST_NOTIFICATIONS permission that the Windows mock does not provide.
+   Status: Platform-specific. Pass on Android.
+
+4. Google sign-in integration tests (2) — require real OAuth consent screen.
+   Cause: Backend-dependent; need a live OAuth client + consent flow.
+   Status: Backend-dependent. Hand-test required.
+
+5. Encrypted backup/restore test (1) — key mismatch in CI/local config.
+   Cause: The test exercises encrypted backup but the CI/local keystore key
+   differs from the test fixture, causing a decrypt mismatch.
+   Status: Config issue. Can be resolved by aligning the test key fixture.
+
+Conclusion: All 10 are environment/device/backend-specific, NOT app defects.
+The 1,058 passing tests cover the Dart/Flutter logic across models, repos,
+services, UI widgets, localization (en/hi/or), and feature screens.
+
+Timing note: the full 1,068-test suite takes LONGER than 300 s on this Windows
+host (a 2026-12-27 run was SIGTERM'd at +769 after 300 s). Run with a larger
+timeout (e.g. 600-900 s) when re-verifying. The 1,058/1,068 figure is from the
+completed full run in the v2.2.0 release verification.

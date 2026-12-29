@@ -12,14 +12,20 @@ import 'bank_layout_presets.dart';
 /// Thrown when a PDF cannot be turned into a preview plan.
 class PdfImportException implements Exception {
   final String message;
-  const PdfImportException(this.message);
+
+  /// Stable identifier the UI can use to show a localized message.
+  final String? code;
+
+  /// Extra detail for codes that include an `{error}` placeholder.
+  final String? detail;
+  const PdfImportException(this.message, {this.code, this.detail});
   @override
   String toString() => message;
 }
 
 /// Thrown when a PDF is password-protected and needs a password.
 class PdfPasswordException extends PdfImportException {
-  const PdfPasswordException(super.message);
+  const PdfPasswordException(super.message, {super.code, super.detail});
 }
 
 /// Reads a bank statement PDF on-device and prepares the same import plan the
@@ -46,16 +52,19 @@ class PdfImportService {
           ..where((a) => a.id.equals(accountId)))
         .getSingleOrNull();
     if (account == null) {
-      throw const PdfImportException('Choose an account for this statement.');
+      throw const PdfImportException(
+        'Choose an account for this statement.',
+        code: 'pdfNoAccount',
+      );
     }
 
     final String text;
     try {
       text = await const PdfTextExtractor().extract(bytes, password: password);
     } on PdfPasswordException catch (e) {
-      throw PdfPasswordException(e.message);
+      throw PdfPasswordException(e.message, code: e.code, detail: e.detail);
     } on PdfTextException catch (e) {
-      throw PdfImportException(e.message);
+      throw PdfImportException(e.message, code: e.code, detail: e.detail);
     }
 
     final parser = StatementTextParser(preset: preset ?? StatementTextParser.genericPreset);
@@ -64,6 +73,7 @@ class PdfImportService {
       throw const PdfImportException(
         'No transactions matched the rows in this statement. If the layout is '
         'unusual, export a CSV from your bank and import that instead.',
+        code: 'pdfNoRows',
       );
     }
 
@@ -73,7 +83,7 @@ class PdfImportService {
         skipDuplicates: skipDuplicates,
       );
     } on CsvImportException catch (e) {
-      throw PdfImportException(e.message);
+      throw PdfImportException(e.message, code: e.code);
     }
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
@@ -34,15 +35,18 @@ class VoiceEntrySheet extends ConsumerStatefulWidget {
 class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
+  static const _pulseAnimationDuration = Duration(milliseconds: 1200);
   late final Animation<double> _pulseAnimation;
   bool _reduceMotion = false;
   bool _pulseListening = false;
+  late final VoiceEntryController _voiceController;
 
   @override
   void initState() {
     super.initState();
+    _voiceController = ref.read(voiceEntryControllerProvider.notifier);
     _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+      duration: _pulseAnimationDuration,
       vsync: this,
     );
 
@@ -88,7 +92,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
   @override
   void dispose() {
     _pulseController.dispose();
-    ref.read(voiceEntryControllerProvider.notifier).cancel();
+    _voiceController.cancel();
     super.dispose();
   }
 
@@ -181,6 +185,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     final repo = ref.read(transactionRepoProvider);
     final now = DateTime.now();
     final d = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    final s = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
 
@@ -188,7 +193,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     final categories = await ref.read(categoriesOnceProvider.future);
     final accounts = await ref.read(accountsOnceProvider.future);
     if (accounts.isEmpty) {
-      showSnack(messenger, snack('Add an account first'));
+      showSnack(messenger, snack(s.voiceNoAccount));
       return;
     }
 
@@ -218,7 +223,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
       // For transfer: parsed.account is the DESTINATION ("to Savings").
       // We need: accountId = FROM (source), toAccountId = TO (destination).
       if (accounts.length < 2) {
-        showSnack(messenger, snack('Add a second account for transfers'));
+        showSnack(messenger, snack(s.voiceSecondAccount));
         return;
       }
       final toId = accountId; // destination account
@@ -249,7 +254,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
       }
 
       if (categoryId == null) {
-        showSnack(messenger, snack('Please select a category first'));
+        showSnack(messenger, snack(s.voicePickCategory));
         return;
       }
 
@@ -273,7 +278,18 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
 
     nav.pop();
     final amt = Money.inr(parsed.amountMinor);
-    showSnack(messenger, snack('Saved ${parsed.kind.name} $amt'));
+    final isEnglish = AppStrings.currentLanguageCode == 'en';
+    final kindWord = isEnglish
+        ? parsed.kind.name
+        : switch (parsed.kind) {
+            TxKind.expense => s.voiceKindExpense,
+            TxKind.income => s.voiceKindIncome,
+            TxKind.transfer => s.voiceKindTransfer,
+          };
+    showSnack(
+      messenger,
+      snack(s.format('voiceSaved', {'kind': kindWord, 'amount': amt})),
+    );
   }
 
   Future<void> _openQuickEntry(
@@ -308,13 +324,14 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Voice Entry',
+              s.voiceTitle,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge
@@ -334,7 +351,7 @@ class _Header extends StatelessWidget {
                   Icon(Icons.mic_rounded, size: 14, color: AppColors.danger),
                   const SizedBox(width: 4),
                   Text(
-                    'Listening…',
+                    s.voiceListening,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -345,7 +362,7 @@ class _Header extends StatelessWidget {
               ),
             ),
           IconButton(
-            tooltip: 'Close',
+            tooltip: s.close,
             onPressed: onClose,
             icon: const Icon(Icons.close_rounded),
           ),
@@ -428,6 +445,7 @@ class _RecognizedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     if (text.isEmpty && isListening) {
@@ -438,7 +456,7 @@ class _RecognizedText extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
-          'Speak now…',
+          s.voiceSpeakNow,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16,
@@ -477,7 +495,7 @@ class _RecognizedText extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                isFinal ? 'Final result' : 'Listening…',
+                isFinal ? s.voiceFinalResult : s.voiceListening,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -511,13 +529,18 @@ class _ParsedPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final kindColor = switch (parsed.kind) {
       TxKind.expense => AppColors.danger,
       TxKind.income => AppColors.success,
       TxKind.transfer => scheme.primary,
     };
-    final kindLabel = parsed.kind.name.toUpperCase();
+    final kindLabel = switch (parsed.kind) {
+      TxKind.expense => s.voiceKindExpense,
+      TxKind.income => s.voiceKindIncome,
+      TxKind.transfer => s.voiceKindTransfer,
+    };
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -562,7 +585,7 @@ class _ParsedPreview extends StatelessWidget {
             const SizedBox(height: 8),
             _PreviewRow(
               icon: Icons.category_rounded,
-              label: 'Category',
+              label: s.voiceCategoryLabel,
               value: parsed.category!,
             ),
           ],
@@ -572,7 +595,9 @@ class _ParsedPreview extends StatelessWidget {
               icon: parsed.kind == TxKind.transfer
                   ? Icons.account_balance_rounded
                   : Icons.account_circle_rounded,
-              label: parsed.kind == TxKind.transfer ? 'To Account' : 'Account',
+              label: parsed.kind == TxKind.transfer
+                  ? s.voiceToAccountLabel
+                  : s.account,
               value: parsed.account!,
             ),
           ],
@@ -580,7 +605,7 @@ class _ParsedPreview extends StatelessWidget {
             const SizedBox(height: 6),
             _PreviewRow(
               icon: Icons.notes_rounded,
-              label: 'Note',
+              label: s.voiceNoteLabel,
               value: parsed.note!,
               maxLines: 2,
             ),
@@ -647,6 +672,7 @@ class _Hints extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     if (!available) {
@@ -663,7 +689,7 @@ class _Hints extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Speech recognition not available. Check microphone permission and install a language pack.',
+                s.voiceSpeechUnavailable,
                 style: TextStyle(
                   fontSize: 12.5,
                   color: scheme.onSurfaceVariant,
@@ -679,7 +705,7 @@ class _Hints extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isListening ? 'Try saying:' : 'Tap the mic and say:',
+          isListening ? s.voiceTrySaying : s.voiceTapMicSay,
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
@@ -751,6 +777,7 @@ class _BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -786,7 +813,7 @@ class _BottomActions extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            isListening ? 'Tap to stop' : 'Tap to speak',
+            isListening ? s.voiceTapToStop : s.voiceTapToSpeak,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -802,7 +829,7 @@ class _BottomActions extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_rounded, size: 18),
-                    label: const Text('Edit'),
+                    label: Text(s.voiceEdit),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -813,7 +840,13 @@ class _BottomActions extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onSave,
                     icon: const Icon(Icons.check_rounded, size: 18),
-                    label: Text('Save ${parsed != null ? Money.inr(parsed!.amountMinor) : ""}'),
+                    label: Text(
+                      s.format('voiceSaveAmount', {
+                        'amount': parsed != null
+                            ? Money.inr(parsed!.amountMinor)
+                            : '',
+                      }),
+                    ),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -827,7 +860,7 @@ class _BottomActions extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_rounded, size: 18),
-                label: const Text('Open in Quick Entry'),
+                label: Text(s.voiceOpenQuickEntry),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show SynchronousFuture;
+﻿import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 
 /// Localization policy (Sprint 2 / Sprint 3).
@@ -70,6 +70,7 @@ class AppStrings {
   String get navBudgets => _t('navBudgets');
   String get navGoals => _t('navGoals');
   String get navLoans => _t('navLoans');
+  String get navCards => _t('navCards');
   String get navAssets => _t('navAssets');
   String get navReports => _t('navReports');
   String get goldTracker => _t('goldTracker');
@@ -169,6 +170,9 @@ class AppStrings {
   String get quickReviewAndTapSave => _t('quickReviewAndTapSave');
   String get quickExpense => _t('quickExpense');
   String get goalReview => _t('goalReview');
+  String get goalStreakToday => _t('goalStreakToday');
+  String goalStreakDays(int days) => format(_t('goalStreakDays'), {'days': '$days'});
+  String goalBestStreak(int days) => format(_t('goalBestStreak'), {'days': '$days'});
 
   String get quickAdd => _t('quickAdd');
   String get editEntry => _t('editEntry');
@@ -249,6 +253,7 @@ class AppStrings {
   String get dismiss => _t('dismiss');
   String get retry => _t('retry');
   String get refresh => _t('refresh');
+  String get saveFailed => _t('saveFailed');
 
   // Subscription audit
   String get subscriptionAuditTitle => _t('subscriptionAuditTitle');
@@ -275,6 +280,17 @@ class AppStrings {
       _t('subscriptionAuditEmptySubtitle');
   String get subscriptionAuditScanNow => _t('subscriptionAuditScanNow');
   String get subscriptionAuditError => _t('subscriptionAuditError');
+
+  /// Tax pack export
+  String get taxPackTitle => _t('taxPackTitle');
+  String get taxPackExport => _t('taxPackExport');
+  String get taxPackDeductionsSection => _t('taxPackDeductionsSection');
+  String get taxPackSection80c => _t('taxPackSection80c');
+  String get taxPackSection80d => _t('taxPackSection80d');
+  String get taxPackSection24b => _t('taxPackSection24b');
+  String get taxPackTotalDeductions => _t('taxPackTotalDeductions');
+  String get taxPackExportSuccess => _t('taxPackExportSuccess');
+  String get taxPackError => _t('taxPackError');
 
   /// Localized display/semantics name for the accent swatches, in the same
   /// order as `accentOptions` in `app_theme.dart`.
@@ -747,6 +763,195 @@ class AppStrings {
   String get syncKindWeekly => _t('syncKindWeekly');
   String get syncKindMonthly => _t('syncKindMonthly');
   String get syncKindManual => _t('syncKindManual');
+  String get syncPairTitle => _t('syncPairTitle');
+  String get syncPairBody => _t('syncPairBody');
+  String get syncPairButton => _t('syncPairButton');
+  String get syncPairFolderLabel => _t('syncPairFolderLabel');
+  String get syncPairFolderHint => _t('syncPairFolderHint');
+  String get syncPairFolderPick => _t('syncPairFolderPick');
+  String get syncPairFolderPicked => _t('syncPairFolderPicked');
+  String get syncPairUseRecovery => _t('syncPairUseRecovery');
+  String get syncPairUnlock => _t('syncPairUnlock');
+  String get syncPairSuccess => _t('syncPairSuccess');
+  String get syncPairFailed => _t('syncPairFailed');
+  String get syncPairErrNoVault => _t('syncPairErrNoVault');
+  String get syncPairFolderRequired => _t('syncPairFolderRequired');
+
+  // Shared import / statement strings.
+  String get importPickerFailed => _t('importPickerFailed');
+  String get importReadFileFailed => _t('importReadFileFailed');
+  String get importImportFailed => _t('importImportFailed');
+  String get importComplete => _t('importComplete');
+  String get importSnackImported => _t('importSnackImported');
+  String get importSnackNewCategories => _t('importSnackNewCategories');
+  String get importSnackDuplicatesSkipped => _t('importSnackDuplicatesSkipped');
+  String get importSnackAddedCount => _t('importSnackAddedCount');
+  String get importSnackAddedCategories => _t('importSnackAddedCategories');
+  String get importRemovedCount => _t('importRemovedCount');
+  String get importUndoImport => _t('importUndoImport');
+  String get importCustomSuffix => _t('importCustomSuffix');
+  String get importTapBrowse => _t('importTapBrowse');
+  String get importTapDifferentFile => _t('importTapDifferentFile');
+  String get importReading => _t('importReading');
+  String get importReadyCount => _t('importReadyCount');
+  String get importNothingToImport => _t('importNothingToImport');
+  String get importAlreadyInApp => _t('importAlreadyInApp');
+  String get importSkippedCount => _t('importSkippedCount');
+  String get importSkipDuplicates => _t('importSkipDuplicates');
+  String get importSkipDuplicatesSubtitle => _t('importSkipDuplicatesSubtitle');
+  String get importOneTransaction => _t('importOneTransaction');
+  String get importNTransactions => _t('importNTransactions');
+
+  // CSV import sheet.
+  String get csvImportIntro => _t('csvImportIntro');
+  String get csvImportPickerTitle => _t('csvImportPickerTitle');
+  String get csvImportReadCsvFailed => _t('csvImportReadCsvFailed');
+  String get csvImportEmptyFile => _t('csvImportEmptyFile');
+  String get csvImportChooseBeforeMap => _t('csvImportChooseBeforeMap');
+  String get csvImportPresetLabel => _t('csvImportPresetLabel');
+  String get csvImportPresetHelper => _t('csvImportPresetHelper');
+  String get csvImportAutoDetect => _t('csvImportAutoDetect');
+  String get csvImportEditMapping => _t('csvImportEditMapping');
+  String get csvImportCustomiseColumns => _t('csvImportCustomiseColumns');
+  String get csvImportChooseFile => _t('csvImportChooseFile');
+  String get csvImportRowsInFile => _t('csvImportRowsInFile');
+  String get csvImportRowsNeedFix => _t('csvImportRowsNeedFix');
+  String get csvImportNewCategories => _t('csvImportNewCategories');
+  String get csvImportUnknownAccountRows => _t('csvImportUnknownAccountRows');
+  String get csvImportFooter => _t('csvImportFooter');
+
+  // PDF import sheet.
+  String get pdfImportTitle => _t('pdfImportTitle');
+  String get pdfImportIntro => _t('pdfImportIntro');
+  String get pdfImportPickerTitle => _t('pdfImportPickerTitle');
+  String get pdfImportCreateAccount => _t('pdfImportCreateAccount');
+  String get pdfImportPasswordRequired => _t('pdfImportPasswordRequired');
+  String get pdfImportReadFailed => _t('pdfImportReadFailed');
+  String get pdfImportPasswordTitle => _t('pdfImportPasswordTitle');
+  String get pdfImportPasswordBody => _t('pdfImportPasswordBody');
+  String get pdfImportPasswordLabel => _t('pdfImportPasswordLabel');
+  String get pdfImportUnlock => _t('pdfImportUnlock');
+  String get pdfImportStatementAccount => _t('pdfImportStatementAccount');
+  String get pdfImportBankLayout => _t('pdfImportBankLayout');
+  String get pdfImportBankLayoutHelper => _t('pdfImportBankLayoutHelper');
+  String get pdfImportChooseFile => _t('pdfImportChooseFile');
+  String get pdfImportRowsInStatement => _t('pdfImportRowsInStatement');
+  String get pdfImportRowsCouldNotRead => _t('pdfImportRowsCouldNotRead');
+  String get pdfImportFooter => _t('pdfImportFooter');
+
+  // CSV column mapping editor.
+  String get csvMappingTitle => _t('csvMappingTitle');
+  String get csvMappingIntro => _t('csvMappingIntro');
+  String get csvMappingPresetName => _t('csvMappingPresetName');
+  String get csvMappingPresetNameHint => _t('csvMappingPresetNameHint');
+  String get csvMappingFirstRowHeader => _t('csvMappingFirstRowHeader');
+  String get csvMappingFirstRowHeaderSub => _t('csvMappingFirstRowHeaderSub');
+  String get csvMappingTooFewColumns => _t('csvMappingTooFewColumns');
+  String get csvMappingDateColumn => _t('csvMappingDateColumn');
+  String get csvMappingTypeColumn => _t('csvMappingTypeColumn');
+  String get csvMappingAmountColumn => _t('csvMappingAmountColumn');
+  String get csvMappingAccountColumn => _t('csvMappingAccountColumn');
+  String get csvMappingCategoryColumn => _t('csvMappingCategoryColumn');
+  String get csvMappingToAccountColumn => _t('csvMappingToAccountColumn');
+  String get csvMappingNoteColumn => _t('csvMappingNoteColumn');
+  String get csvMappingMerchantColumn => _t('csvMappingMerchantColumn');
+  String get csvMappingDateFormat => _t('csvMappingDateFormat');
+  String get csvMappingTypeNote => _t('csvMappingTypeNote');
+  String get csvMappingSavePreset => _t('csvMappingSavePreset');
+  String get csvMappingDeletePreset => _t('csvMappingDeletePreset');
+  String get csvMappingDeleteTitle => _t('csvMappingDeleteTitle');
+  String get csvMappingDeleteBody => _t('csvMappingDeleteBody');
+  String get csvMappingNone => _t('csvMappingNone');
+  String get csvMappingColumnN => _t('csvMappingColumnN');
+  String get csvMappingSaveFailed => _t('csvMappingSaveFailed');
+  String get csvMappingDeleteFailed => _t('csvMappingDeleteFailed');
+
+  // Paste-a-payment-message import.
+  String get textImportTitle => _t('textImportTitle');
+  String get textImportSubtitle => _t('textImportSubtitle');
+  String get textImportHint => _t('textImportHint');
+  String get textImportPasteTooltip => _t('textImportPasteTooltip');
+  String get textImportPrivacy => _t('textImportPrivacy');
+  String get textImportClipboardEmpty => _t('textImportClipboardEmpty');
+  String get textImportPasteFirst => _t('textImportPasteFirst');
+  String get textImportNoMatch => _t('textImportNoMatch');
+  String get textImportPaste => _t('textImportPaste');
+  String get textImportFind => _t('textImportFind');
+  String get textImportReviewAdd => _t('textImportReviewAdd');
+
+  // Voice entry.
+  String get voiceTitle => _t('voiceTitle');
+  String get voiceListening => _t('voiceListening');
+  String get voiceSpeakNow => _t('voiceSpeakNow');
+  String get voiceFinalResult => _t('voiceFinalResult');
+  String get voiceKindExpense => _t('voiceKindExpense');
+  String get voiceKindIncome => _t('voiceKindIncome');
+  String get voiceKindTransfer => _t('voiceKindTransfer');
+  String get voiceCategoryLabel => _t('voiceCategoryLabel');
+  String get voiceToAccountLabel => _t('voiceToAccountLabel');
+  String get voiceNoteLabel => _t('voiceNoteLabel');
+  String get voiceSpeechUnavailable => _t('voiceSpeechUnavailable');
+  String get voiceTrySaying => _t('voiceTrySaying');
+  String get voiceTapMicSay => _t('voiceTapMicSay');
+  String get voiceTapToStop => _t('voiceTapToStop');
+  String get voiceTapToSpeak => _t('voiceTapToSpeak');
+  String get voiceEdit => _t('voiceEdit');
+  String get voiceSaveAmount => _t('voiceSaveAmount');
+  String get voiceOpenQuickEntry => _t('voiceOpenQuickEntry');
+  String get voiceNoAccount => _t('voiceNoAccount');
+  String get voiceSecondAccount => _t('voiceSecondAccount');
+  String get voicePickCategory => _t('voicePickCategory');
+  String get voiceSaved => _t('voiceSaved');
+
+  // Remaining SMS capture screen strings.
+  String get smsAccessNotGranted => _t('smsAccessNotGranted');
+  String get smsReadFailed => _t('smsReadFailed');
+  String get smsReadPermissionDenied => _t('smsReadPermissionDenied');
+  String get smsReadUnsupported => _t('smsReadUnsupported');
+  String get smsReadFailedCode => _t('smsReadFailedCode');
+  String get smsScanWindow => _t('smsScanWindow');
+  String get smsAllCaughtUp => _t('smsAllCaughtUp');
+  String get smsNoNewMessages => _t('smsNoNewMessages');
+  String get smsImportMessageTitle => _t('smsImportMessageTitle');
+  String get smsPasteOnlyBody => _t('smsPasteOnlyBody');
+  String get smsPasteMessage => _t('smsPasteMessage');
+  String get smsNoPermissionRequested => _t('smsNoPermissionRequested');
+  String get smsAccessOffDrafts => _t('smsAccessOffDrafts');
+  String get smsMessagesFoundOne => _t('smsMessagesFoundOne');
+  String get smsMessagesFoundMany => _t('smsMessagesFoundMany');
+  String get smsLastDaysParsed => _t('smsLastDaysParsed');
+  String get smsReadOnlyBullet => _t('smsReadOnlyBullet');
+  String get smsBlockedPermissionHelp => _t('smsBlockedPermissionHelp');
+  String get smsRequesting => _t('smsRequesting');
+  String get smsAllowAccess => _t('smsAllowAccess');
+  String get smsRevokeAnytime => _t('smsRevokeAnytime');
+  String get smsSpent => _t('smsSpent');
+  String get smsReceived => _t('smsReceived');
+  String get smsSenderNotVerified => _t('smsSenderNotVerified');
+  String get smsSenderTrusted => _t('smsSenderTrusted');
+  String get smsTrustSender => _t('smsTrustSender');
+  String get smsTrustRemoved => _t('smsTrustRemoved');
+  String get smsRemoveTrust => _t('smsRemoveTrust');
+  String get smsSenderBlocked => _t('smsSenderBlocked');
+  String get smsBlockSender => _t('smsBlockSender');
+  String get smsSenderUnblocked => _t('smsSenderUnblocked');
+  String get smsUnblockSender => _t('smsUnblockSender');
+  String get smsDismiss => _t('smsDismiss');
+  String get smsAdd => _t('smsAdd');
+
+  // Import exception messages (shown in the CSV / PDF import sheets).
+  String get csvInvalid => _t('csvInvalid');
+  String get csvEmpty => _t('csvEmpty');
+  String get csvMissingColumns => _t('csvMissingColumns');
+  String get csvNoAccounts => _t('csvNoAccounts');
+  String get pdfEmpty => _t('pdfEmpty');
+  String get pdfNotPdf => _t('pdfNotPdf');
+  String get pdfNoText => _t('pdfNoText');
+  String get pdfFontEncoding => _t('pdfFontEncoding');
+  String get pdfPassword => _t('pdfPassword');
+  String get pdfReadError => _t('pdfReadError');
+  String get pdfNoAccount => _t('pdfNoAccount');
+  String get pdfNoRows => _t('pdfNoRows');
 
   String templateFormat(String template, Map<String, String> params) {
     var result = template;
@@ -857,6 +1062,7 @@ const _english = <String, String>{
   'dismiss': 'Dismiss',
   'retry': 'Retry',
   'refresh': 'Refresh',
+  'saveFailed': 'Could not save entry',
   // Subscription audit
   'subscriptionAuditTitle': 'Subscription auditor',
   'subscriptionAuditSummaryTitle': 'Subscription summary',
@@ -1044,6 +1250,9 @@ const _english = <String, String>{
   'goalMilestone50': '50% milestone reached!',
   'goalMilestone75': '75% milestone reached!',
   'goalMilestone100': 'Goal achieved! 🎉',
+  'goalStreakDays': '{days}-day streak',
+  'goalStreakToday': 'Contributed today',
+  'goalBestStreak': 'Best {days} days',
   // Profile
   'profileTitle': 'Profile',
   'unsavedChanges': 'Unsaved changes',
@@ -1094,12 +1303,11 @@ const _english = <String, String>{
   'exportData': 'Export data',
   'exportCsv': 'Export CSV',
   'exportPdf': 'Export PDF',
-  'exportJson': 'Export JSON (full backup)',
+
   'importData': 'Import data',
   'importCsv': 'Import from CSV',
   'importPdf': 'Import bank statement (PDF)',
   'backupNow': 'Backup now',
-  'backupGDrive': 'Backup to Google Drive',
   'backupLocal': 'Backup to local file',
   'deleteAllData': 'Delete all data',
   'deleteAllDataConfirm': 'Delete all data?',
@@ -1463,9 +1671,48 @@ const _english = <String, String>{
   'smsCaptureTitle': 'SMS capture',
   'smsImportSubtitle': 'Paste a bank or UPI text, or share it to Dhan Diary',
   'smsCaptureSubtitle': 'Turn bank & UPI texts into drafts — on-device',
+  'smsAccessIsOff': 'Android only',
+  'smsPermissionRequired':
+      'SMS capture reads the phone inbox, so it is available on Android phones only.',
+  'smsPermissionDescription':
+      'Dhan Diary can read bank and UPI SMS to suggest transactions. You review every message — nothing is added automatically.',
+  'smsNothingFound': 'No new payment messages found.',
+  'smsScanAgain': 'Scan again',
+  'smsPasteInstead': 'Paste a message instead',
+  'smsDays7': 'Last 7 days',
+  'smsDays30': 'Last 30 days',
+  'smsDays90': 'Last 90 days',
+  'smsMessageDismissed': 'Message dismissed',
+  'smsTryAgain': 'Try again',
+  'smsAllow': 'Allow',
+  'smsReadOnly': 'Could not scan',
+  'smsOnPhone': 'Parsing happens entirely on this phone.',
+  'smsNothingEntered': 'No payment details found in that message.',
+  'smsBankUpipayment': 'bank or UPI payment',
+  'smsPrivacyReadOnly':
+      'Read-only access — messages are never sent or changed.',
+  'smsParsingOnPhone': 'Parsing happens entirely on this phone.',
+  'smsNothingUntilAdd': 'Nothing enters your ledger until you tap Add.',
+  'smsOptionalManual':
+      'Optional — manual entry, voice and CSV import work without it.',
+  'smsBullet1': 'Turn payment texts into drafts',
+  'smsBullet2':
+      'Dhan Diary can read bank and UPI SMS to suggest transactions. You review every message — nothing is added automatically.',
+  'smsBullet3': 'Parsing happens entirely on this phone.',
+  'smsBullet4': 'Nothing enters your ledger until you tap Add.',
+  'updated': 'Updated',
   'gstScannerTitle': 'GST invoice scanner',
   'gstScannerSubtitle':
       'Scan invoice photos for GSTIN, HSN & tax amounts — on-device OCR',
+  'taxPackTitle': 'Tax pack export',
+  'taxPackExport': 'Tax pack export',
+  'taxPackDeductionsSection': 'Tax pack deductions',
+  'taxPackSection80c': 'Section 80C',
+  'taxPackSection80d': 'Section 80D',
+  'taxPackSection24b': 'Section 24(b)',
+  'taxPackTotalDeductions': 'Total deductions',
+  'taxPackExportSuccess': 'Tax pack exported successfully',
+  'taxPackError': 'Tax pack export error',
   'recurringBillDetectionTitle': 'Recurring bill detection',
   'recurringBillDetectionSubtitle':
       'Scan transactions for recurring patterns and create reminders',
@@ -1480,6 +1727,8 @@ const _english = <String, String>{
   'backgroundSmsPermissionRequired':
       'RECEIVE_SMS permission is required for background capture',
   'dataSectionTitle': 'Data',
+  'notificationsTitle': 'Notifications',
+  'toolsTitle': 'Tools',
   'demoDataTitle': 'Demo data',
   'demoDataSubtitle':
       'Adds ₹-realistic sample transactions to try charts & reports',
@@ -2014,6 +2263,239 @@ const _english = <String, String>{
   'syncKindWeekly': 'Weekly',
   'syncKindMonthly': 'Monthly',
   'syncKindManual': 'Manual',
+  'syncPairTitle': 'Pair This Device',
+  'syncPairBody': 'Already have Dhan Diary on another phone? Pair this device with the same encrypted backup using your passphrase or 24-word recovery key.',
+  'syncPairButton': 'Pair existing device',
+  'syncPairFolderLabel': 'Backup folder',
+  'syncPairFolderHint': 'Choose the folder that holds your encrypted backup (vault.json)',
+  'syncPairFolderPick': 'Choose folder',
+  'syncPairFolderPicked': 'Folder: {path}',
+  'syncPairUseRecovery': 'Use recovery key instead',
+  'syncPairUnlock': 'Pair & Sync',
+  'syncPairSuccess': 'Device paired! Pulling your data…',
+  'syncPairFailed': 'Pairing failed: {error}',
+  'syncPairErrNoVault': 'No encrypted backup found in that folder. Pick the folder that holds your vault.json.',
+  'syncPairFolderRequired': 'Choose the backup folder first.',
+  'importPickerFailed': 'Could not open the file picker: {error}',
+  'importReadFileFailed': 'Could not read that file: {error}',
+  'importImportFailed': 'Could not import those transactions: {error}',
+  'importComplete': 'Import complete',
+  'importSnackImported': 'Imported {count} transactions',
+  'importSnackNewCategories': '{count} new categories',
+  'importSnackDuplicatesSkipped': '{count} duplicates skipped',
+  'importSnackAddedCount': '{count} transactions added',
+  'importSnackAddedCategories': '{count} categories created',
+  'importRemovedCount': 'Removed {count} imported transactions.',
+  'importUndoImport': 'Undo import',
+  'importCustomSuffix': ' (custom)',
+  'importTapBrowse': 'Tap to browse your phone',
+  'importTapDifferentFile': 'Tap to choose a different file',
+  'importReading': 'Reading your statement…',
+  'importReadyCount': '{count} transactions ready',
+  'importNothingToImport': 'Nothing to import',
+  'importAlreadyInApp': 'Already in the app',
+  'importSkippedCount': '{count} skipped',
+  'importSkipDuplicates': 'Skip duplicates',
+  'importSkipDuplicatesSubtitle':
+      'Ignore rows that match a transaction already here',
+  'importOneTransaction': 'Import 1 transaction',
+  'importNTransactions': 'Import {count} transactions',
+  'csvImportIntro':
+      'Bring in transactions from a CSV file. Columns are detected '
+      'automatically (including separate debit/credit amounts) or '
+      'you can pick a preset. Nothing is uploaded.',
+  'csvImportPickerTitle': 'Choose a CSV statement',
+  'csvImportReadCsvFailed': 'Could not read that CSV: {error}',
+  'csvImportEmptyFile': 'That file is empty.',
+  'csvImportChooseBeforeMap': 'Choose a CSV file before mapping its columns.',
+  'csvImportPresetLabel': 'CSV format preset',
+  'csvImportPresetHelper': 'Pick a preset that matches your CSV export format',
+  'csvImportAutoDetect': 'Auto-detect columns',
+  'csvImportEditMapping': 'Edit column mapping',
+  'csvImportCustomiseColumns': 'Customise columns',
+  'csvImportChooseFile': 'Choose a CSV file',
+  'csvImportRowsInFile': 'Rows in file',
+  'csvImportRowsNeedFix': 'Rows that need fixing',
+  'csvImportNewCategories': 'New categories',
+  'csvImportUnknownAccountRows': 'Unknown account rows',
+  'csvImportFooter':
+      'Accounts and categories are matched by name. Unknown '
+      'accounts fall back to your first account; unknown '
+      'categories are created. Amounts are imported exactly '
+      'as written in the file.',
+  'pdfImportTitle': 'Import bank statement',
+  'pdfImportIntro':
+      "The app reads the statement's text layer on this phone. "
+      "Nothing is uploaded. Scanned image-only PDFs aren't supported "
+      "\u2014 export a CSV from your bank for those.",
+  'pdfImportPickerTitle': 'Choose a statement PDF',
+  'pdfImportCreateAccount':
+      'Create at least one account before importing a statement.',
+  'pdfImportPasswordRequired': 'Password required to read this PDF.',
+  'pdfImportReadFailed': 'Could not read that statement: {error}',
+  'pdfImportPasswordTitle': 'PDF is password-protected',
+  'pdfImportPasswordBody':
+      'Please enter the PDF password to import this statement.',
+  'pdfImportPasswordLabel': 'Password',
+  'pdfImportUnlock': 'Unlock',
+  'pdfImportStatementAccount': 'Statement account',
+  'pdfImportBankLayout': 'Bank layout',
+  'pdfImportBankLayoutHelper':
+      'Pick a preset that matches your statement format',
+  'pdfImportChooseFile': 'Choose a statement PDF',
+  'pdfImportRowsInStatement': 'Rows in statement',
+  'pdfImportRowsCouldNotRead': 'Rows that could not be read',
+  'pdfImportFooter':
+      'Amounts, dates and narrations are read from the PDF and '
+      'shown above before anything is saved. Unknown '
+      'descriptions stay as notes; you can recategorise them '
+      'later.',
+  'csvMappingTitle': 'Column mapping',
+  'csvMappingIntro':
+      'Tell the app which column holds each field, then save the '
+      'mapping so the next import is one tap.',
+  'csvMappingPresetName': 'Preset name',
+  'csvMappingPresetNameHint': 'e.g. HDFC savings CSV',
+  'csvMappingFirstRowHeader': 'First row is a header',
+  'csvMappingFirstRowHeaderSub':
+      'Skip the first row when it contains column names',
+  'csvMappingTooFewColumns':
+      'This file has fewer than four columns, so it cannot be '
+      'mapped to Date, Type, Amount and Account.',
+  'csvMappingDateColumn': 'Date column',
+  'csvMappingTypeColumn': 'Type column',
+  'csvMappingAmountColumn': 'Amount column',
+  'csvMappingAccountColumn': 'Account column',
+  'csvMappingCategoryColumn': 'Category column',
+  'csvMappingToAccountColumn': 'To-account column (transfers)',
+  'csvMappingNoteColumn': 'Note column',
+  'csvMappingMerchantColumn': 'Merchant column',
+  'csvMappingDateFormat': 'Date format',
+  'csvMappingTypeNote':
+      'Type must read Expense, Income or Transfer. Amounts are '
+      'positive numbers; the type column decides the direction.',
+  'csvMappingSavePreset': 'Save preset',
+  'csvMappingDeletePreset': 'Delete preset',
+  'csvMappingDeleteTitle': 'Delete preset?',
+  'csvMappingDeleteBody': '“{name}” will be removed from this device.',
+  'csvMappingNone': 'None',
+  'csvMappingColumnN': 'Column {n}',
+  'csvMappingSaveFailed': 'Could not save this preset: {error}',
+  'csvMappingDeleteFailed': 'Could not delete this preset: {error}',
+  'textImportTitle': 'Paste a payment message',
+  'textImportSubtitle': 'You choose the message. It is parsed on this phone.',
+  'textImportHint':
+      'e.g. Rs.500.00 debited from A/c XX1234 to VPA '
+      'swiggy@ybl on 12-11-26',
+  'textImportPasteTooltip': 'Paste from clipboard',
+  'textImportPrivacy':
+      'Nothing is uploaded. OTPs, failed payments and marketing '
+      'messages are ignored.',
+  'textImportClipboardEmpty': 'Your clipboard is empty.',
+  'textImportPasteFirst': 'Paste a bank or UPI message first.',
+  'textImportNoMatch':
+      'No clear debit or credit was found. Check the message and try '
+      'again, or add the entry manually.',
+  'textImportPaste': 'Paste',
+  'textImportFind': 'Find transaction',
+  'textImportReviewAdd': 'Review & add',
+  'voiceTitle': 'Voice Entry',
+  'voiceListening': 'Listening…',
+  'voiceSpeakNow': 'Speak now…',
+  'voiceFinalResult': 'Final result',
+  'voiceKindExpense': 'EXPENSE',
+  'voiceKindIncome': 'INCOME',
+  'voiceKindTransfer': 'TRANSFER',
+  'voiceCategoryLabel': 'Category',
+  'voiceToAccountLabel': 'To Account',
+  'voiceNoteLabel': 'Note',
+  'voiceSpeechUnavailable':
+      'Speech recognition not available. Check microphone permission and '
+      'install a language pack.',
+  'voiceTrySaying': 'Try saying:',
+  'voiceTapMicSay': 'Tap the mic and say:',
+  'voiceTapToStop': 'Tap to stop',
+  'voiceTapToSpeak': 'Tap to speak',
+  'voiceEdit': 'Edit',
+  'voiceSaveAmount': 'Save {amount}',
+  'voiceOpenQuickEntry': 'Open in Quick Entry',
+  'voiceNoAccount': 'Add an account first',
+  'voiceSecondAccount': 'Add a second account for transfers',
+  'voicePickCategory': 'Please select a category first',
+  'voiceSaved': 'Saved {kind} {amount}',
+  'csvInvalid':
+      'This file could not be read as CSV. Export a statement from the '
+      'app and try that file.',
+  'csvEmpty': 'The CSV file is empty.',
+  'csvMissingColumns':
+      'This CSV needs Date, Account and an Amount column. Use the app\'s '
+      'own CSV export, a preset, or map the columns yourself.',
+  'csvNoAccounts':
+      'Create at least one account before importing transactions.',
+  'pdfEmpty': 'That file is empty.',
+  'pdfNotPdf': 'That file is not a PDF.',
+  'pdfNoText':
+      'No selectable text was found. If this is a scanned PDF, export a CSV '
+      'from your bank and import that instead.',
+  'pdfFontEncoding':
+      'This statement uses a font encoding the app cannot read yet. Export a '
+      'CSV from your bank and import that instead.',
+  'pdfPassword':
+      'This PDF is password-protected. Please provide the password to import it.',
+  'pdfReadError': 'Could not read PDF: {error}',
+  'pdfNoAccount': 'Choose an account for this statement.',
+  'pdfNoRows':
+      'No transactions matched the rows in this statement. If the layout is '
+      'unusual, export a CSV from your bank and import that instead.',
+  'smsAccessNotGranted': 'SMS access was not granted.',
+  'smsReadFailed': 'Could not read SMS: {error}',
+  'smsReadPermissionDenied':
+      'SMS access is not allowed. Grant it to scan payment messages.',
+  'smsReadUnsupported': 'SMS capture is not available in this build.',
+  'smsReadFailedCode': 'Could not read SMS ({code}).',
+  'smsScanWindow': 'Scan window',
+  'smsAllCaughtUp': 'All caught up',
+  'smsNoNewMessages':
+      'No new bank or UPI payment messages in the last {days} days.',
+  'smsImportMessageTitle': 'Import a payment message',
+  'smsPasteOnlyBody':
+      'Copy a bank or UPI message, then paste it here — or share it '
+      'from Messages or WhatsApp straight to Dhan Diary. The app reads '
+      'only the message you choose, parses it on this phone, and asks '
+      'you to confirm before saving.',
+  'smsPasteMessage': 'Paste a message',
+  'smsNoPermissionRequested': 'No SMS permission is requested in this build.',
+  'smsAccessOffDrafts':
+      'SMS access is off. These saved drafts are still on this phone.',
+  'smsMessagesFoundOne': '{count} payment message found',
+  'smsMessagesFoundMany': '{count} payment messages found',
+  'smsLastDaysParsed':
+      'Last {days} days · parsed & saved on-device · nothing uploaded',
+  'smsReadOnlyBullet':
+      'Read-only access — messages are never sent or changed.',
+  'smsBlockedPermissionHelp':
+      'If you blocked the permission earlier, enable SMS for '
+      'Dhan Diary in Android Settings → Apps → Permissions.',
+  'smsRequesting': 'Requesting…',
+  'smsAllowAccess': 'Allow SMS access',
+  'smsRevokeAnytime':
+      'You can revoke access at any time in Android settings.',
+  'smsSpent': 'Spent',
+  'smsReceived': 'Received',
+  'smsSenderNotVerified':
+      'Sender not recognised — please verify this message.',
+  'smsSenderTrusted':
+      'Sender trusted. Future messages will be verified.',
+  'smsTrustSender': 'Trust sender',
+  'smsTrustRemoved': 'Sender trust removed.',
+  'smsRemoveTrust': 'Remove trust',
+  'smsSenderBlocked':
+      'Sender blocked. Future messages will be ignored.',
+  'smsBlockSender': 'Block sender',
+  'smsSenderUnblocked': 'Sender unblocked.',
+  'smsUnblockSender': 'Unblock sender',
+  'smsDismiss': 'Dismiss',
+  'smsAdd': 'Add',
 };
 
 const _hindi = <String, String>{
@@ -2104,6 +2586,7 @@ const _hindi = <String, String>{
   'dismiss': 'खारिज करें',
   'retry': 'पुनः प्रयास करें',
   'refresh': 'ताज़ा करें',
+  'saveFailed': 'डेटा सेव नहीं हो सका',
   // Subscription audit
   'subscriptionAuditTitle': 'सब्सक्रिप्शन ऑडिटर',
   'subscriptionAuditSummaryTitle': 'सब्सक्रिप्शन सारांश',
@@ -2122,6 +2605,15 @@ const _hindi = <String, String>{
       'हमने आवर्ती सब्सक्रिप्शन के लिए स्कैन किया लेकिन कोई नहीं मिला। और लेन-देन जोड़ें या बाद में फिर से कोशिश करें।',
   'subscriptionAuditScanNow': 'फिर से स्कैन करें',
   'subscriptionAuditError': 'सब्सक्रिप्शन ऑडिट नहीं कर सके',
+  'taxPackTitle': 'टैक्स पैक एक्सपोर्ट',
+  'taxPackExport': 'टैक्स पैक एक्सपोर्ट',
+  'taxPackDeductionsSection': 'टैक्स पैक कटौतियाँ',
+  'taxPackSection80c': 'धारा 80C',
+  'taxPackSection80d': 'धारा 80D',
+  'taxPackSection24b': 'धारा 24(b)',
+  'taxPackTotalDeductions': 'कुल कटौतियाँ',
+  'taxPackExportSuccess': 'टैक्स पैक सफलतापूर्वक एक्सपोर्ट हुआ',
+  'taxPackError': 'टैक्स पैक एक्सपोर्ट त्रुटि',
   // Gold Tracker
   'goldTracker': 'गोल्ड ट्रैकर',
   'goldSummaryTitle': 'सोने का सारांश',
@@ -2274,6 +2766,9 @@ const _hindi = <String, String>{
   'goalMilestone50': '50% मील का पत्थर पहुँचा!',
   'goalMilestone75': '75% मील का पत्थर पहुँचा!',
   'goalMilestone100': 'लक्ष्य प्राप्त! 🎉',
+  'goalStreakDays': '{days} दिन की स्ट्रीक',
+  'goalStreakToday': 'आज योगदान दिया',
+  'goalBestStreak': 'सर्वश्रेष्ठ {days} दिन',
   // Profile
   'profileTitle': 'प्रोफाइल',
   'unsavedChanges': 'अनसेव्ड बदलाव',
@@ -2324,12 +2819,11 @@ const _hindi = <String, String>{
   'exportData': 'डेटा एक्सपोर्ट करें',
   'exportCsv': 'CSV एक्सपोर्ट करें',
   'exportPdf': 'PDF एक्सपोर्ट करें',
-  'exportJson': 'JSON एक्सपोर्ट करें (पूर्ण बैकअप)',
+
   'importData': 'डेटा इम्पोर्ट करें',
   'importCsv': 'CSV से इम्पोर्ट करें',
   'importPdf': 'बैंक स्टेटमेंट इम्पोर्ट करें (PDF)',
   'backupNow': 'अभी बैकअप करें',
-  'backupGDrive': 'गूगल ड्राइव पर बैकअप करें',
   'backupLocal': 'लोकल फाइल पर बैकअप करें',
   'deleteAllData': 'सभी डेटा हटाएँ',
   'deleteAllDataConfirm': 'सभी डेटा हटाएँ?',
@@ -2703,6 +3197,35 @@ const _hindi = <String, String>{
   'smsImportSubtitle':
       'बैंक या UPI टेक्स्ट पेस्ट करें, या Dhan Diary को शेयर करें',
   'smsCaptureSubtitle': 'बैंक और UPI टेक्स्ट को ड्राफ्ट बनाएँ — फोन पर ही',
+  'smsAccessIsOff': 'केवल Android',
+  'smsPermissionRequired':
+      'SMS कैप्चर फोन के इनबॉक्स को पढ़ता है, इसलिए यह केवल Android फोन पर उपलब्ध है।',
+  'smsPermissionDescription':
+      'Dhan Diary बैंक और UPI SMS पढ़कर लेन-देन सुझा सकता है। हर संदेश आप जाँचते हैं — कुछ भी अपने-आप नहीं जुड़ता।',
+  'smsNothingFound': 'कोई नया भुगतान संदेश नहीं मिला।',
+  'smsScanAgain': 'फिर से स्कैन करें',
+  'smsPasteInstead': 'इसके बजाय संदेश पेस्ट करें',
+  'smsDays7': 'पिछले 7 दिन',
+  'smsDays30': 'पिछले 30 दिन',
+  'smsDays90': 'पिछले 90 दिन',
+  'smsMessageDismissed': 'संदेश हटाया गया',
+  'smsTryAgain': 'फिर कोशिश करें',
+  'smsAllow': 'अनुमति दें',
+  'smsReadOnly': 'स्कैन नहीं हो सका',
+  'smsOnPhone': 'पढ़ना पूरी तरह इसी फोन पर होता है।',
+  'smsNothingEntered': 'उस संदेश में भुगतान का कोई विवरण नहीं मिला।',
+  'smsBankUpipayment': 'बैंक या UPI भुगतान',
+  'smsPrivacyReadOnly': 'केवल पढ़ने की पहुँच — संदेश कभी भेजे या बदले नहीं जाते।',
+  'smsParsingOnPhone': 'पार्सिंग पूरी तरह इसी फोन पर होती है।',
+  'smsNothingUntilAdd': 'जब तक आप जोड़ें नहीं दबाते, कुछ भी खाते में नहीं जुड़ता।',
+  'smsOptionalManual':
+      'वैकल्पिक — मैनुअल एंट्री, वॉइस और CSV आयात इसके बिना भी काम करते हैं।',
+  'smsBullet1': 'भुगतान के संदेशों को ड्राफ्ट में बदलें',
+  'smsBullet2':
+      'Dhan Diary बैंक और UPI SMS पढ़कर लेन-देन सुझा सकता है। हर संदेश आप जाँचते हैं — कुछ भी अपने-आप नहीं जुड़ता।',
+  'smsBullet3': 'पार्सिंग पूरी तरह इसी फोन पर होती है।',
+  'smsBullet4': 'जब तक आप जोड़ें नहीं दबाते, कुछ भी खाते में नहीं जुड़ता।',
+  'updated': 'अपडेट किया गया',
   'gstScannerTitle': 'GST इनवॉइस स्कैनर',
   'gstScannerSubtitle':
       'GSTIN, HSN और टैक्स रकम के लिए इनवॉइस फोटो स्कैन करें — फोन पर ही OCR',
@@ -2720,6 +3243,8 @@ const _hindi = <String, String>{
   'backgroundSmsPermissionRequired':
       'बैकग्राउंड कैप्चर के लिए RECEIVE_SMS अनुमति ज़रूरी है',
   'dataSectionTitle': 'डेटा',
+  'notificationsTitle': 'सूचनाएं',
+  'toolsTitle': 'टूल्स',
   'demoDataTitle': 'डेमो डेटा',
   'demoDataSubtitle':
       'चार्ट और रिपोर्ट आज़माने के लिए ₹ जैसी असली नमूना प्रविष्टियाँ जोड़ता है',
@@ -3238,6 +3763,235 @@ const _hindi = <String, String>{
   'syncKindWeekly': 'साप्ताहिक',
   'syncKindMonthly': 'मासिक',
   'syncKindManual': 'मैनुअल',
+  'syncPairTitle': 'इस डिवाइस को जोड़ें',
+  'syncPairBody': 'क्या आपके पास दूसरे फ़ोन पर पहले से धन डायरी है? अपने पासफ़्रेज़ या 24-शब्दों की रिकवरी कुंजी से इस डिवाइस को उसी एन्क्रिप्टेड बैकअप से जोड़ें।',
+  'syncPairButton': 'मौजूदा डिवाइस से जोड़ें',
+  'syncPairFolderLabel': 'बैकअप फ़ोल्डर',
+  'syncPairFolderHint': 'वह फ़ोल्डर चुनें जिसमें आपका एन्क्रिप्टेड बैकअप (vault.json) है',
+  'syncPairFolderPick': 'फ़ोल्डर चुनें',
+  'syncPairFolderPicked': 'फ़ोल्डर: {path}',
+  'syncPairUseRecovery': 'इसके बजाय रिकवरी कुंजी का उपयोग करें',
+  'syncPairUnlock': 'जोड़ें और सिंक करें',
+  'syncPairSuccess': 'डिवाइस जुड़ गया! आपका डेटा लाया जा रहा है…',
+  'syncPairFailed': 'जोड़ने में विफल: {error}',
+  'syncPairErrNoVault': 'उस फ़ोल्डर में कोई एन्क्रिप्टेड बैकअप नहीं मिला। वह फ़ोल्डर चुनें जिसमें आपका vault.json है।',
+  'syncPairFolderRequired': 'पहले बैकअप फ़ोल्डर चुनें।',
+  'importPickerFailed': 'फ़ाइल पिकर नहीं खोल सके: {error}',
+  'importReadFileFailed': 'वह फ़ाइल पढ़ नहीं सके: {error}',
+  'importImportFailed': 'वे लेनदेन आयात नहीं कर सके: {error}',
+  'importComplete': 'आयात पूरा',
+  'importSnackImported': '{count} लेनदेन आयात किए',
+  'importSnackNewCategories': '{count} नई श्रेणियाँ',
+  'importSnackDuplicatesSkipped': '{count} डुप्लिकेट छोड़े गए',
+  'importSnackAddedCount': '{count} लेनदेन जोड़े गए',
+  'importSnackAddedCategories': '{count} श्रेणियाँ बनाई गईं',
+  'importRemovedCount': '{count} आयातित लेनदेन हटाए गए।',
+  'importUndoImport': 'आयात पूर्ववत करें',
+  'importCustomSuffix': ' (कस्टम)',
+  'importTapBrowse': 'फ़ोन ब्राउज़ करने के लिए टैप करें',
+  'importTapDifferentFile': 'दूसरी फ़ाइल चुनने के लिए टैप करें',
+  'importReading': 'आपका विवरण पढ़ रहे हैं…',
+  'importReadyCount': '{count} लेनदेन तैयार',
+  'importNothingToImport': 'आयात करने के लिए कुछ नहीं',
+  'importAlreadyInApp': 'पहले से ऐप में है',
+  'importSkippedCount': '{count} छोड़े गए',
+  'importSkipDuplicates': 'डुप्लिकेट छोड़ें',
+  'importSkipDuplicatesSubtitle':
+      'पहले से मौजूद लेनदेन से मेल खाने वाली पंक्तियाँ नज़रअंदाज़ करें',
+  'importOneTransaction': '1 लेनदेन आयात करें',
+  'importNTransactions': '{count} लेनदेन आयात करें',
+  'csvImportIntro':
+      'CSV फ़ाइल से लेनदेन लाएँ। कॉलम अपने आप पहचाने जाते हैं '
+      '(अलग डेबिट/क्रेडिट राशि सहित) या आप प्रीसेट चुन सकते हैं। '
+      'कुछ भी अपलोड नहीं होता।',
+  'csvImportPickerTitle': 'CSV विवरण चुनें',
+  'csvImportReadCsvFailed': 'वह CSV पढ़ नहीं सके: {error}',
+  'csvImportEmptyFile': 'वह फ़ाइल खाली है।',
+  'csvImportChooseBeforeMap': 'कॉलम मैप करने से पहले CSV फ़ाइल चुनें।',
+  'csvImportPresetLabel': 'CSV फ़ॉर्मेट प्रीसेट',
+  'csvImportPresetHelper':
+      'ऐसा प्रीसेट चुनें जो आपके CSV निर्यात फ़ॉर्मेट से मेल खाए',
+  'csvImportAutoDetect': 'कॉलम अपने आप पहचानें',
+  'csvImportEditMapping': 'कॉलम मैपिंग संपादित करें',
+  'csvImportCustomiseColumns': 'कॉलम अनुकूलित करें',
+  'csvImportChooseFile': 'CSV फ़ाइल चुनें',
+  'csvImportRowsInFile': 'फ़ाइल में पंक्तियाँ',
+  'csvImportRowsNeedFix': 'ठीक करने योग्य पंक्तियाँ',
+  'csvImportNewCategories': 'नई श्रेणियाँ',
+  'csvImportUnknownAccountRows': 'अज्ञात खाते वाली पंक्तियाँ',
+  'csvImportFooter':
+      'खाते और श्रेणियाँ नाम से मिलान की जाती हैं। अज्ञात खाते '
+      'आपके पहले खाते पर आते हैं; अज्ञात श्रेणियाँ बनाई जाती हैं। '
+      'राशियाँ फ़ाइल में लिखे अनुसार ही आयात होती हैं।',
+  'pdfImportTitle': 'बैंक स्टेटमेंट आयात करें',
+  'pdfImportIntro':
+      'ऐप स्टेटमेंट की टेक्स्ट परत इसी फ़ोन पर पढ़ता है। कुछ भी '
+      'अपलोड नहीं होता। स्कैन किए गए केवल-छवि PDF समर्थित नहीं हैं '
+      '— उनके लिए अपने बैंक से CSV निर्यात करें।',
+  'pdfImportPickerTitle': 'स्टेटमेंट PDF चुनें',
+  'pdfImportCreateAccount':
+      'स्टेटमेंट आयात करने से पहले कम से कम एक खाता बनाएँ।',
+  'pdfImportPasswordRequired': 'इस PDF को पढ़ने के लिए पासवर्ड आवश्यक है।',
+  'pdfImportReadFailed': 'वह स्टेटमेंट पढ़ नहीं सके: {error}',
+  'pdfImportPasswordTitle': 'PDF पासवर्ड से सुरक्षित है',
+  'pdfImportPasswordBody':
+      'इस स्टेटमेंट को आयात करने के लिए कृपया PDF पासवर्ड दर्ज करें।',
+  'pdfImportPasswordLabel': 'पासवर्ड',
+  'pdfImportUnlock': 'अनलॉक करें',
+  'pdfImportStatementAccount': 'स्टेटमेंट खाता',
+  'pdfImportBankLayout': 'बैंक लेआउट',
+  'pdfImportBankLayoutHelper':
+      'ऐसा प्रीसेट चुनें जो आपके स्टेटमेंट फ़ॉर्मेट से मेल खाए',
+  'pdfImportChooseFile': 'स्टेटमेंट PDF चुनें',
+  'pdfImportRowsInStatement': 'स्टेटमेंट में पंक्तियाँ',
+  'pdfImportRowsCouldNotRead': 'जो पंक्तियाँ पढ़ी नहीं जा सकीं',
+  'pdfImportFooter':
+      'राशियाँ, तारीख़ें और विवरण PDF से पढ़े जाते हैं और कुछ भी '
+      'सहेजने से पहले ऊपर दिखाए जाते हैं। अज्ञात विवरण नोट के रूप '
+      'में रहते हैं; आप उन्हें बाद में पुनर्वर्गीकृत कर सकते हैं।',
+  'csvMappingTitle': 'कॉलम मैपिंग',
+  'csvMappingIntro':
+      'ऐप को बताएँ कि कौन सा कॉलम किस फ़ील्ड के लिए है, फिर '
+      'मैपिंग सहेजें ताकि अगला आयात एक टैप में हो।',
+  'csvMappingPresetName': 'प्रीसेट नाम',
+  'csvMappingPresetNameHint': 'उदा. HDFC बचत CSV',
+  'csvMappingFirstRowHeader': 'पहली पंक्ति हेडर है',
+  'csvMappingFirstRowHeaderSub':
+      'जब पहली पंक्ति में कॉलम नाम हों तो उसे छोड़ दें',
+  'csvMappingTooFewColumns':
+      'इस फ़ाइल में चार से कम कॉलम हैं, इसलिए इसे तारीख़, प्रकार, '
+      'राशि और खाते से मैप नहीं किया जा सकता।',
+  'csvMappingDateColumn': 'तारीख़ कॉलम',
+  'csvMappingTypeColumn': 'प्रकार कॉलम',
+  'csvMappingAmountColumn': 'राशि कॉलम',
+  'csvMappingAccountColumn': 'खाता कॉलम',
+  'csvMappingCategoryColumn': 'श्रेणी कॉलम',
+  'csvMappingToAccountColumn': 'प्राप्ति खाता कॉलम (ट्रांसफ़र)',
+  'csvMappingNoteColumn': 'नोट कॉलम',
+  'csvMappingMerchantColumn': 'व्यापारी कॉलम',
+  'csvMappingDateFormat': 'तारीख़ फ़ॉर्मेट',
+  'csvMappingTypeNote':
+      'प्रकार में Expense, Income या Transfer लिखा होना चाहिए। '
+      'राशियाँ धनात्मक संख्याएँ होती हैं; प्रकार कॉलम दिशा तय करता है।',
+  'csvMappingSavePreset': 'प्रीसेट सहेजें',
+  'csvMappingDeletePreset': 'प्रीसेट हटाएँ',
+  'csvMappingDeleteTitle': 'प्रीसेट हटाएँ?',
+  'csvMappingDeleteBody': '“{name}” इस डिवाइस से हटा दिया जाएगा।',
+  'csvMappingNone': 'कोई नहीं',
+  'csvMappingColumnN': 'कॉलम {n}',
+  'csvMappingSaveFailed': 'यह प्रीसेट सहेज नहीं सके: {error}',
+  'csvMappingDeleteFailed': 'यह प्रीसेट हटा नहीं सके: {error}',
+  'textImportTitle': 'भुगतान संदेश पेस्ट करें',
+  'textImportSubtitle': 'संदेश आप चुनते हैं। इसे इसी फ़ोन पर पार्स किया जाता है।',
+  'textImportHint':
+      'उदा. Rs.500.00 debited from A/c XX1234 to VPA '
+      'swiggy@ybl on 12-11-26',
+  'textImportPasteTooltip': 'क्लिपबोर्ड से पेस्ट करें',
+  'textImportPrivacy':
+      'कुछ भी अपलोड नहीं होता। OTP, असफल भुगतान और प्रचार संदेश '
+      'नज़रअंदाज़ किए जाते हैं।',
+  'textImportClipboardEmpty': 'आपका क्लिपबोर्ड खाली है।',
+  'textImportPasteFirst': 'पहले बैंक या UPI संदेश पेस्ट करें।',
+  'textImportNoMatch':
+      'कोई स्पष्ट डेबिट या क्रेडिट नहीं मिला। संदेश जाँचें और फिर '
+      'कोशिश करें, या प्रविष्टि मैन्युअल रूप से जोड़ें।',
+  'textImportPaste': 'पेस्ट करें',
+  'textImportFind': 'लेनदेन खोजें',
+  'textImportReviewAdd': 'समीक्षा करें और जोड़ें',
+  'voiceTitle': 'वॉइस एंट्री',
+  'voiceListening': 'सुन रहा है…',
+  'voiceSpeakNow': 'अब बोलिए…',
+  'voiceFinalResult': 'अंतिम परिणाम',
+  'voiceKindExpense': 'खर्च',
+  'voiceKindIncome': 'आय',
+  'voiceKindTransfer': 'ट्रांसफ़र',
+  'voiceCategoryLabel': 'श्रेणी',
+  'voiceToAccountLabel': 'प्राप्ति खाता',
+  'voiceNoteLabel': 'नोट',
+  'voiceSpeechUnavailable':
+      'वाक् पहचान उपलब्ध नहीं है। माइक्रोफ़ोन अनुमति जाँचें और '
+      'भाषा पैक इंस्टॉल करें।',
+  'voiceTrySaying': 'ऐसा कहकर देखें:',
+  'voiceTapMicSay': 'माइक पर टैप करें और कहें:',
+  'voiceTapToStop': 'रोकने के लिए टैप करें',
+  'voiceTapToSpeak': 'बोलने के लिए टैप करें',
+  'voiceEdit': 'संपादित करें',
+  'voiceSaveAmount': '{amount} सहेजें',
+  'voiceOpenQuickEntry': 'क्विक एंट्री में खोलें',
+  'voiceNoAccount': 'पहले एक खाता जोड़ें',
+  'voiceSecondAccount': 'ट्रांसफ़र के लिए दूसरा खाता जोड़ें',
+  'voicePickCategory': 'कृपया पहले एक श्रेणी चुनें',
+  'voiceSaved': '{kind} {amount} सहेजा गया',
+  'csvInvalid':
+      'यह फ़ाइल CSV के रूप में पढ़ी नहीं जा सकी। ऐप से स्टेटमेंट निर्यात '
+      'करें और उस फ़ाइल को आज़माएँ।',
+  'csvEmpty': 'CSV फ़ाइल खाली है।',
+  'csvMissingColumns':
+      'इस CSV में तारीख़, खाता और राशि का कॉलम चाहिए। ऐप के अपने CSV निर्यात, '
+      'प्रीसेट का उपयोग करें, या कॉलम स्वयं मैप करें।',
+  'csvNoAccounts':
+      'लेनदेन आयात करने से पहले कम से कम एक खाता बनाएँ।',
+  'pdfEmpty': 'वह फ़ाइल खाली है।',
+  'pdfNotPdf': 'वह फ़ाइल PDF नहीं है।',
+  'pdfNoText':
+      'कोई चयन-योग्य टेक्स्ट नहीं मिला। अगर यह स्कैन किया गया PDF है, तो अपने '
+      'बैंक से CSV निर्यात करें और उसे आयात करें।',
+  'pdfFontEncoding':
+      'यह स्टेटमेंट ऐसी फ़ॉन्ट एन्कोडिंग का उपयोग करता है जिसे ऐप अभी नहीं पढ़ '
+      'सकता। अपने बैंक से CSV निर्यात करें और उसे आयात करें।',
+  'pdfPassword':
+      'यह PDF पासवर्ड से सुरक्षित है। इसे आयात करने के लिए कृपया पासवर्ड दें।',
+  'pdfReadError': 'PDF पढ़ नहीं सके: {error}',
+  'pdfNoAccount': 'इस स्टेटमेंट के लिए एक खाता चुनें।',
+  'pdfNoRows':
+      'इस स्टेटमेंट की पंक्तियों से कोई लेनदेन मेल नहीं खाया। अगर लेआउट असामान्य '
+      'है, तो अपने बैंक से CSV निर्यात करें और उसे आयात करें।',
+  'smsAccessNotGranted': 'SMS पहुँच नहीं दी गई।',
+  'smsReadFailed': 'SMS पढ़ नहीं सके: {error}',
+  'smsReadPermissionDenied':
+      'SMS पहुँच की अनुमति नहीं है। भुगतान संदेश स्कैन करने के लिए इसे दें।',
+  'smsReadUnsupported': 'इस बिल्ड में SMS कैप्चर उपलब्ध नहीं है।',
+  'smsReadFailedCode': 'SMS पढ़ नहीं सके ({code})।',
+  'smsScanWindow': 'स्कैन अवधि',
+  'smsAllCaughtUp': 'सब कुछ देख लिया',
+  'smsNoNewMessages':
+      'पिछले {days} दिनों में कोई नया बैंक या UPI भुगतान संदेश नहीं मिला।',
+  'smsImportMessageTitle': 'भुगतान संदेश आयात करें',
+  'smsPasteOnlyBody':
+      'बैंक या UPI संदेश कॉपी करें, फिर उसे यहाँ पेस्ट करें — या Messages या '
+      'WhatsApp से सीधे Dhan Diary पर शेयर करें। ऐप केवल आपके चुने हुए संदेश को '
+      'पढ़ता है, उसे इसी फ़ोन पर पार्स करता है, और सहेजने से पहले पुष्टि माँगता है।',
+  'smsPasteMessage': 'संदेश पेस्ट करें',
+  'smsNoPermissionRequested': 'इस बिल्ड में कोई SMS अनुमति नहीं माँगी जाती।',
+  'smsAccessOffDrafts':
+      'SMS पहुँच बंद है। ये सहेजे गए ड्राफ़्ट अभी भी इसी फ़ोन पर हैं।',
+  'smsMessagesFoundOne': '{count} भुगतान संदेश मिला',
+  'smsMessagesFoundMany': '{count} भुगतान संदेश मिले',
+  'smsLastDaysParsed':
+      'पिछले {days} दिन · डिवाइस पर पार्स और सहेजा गया · कुछ अपलोड नहीं',
+  'smsReadOnlyBullet': 'केवल-पठन पहुँच — संदेश कभी भेजे या बदले नहीं जाते।',
+  'smsBlockedPermissionHelp':
+      'अगर आपने पहले अनुमति रोक दी थी, तो Android सेटिंग्स → ऐप्स → अनुमतियाँ '
+      'में Dhan Diary के लिए SMS चालू करें।',
+  'smsRequesting': 'अनुरोध किया जा रहा है…',
+  'smsAllowAccess': 'SMS पहुँच की अनुमति दें',
+  'smsRevokeAnytime': 'आप Android सेटिंग्स में कभी भी पहुँच हटा सकते हैं।',
+  'smsSpent': 'खर्च',
+  'smsReceived': 'प्राप्त',
+  'smsSenderNotVerified':
+      'प्रेषक पहचाना नहीं गया — कृपया इस संदेश की पुष्टि करें।',
+  'smsSenderTrusted':
+      'प्रेषक पर भरोसा कर लिया गया। आगे के संदेश सत्यापित किए जाएँगे।',
+  'smsTrustSender': 'प्रेषक पर भरोसा करें',
+  'smsTrustRemoved': 'प्रेषक पर भरोसा हटाया गया।',
+  'smsRemoveTrust': 'भरोसा हटाएँ',
+  'smsSenderBlocked':
+      'प्रेषक ब्लॉक कर दिया गया। आगे के संदेश नज़रअंदाज़ किए जाएँगे।',
+  'smsBlockSender': 'प्रेषक ब्लॉक करें',
+  'smsSenderUnblocked': 'प्रेषक अनब्लॉक किया गया।',
+  'smsUnblockSender': 'प्रेषक अनब्लॉक करें',
+  'smsDismiss': 'हटाएँ',
+  'smsAdd': 'जोड़ें',
 };
 
 const _odia = <String, String>{
@@ -3316,6 +4070,7 @@ const _odia = <String, String>{
   'dismiss': 'ଖାରିଜ କରନ୍ତୁ',
   'retry': 'ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ',
   'refresh': 'ତାଜା କରନ୍ତୁ',
+  'saveFailed': 'ସେବ ବାହେଲ ନहीं',
   // Subscription audit
   'subscriptionAuditTitle': 'ସବସ୍କ୍ରିପସନ ଅଡିଟର',
   'subscriptionAuditSummaryTitle': 'ସବସ୍କ୍ରିପସନ ସାରାଂଶ',
@@ -3334,6 +4089,15 @@ const _odia = <String, String>{
       'ଆମେ ଆବର୍ତ୍ତି ସବସ୍କ୍ରିପସନ ପାଇଁ ସ୍କାନ୍ କଲାମ କିନ୍ତୁ କୌଣସି ମିଳିଲା ନାହିଁ। ଅଧିକ ଲେନଦେନ ଯୋଡ଼ନ୍ତୁ କିମ୍ବା ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'subscriptionAuditScanNow': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
   'subscriptionAuditError': 'ସବସ୍କ୍ରିପସନ ଅଡିଟ କରିପାରିଲା ନାହିଁ',
+  'taxPackTitle': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ',
+  'taxPackExport': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ',
+  'taxPackDeductionsSection': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଛାଡ଼',
+  'taxPackSection80c': 'ଧାରା 80C',
+  'taxPackSection80d': 'ଧାରା 80D',
+  'taxPackSection24b': 'ଧାରା 24(b)',
+  'taxPackTotalDeductions': 'ମୋଟ ଛାଡ଼',
+  'taxPackExportSuccess': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ସଫଳତାର ସହ ଏକ୍ସପୋର୍ଟ ହେଲା',
+  'taxPackError': 'ଟ୍ୟାକ୍ସ ପ୍ୟାକ୍ ଏକ୍ସପୋର୍ଟ ତ୍ରୁଟି',
   // Gold Tracker
   'goldTracker': 'ସୁନା ଟ୍ରାକର୍',
   'goldSummaryTitle': 'ସୁନା ସାରାଂଶ',
@@ -3487,6 +4251,9 @@ const _odia = <String, String>{
   'goalMilestone50': '50% ମିଳର୍କାର ପ୍ରାପ୍ତ!',
   'goalMilestone75': '75% ମିଳର୍କାର ପ୍ରାପ୍ତ!',
   'goalMilestone100': 'ଲକ୍ଷ୍ୟ ପ୍ରାପ୍ତ! 🎉',
+  'goalStreakDays': '{days} ଦିନର ଷ୍ଟ୍ରିକ୍',
+  'goalStreakToday': 'ଆଜି ଯୋଗଦାନ କଲେ',
+  'goalBestStreak': 'ସର୍ବୋତ୍ତମ {days} ଦିନ',
   // Profile
   'profileTitle': 'ପ୍ରୋଫାଇଲ',
   'unsavedChanges': 'ଅସେଭ୍ ବଦଳାବ',
@@ -3537,12 +4304,10 @@ const _odia = <String, String>{
   'exportData': 'ଡେଟା ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
   'exportCsv': 'CSV ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
   'exportPdf': 'PDF ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ',
-  'exportJson': 'JSON ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ (ପୂର୍ଣ୍ଣ ବ୍ୟାକଅପ)',
   'importData': 'ଡେଟା ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
   'importCsv': 'CSV ରୁ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ',
   'importPdf': 'ବ୍ୟାଙ୍କ ଷ୍ଟେଟମେଣ୍ଟ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ (PDF)',
   'backupNow': 'ବର୍ତ୍ତମାନ ବ୍ୟାକଅପ କରନ୍ତୁ',
-  'backupGDrive': 'ଗୁଗଲ ଡ୍ରାଇଭରେ ବ୍ୟାକଅପ କରନ୍ତୁ',
   'backupLocal': 'ଲୋକାଲ ଫାଇଲରେ ବ୍ୟାକଅପ କରନ୍ତୁ',
   'deleteAllData': 'ସବୁ ଡେଟା ମୁସିବା',
   'deleteAllDataConfirm': 'ସବୁ ଡେଟା ମୁସିବା?',
@@ -3919,6 +4684,36 @@ const _odia = <String, String>{
   'smsImportSubtitle':
       'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଟେକ୍ସଟ୍ ପେଷ୍ଟ କରନ୍ତୁ, କିମ୍ବା Dhan Diary କୁ ସେୟାର କରନ୍ତୁ',
   'smsCaptureSubtitle': 'ବ୍ୟାଙ୍କ ଓ UPI ଟେକ୍ସଟ୍ କୁ ଡ୍ରାଫ୍ଟ କରନ୍ତୁ — ଫୋନରେ ହିଁ',
+  'smsAccessIsOff': 'କେବଳ Android',
+  'smsPermissionRequired':
+      'SMS କ୍ୟାପଚର ଫୋନର ଇନବକ୍ସ ପଢ଼େ, ତେଣୁ ଏହା କେବଳ Android ଫୋନରେ ଉପଲବ୍ଧ।',
+  'smsPermissionDescription':
+      'Dhan Diary ବ୍ୟାଙ୍କ ଓ UPI SMS ପଢ଼ି କାରବାର ସୁଝାଇପାରେ। ପ୍ରତ୍ୟେକ ସନ୍ଦେଶ ଆପଣ ଯାଞ୍ଚ କରନ୍ତି — କିଛି ବି ନିଜେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsNothingFound': 'କୌଣସି ନୂଆ ଦେୟ ସନ୍ଦେଶ ମିଳିଲା ନାହିଁ।',
+  'smsScanAgain': 'ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ',
+  'smsPasteInstead': 'ଏହାବଦଳେ ସନ୍ଦେଶ ପେଷ୍ଟ କରନ୍ତୁ',
+  'smsDays7': 'ଗତ 7 ଦିନ',
+  'smsDays30': 'ଗତ 30 ଦିନ',
+  'smsDays90': 'ଗତ 90 ଦିନ',
+  'smsMessageDismissed': 'ସନ୍ଦେଶ ହଟାଗଲା',
+  'smsTryAgain': 'ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ',
+  'smsAllow': 'ଅନୁମତି ଦିଅନ୍ତୁ',
+  'smsReadOnly': 'ସ୍କାନ୍ ହୋଇପାରିଲା ନାହିଁ',
+  'smsOnPhone': 'ପଢ଼ିବା ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsNothingEntered': 'ସେହି ସନ୍ଦେଶରେ ଦେୟର କୌଣସି ବିବରଣୀ ମିଳିଲା ନାହିଁ।',
+  'smsBankUpipayment': 'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଦେୟ',
+  'smsPrivacyReadOnly':
+      'କେବଳ ପଢ଼ିବା ଅନୁମତି — ସନ୍ଦେଶ କେବେ ପଠାଯାଏ ନାହିଁ କିମ୍ବା ବଦଳାଯାଏ ନାହିଁ।',
+  'smsParsingOnPhone': 'ପାର୍ସିଂ ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsNothingUntilAdd': 'ଆପଣ ଯୋଡ଼ନ୍ତୁ ଦବାଇବା ପର୍ଯ୍ୟନ୍ତ କିଛି ବି ଖାତାରେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsOptionalManual':
+      'ବୈକଳ୍ପିକ — ମାନୁଆଲ୍ ଏଣ୍ଟ୍ରି, ଭଏସ୍ ଓ CSV ଆମଦାନୀ ଏହା ବିନା ବି କାମ କରେ।',
+  'smsBullet1': 'ଦେୟ ଲେଖାକୁ ଡ୍ରାଫ୍ଟରେ ବଦଳାନ୍ତୁ',
+  'smsBullet2':
+      'Dhan Diary ବ୍ୟାଙ୍କ ଓ UPI SMS ପଢ଼ି କାରବାର ସୁଝାଇପାରେ। ପ୍ରତ୍ୟେକ ସନ୍ଦେଶ ଆପଣ ଯାଞ୍ଚ କରନ୍ତି — କିଛି ବି ନିଜେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'smsBullet3': 'ପାର୍ସିଂ ସମ୍ପୂର୍ଣ୍ଣ ଏହି ଫୋନରେ ହୁଏ।',
+  'smsBullet4': 'ଆପଣ ଯୋଡ଼ନ୍ତୁ ଦବାଇବା ପର୍ଯ୍ୟନ୍ତ କିଛି ବି ଖାତାରେ ଯୋଡ଼ି ହୁଏ ନାହିଁ।',
+  'updated': 'ଅପଡେଟ୍ ହେଲା',
   'gstScannerTitle': 'GST ଇନଭଏସ୍ ସ୍କାନର୍',
   'gstScannerSubtitle':
       'GSTIN, HSN ଓ ଟ୍ୟାକ୍ସ ରାଶି ପାଇଁ ଇନଭଏସ୍ ଫୋଟୋ ସ୍କାନ୍ କରନ୍ତୁ — ଫୋନରେ ହିଁ OCR',
@@ -3936,6 +4731,8 @@ const _odia = <String, String>{
   'backgroundSmsPermissionRequired':
       'ବ୍ୟାକଗ୍ରାଉଣ୍ଡ କ୍ୟାପଚର ପାଇଁ RECEIVE_SMS ଅନୁମତି ଦରକାର',
   'dataSectionTitle': 'ଡେଟା',
+  'notificationsTitle': 'ବିଜ୍ଞପ୍ତିଗୁଡିକ',
+  'toolsTitle': 'ଉପକରଣଗୁଡ଼ିକ',
   'demoDataTitle': 'ଡେମୋ ଡେଟା',
   'demoDataSubtitle':
       'ଚାର୍ଟ ଓ ରିପୋର୍ଟ ପରୀକ୍ଷା ପାଇଁ ₹ ଭଳି ବାସ୍ତବ ସାମ୍ପଲ୍ କାରବାର ଯୋଡ଼େ',
@@ -4471,4 +5268,235 @@ const _odia = <String, String>{
   'syncKindWeekly': 'ସାପ୍ତାହିକ',
   'syncKindMonthly': 'ମାସିକ',
   'syncKindManual': 'ମାନୁଆଲ୍',
+  'syncPairTitle': 'ଏହି ଡିଭାଇସ୍ ଯୋଡ଼ନ୍ତୁ',
+  'syncPairBody': 'ଆପଣଙ୍କ ପାଖରେ ଅନ୍ୟ ଫୋନରେ ଆଗରୁ ଧନ ଡାଏରୀ ଅଛି କି? ଆପଣଙ୍କ ପାସଫ୍ରେଜ୍ କିମ୍ବା 24-ଶବ୍ଦ ରିକଭରି କି ବ୍ୟବହାର କରି ଏହି ଡିଭାଇସ୍‌କୁ ସେହି ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ସହ ଯୋଡ଼ନ୍ତୁ।',
+  'syncPairButton': 'ବିଦ୍ୟମାନ ଡିଭାଇସ୍ ସହ ଯୋଡ଼ନ୍ତୁ',
+  'syncPairFolderLabel': 'ବ୍ୟାକଅପ୍ ଫୋଲ୍ଡର',
+  'syncPairFolderHint': 'ଆପଣଙ୍କ ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ (vault.json) ଥିବା ଫୋଲ୍ଡର ବାଛନ୍ତୁ',
+  'syncPairFolderPick': 'ଫୋଲ୍ଡର ବାଛନ୍ତୁ',
+  'syncPairFolderPicked': 'ଫୋଲ୍ଡର: {path}',
+  'syncPairUseRecovery': 'ଏହା ବଦଳରେ ରିକଭରି କି ବ୍ୟବହାର କରନ୍ତୁ',
+  'syncPairUnlock': 'ଯୋଡ଼ନ୍ତୁ ଏବଂ ସିଙ୍କ୍ କରନ୍ତୁ',
+  'syncPairSuccess': 'ଡିଭାଇସ୍ ଯୋଡ଼ିହେଲା! ଆପଣଙ୍କ ଡାଟା ଆସୁଛି…',
+  'syncPairFailed': 'ଯୋଡ଼ିବାରେ ବିଫଳ: {error}',
+  'syncPairErrNoVault': 'ସେହି ଫୋଲ୍ଡରରେ କୌଣସି ଏନକ୍ରିପ୍ଟେଡ୍ ବ୍ୟାକଅପ୍ ମିଳିଲା ନାହିଁ। ଯେଉଁ ଫୋଲ୍ଡରରେ ଆପଣଙ୍କ vault.json ଅଛି ସେହି ଫୋଲ୍ଡର ବାଛନ୍ତୁ।',
+  'syncPairFolderRequired': 'ପ୍ରଥମେ ବ୍ୟାକଅପ୍ ଫୋଲ୍ଡର ବାଛନ୍ତୁ।',
+  'importPickerFailed': 'ଫାଇଲ୍ ପିକର୍ ଖୋଲି ପାରିଲୁ ନାହିଁ: {error}',
+  'importReadFileFailed': 'ସେହି ଫାଇଲ୍ ପଢ଼ି ପାରିଲୁ ନାହିଁ: {error}',
+  'importImportFailed': 'ସେହି କାରବାରଗୁଡ଼ିକ ଆମଦାନୀ କରି ପାରିଲୁ ନାହିଁ: {error}',
+  'importComplete': 'ଆମଦାନୀ ସମ୍ପୂର୍ଣ୍ଣ',
+  'importSnackImported': '{count} କାରବାର ଆମଦାନୀ ହେଲା',
+  'importSnackNewCategories': '{count} ନୂଆ ବର୍ଗ',
+  'importSnackDuplicatesSkipped': '{count} ନକଲ ଛାଡ଼ ଦିଆଗଲା',
+  'importSnackAddedCount': '{count} କାରବାର ଯୋଡ଼ା ଗଲା',
+  'importSnackAddedCategories': '{count} ବର୍ଗ ତିଆରି ହେଲା',
+  'importRemovedCount': '{count} ଆମଦାନୀ ହୋଇଥିବା କାରବାର ହଟାଗଲା।',
+  'importUndoImport': 'ଆମଦାନୀ ପୂର୍ବବତ୍ କରନ୍ତୁ',
+  'importCustomSuffix': ' (କଷ୍ଟମ୍)',
+  'importTapBrowse': 'ଫୋନ୍ ବ୍ରାଉଜ୍ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'importTapDifferentFile': 'ଅନ୍ୟ ଫାଇଲ୍ ବାଛିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'importReading': 'ଆପଣଙ୍କ ବିବରଣୀ ପଢ଼ୁଛୁ…',
+  'importReadyCount': '{count} କାରବାର ପ୍ରସ୍ତୁତ',
+  'importNothingToImport': 'ଆମଦାନୀ କରିବାକୁ କିଛି ନାହିଁ',
+  'importAlreadyInApp': 'ପୂର୍ବରୁ ଆପ୍‌ରେ ଅଛି',
+  'importSkippedCount': '{count} ଛାଡ଼ ଦିଆଗଲା',
+  'importSkipDuplicates': 'ନକଲ ଛାଡ଼ନ୍ତୁ',
+  'importSkipDuplicatesSubtitle':
+      'ପୂର୍ବରୁ ଥିବା କାରବାର ସହ ମେଳ ଖାଉଥିବା ଧାଡ଼ି ଅଣଦେଖା କରନ୍ତୁ',
+  'importOneTransaction': '1 କାରବାର ଆମଦାନୀ କରନ୍ତୁ',
+  'importNTransactions': '{count} କାରବାର ଆମଦାନୀ କରନ୍ତୁ',
+  'csvImportIntro':
+      'CSV ଫାଇଲ୍‌ରୁ କାରବାର ଆଣନ୍ତୁ। ସ୍ତମ୍ଭଗୁଡ଼ିକ ସ୍ୱୟଂଚାଳିତ ଭାବେ '
+      'ଚିହ୍ନଟ ହୁଅନ୍ତି (ଅଲଗା ଡେବିଟ୍/କ୍ରେଡିଟ୍ ରାଶି ସହିତ) କିମ୍ବା ଆପଣ ଏକ '
+      'ପ୍ରିସେଟ୍ ବାଛିପାରିବେ। କିଛି ଅପଲୋଡ୍ ହୁଏ ନାହିଁ।',
+  'csvImportPickerTitle': 'CSV ବିବରଣୀ ବାଛନ୍ତୁ',
+  'csvImportReadCsvFailed': 'ସେହି CSV ପଢ଼ି ପାରିଲୁ ନାହିଁ: {error}',
+  'csvImportEmptyFile': 'ସେହି ଫାଇଲ୍ ଖାଲି ଅଛି।',
+  'csvImportChooseBeforeMap': 'ସ୍ତମ୍ଭ ମ୍ୟାପ୍ କରିବା ପୂର୍ବରୁ ଏକ CSV ଫାଇଲ୍ ବାଛନ୍ତୁ।',
+  'csvImportPresetLabel': 'CSV ଫର୍ମାଟ୍ ପ୍ରିସେଟ୍',
+  'csvImportPresetHelper':
+      'ଆପଣଙ୍କ CSV ଏକ୍ସପୋର୍ଟ ଫର୍ମାଟ୍ ସହ ମେଳ ଖାଉଥିବା ପ୍ରିସେଟ୍ ବାଛନ୍ତୁ',
+  'csvImportAutoDetect': 'ସ୍ତମ୍ଭ ସ୍ୱୟଂଚାଳିତ ଭାବେ ଚିହ୍ନଟ କରନ୍ତୁ',
+  'csvImportEditMapping': 'ସ୍ତମ୍ଭ ମ୍ୟାପିଂ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'csvImportCustomiseColumns': 'ସ୍ତମ୍ଭ ଅନୁକୂଳନ କରନ୍ତୁ',
+  'csvImportChooseFile': 'CSV ଫାଇଲ୍ ବାଛନ୍ତୁ',
+  'csvImportRowsInFile': 'ଫାଇଲ୍‌ରେ ଧାଡ଼ି',
+  'csvImportRowsNeedFix': 'ଠିକ୍ କରିବାକୁ ଥିବା ଧାଡ଼ି',
+  'csvImportNewCategories': 'ନୂଆ ବର୍ଗ',
+  'csvImportUnknownAccountRows': 'ଅଜ୍ଞାତ ଖାତା ଥିବା ଧାଡ଼ି',
+  'csvImportFooter':
+      'ଖାତା ଓ ବର୍ଗଗୁଡ଼ିକ ନାମ ଅନୁସାରେ ମିଳାଯାଏ। ଅଜ୍ଞାତ ଖାତା ଆପଣଙ୍କ '
+      'ପ୍ରଥମ ଖାତାରେ ପଡ଼େ; ଅଜ୍ଞାତ ବର୍ଗ ତିଆରି ହୁଏ। ରାଶିଗୁଡ଼ିକ ଫାଇଲ୍‌ରେ '
+      'ଲେଖା ଅନୁସାରେ ହିଁ ଆମଦାନୀ ହୁଏ।',
+  'pdfImportTitle': 'ବ୍ୟାଙ୍କ ବିବରଣୀ ଆମଦାନୀ କରନ୍ତୁ',
+  'pdfImportIntro':
+      'ଆପ୍ ବିବରଣୀର ଟେକ୍ସଟ୍ ସ୍ତରକୁ ଏହି ଫୋନ୍‌ରେ ହିଁ ପଢ଼େ। କିଛି '
+      'ଅପଲୋଡ୍ ହୁଏ ନାହିଁ। ସ୍କାନ୍ କରାଯାଇଥିବା କେବଳ-ଛବି PDF ସମର୍ଥିତ ନୁହେଁ '
+      '— ସେଥିପାଇଁ ନିଜ ବ୍ୟାଙ୍କରୁ CSV ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ।',
+  'pdfImportPickerTitle': 'ବିବରଣୀ PDF ବାଛନ୍ତୁ',
+  'pdfImportCreateAccount':
+      'ବିବରଣୀ ଆମଦାନୀ କରିବା ପୂର୍ବରୁ ଅତି କମରେ ଗୋଟିଏ ଖାତା ତିଆରି କରନ୍ତୁ।',
+  'pdfImportPasswordRequired': 'ଏହି PDF ପଢ଼ିବାକୁ ପାସୱାର୍ଡ ଆବଶ୍ୟକ।',
+  'pdfImportReadFailed': 'ସେହି ବିବରଣୀ ପଢ଼ି ପାରିଲୁ ନାହିଁ: {error}',
+  'pdfImportPasswordTitle': 'PDF ପାସୱାର୍ଡ ଦ୍ୱାରା ସୁରକ୍ଷିତ',
+  'pdfImportPasswordBody':
+      'ଏହି ବିବରଣୀ ଆମଦାନୀ କରିବାକୁ ଦୟାକରି PDF ପାସୱାର୍ଡ ଦିଅନ୍ତୁ।',
+  'pdfImportPasswordLabel': 'ପାସୱାର୍ଡ',
+  'pdfImportUnlock': 'ଅନଲକ୍ କରନ୍ତୁ',
+  'pdfImportStatementAccount': 'ବିବରଣୀ ଖାତା',
+  'pdfImportBankLayout': 'ବ୍ୟାଙ୍କ ଲେଆଉଟ୍',
+  'pdfImportBankLayoutHelper':
+      'ଆପଣଙ୍କ ବିବରଣୀ ଫର୍ମାଟ୍ ସହ ମେଳ ଖାଉଥିବା ପ୍ରିସେଟ୍ ବାଛନ୍ତୁ',
+  'pdfImportChooseFile': 'ବିବରଣୀ PDF ବାଛନ୍ତୁ',
+  'pdfImportRowsInStatement': 'ବିବରଣୀରେ ଧାଡ଼ି',
+  'pdfImportRowsCouldNotRead': 'ଯେଉଁ ଧାଡ଼ି ପଢ଼ି ହେଲା ନାହିଁ',
+  'pdfImportFooter':
+      'ରାଶି, ତାରିଖ ଓ ବିବରଣୀ PDF ରୁ ପଢ଼ାଯାଇ କିଛି ସେଭ୍ ହେବା ପୂର୍ବରୁ '
+      'ଉପରେ ଦେଖାଯାଏ। ଅଜ୍ଞାତ ବର୍ଣ୍ଣନା ନୋଟ୍ ଭାବେ ରହେ; ଆପଣ ପରେ ସେଗୁଡ଼ିକୁ '
+      'ପୁନଃ ବର୍ଗୀକରଣ କରିପାରିବେ।',
+  'csvMappingTitle': 'ସ୍ତମ୍ଭ ମ୍ୟାପିଂ',
+  'csvMappingIntro':
+      'ଆପ୍‌କୁ କୁହନ୍ତୁ କେଉଁ ସ୍ତମ୍ଭ କେଉଁ ଫିଲ୍ଡ ପାଇଁ, ତାପରେ ମ୍ୟାପିଂ ସେଭ୍ '
+      'କରନ୍ତୁ ଯାହା ପରବର୍ତ୍ତୀ ଆମଦାନୀ ଏକ ଟ୍ୟାପ୍‌ରେ ହୋଇପାରିବ।',
+  'csvMappingPresetName': 'ପ୍ରିସେଟ୍ ନାମ',
+  'csvMappingPresetNameHint': 'ଉଦା. HDFC ସଞ୍ଚୟ CSV',
+  'csvMappingFirstRowHeader': 'ପ୍ରଥମ ଧାଡ଼ି ହେଡର୍ ଅଟେ',
+  'csvMappingFirstRowHeaderSub':
+      'ପ୍ରଥମ ଧାଡ଼ିରେ ସ୍ତମ୍ଭ ନାମ ଥିଲେ ତାହାକୁ ଛାଡ଼ି ଦିଅନ୍ତୁ',
+  'csvMappingTooFewColumns':
+      'ଏହି ଫାଇଲ୍‌ରେ ଚାରିଟିରୁ କମ୍ ସ୍ତମ୍ଭ ଅଛି, ତେଣୁ ଏହାକୁ ତାରିଖ, ପ୍ରକାର, '
+      'ରାଶି ଓ ଖାତା ସହ ମ୍ୟାପ୍ କରିହେବ ନାହିଁ।',
+  'csvMappingDateColumn': 'ତାରିଖ ସ୍ତମ୍ଭ',
+  'csvMappingTypeColumn': 'ପ୍ରକାର ସ୍ତମ୍ଭ',
+  'csvMappingAmountColumn': 'ରାଶି ସ୍ତମ୍ଭ',
+  'csvMappingAccountColumn': 'ଖାତା ସ୍ତମ୍ଭ',
+  'csvMappingCategoryColumn': 'ବର୍ଗ ସ୍ତମ୍ଭ',
+  'csvMappingToAccountColumn': 'ପ୍ରାପ୍ତି ଖାତା ସ୍ତମ୍ଭ (ସ୍ଥାନାନ୍ତର)',
+  'csvMappingNoteColumn': 'ନୋଟ୍ ସ୍ତମ୍ଭ',
+  'csvMappingMerchantColumn': 'ବ୍ୟବସାୟୀ ସ୍ତମ୍ଭ',
+  'csvMappingDateFormat': 'ତାରିଖ ଫର୍ମାଟ୍',
+  'csvMappingTypeNote':
+      'ପ୍ରକାରରେ Expense, Income କିମ୍ବା Transfer ଥିବା ଆବଶ୍ୟକ। ରାଶିଗୁଡ଼ିକ '
+      'ଯୁକ୍ତାତ୍ମକ ସଂଖ୍ୟା; ପ୍ରକାର ସ୍ତମ୍ଭ ଦିଶା ନିର୍ଣ୍ଣୟ କରେ।',
+  'csvMappingSavePreset': 'ପ୍ରିସେଟ୍ ସେଭ୍ କରନ୍ତୁ',
+  'csvMappingDeletePreset': 'ପ୍ରିସେଟ୍ ଲିଭାନ୍ତୁ',
+  'csvMappingDeleteTitle': 'ପ୍ରିସେଟ୍ ଲିଭାନ୍ତୁ?',
+  'csvMappingDeleteBody': '“{name}” ଏହି ଡିଭାଇସ୍‌ରୁ ହଟାଇ ଦିଆଯିବ।',
+  'csvMappingNone': 'କିଛି ନାହିଁ',
+  'csvMappingColumnN': 'ସ୍ତମ୍ଭ {n}',
+  'csvMappingSaveFailed': 'ଏହି ପ୍ରିସେଟ୍ ସେଭ୍ କରି ପାରିଲୁ ନାହିଁ: {error}',
+  'csvMappingDeleteFailed': 'ଏହି ପ୍ରିସେଟ୍ ଲିଭାଇ ପାରିଲୁ ନାହିଁ: {error}',
+  'textImportTitle': 'ଏକ ଦେୟ ସନ୍ଦେଶ ପେଷ୍ଟ୍ କରନ୍ତୁ',
+  'textImportSubtitle': 'ସନ୍ଦେଶ ଆପଣ ବାଛନ୍ତି। ଏହା ଏହି ଫୋନ୍‌ରେ ହିଁ ପାର୍ସ ହୁଏ।',
+  'textImportHint':
+      'ଉଦା. Rs.500.00 debited from A/c XX1234 to VPA '
+      'swiggy@ybl on 12-11-26',
+  'textImportPasteTooltip': 'କ୍ଲିପବୋର୍ଡରୁ ପେଷ୍ଟ୍ କରନ୍ତୁ',
+  'textImportPrivacy':
+      'କିଛି ଅପଲୋଡ୍ ହୁଏ ନାହିଁ। OTP, ବିଫଳ ଦେୟ ଓ ପ୍ରଚାର ସନ୍ଦେଶ ଅଣଦେଖା ହୁଏ।',
+  'textImportClipboardEmpty': 'ଆପଣଙ୍କ କ୍ଲିପବୋର୍ଡ ଖାଲି ଅଛି।',
+  'textImportPasteFirst': 'ପ୍ରଥମେ ଏକ ବ୍ୟାଙ୍କ କିମ୍ବା UPI ସନ୍ଦେଶ ପେଷ୍ଟ୍ କରନ୍ତୁ।',
+  'textImportNoMatch':
+      'କୋଣସି ସ୍ପଷ୍ଟ ଡେବିଟ୍ କିମ୍ବା କ୍ରେଡିଟ୍ ମିଳିଲା ନାହିଁ। ସନ୍ଦେଶ ଯାଞ୍ଚ କରି '
+      'ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଏଣ୍ଟ୍ରି ମାନୁଆଲ୍ ଭାବେ ଯୋଡ଼ନ୍ତୁ।',
+  'textImportPaste': 'ପେଷ୍ଟ୍ କରନ୍ତୁ',
+  'textImportFind': 'କାରବାର ଖୋଜନ୍ତୁ',
+  'textImportReviewAdd': 'ସମୀକ୍ଷା ଓ ଯୋଡ଼ନ୍ତୁ',
+  'voiceTitle': 'ଭଏସ୍ ଏଣ୍ଟ୍ରି',
+  'voiceListening': 'ଶୁଣୁଛୁ…',
+  'voiceSpeakNow': 'ବର୍ତ୍ତମାନ କୁହନ୍ତୁ…',
+  'voiceFinalResult': 'ଅନ୍ତିମ ଫଳାଫଳ',
+  'voiceKindExpense': 'ଖର୍ଚ୍ଚ',
+  'voiceKindIncome': 'ଆୟ',
+  'voiceKindTransfer': 'ସ୍ଥାନାନ୍ତର',
+  'voiceCategoryLabel': 'ବର୍ଗ',
+  'voiceToAccountLabel': 'ପ୍ରାପ୍ତି ଖାତା',
+  'voiceNoteLabel': 'ନୋଟ୍',
+  'voiceSpeechUnavailable':
+      'ବାକ୍ ଚିହ୍ନଟ ଉପଲବ୍ଧ ନାହିଁ। ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ଯାଞ୍ଚ କରନ୍ତୁ ଏବଂ '
+      'ଭାଷା ପ୍ୟାକ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।',
+  'voiceTrySaying': 'ଏପରି କହିବାକୁ ଚେଷ୍ଟା କରନ୍ତୁ:',
+  'voiceTapMicSay': 'ମାଇକ୍ ଟ୍ୟାପ୍ କରି କୁହନ୍ତୁ:',
+  'voiceTapToStop': 'ବନ୍ଦ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'voiceTapToSpeak': 'କହିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
+  'voiceEdit': 'ସମ୍ପାଦନ କରନ୍ତୁ',
+  'voiceSaveAmount': '{amount} ସେଭ୍ କରନ୍ତୁ',
+  'voiceOpenQuickEntry': 'କ୍ୱିକ୍ ଏଣ୍ଟ୍ରିରେ ଖୋଲନ୍ତୁ',
+  'voiceNoAccount': 'ପ୍ରଥମେ ଏକ ଖାତା ଯୋଡ଼ନ୍ତୁ',
+  'voiceSecondAccount': 'ସ୍ଥାନାନ୍ତର ପାଇଁ ଦ୍ୱିତୀୟ ଖାତା ଯୋଡ଼ନ୍ତୁ',
+  'voicePickCategory': 'ଦୟାକରି ପ୍ରଥମେ ଏକ ବର୍ଗ ବାଛନ୍ତୁ',
+  'voiceSaved': '{kind} {amount} ସେଭ୍ ହେଲା',
+  'csvInvalid':
+      'ଏହି ଫାଇଲ୍ CSV ଭାବେ ପଢ଼ି ହେଲା ନାହିଁ। ଆପ୍‌ରୁ ଏକ ବିବରଣୀ ଏକ୍ସପୋର୍ଟ କରି '
+      'ସେହି ଫାଇଲ୍ ଚେଷ୍ଟା କରନ୍ତୁ।',
+  'csvEmpty': 'CSV ଫାଇଲ୍ ଖାଲି ଅଛି।',
+  'csvMissingColumns':
+      'ଏହି CSV ପାଇଁ ତାରିଖ, ଖାତା ଓ ରାଶି ସ୍ତମ୍ଭ ଆବଶ୍ୟକ। ଆପ୍‌ର ନିଜ CSV ଏକ୍ସପୋର୍ଟ, '
+      'ଏକ ପ୍ରିସେଟ୍ ବ୍ୟବହାର କରନ୍ତୁ, କିମ୍ବା ସ୍ତମ୍ଭଗୁଡ଼ିକ ନିଜେ ମ୍ୟାପ୍ କରନ୍ତୁ।',
+  'csvNoAccounts':
+      'କାରବାର ଆମଦାନୀ କରିବା ପୂର୍ବରୁ ଅତି କମରେ ଗୋଟିଏ ଖାତା ତିଆରି କରନ୍ତୁ।',
+  'pdfEmpty': 'ସେହି ଫାଇଲ୍ ଖାଲି ଅଛି।',
+  'pdfNotPdf': 'ସେହି ଫାଇଲ୍ ଏକ PDF ନୁହେଁ।',
+  'pdfNoText':
+      'କୌଣସି ଚୟନଯୋଗ୍ୟ ଟେକ୍ସଟ୍ ମିଳିଲା ନାହିଁ। ଏହା ସ୍କାନ୍ କରାଯାଇଥିବା PDF ହେଲେ, '
+      'ନିଜ ବ୍ୟାଙ୍କରୁ CSV ଏକ୍ସପୋର୍ଟ କରି ତାହା ଆମଦାନୀ କରନ୍ତୁ।',
+  'pdfFontEncoding':
+      'ଏହି ବିବରଣୀ ଏପରି ଫଣ୍ଟ ଏନକୋଡିଂ ବ୍ୟବହାର କରେ ଯାହା ଆପ୍ ଏବେ ପଢ଼ି ପାରିବ '
+      'ନାହିଁ। ନିଜ ବ୍ୟାଙ୍କରୁ CSV ଏକ୍ସପୋର୍ଟ କରି ତାହା ଆମଦାନୀ କରନ୍ତୁ।',
+  'pdfPassword':
+      'ଏହି PDF ପାସୱାର୍ଡ ଦ୍ୱାରା ସୁରକ୍ଷିତ। ଏହାକୁ ଆମଦାନୀ କରିବାକୁ ଦୟାକରି ପାସୱାର୍ଡ ଦିଅନ୍ତୁ।',
+  'pdfReadError': 'PDF ପଢ଼ି ପାରିଲୁ ନାହିଁ: {error}',
+  'pdfNoAccount': 'ଏହି ବିବରଣୀ ପାଇଁ ଏକ ଖାତା ବାଛନ୍ତୁ।',
+  'pdfNoRows':
+      'ଏହି ବିବରଣୀର ଧାଡ଼ିଗୁଡ଼ିକ ସହ କୌଣସି କାରବାର ମେଳ ଖାଇଲା ନାହିଁ। ଲେଆଉଟ୍ '
+      'ଅସାଧାରଣ ହେଲେ, ନିଜ ବ୍ୟାଙ୍କରୁ CSV ଏକ୍ସପୋର୍ଟ କରି ତାହା ଆମଦାନୀ କରନ୍ତୁ।',
+  'smsAccessNotGranted': 'SMS ପ୍ରବେଶ ଦିଆଯାଇ ନାହିଁ।',
+  'smsReadFailed': 'SMS ପଢ଼ି ପାରିଲୁ ନାହିଁ: {error}',
+  'smsReadPermissionDenied':
+      'SMS ପ୍ରବେଶ ଅନୁମତି ନାହିଁ। ଦେୟ ସନ୍ଦେଶ ସ୍କାନ୍ କରିବାକୁ ଏହା ଦିଅନ୍ତୁ।',
+  'smsReadUnsupported': 'ଏହି ବିଲ୍ଡରେ SMS କ୍ୟାପଚର ଉପଲବ୍ଧ ନାହିଁ।',
+  'smsReadFailedCode': 'SMS ପଢ଼ି ପାରିଲୁ ନାହିଁ ({code})।',
+  'smsScanWindow': 'ସ୍କାନ୍ ଅବଧି',
+  'smsAllCaughtUp': 'ସବୁ ଦେଖି ସାରିଲୁ',
+  'smsNoNewMessages':
+      'ଗତ {days} ଦିନରେ କୌଣସି ନୂଆ ବ୍ୟାଙ୍କ କିମ୍ବା UPI ଦେୟ ସନ୍ଦେଶ ମିଳିଲା ନାହିଁ।',
+  'smsImportMessageTitle': 'ଏକ ଦେୟ ସନ୍ଦେଶ ଆମଦାନୀ କରନ୍ତୁ',
+  'smsPasteOnlyBody':
+      'ବ୍ୟାଙ୍କ କିମ୍ବା UPI ସନ୍ଦେଶ କପି କରନ୍ତୁ, ତାପରେ ଏଠାରେ ପେଷ୍ଟ୍ କରନ୍ତୁ — କିମ୍ବା '
+      'Messages କିମ୍ବା WhatsApp ରୁ ସିଧା Dhan Diary କୁ ସେୟାର୍ କରନ୍ତୁ। ଆପ୍ କେବଳ '
+      'ଆପଣ ବାଛିଥିବା ସନ୍ଦେଶ ପଢ଼େ, ଏହାକୁ ଏହି ଫୋନ୍‌ରେ ପାର୍ସ କରେ, ଏବଂ ସେଭ୍ କରିବା '
+      'ପୂର୍ବରୁ ନିଶ୍ଚିତ କରିବାକୁ କହେ।',
+  'smsPasteMessage': 'ସନ୍ଦେଶ ପେଷ୍ଟ୍ କରନ୍ତୁ',
+  'smsNoPermissionRequested': 'ଏହି ବିଲ୍ଡରେ କୌଣସି SMS ଅନୁମତି ମଗାଯାଏ ନାହିଁ।',
+  'smsAccessOffDrafts':
+      'SMS ପ୍ରବେଶ ବନ୍ଦ ଅଛି। ଏହି ସେଭ୍ ହୋଇଥିବା ଡ୍ରାଫ୍ଟଗୁଡ଼ିକ ଏବେ ବି ଏହି ଫୋନ୍‌ରେ ଅଛି।',
+  'smsMessagesFoundOne': '{count} ଟି ଦେୟ ସନ୍ଦେଶ ମିଳିଲା',
+  'smsMessagesFoundMany': '{count} ଦେୟ ସନ୍ଦେଶମାନ ମିଳିଲା',
+  'smsLastDaysParsed':
+      'ଗତ {days} ଦିନ · ଡିଭାଇସ୍‌ରେ ପାର୍ସ ଓ ସେଭ୍ · କିଛି ଅପଲୋଡ୍ ନାହିଁ',
+  'smsReadOnlyBullet':
+      'କେବଳ-ପଠନ ପ୍ରବେଶ — ସନ୍ଦେଶ କେବେ ପଠାଯାଏ ନାହିଁ କିମ୍ବା ବଦଳାଯାଏ ନାହିଁ।',
+  'smsBlockedPermissionHelp':
+      'ଯଦି ଆପଣ ପୂର୍ବରୁ ଅନୁମତି ଅଟକାଇଥିଲେ, Android ସେଟିଂସ୍ → ଆପ୍ସ → ଅନୁମତିରେ '
+      'Dhan Diary ପାଇଁ SMS ଚାଲୁ କରନ୍ତୁ।',
+  'smsRequesting': 'ଅନୁରୋଧ କରାଯାଉଛି…',
+  'smsAllowAccess': 'SMS ପ୍ରବେଶ ଅନୁମତି ଦିଅନ୍ତୁ',
+  'smsRevokeAnytime':
+      'ଆପଣ Android ସେଟିଂସ୍‌ରେ ଯେକୌଣସି ସମୟରେ ପ୍ରବେଶ ପ୍ରତ୍ୟାହାର କରିପାରିବେ।',
+  'smsSpent': 'ଖର୍ଚ୍ଚ',
+  'smsReceived': 'ପ୍ରାପ୍ତ',
+  'smsSenderNotVerified':
+      'ପ୍ରେରକ ଚିହ୍ନଟ ହେଲା ନାହିଁ — ଦୟାକରି ଏହି ସନ୍ଦେଶ ଯାଞ୍ଚ କରନ୍ତୁ।',
+  'smsSenderTrusted':
+      'ପ୍ରେରକଙ୍କୁ ବିଶ୍ୱାସ କରାଗଲା। ଆଗାମୀ ସନ୍ଦେଶ ଯାଞ୍ଚ କରାଯିବ।',
+  'smsTrustSender': 'ପ୍ରେରକଙ୍କୁ ବିଶ୍ୱାସ କରନ୍ତୁ',
+  'smsTrustRemoved': 'ପ୍ରେରକ ବିଶ୍ୱାସ ହଟାଗଲା।',
+  'smsRemoveTrust': 'ବିଶ୍ୱାସ ହଟାନ୍ତୁ',
+  'smsSenderBlocked':
+      'ପ୍ରେରକ ବ୍ଲକ୍ ହେଲା। ଆଗାମୀ ସନ୍ଦେଶ ଅଣଦେଖା କରାଯିବ।',
+  'smsBlockSender': 'ପ୍ରେରକଙ୍କୁ ବ୍ଲକ୍ କରନ୍ତୁ',
+  'smsSenderUnblocked': 'ପ୍ରେରକ ଅନବ୍ଲକ୍ ହେଲା।',
+  'smsUnblockSender': 'ପ୍ରେରକଙ୍କୁ ଅନବ୍ଲକ୍ କରନ୍ତୁ',
+  'smsDismiss': 'ଖାରଜ କରନ୍ତୁ',
+  'smsAdd': 'ଯୋଡ଼ନ୍ତୁ',
 };

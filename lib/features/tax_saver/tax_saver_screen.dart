@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/snack.dart';
 import '../../data/repositories/tax_saver_service.dart';
 import '../settings/theme_controller.dart';
+import '../tax_pack/tax_pack_models.dart';
+import '../tax_pack/tax_pack_providers.dart';
 import 'tax_saver_providers.dart';
 
 /// India-first tax-saver dashboard: rolls up existing transactions into the
@@ -28,6 +32,8 @@ class TaxSaverScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t.text('taxSaverTitle')),
         actions: [
+          if (async.value != null)
+            _TaxPackExportButton(summary: async.value!),
           PopupMenuButton<int>(
             tooltip: t.text('taxFyTooltip'),
             initialValue: fy,
@@ -88,6 +94,125 @@ class TaxSaverScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Exports the current FY rollup as a shareable PDF or CSV tax pack.
+class _TaxPackExportButton extends ConsumerStatefulWidget {
+  final TaxSaverSummary summary;
+  const _TaxPackExportButton({required this.summary});
+
+  @override
+  ConsumerState<_TaxPackExportButton> createState() =>
+      _TaxPackExportButtonState();
+}
+
+class _TaxPackExportButtonState extends ConsumerState<_TaxPackExportButton> {
+  bool _busy = false;
+
+  Future<void> _pickFormat() async {
+    if (_busy) return;
+    final t = AppStrings.of(context);
+    final format = await showModalBottomSheet<TaxPackFormat>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${t.taxPackExport} · FY ${widget.summary.fyLabel}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined),
+              title: const Text('Share PDF'),
+              subtitle: const Text('Formatted summary for your CA'),
+              onTap: () => Navigator.of(ctx).pop(TaxPackFormat.pdf),
+            ),
+            ListTile(
+              leading: const Icon(Icons.table_chart_outlined),
+              title: const Text('Share CSV'),
+              subtitle: const Text('Spreadsheet of every item, for your CA'),
+              onTap: () => Navigator.of(ctx).pop(TaxPackFormat.csv),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (format == null || !mounted) return;
+    await _export(format);
+  }
+
+  Future<void> _export(TaxPackFormat format) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final t = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final result = await ref
+          .read(taxPackExportServiceProvider)
+          .export(widget.summary, format: format);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(result.path, mimeType: result.mimeType)],
+          subject: 'Dhan Diary — ${result.title}',
+          text: '${result.title} · ${result.rangeLabel}\n'
+              '${result.entryCount} '
+              '${result.entryCount == 1 ? 'entry' : 'entries'} · '
+              'informational only, confirm with your CA',
+        ),
+      );
+      if (!mounted) return;
+      showSnack(
+        messenger,
+        snack(
+          '${result.title} · ${result.entryCount} '
+          '${result.entryCount == 1 ? 'entry' : 'entries'} · '
+          '${result.fileName}',
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      showSnack(
+        messenger,
+        snack(
+          '${t.text('taxPackError')}: $e',
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppStrings.of(context);
+    return IconButton(
+      tooltip: t.text('taxPackExport'),
+      onPressed: _busy ? null : _pickFormat,
+      icon: _busy
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          : const Icon(Icons.picture_as_pdf_outlined),
     );
   }
 }

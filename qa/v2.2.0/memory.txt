@@ -1,0 +1,19 @@
+=== v2.3.0 Step 1 Baseline: Memory (release, QA flavor) ===
+Device: sdk_gphone16k_x86_64 (Pixel emulator, API 36)
+App: com.dhandiary.app.qa
+Method: adb shell dumpsys meminfo
+
+TOTAL PSS : 99,499 KB  (~97.2 MB)
+TOTAL RSS : 208,620 KB (~203.7 MB)
+TOTAL SWAP PSS: 2,439 KB
+
+Breakdown (PSS KB):
+  Java Heap      :  2,928
+  Native Heap    : 25,540
+  Code           : 38,500
+  Stack          :    692
+  Private Other  : 20,072
+  System         : 11,767
+
+Native Heap: Size 45,248 KB / Alloc 38,996 KB / Free 2,244 KB
+Dalvik Heap: Size  6,248 KB / Alloc  3,124 KB / Free 3,124 KB

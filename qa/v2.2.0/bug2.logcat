@@ -1,0 +1,19 @@
+=== Bug 2: Loans Saved Without Schedule (EMI at 0/0) ===
+Test steps:
+1. Complete onboarding on QA flavor
+2. Navigate to Loans screen → "Add loan"
+3. Fill in: lender="Test Lender", amount=₹10000, interest=12%, tenure=12 months
+4. Select reducing interest rate
+5. Set start date via date picker (select a future date)
+6. Tap "Create/Save"
+7. Navigate to loan detail screen
+8. Verify EMI schedule rows populated (should show 12 rows)
+9. Verify "Monthly EMI outflow" card shows ≠ 0 (e.g., ₹1000+)
+10. Verify each EMI row has due date and amount
+
+Root cause (preliminary): LoanViewModel.scheduleGeneration() uses parsed tenure that may be 0 or null; EMI formula breaks when tenure missing → "All EMIs paid" at 0/0
+
+Evidence:
+- before_screenshot: loan creation form with all fields
+- after_screenshot: loan detail screen with schedule rows visible
+- logcat key lines: "onScheduleGenerated", "EMI rows populated", "tenure parsed", "Monthly EMI outflow"

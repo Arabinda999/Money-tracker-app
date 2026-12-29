@@ -14,7 +14,10 @@ import 'import_safety.dart';
 
 class CsvImportException implements Exception {
   final String message;
-  const CsvImportException(this.message);
+
+  /// Stable identifier the UI can use to show a localized message.
+  final String? code;
+  const CsvImportException(this.message, {this.code});
   @override
   String toString() => message;
 }
@@ -113,10 +116,14 @@ class CsvImportService {
       throw const CsvImportException(
         'This file could not be read as CSV. Export a statement from the '
         'app and try that file.',
+        code: 'csvInvalid',
       );
     }
     if (csvRows.isEmpty) {
-      throw const CsvImportException('The CSV file is empty.');
+      throw const CsvImportException(
+        'The CSV file is empty.',
+        code: 'csvEmpty',
+      );
     }
 
     // Use preset column indices if provided, otherwise auto-detect from header
@@ -203,6 +210,7 @@ class CsvImportService {
         throw const CsvImportException(
           'This CSV needs Date, Account and an Amount column. Use the app\'s '
           'own CSV export, a preset, or map the columns yourself.',
+          code: 'csvMissingColumns',
         );
       }
       categoryCol = column(['category']);
@@ -228,6 +236,7 @@ class CsvImportService {
     if (accounts.isEmpty) {
       throw const CsvImportException(
         'Create at least one account before importing transactions.',
+        code: 'csvNoAccounts',
       );
     }
     final fallbackAccount = accounts.firstWhere(

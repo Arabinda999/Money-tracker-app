@@ -93,14 +93,15 @@ class VoiceEntryController extends Notifier<VoiceEntryState> {
   Future<void> stop() async {
     final service = ref.read(voiceEntryServiceProvider);
     await service.stopListening();
+    if (!ref.mounted) return;
     state = state.copyWith(isListening: false);
   }
 
   /// Cancel the current session.
   Future<void> cancel() async {
     final service = ref.read(voiceEntryServiceProvider);
+    if (ref.mounted) state = const VoiceEntryState();
     await service.cancelListening();
-    state = const VoiceEntryState();
   }
 
   /// Reset state for a new session.

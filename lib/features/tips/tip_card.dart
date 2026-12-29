@@ -76,9 +76,8 @@ class _TipCardHostState extends ConsumerState<TipCardHost> {
     }
     final tip = state.tip!;
     final category = catalog.category(tip.category);
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return AnimatedSwitcher(
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+      duration: AppMotion.maybe(context, const Duration(milliseconds: 180)),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       transitionBuilder: (child, animation) =>

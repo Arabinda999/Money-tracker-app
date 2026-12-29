@@ -2,6 +2,70 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v2.3.0 (2026-12-29)
+
+Bug-fix, feature and polish release (Steps 2–5 of the v2.3.0 plan): clearer
+Transactions period filtering, safer exports, goal streaks, sync pairing UX,
+tax-pack export for the CA, fuller Hindi/Odia coverage, and a reduce-motion /
+UI polish pass. No new permissions and no cloud dependency.
+
+### Fixes, exports and performance (Step 2)
+
+- **Transactions period strip**: the period bottom sheet is replaced by a
+  compact 40 dp chip strip with every supported period, so the selected period
+  is always visible and one tap away.
+- **Export sheet**: exports can be saved to a user-chosen file through
+  Android's Storage Access Framework, with a result card (share / open / done)
+  and localised copy in English, Hindi and Odia.
+- **Backup round-trip smoke test**: host test covers the encrypted backup
+  write → read → verify path so R8 minification cannot silently break it.
+- **APK size guard**: release build keeps R8 + resource shrinking and the
+  unused bundled ML Kit OCR model is excluded (unbundled Play-services OCR
+  is fetched on demand), keeping the arm64 split near the 40 MB budget.
+
+### Features and localisation (Step 3)
+
+- **Goal contribution streaks**: factual streak display on goals (no shaming),
+  with pure streak math in `lib/core/calc/goal_math.dart`.
+- **Sync pairing UX**: clearer pairing / recovery-key flow on the folder-sync
+  screen, including pairing helpers in `SyncService`.
+- **Tax pack export**: one-tap 80C / 80D / 24(b) tax pack as PDF and CSV for a
+  chartered accountant, generated fully on-device.
+- **B5 localisation (en/hi/or)**: Sync (pairing, consent, recovery key),
+  SMS capture, CSV/PDF import + column mapping, voice entry, bill split, GST
+  scanner and tax saver are now translated with full key parity. Settings
+  gained explicit Notifications and Tools section titles. AppStrings stays at
+  100% en/hi/or parity.
+
+### Animation and UI polish (Step 4)
+
+- **Settings regrouped** into Profile / Appearance / Privacy & Security /
+  Data / Notifications / Tools / About.
+- **Loans & Cards** split into two tabs under one destination.
+- **Quick Add polish**: visible mic and scan actions, double-submit save
+  guard, 48 dp keypad targets, and a loading skeleton for the last-used
+  account.
+- **Shared `EmojiIcon` widget** replaces ad-hoc emoji styling in categories,
+  Assets and Gold.
+- **Chart semantics**: the reports donut exposes the top five categories with
+  percentages to TalkBack.
+- **Reduce motion**: FAB, shell and screen animations go through
+  `AppMotion.maybe(context, …)` / `AppMotion` tokens (including
+  `CountUpAnimation`), so `MediaQuery.disableAnimations` is respected; tabs
+  use `TickerMode` to pause offscreen tickers.
+
+### Release (Step 5)
+
+- Version bumped to `2.3.0+17`; release pipeline, APK verifier and
+  `docs/RELEASING.md` restored to the verified v2.2.0 flow (they had been
+  replaced by a stub that could not sign or verify artifacts).
+- `build_identity.dart` now imports `app_info.dart` prefixed so newer Flutter
+  SDKs that export their own `appBuildNumber` from `services.dart` do not
+  break analysis.
+- GitHub Release `v2.3.0` ships sideload APKs (arm64-v8a, armeabi-v7a,
+  x86_64, universal) plus Play APK/AAB and `SHA256SUMS.txt`, signed with the
+  same certificate as earlier releases.
+
 ## v2.2.0 (2026-12-25)
 
 Activation and habit release: guided first-run onboarding, a 30-day spending

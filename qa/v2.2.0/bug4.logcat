@@ -1,0 +1,14 @@
+=== Bug 4: Review Screen Create Button Missing ===
+Test steps:
+1. Complete scan-to-create flow to reach review screen
+2. Observe screen for Create button visibility
+3. Check in both dark and light themes
+4. Verify at different screen resolutions (360dp, 411dp)
+5. Test with various loan field combinations
+
+Root cause (preliminary): Layout XML missing Create button for specific screen states or dark theme; button visibility logic flawed
+
+Evidence:
+- before_screenshot: review screen without Create button
+- after_screenshot: review screen with Create button visible
+- logcat key lines: "Create button visibility changed", "layout inflated", "theme applied"

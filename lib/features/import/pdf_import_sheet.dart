@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart' show Account;
@@ -11,6 +12,52 @@ import '../../data/providers.dart';
 import '../budgets/budgets_providers.dart';
 import 'csv_import_service.dart';
 import 'pdf_import_service.dart';
+
+String _csvErrorText(AppStrings s, CsvImportException e) {
+  switch (e.code) {
+    case 'csvInvalid':
+      return s.csvInvalid;
+    case 'csvEmpty':
+      return s.csvEmpty;
+    case 'csvMissingColumns':
+      return s.csvMissingColumns;
+    case 'csvNoAccounts':
+      return s.csvNoAccounts;
+    default:
+      return e.message;
+  }
+}
+
+String _pdfErrorText(AppStrings s, PdfImportException e) {
+  switch (e.code) {
+    case 'pdfEmpty':
+      return s.pdfEmpty;
+    case 'pdfNotPdf':
+      return s.pdfNotPdf;
+    case 'pdfNoText':
+      return s.pdfNoText;
+    case 'pdfFontEncoding':
+      return s.pdfFontEncoding;
+    case 'pdfPassword':
+      return s.pdfPassword;
+    case 'pdfReadError':
+      return s.format('pdfReadError', {'error': e.detail ?? ''});
+    case 'pdfNoAccount':
+      return s.pdfNoAccount;
+    case 'pdfNoRows':
+      return s.pdfNoRows;
+    case 'csvInvalid':
+      return s.csvInvalid;
+    case 'csvEmpty':
+      return s.csvEmpty;
+    case 'csvMissingColumns':
+      return s.csvMissingColumns;
+    case 'csvNoAccounts':
+      return s.csvNoAccounts;
+    default:
+      return e.message;
+  }
+}
 
 Future<void> showPdfImportSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -50,16 +97,20 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
   }
 
   Future<void> _pickFile() async {
+    final s = AppStrings.of(context);
     final List<PlatformFile> files;
     try {
       files = await FilePicker.pickFiles(
-        dialogTitle: 'Choose a statement PDF',
+        dialogTitle: s.pdfImportPickerTitle,
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
       );
     } catch (e) {
-      if (mounted)
-        setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted) {
+        setState(
+          () => _error = s.format('importPickerFailed', {'error': '$e'}),
+        );
+      }
       return;
     }
     if (files.isEmpty || !mounted) return;
@@ -69,7 +120,11 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
     try {
       bytes = await file.readAsBytes();
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not read that file: $e');
+      if (mounted) {
+        setState(
+          () => _error = s.format('importReadFileFailed', {'error': '$e'}),
+        );
+      }
       return;
     }
     if (!mounted) return;
@@ -99,7 +154,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
       setState(() {
         _plan = null;
         _busy = false;
-        _error = 'Create at least one account before importing a statement.';
+        _error = AppStrings.of(context).pdfImportCreateAccount;
       });
       return;
     }
@@ -136,25 +191,28 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
           presetKey: presetKey,
         );
       } else {
+        if (!mounted) return;
         setState(() {
           _plan = null;
           _busy = false;
-          _error = 'Password required to read this PDF.';
+          _error = AppStrings.of(context).pdfImportPasswordRequired;
         });
       }
     } on PdfImportException catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _plan = null;
         _busy = false;
-        _error = e.message;
+        _error = _pdfErrorText(s, e);
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _plan = null;
         _busy = false;
-        _error = 'Could not read that statement: $e';
+        _error = s.format('pdfImportReadFailed', {'error': '$e'});
       });
     }
   }
@@ -165,38 +223,39 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
       context: context,
       barrierDismissible: false,
       animationStyle: AppMotion.dialog(context),
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('PDF is password-protected'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Please enter the PDF password to import this statement.',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                border: OutlineInputBorder(),
+      builder: (dialogContext) {
+        final s = AppStrings.of(dialogContext);
+        return AlertDialog(
+          title: Text(s.pdfImportPasswordTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(s.pdfImportPasswordBody),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: s.pdfImportPasswordLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                autofocus: true,
+                onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
               ),
-              autofocus: true,
-              onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+              child: Text(s.pdfImportUnlock),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('Unlock'),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -247,27 +306,36 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
         _fileName = null;
         _busy = false;
       });
+      final s = AppStrings.of(context);
+      final parts = <String>[
+        s.format('importSnackImported', {'count': '${result.imported}'}),
+        if (result.skippedDuplicates > 0)
+          s.format('importSnackDuplicatesSkipped', {
+            'count': '${result.skippedDuplicates}',
+          }),
+      ];
       showSnack(
         messenger,
         snack(
-          'Imported ${result.imported} transactions'
-          '${result.skippedDuplicates > 0 ? ' · ${result.skippedDuplicates} duplicates skipped' : ''}.',
+          '${parts.join(' · ')}.',
           action: result.imported > 0
-              ? SnackBarAction(label: 'Undo', onPressed: _undo)
+              ? SnackBarAction(label: s.undo, onPressed: _undo)
               : null,
         ),
       );
     } on CsvImportException catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = _csvErrorText(s, e);
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(context);
       setState(() {
         _busy = false;
-        _error = 'Could not import those transactions: $e';
+        _error = s.format('importImportFailed', {'error': '$e'});
       });
     }
   }
@@ -280,11 +348,16 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
     if (!mounted) return;
     ref.invalidate(expenseCategoriesProvider);
     setState(() => _result = null);
-    showSnack(messenger, snack('Removed $removed imported transactions.'));
+    final s = AppStrings.of(context);
+    showSnack(
+      messenger,
+      snack(s.format('importRemovedCount', {'count': '$removed'})),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final accountsAsync = ref.watch(accountsOnceProvider);
     final accounts = accountsAsync.asData?.value ?? const <Account>[];
@@ -305,16 +378,17 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Import bank statement',
+                Text(
+                  s.pdfImportTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "The app reads the statement's text layer on this phone. "
-                  "Nothing is uploaded. Scanned image-only PDFs aren't supported "
-                  "\u2014 export a CSV from your bank for those.",
+                  s.pdfImportIntro,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
@@ -341,7 +415,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Import complete',
+                              s.importComplete,
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: scheme.onPrimaryContainer,
@@ -351,8 +425,15 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${result.imported} transactions added'
-                          '${result.skippedDuplicates > 0 ? ', ${result.skippedDuplicates} duplicates skipped' : ''}.',
+                          '${[
+                            s.format('importSnackAddedCount', {
+                              'count': '${result.imported}',
+                            }),
+                            if (result.skippedDuplicates > 0)
+                              s.format('importSnackDuplicatesSkipped', {
+                                'count': '${result.skippedDuplicates}',
+                              }),
+                          ].join(', ')}.',
                           style: TextStyle(
                             color: scheme.onPrimaryContainer,
                             fontSize: 12.5,
@@ -364,7 +445,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: _busy ? null : _undo,
-                              child: const Text('Undo import'),
+                              child: Text(s.importUndoImport),
                             ),
                           ),
                       ],
@@ -374,9 +455,9 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                 ],
                 DropdownButtonFormField<int>(
                   initialValue: selectedAccount,
-                  decoration: const InputDecoration(
-                    labelText: 'Statement account',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: s.pdfImportStatementAccount,
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final account in accounts)
@@ -391,18 +472,18 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                 DropdownButtonFormField<String>(
                   initialValue: _presetKey ?? 'generic',
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Bank layout',
-                    border: OutlineInputBorder(),
-                    helperText:
-                        'Pick a preset that matches your statement format',
+                  decoration: InputDecoration(
+                    labelText: s.pdfImportBankLayout,
+                    border: const OutlineInputBorder(),
+                    helperText: s.pdfImportBankLayoutHelper,
                   ),
                   items: [
                     for (final preset in presets)
                       DropdownMenuItem(
                         value: preset.key,
                         child: Text(
-                          preset.name + (preset.builtIn ? '' : ' (custom)'),
+                          preset.name +
+                              (preset.builtIn ? '' : s.importCustomSuffix),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -427,13 +508,13 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                       ),
                     ),
                     title: Text(
-                      _fileName ?? 'Choose a statement PDF',
+                      _fileName ?? s.pdfImportChooseFile,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
                       _fileName == null
-                          ? 'Tap to browse your phone'
-                          : 'Tap to choose a different file',
+                          ? s.importTapBrowse
+                          : s.importTapDifferentFile,
                     ),
                     trailing: const Icon(Icons.folder_open_outlined),
                     enabled: !_busy,
@@ -457,7 +538,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
                   Text(
-                    'Reading your statement…',
+                    s.importReading,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
@@ -476,8 +557,10 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                         children: [
                           Text(
                             plan.canImport
-                                ? '${plan.importCount} transactions ready'
-                                : 'Nothing to import',
+                                ? s.format('importReadyCount', {
+                                    'count': '${plan.importCount}',
+                                  })
+                                : s.importNothingToImport,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
@@ -485,18 +568,22 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                           ),
                           const SizedBox(height: 8),
                           _StatRow(
-                            label: 'Rows in statement',
+                            label: s.pdfImportRowsInStatement,
                             value: '${plan.totalRows}',
                           ),
                           if (plan.duplicateCount > 0)
                             _StatRow(
-                              label: 'Already in the app',
-                              value: '${plan.duplicateCount} skipped',
+                              label: s.importAlreadyInApp,
+                              value: s.format('importSkippedCount', {
+                                'count': '${plan.duplicateCount}',
+                              }),
                             ),
                           if (plan.errorCount > 0)
                             _StatRow(
-                              label: 'Rows that could not be read',
-                              value: '${plan.errorCount} skipped',
+                              label: s.pdfImportRowsCouldNotRead,
+                              value: s.format('importSkippedCount', {
+                                'count': '${plan.errorCount}',
+                              }),
                               danger: true,
                             ),
                           if (plan.errorSamples.isNotEmpty) ...[
@@ -513,10 +600,8 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                           const Divider(height: 24),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Skip duplicates'),
-                            subtitle: const Text(
-                              'Ignore rows that match a transaction already here',
-                            ),
+                            title: Text(s.importSkipDuplicates),
+                            subtitle: Text(s.importSkipDuplicatesSubtitle),
                             value: _skipDuplicates,
                             onChanged: _busy ? null : _toggleSkipDuplicates,
                           ),
@@ -531,8 +616,10 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                     icon: const Icon(Icons.download_done_outlined),
                     label: Text(
                       plan.importCount == 1
-                          ? 'Import 1 transaction'
-                          : 'Import ${plan.importCount} transactions',
+                          ? s.importOneTransaction
+                          : s.format('importNTransactions', {
+                              'count': '${plan.importCount}',
+                            }),
                     ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
@@ -551,10 +638,7 @@ class _PdfImportSheetState extends ConsumerState<_PdfImportSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Amounts, dates and narrations are read from the PDF and '
-                        'shown above before anything is saved. Unknown '
-                        'descriptions stay as notes; you can recategorise them '
-                        'later.',
+                        s.pdfImportFooter,
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 11.5,

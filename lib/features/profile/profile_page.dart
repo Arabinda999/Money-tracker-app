@@ -1204,7 +1204,7 @@ class _DataActionsSection extends ConsumerWidget {
         messenger,
         snack(
           s.format('deleteAllFailed', {'error': '$e'}),
-          duration: const Duration(seconds: 6),
+          duration: AppMotion.maybe(context, AppMotion.slow),
         ),
       );
     }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,8 @@ import 'package:dhan_diary/features/security/security_settings.dart';
 import 'package:dhan_diary/features/security/security_store.dart';
 import 'package:dhan_diary/features/settings/settings_screen.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
+import 'package:dhan_diary/features/sms_capture/transaction_text_import.dart';
+import 'package:dhan_diary/features/voice_entry/voice_entry_sheet.dart';
 
 import 'db_helper.dart';
 
@@ -121,6 +125,37 @@ void main() {
           }
         }
       }
+    });
+
+    test('every getter in AppStrings points at a key in all three maps', () {
+      // A getter that calls `_t('smsBullet1')` passes the parity test above
+      // when the key is missing from every map — the loop never sees it and
+      // the UI falls back to the raw key string. Read the source to catch it.
+      final source = File('lib/core/i18n/app_strings.dart').readAsStringSync();
+      final referenced = RegExp(r"_t\('([A-Za-z0-9_]+)'\)")
+          .allMatches(source)
+          .map((m) => m.group(1)!)
+          .toSet();
+      expect(referenced.length, greaterThanOrEqualTo(614));
+      final known = AppStrings.allKeys.toSet();
+      final missing = referenced.difference(known);
+      expect(
+        missing,
+        isEmpty,
+        reason: 'AppStrings getters reference keys missing from maps: $missing',
+      );
+      // The parity test above guarantees hi/or carry every English key.
+    });
+
+    test('SMS capture permission copy is translated', () {
+      final hi = AppStrings('hi');
+      final or = AppStrings('or');
+      expect(hi.smsBullet1, isNot(contains('payment texts')));
+      expect(hi.smsBullet2, isNot(contains('Dhan Diary can read')));
+      expect(hi.smsOptionalManual, isNot(contains('Optional')));
+      expect(or.smsBullet1, isNot(contains('payment texts')));
+      expect(or.smsBullet2, isNot(contains('Dhan Diary can read')));
+      expect(or.smsDays30, isNot(contains('Last')));
     });
 
     test('public format fills placeholders for Settings/Profile keys', () {
@@ -276,6 +311,90 @@ void main() {
     }
   });
 
+  test('Import, paste and voice strings use Hindi and Odia scripts', () {
+    final en = AppStrings('en');
+    final hi = AppStrings('hi');
+    final or = AppStrings('or');
+    const sharedImportKeys = {
+      'importPickerFailed',
+      'importReadFileFailed',
+      'importImportFailed',
+      'importComplete',
+      'importSnackImported',
+      'importSnackNewCategories',
+      'importSnackDuplicatesSkipped',
+      'importSnackAddedCount',
+      'importSnackAddedCategories',
+      'importRemovedCount',
+      'importUndoImport',
+      'importCustomSuffix',
+      'importTapBrowse',
+      'importTapDifferentFile',
+      'importReading',
+      'importReadyCount',
+      'importNothingToImport',
+      'importAlreadyInApp',
+      'importSkippedCount',
+      'importSkipDuplicates',
+      'importSkipDuplicatesSubtitle',
+      'importOneTransaction',
+      'importNTransactions',
+      'csvInvalid',
+      'csvEmpty',
+      'csvMissingColumns',
+      'csvNoAccounts',
+      'pdfEmpty',
+      'pdfNotPdf',
+      'pdfNoText',
+      'pdfFontEncoding',
+      'pdfPassword',
+      'pdfReadError',
+      'pdfNoAccount',
+      'pdfNoRows',
+    };
+    final keys = AppStrings.allKeys
+        .where(
+          (k) =>
+              k.startsWith('csvImport') ||
+              k.startsWith('pdfImport') ||
+              k.startsWith('csvMapping') ||
+              k.startsWith('textImport') ||
+              k.startsWith('voice') ||
+              k.startsWith('sms') ||
+              sharedImportKeys.contains(k),
+        )
+        .toList(growable: false);
+    expect(keys.length, greaterThanOrEqualTo(100));
+
+    final deva = RegExp('[\u0900-\u0963\u0970-\u097F]');
+    final odia = RegExp('[\u0B00-\u0B7F]');
+    for (final key in keys) {
+      final source = en.text(key);
+      expect(hi.text(key), isNot(source), reason: 'hi:$key still English');
+      expect(or.text(key), isNot(source), reason: 'or:$key still English');
+      expect(
+        or.text(key),
+        isNot(hi.text(key)),
+        reason: 'or:$key is Hindi, not Odia',
+      );
+      expect(
+        deva.hasMatch(hi.text(key)),
+        isTrue,
+        reason: 'hi:$key missing Hindi script',
+      );
+      expect(
+        odia.hasMatch(or.text(key)),
+        isTrue,
+        reason: 'or:$key missing Odia script',
+      );
+      expect(
+        deva.hasMatch(or.text(key)),
+        isFalse,
+        reason: 'or:$key contains Devanagari',
+      );
+    }
+  });
+
   group('Localised Settings and Profile render', () {
     AppDatabase? db;
 
@@ -333,6 +452,7 @@ void main() {
       expect(find.text('दिखावट'), findsOneWidget);
       expect(find.text('सिस्टम'), findsOneWidget);
       expect(find.text('AMOLED काला'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('होम-स्क्रीन विजेट'), 300);
       expect(find.text('होम-स्क्रीन विजेट'), findsOneWidget);
       expect(find.text('Home-screen widget'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -348,6 +468,67 @@ void main() {
       expect(find.text('ବ୍ୟକ୍ତିଗତ ପ୍ରୋଫାଇଲ'), findsOneWidget);
       expect(find.text('ଆପଣଙ୍କ ନାମ'), findsWidgets);
       expect(find.text('Your Name'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await unmount(tester);
+    });
+
+    testWidgets('Pasted-message import sheet renders Hindi labels', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        await localizedApp(
+          'hi',
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => showTransactionTextImport(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings('hi').textImportTitle), findsOneWidget);
+      expect(find.text(AppStrings('en').textImportTitle), findsNothing);
+      expect(find.text(AppStrings('hi').textImportFind), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      await unmount(tester);
+    });
+
+    testWidgets('Voice entry sheet renders Odia labels', (tester) async {
+      await tester.pumpWidget(
+        await localizedApp(
+          'or',
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => showVoiceEntrySheet(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings('or').voiceTitle), findsOneWidget);
+      expect(find.text(AppStrings('en').voiceTitle), findsNothing);
+      expect(
+        find.text(AppStrings('or').voiceSpeechUnavailable),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       await unmount(tester);

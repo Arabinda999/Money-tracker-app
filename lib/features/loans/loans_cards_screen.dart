@@ -24,8 +24,14 @@ import 'person_ledger_sheet.dart';
 
 /// The Loans & Cards tab: EMI loans (Phase 5) + credit cards (Phase 6).
 ///
-/// The header shows the total loan outstanding and the monthly EMI outflow;
-/// loan cards open the full schedule, card rows open bills + statements.
+/// Split into two top-level tabs under a single destination:
+/// - **Loans**: outstanding summary, EMI loan cards and the money lent/borrowed
+///   ledger.
+/// - **Cards**: owed/limit strip and credit card rows.
+///
+/// Loan cards open the full schedule; card rows open bills + statements. Both
+/// tabs share one chooser FAB so the primary add action is unambiguous even
+/// when both sections are empty.
 class LoansCardsScreen extends ConsumerWidget {
   const LoansCardsScreen({super.key});
 
@@ -34,24 +40,42 @@ class LoansCardsScreen extends ConsumerWidget {
     final view = ref.watch(loansViewProvider);
     final cards = ref.watch(cardsViewProvider);
     final scheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Loans & Cards')),
-      body: view.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('Could not load loans: $e',
-                style: TextStyle(color: scheme.error)),
+    return DefaultTabController(
+      length: 2,
+      animationDuration: AppMotion.maybe(context, AppMotion.standard),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Loans & Cards'),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: s.navLoans),
+              Tab(text: s.navCards),
+            ],
           ),
         ),
-        data: (d) => _Body(d: d, cards: cards.asData?.value),
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add loan, card or money lent/borrowed',
-        onPressed: () => _showAddChooser(context),
-        child: const Icon(Icons.add),
+        body: view.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('Could not load loans: $e',
+                  style: TextStyle(color: scheme.error)),
+            ),
+          ),
+          data: (d) => TabBarView(
+            children: [
+              _LoansTab(d: d),
+              _CardsTab(cards: cards.asData?.value),
+            ],
+          ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          tooltip: 'Add loan, card or money lent/borrowed',
+          onPressed: () => _showAddChooser(context),
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -117,18 +141,15 @@ Future<void> _showAddChooser(BuildContext context) async {
   }
 }
 
-class _Body extends ConsumerWidget {
+class _LoansTab extends ConsumerWidget {
   final LoansViewData d;
-  final CardsViewData? cards;
-  const _Body({required this.d, this.cards});
+  const _LoansTab({required this.d});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final c = cards;
     final ledger = ref.watch(personLedgerProvider).asData?.value ?? const [];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       children: [
         _SummaryHeader(d: d),
         const SizedBox(height: 18),
@@ -145,10 +166,28 @@ class _Body extends ConsumerWidget {
           )
         else
           for (final card in d.loans) _LoanCard(card: card),
-        const SizedBox(height: 14),
+        if (ledger.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const SectionHeader('Money lent & borrowed'),
+          for (final entry in ledger) _LedgerRow(entry: entry),
+        ],
+      ],
+    );
+  }
+}
+
+class _CardsTab extends StatelessWidget {
+  final CardsViewData? cards;
+  const _CardsTab({this.cards});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final c = cards;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      children: [
         const SectionHeader('Your cards'),
-        // Never gated on loans: the cards section always renders its own
-        // empty state.
         if (c == null || c.isEmpty)
           const _SectionEmpty(
             emoji: '💳',
@@ -180,11 +219,6 @@ class _Body extends ConsumerWidget {
             ),
           ),
           for (final row in c.cards) _CardRow(row: row),
-        ],
-        if (ledger.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          const SectionHeader('Money lent & borrowed'),
-          for (final entry in ledger) _LedgerRow(entry: entry),
         ],
       ],
     );

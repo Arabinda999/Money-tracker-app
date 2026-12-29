@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/formatting/money.dart';
+import '../../core/i18n/app_strings.dart';
 import '../../domain/models/enums.dart';
 import '../quick_entry/quick_entry_sheet.dart';
 import 'sms_parser.dart';
@@ -81,7 +82,7 @@ class _TextImportSheetState extends State<_TextImportSheet> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim();
     if (text == null || text.isEmpty) {
-      setState(() => _message = 'Your clipboard is empty.');
+      setState(() => _message = AppStrings.of(context).textImportClipboardEmpty);
       return;
     }
     _controller.text = text;
@@ -95,7 +96,7 @@ class _TextImportSheetState extends State<_TextImportSheet> {
       setState(() {
         _parsed = true;
         _candidate = null;
-        _message = 'Paste a bank or UPI message first.';
+        _message = AppStrings.of(context).textImportPasteFirst;
       });
       return;
     }
@@ -111,14 +112,14 @@ class _TextImportSheetState extends State<_TextImportSheet> {
       _parsed = true;
       _candidate = candidate;
       _message = candidate == null
-          ? 'No clear debit or credit was found. Check the message and try '
-              'again, or add the entry manually.'
+          ? AppStrings.of(context).textImportNoMatch
           : null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final insets = MediaQuery.viewInsetsOf(context);
     return Padding(
@@ -161,14 +162,14 @@ class _TextImportSheetState extends State<_TextImportSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Paste a payment message',
+                        s.textImportTitle,
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Text(
-                        'You choose the message. It is parsed on this phone.',
+                        s.textImportSubtitle,
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -190,11 +191,10 @@ class _TextImportSheetState extends State<_TextImportSheet> {
                 if (_parsed) setState(() => _parsed = false);
               },
               decoration: InputDecoration(
-                hintText: 'e.g. Rs.500.00 debited from A/c XX1234 to VPA '
-                    'swiggy@ybl on 12-11-26',
+                hintText: s.textImportHint,
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  tooltip: 'Paste from clipboard',
+                  tooltip: s.textImportPasteTooltip,
                   onPressed: _paste,
                   icon: const Icon(Icons.content_paste_rounded),
                 ),
@@ -202,8 +202,7 @@ class _TextImportSheetState extends State<_TextImportSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Nothing is uploaded. OTPs, failed payments and marketing '
-              'messages are ignored.',
+              s.textImportPrivacy,
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.35,
@@ -231,7 +230,7 @@ class _TextImportSheetState extends State<_TextImportSheet> {
                   child: OutlinedButton.icon(
                     onPressed: _paste,
                     icon: const Icon(Icons.content_paste_rounded),
-                    label: const Text('Paste'),
+                    label: Text(s.textImportPaste),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -240,7 +239,7 @@ class _TextImportSheetState extends State<_TextImportSheet> {
                   child: FilledButton.icon(
                     onPressed: _parse,
                     icon: const Icon(Icons.search_rounded),
-                    label: const Text('Find transaction'),
+                    label: Text(s.textImportFind),
                   ),
                 ),
               ],
@@ -259,6 +258,7 @@ class _ImportPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isExpense = candidate.kind == TxKind.expense;
     return Card(
@@ -280,7 +280,7 @@ class _ImportPreview extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isExpense ? 'Expense' : 'Income',
+                  isExpense ? s.quickExpense : s.income,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -316,7 +316,7 @@ class _ImportPreview extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Review & add'),
+                label: Text(s.textImportReviewAdd),
               ),
             ),
           ],

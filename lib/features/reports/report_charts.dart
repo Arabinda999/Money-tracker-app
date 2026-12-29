@@ -34,13 +34,15 @@ class ReportDonut extends StatelessWidget {
       if (other > 0) _Slice(scheme.outline, other),
     ];
 
-    // Build a text summary for screen readers
+    // Build a text summary for screen readers (top 5 categories with %)
     final topCats = top
-        .map((c) => '${c.name} ${Money.inr(c.totalMinor)}')
+        .take(5)
+        .map((c) =>
+            '${c.name} ${Money.inr(c.totalMinor)} ${(c.totalMinor / totalMinor * 100).round()}%')
         .join(', ');
     final otherStr = other > 0 ? ', Other ${Money.inr(other)}' : '';
     final semanticsLabel =
-        'Spending breakdown by category. Total ${Money.inr(totalMinor)}. $topCats$otherStr';
+        'Spending breakdown: $topCats$otherStr';
 
     return Semantics(
       label: semanticsLabel,

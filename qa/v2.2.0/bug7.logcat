@@ -1,0 +1,16 @@
+=== Bug 7: Transactions Filter Chips Too Tall / "This Month" Clipped ===
+Test steps:
+1. Navigate to Transactions screen
+2. Open filter chips panel (if collapsed, tap filter icon)
+3. Verify chip heights meet 40dp design spec
+4. Verify "This month" label not clipped or truncated
+5. Test at 360dp and 411dp viewports
+6. Test at 200% text scale (accessibility)
+7. Verify chip labels are centred
+
+Root cause (preliminary): ConstraintLayout padding and maxLines not matching design specs; text overflow in compact viewports; chips taller than 40dp
+
+Evidence:
+- before_screenshot: filter chips at 360dp viewport (tall chips, clipped text)
+- after_screenshot: filter chips at 411dp with large text (40dp compact chips, centred)
+- logcat key lines: "chip layout measured", "text overflow detected", "filter chip height"

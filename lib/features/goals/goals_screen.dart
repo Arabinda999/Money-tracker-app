@@ -442,6 +442,7 @@ class _GoalCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
+    final s = AppStrings.of(context);
     final g = item.goal;
     final saved = item.savedMinor;
     final now = DateTime.now();
@@ -471,6 +472,8 @@ class _GoalCard extends ConsumerWidget {
       monthlyMinor: g.plannedMonthlyMinor > 0 ? g.plannedMonthlyMinor : required,
       annualReturnPct: g.expectedReturnPct,
     );
+    final streak = GoalStreaks.current(item.positiveDayKeys, now: now);
+    final bestStreak = GoalStreaks.longest(item.positiveDayKeys);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -575,6 +578,23 @@ class _GoalCard extends ConsumerWidget {
                       icon: Icons.pause_circle_outline,
                       label: 'Paused',
                     ),
+                  if (streak >= 2)
+                    _MetaChip(
+                      icon: Icons.local_fire_department,
+                      label: s.goalStreakDays(streak),
+                      highlight: true,
+                    )
+                  else if (streak == 1)
+                    _MetaChip(
+                      icon: Icons.local_fire_department,
+                      label: s.goalStreakToday,
+                      highlight: true,
+                    ),
+                  if (bestStreak >= 5 && bestStreak != streak)
+                    _MetaChip(
+                      icon: Icons.emoji_events_outlined,
+                      label: s.goalBestStreak(bestStreak),
+                    ),
                 ],
               ),
             ],
@@ -656,26 +676,32 @@ class _StatusChip extends StatelessWidget {
 class _MetaChip extends StatelessWidget {
   final IconData icon;
   final String label;
-  const _MetaChip({required this.icon, required this.label});
+  final bool highlight;
+  const _MetaChip({
+    required this.icon,
+    required this.label,
+    this.highlight = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final accent = highlight ? scheme.tertiary : scheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: highlight ? scheme.tertiaryContainer : scheme.surface,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: scheme.onSurfaceVariant),
+          Icon(icon, size: 12, color: accent),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
-              color: scheme.onSurfaceVariant,
+              color: accent,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
             ),

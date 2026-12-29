@@ -1,0 +1,16 @@
+=== Bug 6: Safe-to-Spend Day Count Wrong ===
+Test steps:
+1. Set income source with amount and income day (e.g., 1st of month)
+2. Add expenses/transactions for current month
+3. Navigate to Home → Safe-to-Spend hero card
+4. Verify displayed value matches formula: (income + opening balance - spent - committed outflows - budgeted savings) / remaining_days
+5. Change month-start-day setting to a different day
+6. Verify safe-to-spend recalculates correctly
+7. Test on last day of month (remaining days should be ≥ 1, includes today)
+
+Root cause (preliminary): Day-count formula uses fixed 365/30 base instead of remaining days in cycle from income start; does not include today; uses local date instead of IST
+
+Evidence:
+- before_screenshot: income/entries configuration screen
+- after_screenshot: Home screen with Safe-to-Spend hero
+- logcat key lines: "remaining_days calculated", "safe_to_spend computed", "income day", "month start day"

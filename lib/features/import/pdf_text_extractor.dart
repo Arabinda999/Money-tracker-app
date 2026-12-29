@@ -8,14 +8,20 @@ import 'package:flutter_pdf_text/flutter_pdf_text.dart';
 /// Thrown when a PDF has no usable text layer.
 class PdfTextException implements Exception {
   final String message;
-  const PdfTextException(this.message);
+
+  /// Stable identifier the UI can use to show a localized message.
+  final String? code;
+
+  /// Extra detail for codes that include an `{error}` placeholder.
+  final String? detail;
+  const PdfTextException(this.message, {this.code, this.detail});
   @override
   String toString() => message;
 }
 
 /// Thrown when a PDF is password-protected and needs a password to extract text.
 class PdfPasswordException extends PdfTextException {
-  const PdfPasswordException(super.message);
+  const PdfPasswordException(super.message, {super.code, super.detail});
 }
 
 /// PDF text extractor with fallback chain:
@@ -30,10 +36,10 @@ class PdfTextExtractor {
   /// provided, [PdfPasswordException] is thrown.
   Future<String> extract(Uint8List bytes, {String? password}) async {
     if (bytes.isEmpty) {
-      throw const PdfTextException('That file is empty.');
+      throw const PdfTextException('That file is empty.', code: 'pdfEmpty');
     }
     if (!_latin(bytes).contains('%PDF')) {
-      throw const PdfTextException('That file is not a PDF.');
+      throw const PdfTextException('That file is not a PDF.', code: 'pdfNotPdf');
     }
 
     // Check if PDF is encrypted first - go straight to flutter_pdf_text for encrypted PDFs.
@@ -59,6 +65,7 @@ class PdfTextExtractor {
       throw const PdfTextException(
         'No selectable text was found. If this is a scanned PDF, export a CSV '
         'from your bank and import that instead.',
+        code: 'pdfNoText',
       );
     }
 
@@ -621,12 +628,14 @@ class PdfTextExtractor {
         throw const PdfTextException(
           'No selectable text was found. If this is a scanned PDF, export a CSV '
           'from your bank and import that instead.',
+          code: 'pdfNoText',
         );
       }
       if (!_looksLikeText(out)) {
         throw const PdfTextException(
           'This statement uses a font encoding the app cannot read yet. Export a '
           'CSV from your bank and import that instead.',
+          code: 'pdfFontEncoding',
         );
       }
       return out;
@@ -636,18 +645,28 @@ class PdfTextExtractor {
       if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
         throw const PdfPasswordException(
           'This PDF is password-protected. Please provide the password to import it.',
+          code: 'pdfPassword',
         );
       }
-      throw PdfTextException('Could not read PDF: ${e.message}');
+      throw PdfTextException(
+        'Could not read PDF: ${e.message}',
+        code: 'pdfReadError',
+        detail: '${e.message}',
+      );
     } catch (e) {
       await _cleanupTempDir(tempDir);
       final msg = e.toString().toLowerCase();
       if (msg.contains('password') || msg.contains('encrypted') || msg.contains('permission')) {
         throw const PdfPasswordException(
           'This PDF is password-protected. Please provide the password to import it.',
+          code: 'pdfPassword',
         );
       }
-      throw PdfTextException('Could not read PDF: $e');
+      throw PdfTextException(
+        'Could not read PDF: $e',
+        code: 'pdfReadError',
+        detail: '$e',
+      );
     }
   }
 

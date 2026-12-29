@@ -111,9 +111,13 @@ void main() {
     expect(find.textContaining('1/12 paid'), findsOneWidget);
     expect(find.textContaining('Next EMI'), findsOneWidget);
     expect(find.text('Your loans'), findsOneWidget);
-    // Phase 6 — the cards section lives in the same tab.
+    // Phase 6 — cards live on their own tab under the same destination.
+    expect(find.text('Your cards'), findsNothing);
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
     expect(find.text('Your cards'), findsOneWidget);
     expect(find.textContaining('No cards yet'), findsOneWidget);
+    expect(find.text('Your loans'), findsNothing);
 
     await unmount(tester);
   });
@@ -123,7 +127,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text('No loans tracked'), findsOneWidget);
-    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.text('No cards yet'), findsNothing);
     expect(find.byType(FloatingActionButton), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Add loan'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Add credit card'), findsNothing);
@@ -131,18 +135,31 @@ void main() {
     expect(find.text('Add credit card'), findsNothing);
     expect(find.text('Add'), findsNothing);
 
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
     await unmount(tester);
   });
 
-  testWidgets('empty tab shows both sections and one chooser FAB',
+  testWidgets('loans and cards tabs each show their empty state with one FAB',
       (tester) async {
     await pumpScreen(tester);
 
-    // Cards are never hidden behind an empty loans list.
+    // Loans are the default tab; cards are never hidden behind an empty list.
     expect(find.text('Your loans'), findsOneWidget);
-    expect(find.text('Your cards'), findsOneWidget);
+    expect(find.text('Your cards'), findsNothing);
     expect(find.text('No loans tracked'), findsOneWidget);
+    expect(find.text('No cards yet'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Your cards'), findsOneWidget);
     expect(find.text('No cards yet'), findsOneWidget);
+    expect(find.text('Your loans'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byType(FloatingActionButton), findsOneWidget);
 
@@ -160,6 +177,9 @@ void main() {
   testWidgets('Add credit card flow creates a card and a card account',
       (tester) async {
     await pumpScreen(tester);
+    // Switch to the Cards tab so the new row is visible after saving.
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));

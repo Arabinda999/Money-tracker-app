@@ -595,6 +595,11 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    // scrollUntilVisible animates the final ensureVisible step. Pump it by
+    // time (Settings has an unrelated build-info spinner, so pumpAndSettle
+    // would time out here).
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
     expect(find.text('UPI autopay'), findsOneWidget);
     expect(
       find.text('Track autopay mandates from statements or manual add'),

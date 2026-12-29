@@ -118,6 +118,78 @@ class GoalMath {
 
 enum GoalStatusHint { onTrack, slightlyBehind, behind, achieved }
 
+/// Daily contribution streak math for goals.
+///
+/// A "streak day" is a calendar day whose net contribution (adds minus
+/// withdrawals) is positive. Streaks are computed from the set of such days
+/// so callers can pass cached per-goal date keys instead of full rows.
+class GoalStreaks {
+  GoalStreaks._();
+
+  /// Date keys (YYYY-MM-DD) with a positive net contribution for a goal.
+  ///
+  /// A goal may have several contributions on the same day (add, withdraw,
+  /// or via a linked transaction); netting per day decides whether it counts.
+  static Set<String> positiveDayKeys(
+    Iterable<({String dateKey, int amountMinor})> contributions,
+  ) {
+    final net = <String, int>{};
+    for (final c in contributions) {
+      net[c.dateKey] = (net[c.dateKey] ?? 0) + c.amountMinor;
+    }
+    return {
+      for (final e in net.entries)
+        if (e.value > 0) e.key,
+    };
+  }
+
+  /// Consecutive streak days ending today, or ending yesterday when the user
+  /// has not contributed yet today (a grace window so the streak is not
+  /// shown as broken before the day is over).
+  static int current(Set<String> positiveKeys, {required DateTime now}) {
+    if (positiveKeys.isEmpty) return 0;
+    final today = _day(now);
+    var cursor = positiveKeys.contains(_key(today))
+        ? today
+        : today.subtract(const Duration(days: 1));
+    var streak = 0;
+    while (positiveKeys.contains(_key(cursor))) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  /// Longest run of consecutive streak days ever recorded.
+  static int longest(Set<String> positiveKeys) {
+    if (positiveKeys.isEmpty) return 0;
+    final days = positiveKeys.map(_parse).toList()..sort();
+    var best = 0;
+    var run = 0;
+    DateTime? prev;
+    for (final d in days) {
+      run = (prev != null && d.difference(prev).inDays == 1) ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = d;
+    }
+    return best;
+  }
+
+  /// Total number of distinct streak days (positive-net days) recorded.
+  static int totalDays(Set<String> positiveKeys) => positiveKeys.length;
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+  static DateTime _parse(String key) {
+    final p = key.split('-');
+    return DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]));
+  }
+
+  static String _key(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}
+
 /// Percent helper for UI.
 double goalPct(int savedMinor, int targetMinor) =>
     CalcRound.percent(savedMinor, targetMinor);

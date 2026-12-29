@@ -57,12 +57,15 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Profile
           _ProfileCard(
             profileName: profile?.name,
             incomeMinor: profile?.monthlyIncomeMinor,
             incomeDay: profile?.incomeDay,
           ),
           const SizedBox(height: 16),
+
+          // Appearance
           _SectionTitle(s.text('setAppearanceTitle')),
           Card(
             child: Padding(
@@ -148,30 +151,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.widgets_outlined, color: scheme.primary),
-              title: Text(s.text('homeWidgetTitle')),
-              subtitle: Text(s.text('homeWidgetSubtitle')),
-              trailing: const Icon(Icons.add_to_home_screen_outlined),
-              onTap: () => _pinWidget(context, ref),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.lightbulb_outline_rounded,
-                color: scheme.primary,
-              ),
-              title: Text(s.tipsSettingsTitle),
-              subtitle: Text(s.tipsSettingsSubtitle),
-              trailing: const Icon(Icons.tune_rounded),
-              onTap: () => showTipSettingsSheet(context),
-            ),
-          ),
           const SizedBox(height: 16),
+
+          // Privacy & Security
           _SectionTitle(s.text('privacySecuritySection')),
           Card(
             child: Column(
@@ -201,186 +183,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _SectionTitle(s.text('wealthTitle')),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(
-                    Icons.trending_up_rounded,
-                    color: scheme.primary,
-                  ),
-                  title: Text(s.text('netWorthTrackerTitle')),
-                  subtitle: Text(s.text('netWorthTrackerSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NetWorthScreen(),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(Icons.group_outlined, color: scheme.primary),
-                  title: Text(s.text('splitBillsTitle')),
-                  subtitle: Text(s.text('splitBillsSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const BillSplitScreen(),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(Icons.savings_outlined, color: scheme.primary),
-                  title: Text(s.text('taxSaverTitle')),
-                  subtitle: Text(s.text('taxSaverSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TaxSaverScreen(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          _SectionTitle(s.text('automationSection')),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(
-                    importOnly
-                        ? Icons.content_paste_go_rounded
-                        : Icons.sms_outlined,
-                    color: scheme.primary,
-                  ),
-                  title: Text(
-                    importOnly
-                        ? s.text('smsImportTitle')
-                        : s.text('smsCaptureTitle'),
-                  ),
-                  subtitle: Text(
-                    importOnly
-                        ? s.text('smsImportSubtitle')
-                        : s.text('smsCaptureSubtitle'),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (smsDraftCount > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: Badge.count(count: smsDraftCount),
-                        ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SmsCaptureScreen(),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.receipt_long_outlined,
-                    color: scheme.primary,
-                  ),
-                  title: Text(s.text('gstScannerTitle')),
-                  subtitle: Text(s.text('gstScannerSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => showGstScanScreen(context),
-                ),
-                ListTile(
-                  leading: Icon(Icons.repeat_outlined, color: scheme.primary),
-                  title: Text(s.text('recurringBillDetectionTitle')),
-                  subtitle: Text(s.text('recurringBillDetectionSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const RecurringDetectionScreen(),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.subscriptions_outlined,
-                    color: scheme.primary,
-                  ),
-                  title: Text(s.text('subscriptionAuditTitle')),
-                  subtitle: Text(s.text('subscriptionAuditSettingsSubtitle')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SubscriptionAuditScreen(),
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(Icons.autorenew_rounded, color: scheme.primary),
-                  title: Text(AppStrings.of(context).upiMandatesTitle),
-                  subtitle: Text(
-                    AppStrings.of(context).upiMandatesSettingsSubtitle,
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const UpiMandateTrackerScreen(),
-                    ),
-                  ),
-                ),
-                if (!importOnly) ...[
-                  SwitchListTile(
-                    secondary: Icon(
-                      Icons.smartphone_outlined,
-                      color: scheme.primary,
-                    ),
-                    title: Text(s.text('autoScanOnOpenTitle')),
-                    subtitle: Text(s.text('autoScanOnOpenSubtitle')),
-                    value: t.smsAutoScan,
-                    onChanged: (v) => ref
-                        .read(themeControllerProvider.notifier)
-                        .setSmsAutoScan(v),
-                  ),
-                  SwitchListTile(
-                    secondary: Icon(
-                      Icons.auto_mode_outlined,
-                      color: scheme.primary,
-                    ),
-                    title: Text(s.text('backgroundSmsCaptureTitle')),
-                    subtitle: Text(s.text('backgroundSmsCaptureSubtitle')),
-                    value: t.smsBackgroundCapture,
-                    onChanged: (v) async {
-                      if (v) {
-                        // Request RECEIVE_SMS permission before enabling.
-                        final reader = ref.read(smsReaderProvider);
-                        final granted = await reader.requestReceivePermission();
-                        if (!granted) {
-                          // Never enable background capture without access.
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  s.text('backgroundSmsPermissionRequired'),
-                                ),
-                              ),
-                            );
-                          }
-                          return;
-                        }
-                      }
-                      ref
-                          .read(themeControllerProvider.notifier)
-                          .setSmsBackgroundCapture(v);
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+
+          // Data
           _SectionTitle(s.text('dataSectionTitle')),
           Card(
             child: Column(
@@ -463,6 +267,207 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          // Notifications
+          _SectionTitle(s.text('notificationsTitle')),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    importOnly
+                        ? Icons.content_paste_go_rounded
+                        : Icons.sms_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(
+                    importOnly
+                        ? s.text('smsImportTitle')
+                        : s.text('smsCaptureTitle'),
+                  ),
+                  subtitle: Text(
+                    importOnly
+                        ? s.text('smsImportSubtitle')
+                        : s.text('smsCaptureSubtitle'),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (smsDraftCount > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Badge.count(count: smsDraftCount),
+                        ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SmsCaptureScreen(),
+                    ),
+                  ),
+                ),
+                if (!importOnly) ...[
+                  SwitchListTile(
+                    secondary: Icon(
+                      Icons.smartphone_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: Text(s.text('autoScanOnOpenTitle')),
+                    subtitle: Text(s.text('autoScanOnOpenSubtitle')),
+                    value: t.smsAutoScan,
+                    onChanged: (v) => ref
+                        .read(themeControllerProvider.notifier)
+                        .setSmsAutoScan(v),
+                  ),
+                  SwitchListTile(
+                    secondary: Icon(
+                      Icons.auto_mode_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: Text(s.text('backgroundSmsCaptureTitle')),
+                    subtitle: Text(s.text('backgroundSmsCaptureSubtitle')),
+                    value: t.smsBackgroundCapture,
+                    onChanged: (v) async {
+                      if (v) {
+                        final reader = ref.read(smsReaderProvider);
+                        final granted = await reader.requestReceivePermission();
+                        if (!granted) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  s.text('backgroundSmsPermissionRequired'),
+                                ),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                      }
+                      ref
+                          .read(themeControllerProvider.notifier)
+                          .setSmsBackgroundCapture(v);
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Tools
+          _SectionTitle(s.text('toolsTitle')),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.trending_up_rounded,
+                    color: scheme.primary,
+                  ),
+                  title: Text(s.text('netWorthTrackerTitle')),
+                  subtitle: Text(s.text('netWorthTrackerSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NetWorthScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.group_outlined, color: scheme.primary),
+                  title: Text(s.text('splitBillsTitle')),
+                  subtitle: Text(s.text('splitBillsSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const BillSplitScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.savings_outlined, color: scheme.primary),
+                  title: Text(s.text('taxSaverTitle')),
+                  subtitle: Text(s.text('taxSaverSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TaxSaverScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.subscriptions_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(s.text('subscriptionAuditTitle')),
+                  subtitle: Text(s.text('subscriptionAuditSettingsSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SubscriptionAuditScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.repeat_outlined, color: scheme.primary),
+                  title: Text(s.text('recurringBillDetectionTitle')),
+                  subtitle: Text(s.text('recurringBillDetectionSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RecurringDetectionScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.autorenew_rounded, color: scheme.primary),
+                  title: Text(AppStrings.of(context).upiMandatesTitle),
+                  subtitle: Text(
+                    AppStrings.of(context).upiMandatesSettingsSubtitle,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UpiMandateTrackerScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.receipt_long_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(s.text('gstScannerTitle')),
+                  subtitle: Text(s.text('gstScannerSubtitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showGstScanScreen(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.widgets_outlined, color: scheme.primary),
+                  title: Text(s.text('homeWidgetTitle')),
+                  subtitle: Text(s.text('homeWidgetSubtitle')),
+                  trailing: const Icon(Icons.add_to_home_screen_outlined),
+                  onTap: () => _pinWidget(context, ref),
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: scheme.primary,
+                  ),
+                  title: Text(s.tipsSettingsTitle),
+                  subtitle: Text(s.tipsSettingsSubtitle),
+                  trailing: const Icon(Icons.tune_rounded),
+                  onTap: () => showTipSettingsSheet(context),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // About
           const _AboutCard(),
           const SizedBox(height: 24),
         ],

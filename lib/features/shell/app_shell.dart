@@ -350,24 +350,26 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Scaffold(
       body: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: IndexedStack(index: index, children: _screens),
+        child: IndexedStack(
+          index: index,
+          children: _screens.asMap().entries.map((e) {
+            return TickerMode(
+              enabled: e.key == index,
+              child: e.value,
+            );
+          }).toList(),
+        ),
       ),
       floatingActionButton: AnimatedSlide(
         offset: Offset(0, _fabVisible ? 0 : 1.5),
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : AppMotion.standard,
+        duration: AppMotion.maybe(context, AppMotion.standard),
         curve: AppMotion.springCurve,
         child: AnimatedOpacity(
           opacity: _fabVisible ? 1 : 0,
-          duration: MediaQuery.of(context).disableAnimations
-              ? Duration.zero
-              : AppMotion.standard,
+          duration: AppMotion.maybe(context, AppMotion.standard),
           child: AnimatedScale(
             scale: _fabPressed ? 0.9 : 1.0,
-            duration: MediaQuery.of(context).disableAnimations
-                ? Duration.zero
-                : AppMotion.standard,
+            duration: AppMotion.maybe(context, AppMotion.standard),
             curve: AppMotion.springCurve,
             child: GestureDetector(
               onLongPress: () {
@@ -463,7 +465,6 @@ class _AppNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     final color =
         selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
     final icon = selected
@@ -482,7 +483,7 @@ class _AppNavItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
-              duration: reduceMotion ? Duration.zero : AppMotion.standard,
+              duration: AppMotion.maybe(context, AppMotion.standard),
               curve: AppMotion.standardCurve,
               width: 56,
               height: 30,
