@@ -448,54 +448,74 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     final s = AppStrings.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Account loading skeleton
-          if (_accountLoading)
-            ShimmerSkeleton(width: 12, height: 12, radius: 6),
-          Expanded(
-            child: Text(
-              s.quickAdd,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          SegmentedButton<TxKind>(
-            selected: {_kind},
-            showSelectedIcon: false,
-            style: const ButtonStyle(
-              visualDensity: VisualDensity(horizontal: -4, vertical: -2),
-            ),
-            segments: [
-              ButtonSegment(value: TxKind.expense, label: Text(s.spend)),
-              ButtonSegment(value: TxKind.income, label: Text(s.income)),
-              ButtonSegment(value: TxKind.transfer, label: Text(s.quickMove)),
+          Row(
+            children: [
+              // Account loading skeleton
+              if (_accountLoading)
+                const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: ShimmerSkeleton(width: 12, height: 12, radius: 6),
+                ),
+              Expanded(
+                child: Text(
+                  s.quickAdd,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+              ),
+              // Mic button
+              IconButton(
+                tooltip: s.voiceTitle,
+                onPressed: () => showVoiceEntrySheet(context),
+                icon: const Icon(Icons.mic_rounded),
+              ),
+              // Scan button
+              IconButton(
+                tooltip: s.scanSms,
+                onPressed: () => showTransactionTextImport(context),
+                icon: const Icon(Icons.receipt_long_rounded),
+              ),
+              IconButton(
+                tooltip: s.close,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
             ],
-            onSelectionChanged: (s) {
-              HapticFeedback.selectionClick();
-              setState(() {
-                _kind = s.first;
-                _categoryId = null;
-              });
-            },
           ),
-          // Mic button
-          IconButton(
-            tooltip: s.voiceTitle,
-            onPressed: () => showVoiceEntrySheet(context),
-            icon: const Icon(Icons.mic_rounded),
-          ),
-          // Scan button
-          IconButton(
-            tooltip: s.scanSms,
-            onPressed: () => showTransactionTextImport(context),
-            icon: const Icon(Icons.receipt_long_rounded),
-          ),
-          IconButton(
-            tooltip: s.close,
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
+          const SizedBox(height: 4),
+          // Keep the kind selector on its own scrollable line so the header
+          // never overflows on 360 dp screens or at 200% text scale.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(right: 12),
+            child: SegmentedButton<TxKind>(
+              selected: {_kind},
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                visualDensity: VisualDensity(horizontal: -4, vertical: -2),
+              ),
+              segments: [
+                ButtonSegment(value: TxKind.expense, label: Text(s.spend)),
+                ButtonSegment(value: TxKind.income, label: Text(s.income)),
+                ButtonSegment(
+                  value: TxKind.transfer,
+                  label: Text(s.quickMove),
+                ),
+              ],
+              onSelectionChanged: (s) {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _kind = s.first;
+                  _categoryId = null;
+                });
+              },
+            ),
           ),
         ],
       ),

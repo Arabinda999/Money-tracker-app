@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 
-import '../constants/app_info.dart';
+// Prefixed because newer Flutter versions also export an `appBuildNumber`
+// from services.dart, which would make an unprefixed import ambiguous.
+import '../constants/app_info.dart' as info;
 
 /// Identity of the installed build, read from Android's PackageManager so
 /// Settings > About can show exactly what is on the phone (not a hard-coded
@@ -35,11 +37,11 @@ class BuildIdentity {
       final map = await channel.invokeMethod<Map>('getBuildIdentity');
       if (map != null) {
         return BuildIdentity(
-          appName: appDisplayName,
+          appName: info.appDisplayName,
           flavor: (map['flavor'] as String?) ?? 'unknown',
-          version: (map['versionName'] as String?) ?? appVersion,
-          buildNumber:
-              int.tryParse('${map['versionCode'] ?? ''}') ?? appBuildNumber,
+          version: (map['versionName'] as String?) ?? info.appVersion,
+          buildNumber: int.tryParse('${map['versionCode'] ?? ''}') ??
+              info.appBuildNumber,
           packageName:
               (map['packageName'] as String?) ?? 'com.dhandiary.app',
           certSha256:
@@ -52,12 +54,12 @@ class BuildIdentity {
       // Fall through to the compile-time identity.
     }
     return const BuildIdentity(
-      appName: appDisplayName,
+      appName: info.appDisplayName,
       flavor: 'unknown',
-      version: appVersion,
-      buildNumber: appBuildNumber,
+      version: info.appVersion,
+      buildNumber: info.appBuildNumber,
       packageName: 'com.dhandiary.app',
-      certSha256: releaseCertSha256,
+      certSha256: info.releaseCertSha256,
     );
   }
 

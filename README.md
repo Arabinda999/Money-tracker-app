@@ -115,13 +115,13 @@ flutter run --flavor sideload        # or: flutter run --flavor play
 ## Download
 
 - **Direct APK (sideload build):** download
-  `DhanDiary-sideload-v2.2.0-arm64-v8a.apk` from the
+  `DhanDiary-sideload-v2.3.0-arm64-v8a.apk` from the
   [latest GitHub Release](https://github.com/Arabinda999/Money-tracker-app/releases/latest)
-  (or `DhanDiary-sideload-v2.2.0-universal.apk` if you are unsure of your
+  (or `DhanDiary-sideload-v2.3.0-universal.apk` if you are unsure of your
   phone's CPU). Both are signed with the same release key as earlier releases
   and install over an older sideload build without losing data.
 - **Google Play:** the Play build (`com.dhandiary.app`) declares no SMS
-  permissions. Play artifacts (`DhanDiary-play-v2.2.0.aab` / `.apk`) are also
+  permissions. Play artifacts (`DhanDiary-play-v2.3.0.aab` / `.apk`) are also
   attached to each GitHub Release for transparency.
 - **Checksums:** every release includes `SHA256SUMS.txt`; verify the APK hash
   before installing. If Android says "App not installed", the download is
