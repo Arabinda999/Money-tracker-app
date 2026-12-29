@@ -452,6 +452,7 @@ void main() {
       expect(find.text('दिखावट'), findsOneWidget);
       expect(find.text('सिस्टम'), findsOneWidget);
       expect(find.text('AMOLED काला'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('होम-स्क्रीन विजेट'), 300);
       expect(find.text('होम-स्क्रीन विजेट'), findsOneWidget);
       expect(find.text('Home-screen widget'), findsNothing);
       expect(tester.takeException(), isNull);

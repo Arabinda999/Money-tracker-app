@@ -10,7 +10,9 @@ import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/snack.dart';
+import '../../core/widgets/animations/shimmer_skeleton.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -18,6 +20,8 @@ import '../../domain/models/enums.dart';
 import '../../domain/services/merchant_learning.dart';
 import '../../domain/services/smart_suggest.dart';
 import 'quick_entry_providers.dart';
+import '../voice_entry/voice_entry_sheet.dart';
+import '../sms_capture/transaction_text_import.dart';
 
 /// Prefill data for Quick Entry sheet (used by SMS capture, voice entry, GST scanner)
 class QuickEntryPrefill {
@@ -98,6 +102,12 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
   late final AnimationController _successController;
   late final Animation<double> _successScale;
 
+  // Saving guard against double-taps
+  bool _saving = false;
+
+  // Last-used-account loading skeleton
+  bool _accountLoading = true;
+
   // Template data
   List<QuickRepeat> _templates = [];
   bool _showSuccess = false;
@@ -151,6 +161,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
               : accounts.first.id;
         });
       }
+    }
+    if (mounted) {
+      setState(() => _accountLoading = false);
     }
   }
 
@@ -233,9 +246,11 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     if (_amountMinor <= 0 || _categoryId == null || _accountId == null) return;
 
     HapticFeedback.mediumImpact();
+    _saving = true;
     final repo = ref.read(transactionRepoProvider);
     final learning = ref.read(merchantLearningProvider);
     final now = DateTime.now();
@@ -260,62 +275,82 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
 
     final source = widget.prefill?.source ?? DataSource.manual;
 
-    final id = await repo.insert(
-      TransactionsCompanion.insert(
-        kind: _kind,
-        amountMinor: _amountMinor,
-        categoryId: Value(_categoryId!),
-        accountId: _accountId!,
-        dateKey: AppDate.dateKey(d),
-        occurredAt: d.millisecondsSinceEpoch,
-        note: Value(note),
-        currency: 'INR',
-        source: Value(source),
-        createdAt: now.millisecondsSinceEpoch,
-        updatedAt: now.millisecondsSinceEpoch,
-      ),
-    );
+    try {
+      final id = await repo.insert(
+        TransactionsCompanion.insert(
+          kind: _kind,
+          amountMinor: _amountMinor,
+          categoryId: Value(_categoryId!),
+          accountId: _accountId!,
+          dateKey: AppDate.dateKey(d),
+          occurredAt: d.millisecondsSinceEpoch,
+          note: Value(note),
+          currency: 'INR',
+          source: Value(source),
+          createdAt: now.millisecondsSinceEpoch,
+          updatedAt: now.millisecondsSinceEpoch,
+        ),
+      );
 
-    // If editing, soft delete the old transaction
-    if (widget.editing != null) {
-      await repo.softDelete(widget.editing!.tx.id);
-    }
+      // If editing, soft delete the old transaction
+      if (widget.editing != null) {
+        await repo.softDelete(widget.editing!.tx.id);
+      }
 
-    // Update last used account - handled by the FutureProvider query which returns
-    // the most recent account from the database
-    // No need to manually update as it's derived from the latest transaction
+      // Update last used account - handled by the FutureProvider query which returns
+      // the most recent account from the database
+      // No need to manually update as it's derived from the latest transaction
 
-    // Show success animation
-    setState(() {
-      _showSuccess = true;
-    });
-    _successController.forward();
+      // Show success animation
+      setState(() {
+        _showSuccess = true;
+      });
+      _successController.forward();
 
-    // Auto-dismiss after success animation
-    _successTimer = Timer(const Duration(milliseconds: 1500), () {
+      // Auto-dismiss after success animation
+      _successTimer = Timer(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          // Capture strings before the pop invalidates this context.
+          final s = AppStrings.of(context);
+          final savedMsg = s.saved(Money.inr(_amountMinor));
+          final entryRemovedMsg = s.entryRemoved();
+          final undoLabel = s.undo;
+          nav.pop();
+          widget.onSaved?.call();
+          showSnack(
+            messenger,
+            _snack(
+              savedMsg,
+              undoLabel: undoLabel,
+              onUndo: () async {
+                await repo.softDelete(id);
+                if (mounted) {
+                  showSnack(messenger, snack(entryRemovedMsg));
+                }
+              },
+            ),
+          );
+        }
+      });
+    } on Exception {
       if (mounted) {
-        // Capture strings before the pop invalidates this context.
+        // Capture strings before the retry snackbar
         final s = AppStrings.of(context);
-        final savedMsg = s.saved(Money.inr(_amountMinor));
-        final entryRemovedMsg = s.entryRemoved();
-        final undoLabel = s.undo;
-        nav.pop();
-        widget.onSaved?.call();
+        final retryMsg = s.retry;
         showSnack(
           messenger,
-          _snack(
-            savedMsg,
-            undoLabel: undoLabel,
-            onUndo: () async {
-              await repo.softDelete(id);
-              if (mounted) {
-                showSnack(messenger, snack(entryRemovedMsg));
-              }
-            },
-          ),
+          snack(retryMsg, action: SnackBarAction(label: s.retry, onPressed: () async {
+            if (!mounted) return;
+            setState(() => _saving = false);
+            await _save();
+          })),
         );
       }
-    });
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
   }
 
   (String?, int?) _learnTarget(String? note) {
@@ -415,6 +450,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
       padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
       child: Row(
         children: [
+          // Account loading skeleton
+          if (_accountLoading)
+            ShimmerSkeleton(width: 12, height: 12, radius: 6),
           Expanded(
             child: Text(
               s.quickAdd,
@@ -441,6 +479,18 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
                 _categoryId = null;
               });
             },
+          ),
+          // Mic button
+          IconButton(
+            tooltip: s.voiceTitle,
+            onPressed: () => showVoiceEntrySheet(context),
+            icon: const Icon(Icons.mic_rounded),
+          ),
+          // Scan button
+          IconButton(
+            tooltip: s.scanSms,
+            onPressed: () => showTransactionTextImport(context),
+            icon: const Icon(Icons.receipt_long_rounded),
           ),
           IconButton(
             tooltip: s.close,
@@ -1070,7 +1120,7 @@ class _NoteStep extends StatelessWidget {
                 final src = t.source;
                 final emoji = src.category?.emoji ?? src.account?.emoji ?? '↺';
                 return ActionChip(
-                  avatar: Text(emoji, style: const TextStyle(fontSize: 14)),
+                  avatar: EmojiIcon(emoji, size: 16),
                   label: Text(
                     '${Money.inr(src.tx.amountMinor)} • ${src.category?.name ?? src.account?.name ?? ''}',
                   ),
@@ -1330,7 +1380,7 @@ class _SelectableChipState extends State<_SelectableChip> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(widget.emoji, style: const TextStyle(fontSize: 18)),
+              EmojiIcon(widget.emoji, size: 18),
               const SizedBox(width: 8),
               Text(
                 widget.label,

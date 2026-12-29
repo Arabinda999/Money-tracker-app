@@ -12,6 +12,7 @@ import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
+import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/calc_info.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
@@ -327,7 +328,7 @@ class _GroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 15)),
+          EmojiIcon(emoji, size: 18, color: scheme.onSurfaceVariant),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
@@ -402,7 +403,7 @@ class _AssetRow extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       leading: CircleAvatar(
         backgroundColor: scheme.surfaceContainerHighest,
-        child: Text(asset.type.emoji, style: const TextStyle(fontSize: 15)),
+        child: EmojiIcon(asset.type.emoji, size: 18, color: scheme.primary),
       ),
       title: Text(
         asset.name,
@@ -712,7 +713,19 @@ class _AllocationCard extends StatelessWidget {
     final total = entries.fold<int>(0, (s, e) => s + e.value);
     if (total <= 0) return const SizedBox.shrink();
 
-    return Container(
+    // Build semantics label: top 5 groups with percentages
+    final top5 = entries.take(5).toList();
+    final topLabels = <String>[];
+    for (final e in top5) {
+      final pct = (e.value / total * 100).round();
+      topLabels.add('${_groupLabel(e.key)} ₹${Money.inr(e.value)} $pct%');
+    }
+    final topStr = topLabels.isNotEmpty ? topLabels.join(', ') : 'No data';
+    final semanticsLabel = 'Allocation breakdown: $topStr';
+
+    return Semantics(
+      label: semanticsLabel,
+      child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
@@ -799,6 +812,7 @@ class _AllocationCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -905,7 +919,7 @@ class _TopMovers extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: Row(
                 children: [
-                  Text(r.$1, style: const TextStyle(fontSize: 16)),
+                  EmojiIcon(r.$1, size: 18, color: scheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

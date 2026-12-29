@@ -5,6 +5,7 @@ import '../../core/formatting/app_date.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../net_worth/net_worth_providers.dart';
@@ -105,7 +106,7 @@ class _Body extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Text(asset.type.emoji, style: const TextStyle(fontSize: 26)),
+                    EmojiIcon(asset.type.emoji, size: 26, color: scheme.onPrimaryContainer),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

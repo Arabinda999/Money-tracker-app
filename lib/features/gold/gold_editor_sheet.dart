@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dhan_diary/core/formatting/app_date.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/core/widgets/amount_text.dart';
+import 'package:dhan_diary/core/widgets/emoji_icon.dart';
 import 'package:dhan_diary/core/widgets/snack.dart';
 import 'package:dhan_diary/data/providers.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
@@ -547,7 +548,13 @@ class _AccountPickerField extends ConsumerWidget {
           items: accounts.map((a) {
             return DropdownMenuItem<int>(
               value: a.id,
-              child: Text('${a.emoji} ${a.name}'),
+              child: Row(
+                children: [
+                  EmojiIcon(a.emoji, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(a.name)),
+                ],
+              ),
             );
           }).toList(),
           onChanged: (v) => onChanged(v ?? initialAccountId),

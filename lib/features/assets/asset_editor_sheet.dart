@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/db/db.dart';
@@ -343,7 +344,7 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
               children: [
                 for (final t in AssetType.values)
                   ChoiceChip(
-                    avatar: Text(t.emoji, style: const TextStyle(fontSize: 13)),
+                    avatar: EmojiIcon(t.emoji, size: 16),
                     label: Text(
                       t.label,
                       style: const TextStyle(fontSize: 11.5),

@@ -116,25 +116,28 @@ class ProgressRing extends StatelessWidget {
     final palette = AppPalette.of(context);
     final clamped = fraction.clamp(0.0, 1.0);
     final pct = (fraction * 100).round();
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _RingPainter(
-          fraction: clamped,
-          color: _color(scheme, palette),
-          track: scheme.surfaceContainerHighest,
-          stroke: stroke,
-        ),
-        child: Center(
-          child: Text(
-            '$pct%',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: size * 0.19,
-              color: fraction > 0
-                  ? _color(scheme, palette)
-                  : scheme.onSurfaceVariant,
+    return Semantics(
+      label: '$pct% used',
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RingPainter(
+            fraction: clamped,
+            color: _color(scheme, palette),
+            track: scheme.surfaceContainerHighest,
+            stroke: stroke,
+          ),
+          child: Center(
+            child: Text(
+              '$pct%',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: size * 0.19,
+                color: fraction > 0
+                    ? _color(scheme, palette)
+                    : scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),

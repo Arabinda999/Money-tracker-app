@@ -75,6 +75,9 @@ void main() {
       child: const MaterialApp(home: Scaffold(body: LoansCardsScreen())),
     ));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    // Cards live on the second tab of the Loans & Cards destination.
+    await tester.tap(find.text('Cards'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
   }
 
   Future<void> unmount(WidgetTester tester) async {

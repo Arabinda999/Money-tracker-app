@@ -497,7 +497,18 @@ class _DonutChart extends ConsumerWidget {
       if (otherValue > 0) _Slice(scheme.outline, otherValue, 'Other'),
     ];
 
-    return Row(
+    // Build semantics label: top categories with amounts and percentages
+    final topLabels = <String>[];
+    for (final c in d.byCategory.take(5)) {
+      final pct = (c.totalMinor / d.spentMinor * 100).round();
+      topLabels.add('${c.category?.name ?? 'Uncategorised'} ₹${Money.inr(c.totalMinor)} $pct%');
+    }
+    final topStr = topLabels.isNotEmpty ? topLabels.join(', ') : 'No data';
+    final semanticsLabel = 'Spending breakdown: $topStr';
+
+    return Semantics(
+      label: semanticsLabel,
+      child: Row(
       children: [
         SizedBox(
           width: 132,
@@ -573,6 +584,7 @@ class _DonutChart extends ConsumerWidget {
           ),
         ),
       ],
+    ),
     );
   }
 }
@@ -788,7 +800,18 @@ class _DailyBars extends ConsumerWidget {
         },
     ];
 
-    return Column(
+    // Build semantics label: daily spend range and total
+    final dailyValues = d.byDay;
+    final dailyTotal = dailyValues.fold(0, (sum, v) => sum + v);
+    final nonzero = dailyValues.where((v) => v > 0).toList();
+    final minDaily = nonzero.isNotEmpty ? Money.inr(nonzero.first) : '₹0';
+    final maxDaily = Money.inr(dailyValues.reduce(math.max));
+    final rangeStr = '${nonzero.length} days with spend';
+    final semanticsLabel = 'Daily spend chart. Range: $minDaily to $maxDaily. $rangeStr. Total: ₹$dailyTotal';
+
+    return Semantics(
+      label: semanticsLabel,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -815,6 +838,7 @@ class _DailyBars extends ConsumerWidget {
           ),
         ),
       ],
+    ),
     );
   }
 }

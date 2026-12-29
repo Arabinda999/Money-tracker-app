@@ -70,6 +70,7 @@ class AppStrings {
   String get navBudgets => _t('navBudgets');
   String get navGoals => _t('navGoals');
   String get navLoans => _t('navLoans');
+  String get navCards => _t('navCards');
   String get navAssets => _t('navAssets');
   String get navReports => _t('navReports');
   String get goldTracker => _t('goldTracker');
@@ -252,6 +253,7 @@ class AppStrings {
   String get dismiss => _t('dismiss');
   String get retry => _t('retry');
   String get refresh => _t('refresh');
+  String get saveFailed => _t('saveFailed');
 
   // Subscription audit
   String get subscriptionAuditTitle => _t('subscriptionAuditTitle');
@@ -1060,6 +1062,7 @@ const _english = <String, String>{
   'dismiss': 'Dismiss',
   'retry': 'Retry',
   'refresh': 'Refresh',
+  'saveFailed': 'Could not save entry',
   // Subscription audit
   'subscriptionAuditTitle': 'Subscription auditor',
   'subscriptionAuditSummaryTitle': 'Subscription summary',
@@ -1724,6 +1727,8 @@ const _english = <String, String>{
   'backgroundSmsPermissionRequired':
       'RECEIVE_SMS permission is required for background capture',
   'dataSectionTitle': 'Data',
+  'notificationsTitle': 'Notifications',
+  'toolsTitle': 'Tools',
   'demoDataTitle': 'Demo data',
   'demoDataSubtitle':
       'Adds ₹-realistic sample transactions to try charts & reports',
@@ -2581,6 +2586,7 @@ const _hindi = <String, String>{
   'dismiss': 'खारिज करें',
   'retry': 'पुनः प्रयास करें',
   'refresh': 'ताज़ा करें',
+  'saveFailed': 'डेटा सेव नहीं हो सका',
   // Subscription audit
   'subscriptionAuditTitle': 'सब्सक्रिप्शन ऑडिटर',
   'subscriptionAuditSummaryTitle': 'सब्सक्रिप्शन सारांश',
@@ -3237,6 +3243,8 @@ const _hindi = <String, String>{
   'backgroundSmsPermissionRequired':
       'बैकग्राउंड कैप्चर के लिए RECEIVE_SMS अनुमति ज़रूरी है',
   'dataSectionTitle': 'डेटा',
+  'notificationsTitle': 'सूचनाएं',
+  'toolsTitle': 'टूल्स',
   'demoDataTitle': 'डेमो डेटा',
   'demoDataSubtitle':
       'चार्ट और रिपोर्ट आज़माने के लिए ₹ जैसी असली नमूना प्रविष्टियाँ जोड़ता है',
@@ -4062,6 +4070,7 @@ const _odia = <String, String>{
   'dismiss': 'ଖାରିଜ କରନ୍ତୁ',
   'retry': 'ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ',
   'refresh': 'ତାଜା କରନ୍ତୁ',
+  'saveFailed': 'ସେବ ବାହେଲ ନहीं',
   // Subscription audit
   'subscriptionAuditTitle': 'ସବସ୍କ୍ରିପସନ ଅଡିଟର',
   'subscriptionAuditSummaryTitle': 'ସବସ୍କ୍ରିପସନ ସାରାଂଶ',
@@ -4722,6 +4731,8 @@ const _odia = <String, String>{
   'backgroundSmsPermissionRequired':
       'ବ୍ୟାକଗ୍ରାଉଣ୍ଡ କ୍ୟାପଚର ପାଇଁ RECEIVE_SMS ଅନୁମତି ଦରକାର',
   'dataSectionTitle': 'ଡେଟା',
+  'notificationsTitle': 'ବିଜ୍ଞପ୍ତିଗୁଡିକ',
+  'toolsTitle': 'ଉପକରଣଗୁଡ଼ିକ',
   'demoDataTitle': 'ଡେମୋ ଡେଟା',
   'demoDataSubtitle':
       'ଚାର୍ଟ ଓ ରିପୋର୍ଟ ପରୀକ୍ଷା ପାଇଁ ₹ ଭଳି ବାସ୍ତବ ସାମ୍ପଲ୍ କାରବାର ଯୋଡ଼େ',
