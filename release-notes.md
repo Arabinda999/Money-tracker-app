@@ -31,21 +31,21 @@ Bug-fix, feature and polish release: a compact Transactions period strip, safer 
 
 ## Verification
 
-- Full `flutter test` suite: see checks below.
-- `flutter analyze --no-fatal-infos`: 0 errors, 0 warnings (baseline info lints only).
-- All artifacts pass `scripts/verify_apk.sh` (`RESULT: OK`): package IDs, versionName `2.3.0`, versionCodes `17` / `1017` / `2017` / `4017`, minSdk 24 / targetSdk 36, not debuggable, and the same release certificate as earlier releases (`676234b01d676ffc75c7416aec8391e70dca1c1193e7a7f5763da001e21f02f9`).
+- `flutter test`: **1103 tests pass**.
+- `flutter analyze --no-fatal-infos`: 0 errors, 0 warnings (18 pre-existing baseline info lints only).
+- All six artifacts pass `scripts/verify_apk.sh` (`RESULT: OK`): package IDs, versionName `2.3.0`, versionCodes `17` / `1017` / `2017` / `4017`, minSdk 24 / targetSdk 36, not debuggable, and the same release certificate as earlier releases (`676234b01d676ffc75c7416aec8391e70dca1c1193e7a7f5763da001e21f02f9`).
 - **Not done in this environment:** emulator install matrix and physical-phone hands-on checklist.
 
 ## Artifacts
 
 | File | Bytes | SHA-256 |
 | --- | --- | --- |
-| `DhanDiary-sideload-v2.3.0-arm64-v8a.apk` | _pending_ | _pending_ |
-| `DhanDiary-sideload-v2.3.0-armeabi-v7a.apk` | _pending_ | _pending_ |
-| `DhanDiary-sideload-v2.3.0-universal.apk` | _pending_ | _pending_ |
-| `DhanDiary-sideload-v2.3.0-x86_64.apk` | _pending_ | _pending_ |
-| `DhanDiary-play-v2.3.0.apk` | _pending_ | _pending_ |
-| `DhanDiary-play-v2.3.0.aab` | _pending_ | _pending_ |
+| `DhanDiary-sideload-v2.3.0-arm64-v8a.apk` | 34,399,972 | `0500f7c71def3b07f41c9856bf3f00dc42b382f7a8825006123655cb378cde5c` |
+| `DhanDiary-sideload-v2.3.0-armeabi-v7a.apk` | 32,890,416 | `519f5c4a3fd3a7e27fe61df0d6b288a610fd7110b1442ce0a03c32046f40682d` |
+| `DhanDiary-sideload-v2.3.0-universal.apk` | 61,788,756 | `9faabf5ae8f22a4c0f05fc0ff9f011b51b0be595cf046b6702f212bc9ecdc098` |
+| `DhanDiary-sideload-v2.3.0-x86_64.apk` | 36,048,306 | `86b338f05c3a58e161daa1f4ddd95485972de05bf07735d7a3ac7a24d748a19f` |
+| `DhanDiary-play-v2.3.0.apk` | 91,066,506 | `707999eddd359b5b450c84058e2839b8ae0378d445f2d81c29eddae18f448ea9` |
+| `DhanDiary-play-v2.3.0.aab` | 86,996,555 | `b3e245181352384c1ec460402496201a9742aea7efd23948354a87252e790050` |
 
 `SHA256SUMS.txt` is attached alongside the artifacts.
 
