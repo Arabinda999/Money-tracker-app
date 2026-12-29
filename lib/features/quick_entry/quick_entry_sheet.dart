@@ -121,7 +121,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
       vsync: this,
     );
     _successController = AnimationController(
-      duration: const Duration(milliseconds: 600),
+      duration: AppMotion.standard,
       vsync: this,
     );
     _successScale = Tween<double>(begin: 0.0, end: 1.0).animate(

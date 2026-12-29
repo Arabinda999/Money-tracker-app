@@ -35,6 +35,7 @@ class VoiceEntrySheet extends ConsumerStatefulWidget {
 class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
+  static const _pulseAnimationDuration = Duration(milliseconds: 1200);
   late final Animation<double> _pulseAnimation;
   bool _reduceMotion = false;
   bool _pulseListening = false;
@@ -45,7 +46,7 @@ class _VoiceEntrySheetState extends ConsumerState<VoiceEntrySheet>
     super.initState();
     _voiceController = ref.read(voiceEntryControllerProvider.notifier);
     _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+      duration: _pulseAnimationDuration,
       vsync: this,
     );
 

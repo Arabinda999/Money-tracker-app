@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 /// A widget that handles smooth count-up animations for balances and totals.
 class CountUpAnimation extends StatefulWidget {
@@ -10,7 +11,7 @@ class CountUpAnimation extends StatefulWidget {
   const CountUpAnimation({
     super.key,
     required this.endValue,
-    this.duration = const Duration(milliseconds: 600),
+    this.duration = AppMotion.standard,
     required this.formatter,
     this.style,
   });

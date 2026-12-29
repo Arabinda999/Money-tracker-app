@@ -48,9 +48,7 @@ class DashboardSection extends ConsumerWidget {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
           data: (d) => AnimatedSwitcher(
-            duration: MediaQuery.of(context).disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
+            duration: AppMotion.maybe(context, const Duration(milliseconds: 180)),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,
             child: _DashCard(key: ValueKey(d.period), d: d),

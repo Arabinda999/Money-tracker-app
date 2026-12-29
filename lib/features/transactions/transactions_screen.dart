@@ -260,7 +260,7 @@ class _FilterChip extends StatelessWidget {
           height: 48,
           child: Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
+              duration: AppMotion.maybe(context, const Duration(milliseconds: 140)),
               height: 40,
               constraints: const BoxConstraints(minWidth: 48),
               padding: const EdgeInsets.symmetric(horizontal: 14),
