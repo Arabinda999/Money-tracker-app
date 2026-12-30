@@ -36,6 +36,7 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       build: ${{ steps.meta.outputs.build }}
       tag: ${{ steps.meta.outputs.tag }}
+      prev_tag: ${{ steps.meta.outputs.prev_tag }}
       publish: ${{ steps.secrets.outputs.configured }}
     steps:
       - uses: actions/checkout@v4
@@ -232,10 +233,13 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      # The artifact keeps the `dist/` and `emulator-artifacts/` roots, so
+      # unpack it at the workspace root where the install-matrix script looks
+      # for both directories.
       - uses: actions/download-artifact@v4
         with:
           name: release-artifacts
-          path: dist
+          path: .
 
       - name: Install-matrix on emulator (update in place, fresh, coexistence)
         uses: reactivecircus/android-emulator-runner@v2

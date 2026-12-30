@@ -2,6 +2,34 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v2.3.2 (2026-12-30)
+
+Scan-to-create for loans and CI/release pipeline fixes. No new permissions, no
+schema change, and the Phase 1 quick-add, edit and undo flows are unchanged.
+
+### Scan-to-create loan
+
+- **Loans & Cards → + → Scan loan document** reads a sanction letter or
+  statement on-device, opens the existing review screen, then creates the loan
+  directly from the confirmed fields.
+- **One transaction:** duplicate check, loan, amortization schedule and the
+  optional encrypted scanned document are written together; a duplicate scan
+  (same lender, amount and tenure) is rejected with a plain message.
+- **First EMI date honoured:** when the document prints a first EMI date, the
+  schedule starts on that exact date (day clamped for short months).
+- **Undo:** an 8-second snackbar removes the new loan, schedule and attachment.
+- **Edit in form:** opens the Add loan form prefilled from the scan and still
+  requires an explicit Save.
+
+### CI and release pipeline
+
+- **Main is green again:** reverted the non-compiling loan-wizard and backup UI
+  commits that introduced compile errors, and removed the unused imports flagged
+  by CI.
+- **Release workflow:** exposes `prev_tag` to the emulator install-matrix job and
+  unpacks build artifacts at the workspace root where the script expects them.
+- **Version:** bumped to 2.3.2+18.
+
 ## v2.3.0 (2026-12-29)
 
 Bug-fix, feature and polish release (Steps 2–5 of the v2.3.0 plan): clearer
