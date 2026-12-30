@@ -34,7 +34,8 @@ Bug-fix, feature and polish release: a compact Transactions period strip, safer 
 - `flutter test`: **1103 tests pass**.
 - `flutter analyze --no-fatal-infos`: 0 errors, 0 warnings (18 pre-existing baseline info lints only).
 - All six artifacts pass `scripts/verify_apk.sh` (`RESULT: OK`): package IDs, versionName `2.3.0`, versionCodes `17` / `1017` / `2017` / `4017`, minSdk 24 / targetSdk 36, not debuggable, and the same release certificate as earlier releases (`676234b01d676ffc75c7416aec8391e70dca1c1193e7a7f5763da001e21f02f9`).
-- **Not done in this environment:** emulator install matrix and physical-phone hands-on checklist.
+- Emulator install matrix (Android 15 x86_64, `scripts/test_install_matrix.sh`): **`RESULT: OK`** — update in place from v2.2.0 x86_64 (4016 → 4017), fresh install, and Play + sideload coexistence (v17 / v4017) all launch in the foreground; `adb logcat` shows no fatal exceptions.
+- **Not done in this environment:** physical-phone hands-on checklist (see `docs/RELEASE_v2.3.0_CHECKLIST.md`).
 
 ## Artifacts
 
