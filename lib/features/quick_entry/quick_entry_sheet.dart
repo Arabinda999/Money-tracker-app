@@ -42,69 +42,10 @@ class QuickEntryPrefill {
   });
 }
 
-/// Quick entry mode determines which fields are shown and how the save works.
-enum QuickEntryMode { expense, income, transfer, loan, card }
-
-/// String labels for each mode
-final Map<QuickEntryMode, String> quickEntryModeLabels = {
-  QuickEntryMode.expense: 'expense',
-  QuickEntryMode.income: 'income',
-  QuickEntryMode.transfer: 'transfer',
-  QuickEntryMode.loan: 'loan',
-  QuickEntryMode.card: 'card',
-};
-
-/// Gets the [TxKind] for a given [QuickEntryMode]
-TxKind txKindFromQuickEntryMode(QuickEntryMode mode) {
-  switch (mode) {
-    case QuickEntryMode.expense:
-      return TxKind.expense;
-    case QuickEntryMode.income:
-      return TxKind.income;
-    case QuickEntryMode.transfer:
-      return TxKind.transfer;
-    case QuickEntryMode.loan:
-      return TxKind.expense;
-    case QuickEntryMode.card:
-      return TxKind.expense;
-  }
-}
-
-/// Gets the [QuickEntryMode] for a given [TxKind]
-QuickEntryMode quickEntryModeFromTxKind(TxKind kind) {
-  switch (kind) {
-    case TxKind.expense:
-      return QuickEntryMode.expense;
-    case TxKind.income:
-      return QuickEntryMode.income;
-    case TxKind.transfer:
-      return QuickEntryMode.transfer;
-    default:
-      return QuickEntryMode.expense;
-  }
-}
-
-/// Gets the format key prefix for the save success message for a given [QuickEntryMode]
-String quickEntryModeSaveFormat(QuickEntryMode mode) {
-  switch (mode) {
-    case QuickEntryMode.expense:
-      return 'saveExpense';
-    case QuickEntryMode.income:
-      return 'saveIncome';
-    case QuickEntryMode.transfer:
-      return 'saveTransfer';
-    case QuickEntryMode.loan:
-      return 'saveLoan';
-    case QuickEntryMode.card:
-      return 'saveCard';
-  }
-}
-
 /// Step-by-step Quick Add flow with system keyboard
 class QuickEntrySheet extends ConsumerStatefulWidget {
   final TxWithRefs? editing;
   final QuickEntryPrefill? prefill;
-  final QuickEntryMode? initialMode;
   final TxKind? initialKind;
   final VoidCallback? onSaved;
 
@@ -112,7 +53,6 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     super.key,
     this.editing,
     this.prefill,
-    this.initialMode,
     this.initialKind,
     this.onSaved,
   });
@@ -121,7 +61,6 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     BuildContext context, {
     TxWithRefs? editing,
     QuickEntryPrefill? prefill,
-    QuickEntryMode? initialMode,
     TxKind? initialKind,
     VoidCallback? onSaved,
   }) {
@@ -133,7 +72,6 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
       builder: (_) => QuickEntrySheet(
         editing: editing,
         prefill: prefill,
-        initialMode: initialMode,
         initialKind: initialKind,
         onSaved: onSaved,
       ),
@@ -152,17 +90,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
 
   // Form data
   int _amountMinor = 0;
-  QuickEntryMode _mode = QuickEntryMode.expense;
-  
-  TxKind get _kind => txKindFromQuickEntryMode(_mode);
-  set _kind(TxKind k) => _mode = quickEntryModeFromTxKind(k);
-
+  TxKind _kind = TxKind.expense;
   int? _categoryId;
   int? _accountId;
-  int? _loanId;
-  int? _cardId;
-  LoanWizardData? _loanWizardData;
-  CardWizardData? _cardWizardData;
   DateTime _date = DateTime.now();
   final _noteController = TextEditingController();
   final _amountController = TextEditingController();
@@ -241,7 +171,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     if (widget.prefill != null) {
       final p = widget.prefill!;
       _amountMinor = p.amountMinor;
-      _mode = quickEntryModeFromTxKind(p.kind);
+      _kind = p.kind;
       _noteController.text = p.note ?? '';
       if (p.date != null) {
         _date = p.date!;
@@ -255,81 +185,17 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
       final cat = widget.editing!.category;
       final acc = widget.editing!.account;
       _amountMinor = tx.amountMinor;
-      _mode = quickEntryModeFromTxKind(tx.kind);
+      _kind = tx.kind;
       _categoryId = cat?.id;
       _accountId = acc?.id;
-      _loanId = tx.loanId;
-      _cardId = tx.cardId;
       _date = DateTime.fromMillisecondsSinceEpoch(tx.occurredAt);
       _noteController.text = tx.note ?? '';
       _currentStep = 4; // Go directly to review step for editing
     }
-    if (widget.initialMode != null) {
-      _mode = widget.initialMode!;
-    } else if (widget.initialKind != null) {
-      _mode = quickEntryModeFromTxKind(widget.initialKind!);
+    if (widget.initialKind != null) {
+      _kind = widget.initialKind!;
     }
     _amountController.text = _amountText(_amountMinor);
-
-  // --- Loan wizard complete handler ---
-  void _onLoanWizardComplete(LoanWizardData data) async {
-    // Insert the new loan into the database
-    final loanRepo = ref.read(loanRepoProvider);
-    final loanId = await loanRepo.insert(
-      LoanCompanion.insert(
-        type: data.loanType,
-        rateKind: data.rateKind,
-        ratePct: data.ratePct,
-        tenureMonths: data.tenureMonths,
-        firstEmiDate: data.firstEmiDate,
-        payFromAccountId: data.payFromAccountId,
-        processingFee: data.processingFee,
-        insuranceFee: data.insuranceFee,
-        otherCharges: data.otherCharges,
-        source: DataSource.manual,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        updatedAt: DateTime.now().millisecondsSinceEpoch,
-      ),
-    );
-    HapticFeedback.mediumImpact();
-    if (mounted) {
-      setState(() {
-        _loanId = loanId;
-        _loanWizardData = data;
-      });
-    }
-    _nextStep();
-  }
-
-  // --- Card wizard complete handler ---
-  void _onCardWizardComplete(CardWizardData data) async {
-    // Insert the new card into the database
-    final cardRepo = ref.read(cardRepoProvider);
-    final cardId = await cardRepo.insert(
-      CreditCardCompanion.insert(
-        nickname: data.nickname,
-        bank: data.bank,
-        last4: data.last4,
-        limit: data.limit,
-        statementDay: data.statementDay,
-        dueDay: data.dueDay,
-        interestRate: data.interestRate,
-        annualFee: data.annualFee,
-        gstPct: data.gstPct,
-        annualFeeWaiver: data.annualFeeWaiver,
-        source: DataSource.manual,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        updatedAt: DateTime.now().millisecondsSinceEpoch,
-      ),
-    );
-    HapticFeedback.mediumImpact();
-    if (mounted) {
-      setState(() {
-        _cardId = cardId;
-        _cardWizardData = data;
-      });
-    }
-    _nextStep();
   }
 
   /// Plain editable amount text: "125" for whole rupees, "125.50" otherwise.
@@ -412,12 +278,10 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     try {
       final id = await repo.insert(
         TransactionsCompanion.insert(
-          kind: txKindFromQuickEntryMode(_mode),
+          kind: _kind,
           amountMinor: _amountMinor,
           categoryId: Value(_categoryId!),
           accountId: _accountId!,
-          loanId: _loanId != null ? Value(_loanId!) : const Value.absent(),
-          cardId: _cardId != null ? Value(_cardId!) : const Value.absent(),
           dateKey: AppDate.dateKey(d),
           occurredAt: d.millisecondsSinceEpoch,
           note: Value(note),
@@ -617,15 +481,6 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
                 onPressed: () => showTransactionTextImport(context),
                 icon: const Icon(Icons.receipt_long_rounded),
               ),
-              // Loan scan button (visible in loan/card mode)
-              if (isLoanOrCardMode)
-                IconButton(
-                  tooltip: s.quickScan,
-                  onPressed: _showLoanScanSheet,
-                  icon: const Icon(Icons.camera_alt_rounded),
-                  // Disable when wizard data is being populated to avoid race
-                  enabled: _loanWizardData == null || _loanWizardData.loanType == LoanType.personal,
-                ),
               IconButton(
                 tooltip: s.close,
                 onPressed: () => Navigator.of(context).pop(),
@@ -704,9 +559,6 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     List<Account> accounts,
     List<Category> categories,
   ) {
-    // Add a loan/card selection step after category when mode is loan or card
-    final isLoanOrCardMode = _mode == QuickEntryMode.loan || _mode == QuickEntryMode.card;
-
     switch (_currentStep) {
       case 0:
         return _AmountStep(
@@ -717,25 +569,12 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           onAmountChanged: _onAmountChanged,
           onChipAmount: _applyChipAmount,
           onKindChanged: (k) => setState(() {
-            _kind = txKindFromQuickEntryMode(_mode);
+            _kind = k;
             _categoryId = null;
           }),
           onNext: _amountMinor > 0 ? _nextStep : null,
         );
       case 1:
-        if (isLoanOrCardMode) {
-          // After amount, go to loan/card wizard step
-          return _LoanCardStep(
-            key: const ValueKey('loan-card'),
-            mode: _mode,
-            selectedLoanId: _loanId,
-            selectedCardId: _cardId,
-            loanWizardData: _loanWizardData,
-            cardWizardData: _cardWizardData,
-            onLoanComplete: _onLoanWizardComplete,
-            onCardComplete: _onCardWizardComplete,
-          );
-        }
         return _CategoryStep(
           key: const ValueKey('category'),
           categories: categories,
@@ -747,96 +586,28 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           },
         );
       case 2:
-        if (isLoanOrCardMode && _loanId != null) {
-          // After loan selection, go to account step
-          return _AccountStep(
-            key: const ValueKey('account'),
-            accounts: accounts,
-            selectedId: _accountId,
-            onTap: (id) {
-              HapticFeedback.selectionClick();
-              setState(() => _accountId = id);
-              _nextStep();
-            },
-          );
-        }
-        if (isLoanOrCardMode && _cardId != null) {
-          // After card selection, go to account step
-          return _AccountStep(
-            key: const ValueKey('account'),
-            accounts: accounts,
-            selectedId: _accountId,
-            onTap: (id) {
-              HapticFeedback.selectionClick();
-              setState(() => _accountId = id);
-              _nextStep();
-            },
-          );
-        }
-        return _CategoryStep(
-          key: const ValueKey('category'),
-          categories: categories,
-          selectedId: _categoryId,
+        return _AccountStep(
+          key: const ValueKey('account'),
+          accounts: accounts,
+          selectedId: _accountId,
           onTap: (id) {
             HapticFeedback.selectionClick();
-            setState(() => _categoryId = id);
+            setState(() => _accountId = id);
             _nextStep();
           },
         );
       case 3:
-        if (isLoanOrCardMode && (_loanId != null || _cardId != null)) {
-          // Loan/card already selected, go to note step
-          return _NoteStep(
-            key: const ValueKey('note'),
-            controller: _noteController,
-            templates: _templates,
-            onNext: _nextStep,
-          );
-        }
-        return _CategoryStep(
-          key: const ValueKey('category'),
-          categories: categories,
-          selectedId: _categoryId,
-          onTap: (id) {
-            HapticFeedback.selectionClick();
-            setState(() => _categoryId = id);
-            _nextStep();
-          },
+        return _NoteStep(
+          key: const ValueKey('note'),
+          controller: _noteController,
+          templates: _templates,
+          onNext: _nextStep,
         );
       case 4:
-        if (isLoanOrCardMode && (_loanId != null || _cardId != null)) {
-          // Loan/card already selected, go to review step
-          return _ReviewStep(
-            key: const ValueKey('review'),
-            amountMinor: _amountMinor,
-            kind: txKindFromQuickEntryMode(_mode),
-            categoryId: _categoryId,
-            accountId: _accountId,
-            date: _date,
-            note: _noteController.text.trim().isEmpty
-                ? null
-                : _noteController.text.trim(),
-            onBack: _previousStep,
-            onSave: _save,
-          );
-        }
-        if (isLoanOrCardMode) {
-          // Loan/card not yet selected, go to loan/card selection
-          return _LoanCardStep(
-            key: const ValueKey('loan-card'),
-            mode: _mode,
-            selectedLoanId: _loanId,
-            selectedCardId: _cardId,
-            loanWizardData: _loanWizardData,
-            cardWizardData: _cardWizardData,
-            onLoanComplete: _onLoanWizardComplete,
-            onCardComplete: _onCardWizardComplete,
-          );
-        }
         return _ReviewStep(
           key: const ValueKey('review'),
           amountMinor: _amountMinor,
-          kind: txKindFromQuickEntryMode(_mode),
+          kind: _kind,
           categoryId: _categoryId,
           accountId: _accountId,
           date: _date,
@@ -846,20 +617,6 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           onBack: _previousStep,
           onSave: _save,
         );
-      case 5: // Extra step for loan/card selection when needed
-        if (isLoanOrCardMode && _loanId == null && _cardId == null) {
-          return _LoanCardStep(
-            key: const ValueKey('loan-card'),
-            mode: _mode,
-            selectedLoanId: _loanId,
-            selectedCardId: _cardId,
-            loanWizardData: _loanWizardData,
-            cardWizardData: _cardWizardData,
-            onLoanComplete: _onLoanWizardComplete,
-            onCardComplete: _onCardWizardComplete,
-          );
-        }
-        return const SizedBox.shrink();
       default:
         return const SizedBox.shrink();
     }
@@ -1017,61 +774,6 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           const SizedBox(height: 40),
         ],
       ),
-    );
-  }
-
-  // --- Scan document for loan creation ---
-  Future<void> _showLoanScanSheet() async {
-    await DocumentScanSheet.show(
-      context,
-      target: DocTarget.loan,
-      onConfirmed: (outcome) async {
-        final d = outcome.loan;
-        if (d == null || !mounted) return;
-        setState(() {
-          // Map OCR-extracted fields to wizard state
-          if (d.type != null) {
-            // Find the matching LoanType chip
-            for (final type in LoanType.values) {
-              if (type.label == d.type) {
-                _loanType.value = type;
-                break;
-              }
-            }
-          }
-          if (d.rateKind != null) {
-            _rateKind.value = d.rateKind!;
-          }
-          if (d.annualRatePct != null) {
-            _ratePct.value = d.annualRatePct!;
-          }
-          if (d.tenureMonths != null) {
-            _tenureMonths.value = d.tenureMonths!;
-          }
-          if (d.startDate != null) {
-            _firstEmiDate.value = d.startDate!;
-          }
-          if (d.dueDay != null) {
-            _dueDay.value = d.dueDay!;
-          }
-          if (d.processingFeeMinor != null) {
-            _processingFee.value = d.processingFeeMinor!;
-          }
-          if (d.gstMinor != null) {
-            _otherCharges.value = d.gstMinor!;
-          }
-          if (d.foreclosurePct != null) {
-            // Could store as additional data if needed
-          }
-          _error = null;
-        });
-        if (mounted) {
-          showSnack(
-            ScaffoldMessenger.of(context),
-            snack('Details filled from the document — check and complete wizard'),
-          );
-        }
-      },
     );
   }
 
@@ -1716,320 +1418,4 @@ class _SelectableChipState extends State<_SelectableChip> {
       ),
     );
   }
-}
-
-/// Step for selecting loan or card when mode is loan or card.
-/// Collects all needed fields: loan type, rate, tenure, dates, pay-from account (loan)
-/// or nickname, bank, limit, due date (card), then advances to account step.
-class _LoanCardStep extends ConsumerWidget {
-  final QuickEntryMode mode;
-  final int? selectedLoanId;
-  final int? selectedCardId;
-  final LoanWizardData? loanWizardData;
-  final CardWizardData? cardWizardData;
-  final void Function(LoanWizardData)? onLoanComplete;
-  final void Function(CardWizardData)? onCardComplete;
-
-  const _LoanCardStep({
-    super.key,
-    required this.mode,
-    required this.selectedLoanId,
-    required this.selectedCardId,
-    this.loanWizardData,
-    this.cardWizardData,
-    this.onLoanComplete,
-    this.onCardComplete,
-  });
-
-  // --- Loan wizard state ---
-  final _loanType = Value<LoanType>(LoanType.personal);
-  final _rateKind = Value<RateKind>(RateKind.reducing);
-  final _ratePct = Value<double>(12.0);
-  final _tenureMonths = Value<int>(12);
-  final _firstEmiDate = Value<DateTime>(DateTime.now());
-  final _payFromAccountId = Value<int?>(null);
-  final _processingFee = Value<double>(0.0);
-  final _insuranceFee = Value<double>(0.0);
-  final _otherCharges = Value<double>(0.0);
-
-  // --- Card wizard state ---
-  final _cardNickname = ValueString('');
-  final _cardBank = ValueString('');
-  final _cardLast4 = ValueString('0000');
-  final _cardLimit = Value<int>(50000);
-  final _statementDay = Value<int>(1);
-  final _dueDay = Value<int>(1);
-  final _cardInterestRate = Value<double>(12.0);
-  final _annualFee = Value<double>(0.0);
-  final _gstPct = Value<double>(18.0);
-  final _annualFeeWaiver = Value<bool>(false);
-
-  // --- Helpers ---
-  LoanWizardData _buildLoanWizard() {
-    final date = _firstEmiDate.value;
-    return LoanWizardData(
-      loanType: _loanType.value,
-      rateKind: _rateKind.value,
-      ratePct: _ratePct.value,
-      tenureMonths: _tenureMonths.value,
-      firstEmiDate: date,
-      payFromAccountId: _payFromAccountId.value,
-      processingFee: _processingFee.value,
-      insuranceFee: _insuranceFee.value,
-      otherCharges: _otherCharges.value,
-    );
-  }
-
-  CardWizardData _buildCardWizard() {
-    return CardWizardData(
-      nickname: _cardNickname.value,
-      bank: _cardBank.value,
-      last4: _cardLast4.value,
-      limit: _cardLimit.value,
-      statementDay: _statementDay.value,
-      dueDay: _dueDay.value,
-      interestRate: _cardInterestRate.value,
-      annualFee: _annualFee.value,
-      gstPct: _gstPct.value,
-      annualFeeWaiver: _annualFeeWaiver.value,
-    );
-  }
-
-  // --- Loan Type Selector ---
-  Widget _buildLoanTypeSelector(BuildContext context) {
-    final s = AppStrings.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          s.quickLoanType,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: LoanType.values.map((type) {
-            final isSelected = _loanType.value == type;
-            return ChoiceChip(
-              label: Text(type.label),
-              selected: isSelected,
-              onSelected: (selected) {
-                HapticFeedback.selectionClick();
-                setState(() => _loanType.value = selected ? type : _loanType.value);
-              },
-              avatar: EmojiIcon(type.emoji, size: 18),
-              labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  // --- Rate Kind Selector ---
-  Widget _buildRateKindSelector(BuildContext context) {
-    final s = AppStrings.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          s.quickRateType,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _RateChip(RateKind.reducing,
-                  isSelected: _rateKind.value == RateKind.reducing),
-              onTap: () => setState(() => _rateKind.value = RateKind.reducing),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _RateChip(RateKind.flat,
-                  isSelected: _rateKind.value == RateKind.flat),
-              onTap: () => setState(() => _rateKind.value = RateKind.flat),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // --- Card Bank Selector ---
-  Widget _buildCardBankSelector(BuildContext context) {
-    final s = AppStrings.of(context);
-    final banks = <String>['HDFC', 'ICICI', 'SBI', 'Axis', 'IndusInd', 'Other'];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          s.quickCardBank,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: banks.map((bank) {
-            final isSelected = _cardBank.value == bank;
-            return ChoiceChip(
-              label: Text(bank),
-              selected: isSelected,
-              onSelected: (selected) {
-                HapticFeedback.selectionClick();
-                setState(() => _cardBank.value = selected ? bank : _cardBank.value);
-              },
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  // --- Save Loan button ---
-  Widget _buildLoanSaveButton(BuildContext context) {
-    final s = AppStrings.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return FilledButton(
-      onPressed: () {
-        HapticFeedback.mediumImpact();
-        final data = _buildLoanWizard();
-        if (onLoanComplete != null) {
-          onLoanComplete!(data);
-        } else {
-          // Fallback: create loan and select it
-          // (This path is handled by _onLoanWizardComplete in the state)
-        }
-      },
-      child: Text(s.onbDone),
-    );
-  }
-
-  // --- Save Card button ---
-  Widget _buildCardSaveButton(BuildContext context) {
-    final s = AppStrings.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return FilledButton(
-      onPressed: () {
-        HapticFeedback.mediumImpact();
-        final data = _buildCardWizard();
-        if (onCardComplete != null) {
-          onCardComplete!(data);
-        }
-      },
-      child: Text(s.onbDone),
-    );
-  }
-}
-
-class _RateChip extends StatelessWidget {
-  final RateKind kind;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final String label;
-  final String subtitle;
-
-  const _RateChip(this.kind, {required this.isSelected, required this.onTap,
-    this.label = '', this.subtitle = ''});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? scheme.primary : scheme.outlineVariant.withValues(alpha: 0.5),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.tune, size: 16, color: Colors.grey),
-            const SizedBox(width: 6),
-            Text(
-              kind == RateKind.reducing ? 'Reducing' : 'Flat',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? scheme.onPrimaryContainer : scheme.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Wizard data container for loan fields
-class LoanWizardData {
-  final LoanType loanType;
-  final RateKind rateKind;
-  final double ratePct; // e.g., 12.0 for 12%
-  final int tenureMonths; // e.g., 12, 24, 36, 60
-  final DateTime firstEmiDate;
-  final int? payFromAccountId; // null if not selected yet
-  final double processingFee; // in paise (0 if none)
-  final double insuranceFee; // in paise (0 if none)
-  final double otherCharges; // in paise (0 if none)
-
-  const LoanWizardData({
-    required this.loanType,
-    required this.rateKind,
-    required this.ratePct,
-    required this.tenureMonths,
-    required this.firstEmiDate,
-    required this.payFromAccountId,
-    required this.processingFee,
-    required this.insuranceFee,
-    required this.otherCharges,
-  });
-}
-
-/// Wizard data container for card fields
-class CardWizardData {
-  final String nickname;
-  final String bank;
-  final String last4; // last 4 digits only
-  final int limit; // in paise
-  final int statementDay; // 1-31
-  final int dueDay; // 1-31
-  final double interestRate; // percentage e.g., 12.0
-  final double annualFee; // in paise (0 if none)
-  final double gstPct; // e.g., 18.0
-  final bool annualFeeWaiver; // true if GST waiver applies
-
-  const CardWizardData({
-    required this.nickname,
-    required this.bank,
-    required this.last4,
-    required this.limit,
-    required this.statementDay,
-    required this.dueDay,
-    required this.interestRate,
-    required this.annualFee,
-    required this.gstPct,
-    required this.annualFeeWaiver,
-  });
-}
-
-/// Convenience extension for string-valued state
-class ValueString {
-  final String value;
-  ValueString(this.value);
 }

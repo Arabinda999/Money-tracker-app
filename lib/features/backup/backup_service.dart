@@ -21,15 +21,7 @@ import 'passphrase_strength.dart';
 ///
 /// v1 = encrypted raw SQLite snapshot (legacy `.ambackup`).
 /// v2 = encrypted [BackupArchive]: SQLite + encrypted attachments + avatar.
-/// Version for the backup file format
-/// v2 = encrypted archive with SQLite + attachments + avatar
 const int kBackupFormatVersion = 2;
-
-/// Number of iterations for PBKDF2 key derivation (security parameter)
-const int kBackupIterations = 120000;
-
-/// Minimum passphrase strength (in bits) - derived from password strength
-const int kBackupMinPassphrase = kPassphraseMinLength;
 const int kBackupIterations = 120000;
 const int kBackupMinPassphrase = kPassphraseMinLength;
 

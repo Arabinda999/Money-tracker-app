@@ -83,7 +83,6 @@ void main() {
       final cash = await idOfAccount(db, 'Cash');
 
       await _pumpHarness(tester, db);
-      await tester.pumpAndSettle(); // ensure provider streams have resolved
 
       // Step 0 (Amount): Enter amount
       await tester.enterText(find.byType(TextField).first, '125');
