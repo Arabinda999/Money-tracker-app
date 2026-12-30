@@ -224,7 +224,10 @@ jobs:
   install-matrix:
     needs: build-sign-verify
     if: needs.build-sign-verify.outputs.publish == 'true'
-    runs-on: ubuntu-latest
+    # Pin to 24.04: the 26.04 runner image does not expose /dev/kvm here, so
+    # android-emulator-runner falls back to -accel off and the emulator
+    # refuses to boot ("hardware CPU accelerator is required").
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
