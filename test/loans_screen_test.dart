@@ -10,8 +10,10 @@ import 'package:dhan_diary/data/db/db.dart';
 import 'package:dhan_diary/data/repositories/repositories.dart';
 import 'package:dhan_diary/domain/models/enums.dart';
 import 'package:dhan_diary/domain/models/loan_math.dart';
+import 'package:dhan_diary/features/doc_import/doc_models.dart';
 import 'package:dhan_diary/features/loans/loan_delete_service.dart';
 import 'package:dhan_diary/features/loans/loan_detail_screen.dart';
+import 'package:dhan_diary/features/loans/loan_editor_sheet.dart';
 import 'package:dhan_diary/features/loans/loans_cards_screen.dart';
 import 'package:dhan_diary/features/loans/loans_providers.dart';
 import 'package:dhan_diary/features/settings/theme_controller.dart';
@@ -166,10 +168,88 @@ void main() {
     // The FAB is a chooser, not a loan-only shortcut.
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Scan loan document'), findsOneWidget);
     expect(find.text('Loan'), findsOneWidget);
     expect(find.text('Credit card'), findsOneWidget);
     expect(find.text('Money lent'), findsOneWidget);
     expect(find.text('Money borrowed'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
+  testWidgets('FAB chooser opens the loan scan sheet', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.byKey(const Key('scan-loan-document')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.text('Scan loan sanction letter'), findsOneWidget);
+
+    // Nothing is created until a document is scanned and confirmed.
+    expect(await repo.loansOnce(), isEmpty);
+
+    await unmount(tester);
+  });
+
+  testWidgets('scanned draft prefills the loan editor for Edit in form',
+      (tester) async {
+    tester.view.physicalSize = const Size(420, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final prefs = await SharedPreferences.getInstance();
+    const draft = LoanDraft(
+      lender: 'Poonawalla Fincorp Ltd',
+      type: LoanType.personal,
+      principalMinor: 10000000,
+      annualRatePct: 12.5,
+      rateKind: RateKind.reducing,
+      tenureMonths: 24,
+      dueDay: 5,
+      processingFeeMinor: 250000,
+      gstMinor: 45000,
+      foreclosurePct: 4,
+      minPrepayMinor: 500000,
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        prefsProvider.overrideWithValue(prefs),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () =>
+                    LoanEditorSheet.show(context, draft: draft),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.text('Add loan'), findsWidgets);
+    expect(
+      find.widgetWithText(TextField, 'Poonawalla Fincorp Ltd'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextField, '100000'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '12.5'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '24'), findsOneWidget);
+
+    // The prefilled form still has to be saved explicitly.
+    expect(await repo.loansOnce(), isEmpty);
+    await tester.tap(find.byKey(const Key('loan-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(await repo.loansOnce(), hasLength(1));
 
     await unmount(tester);
   });

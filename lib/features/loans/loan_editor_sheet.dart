@@ -22,15 +22,36 @@ import '../doc_import/doc_scan_sheet.dart';
 class LoanEditorSheet extends ConsumerStatefulWidget {
   final Loan? editing;
 
-  const LoanEditorSheet({super.key, this.editing});
+  /// Optional scanned draft used by the "Edit in form" path. When set (and
+  /// [editing] is null) the form opens prefilled and still has to be saved.
+  final LoanDraft? draft;
 
-  static Future<void> show(BuildContext context, {Loan? editing}) {
+  /// Encrypted scanned document to attach when a scanned draft is saved.
+  final StoredAttachment? pendingAttachment;
+
+  const LoanEditorSheet({
+    super.key,
+    this.editing,
+    this.draft,
+    this.pendingAttachment,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    Loan? editing,
+    LoanDraft? draft,
+    StoredAttachment? pendingAttachment,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       sheetAnimationStyle: AppMotion.sheet(context),
-      builder: (_) => LoanEditorSheet(editing: editing),
+      builder: (_) => LoanEditorSheet(
+        editing: editing,
+        draft: draft,
+        pendingAttachment: pendingAttachment,
+      ),
     );
   }
 
@@ -81,6 +102,41 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
   bool _chargesExpanded = false;
   String? _error;
   StoredAttachment? _pendingAttachment;
+
+  @override
+  void initState() {
+    super.initState();
+    _pendingAttachment = widget.pendingAttachment;
+    final draft = widget.draft;
+    if (draft != null && widget.editing == null) {
+      if ((draft.lender ?? '').isNotEmpty) _nameCtrl.text = draft.lender!;
+      if (draft.type != null) _type = draft.type!;
+      if ((draft.principalMinor ?? 0) > 0) {
+        _principalCtrl.text = (draft.principalMinor! ~/ 100).toString();
+      }
+      if (draft.annualRatePct != null) {
+        _rateCtrl.text = _fmtRate(draft.annualRatePct!);
+      }
+      if (draft.rateKind != null) _rateKind = draft.rateKind!;
+      if ((draft.tenureMonths ?? 0) > 0) {
+        _tenureCtrl.text = '${draft.tenureMonths}';
+      }
+      if (draft.startDate != null) _startDate = draft.startDate!;
+      if (draft.dueDay != null) _dueDay = draft.dueDay!.clamp(1, 31);
+      if ((draft.processingFeeMinor ?? 0) > 0) {
+        _upfrontChargesCtrl.text = (draft.processingFeeMinor! ~/ 100).toString();
+      }
+      if ((draft.gstMinor ?? 0) > 0) {
+        _upfrontGstCtrl.text = (draft.gstMinor! ~/ 100).toString();
+      }
+      if ((draft.foreclosurePct ?? 0) > 0) {
+        _foreclosurePctCtrl.text = _fmtRate(draft.foreclosurePct!);
+      }
+      if ((draft.minPrepayMinor ?? 0) > 0) {
+        _minPrepayCtrl.text = (draft.minPrepayMinor! ~/ 100).toString();
+      }
+    }
+  }
 
   /// Broken loans can carry a blank/unparseable start date; fall back to
   /// today so the Fix form always opens instead of throwing.
@@ -885,22 +941,28 @@ class _PreviewRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: scheme.onSecondaryContainer.withAlpha(180),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: scheme.onSecondaryContainer.withAlpha(180),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor ?? scheme.onSecondaryContainer,
-              fontSize: 11.5,
-              fontWeight: valueWeight ?? FontWeight.w600,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: valueColor ?? scheme.onSecondaryContainer,
+                fontSize: 11.5,
+                fontWeight: valueWeight ?? FontWeight.w600,
+              ),
             ),
           ),
         ],

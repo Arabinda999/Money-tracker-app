@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../doc_import/doc_models.dart';
+import '../doc_import/doc_scan_sheet.dart';
+
 import '../../core/formatting/app_date.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
@@ -19,6 +22,7 @@ import '../cards/cards_providers.dart';
 import 'loan_delete_flow.dart';
 import 'loan_detail_screen.dart';
 import 'loan_editor_sheet.dart';
+import 'loan_scan_create_flow.dart';
 import 'loans_providers.dart';
 import 'person_ledger_sheet.dart';
 
@@ -81,9 +85,9 @@ class LoansCardsScreen extends ConsumerWidget {
   }
 }
 
-enum _AddChoice { loan, card, lent, borrowed }
+enum _AddChoice { scanLoan, loan, card, lent, borrowed }
 
-/// One FAB, four destinations. Keeps the tab's primary action unambiguous
+/// One FAB, five destinations. Keeps the tab's primary action unambiguous
 /// even when both the loans and cards sections are empty.
 Future<void> _showAddChooser(BuildContext context) async {
   final choice = await showModalBottomSheet<_AddChoice>(
@@ -97,6 +101,13 @@ Future<void> _showAddChooser(BuildContext context) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+          ListTile(
+            key: const Key('scan-loan-document'),
+            leading: const Icon(Icons.document_scanner_outlined),
+            title: const Text('Scan loan document'),
+            subtitle: const Text('Extract loan details from a PDF or photo'),
+            onTap: () => Navigator.pop(sheetContext, _AddChoice.scanLoan),
+          ),
           ListTile(
             leading: const Icon(Icons.account_balance_outlined),
             title: const Text('Loan'),
@@ -129,6 +140,12 @@ Future<void> _showAddChooser(BuildContext context) async {
   );
   if (choice == null || !context.mounted) return;
   switch (choice) {
+    case _AddChoice.scanLoan:
+      await DocumentScanSheet.show(
+        context,
+        target: DocTarget.loan,
+        onConfirmed: (outcome) => handleLoanScanOutcome(context, outcome),
+      );
     case _AddChoice.loan:
       await LoanEditorSheet.show(context);
     case _AddChoice.card:
