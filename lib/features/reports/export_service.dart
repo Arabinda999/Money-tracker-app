@@ -14,7 +14,7 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/report_math.dart';
 
-enum ExportFormat { csv, pdf }
+enum ExportFormat { csv, pdf, backup }
 
 enum ExportRangeKind { month, year, all }
 
@@ -60,8 +60,26 @@ class ReportExportService {
   ReportExportService(this.db, this.repo);
 
   Future<ExportResult> export(ExportRequest request, {DateTime? now}) async {
+    if (request.format == ExportFormat.backup) {
+      // Backup export path
+      final backupService = ref.read(backupServiceProvider);
+      final backupExportService = ref.read(backupExportServiceProvider);
+      final filePath = await backupExportService.createBackupFile();
+      final file = File(filePath);
+      final now = DateTime.now();
+      return ExportResult(
+        path: file.path,
+        fileName: file.path.split('/').last,
+        title: 'Backup file',
+        rangeLabel: 'Complete backup',
+        mimeType: 'application/octet-stream',
+        rowCount: 0, // Backup doesn't show transaction count
+      );
+    }
+
+    // Normal CSV/PDF export
     final at = now ?? DateTime.now();
-    final resolved = _resolveRange(request, at);
+    final resolved = request.format == ExportFormat.backup ? null : _resolveRange(request, at);
     final rows = resolved.start == null
         ? await repo.allRows()
         : await repo.inRange(resolved.startKey!, resolved.endKey!);

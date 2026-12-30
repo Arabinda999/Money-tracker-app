@@ -84,6 +84,58 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
         _busy = false;
         _result = result;
       });
+      if (result.mimeType == 'application/octet-stream') {
+        // Backup export - show result sheet
+        showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          sheetAnimationStyle: AppMotion.sheet(context),
+          builder: (_) => BackupExportResultSheet(
+            filePath: result.path,
+            onDone: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+          ),
+        );
+      } else {
+        // CSV/PDF export - keep existing behavior
+        // Show the result card
+        setState(() {
+          _busy = false;
+          _result = result;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'Export failed: $e';
+      });
+      showSnack(
+        messenger,
+        snack('Could not export — $e', duration: const Duration(seconds: 6)),
+      );
+    }
+  }
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _result = null;
+      _savedTo = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final result =
+          await ref.read(reportExportServiceProvider).export(_request);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _result = result;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
