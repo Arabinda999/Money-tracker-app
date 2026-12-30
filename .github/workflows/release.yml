@@ -244,6 +244,16 @@ jobs:
           # which cmdline-tools 16 no longer publishes.
           packages: platform-tools
 
+      # Runner users are not in the 'kvm' group by default, so /dev/kvm is not
+      # readable/writable and android-emulator-runner disables acceleration
+      # (the emulator then refuses to start with -accel off).
+      - name: Enable KVM access for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
       # The artifact keeps the `dist/` and `emulator-artifacts/` roots, so
       # unpack it at the workspace root where the install-matrix script looks
       # for both directories.
@@ -260,12 +270,17 @@ jobs:
           VERSION: ${{ needs.build-sign-verify.outputs.version }}
           PREV_TAG: ${{ needs.build-sign-verify.outputs.prev_tag }}
           REPO: ${{ github.repository }}
+          # Only consulted by the emulator when it cannot use KVM.
+          ANDROID_I_WANT_MY_TCG: yes
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          # KVM is used when available; if a runner ever lacks it, allow TCG
+          # software emulation and give the slower boot more time.
+          emulator-boot-timeout: 1200
           script: |
             set -euo pipefail
             chmod +x scripts/*.sh
