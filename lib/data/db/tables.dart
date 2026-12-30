@@ -374,6 +374,11 @@ class BillSplits extends Table {
       integer().nullable().references(Accounts, #id)();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
+  /// Net amount each contributor is owed (negative = they owe the group).
+  /// Indexed per (splitId, name) so we can look up a member's balance quickly.
+  IntColumn get owedMinor => integer().withDefault(const Constant(0))();
+  /// True when the member's balance has been zeroed via settle-up.
+  BoolColumn get isSettled => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('BillSplitMember')
@@ -384,6 +389,10 @@ class BillSplitMembers extends Table {
   IntColumn get shareMinor => integer()();
   BoolColumn get isPaid => boolean().withDefault(const Constant(false))();
   TextColumn get paidOn => text().nullable()();
+  /// Net amount this member is owed by the group (negative = they owe).
+  IntColumn get netOwedMinor => integer().withDefault(const Constant(0))();
+  /// True when the member has settled (balance zeroed).
+  BoolColumn get isSettled => boolean().withDefault(const Constant(false))();
 }
 
 /// Monthly net-worth snapshots for the trend chart.

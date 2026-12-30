@@ -14951,6 +14951,33 @@ class $BillSplitsTable extends BillSplits
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _owedMinorMeta = const VerificationMeta(
+    'owedMinor',
+  );
+  @override
+  late final GeneratedColumn<int> owedMinor = GeneratedColumn<int>(
+    'owed_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isSettledMeta = const VerificationMeta(
+    'isSettled',
+  );
+  @override
+  late final GeneratedColumn<bool> isSettled = GeneratedColumn<bool>(
+    'is_settled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_settled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -14960,6 +14987,8 @@ class $BillSplitsTable extends BillSplits
     payerAccountId,
     note,
     createdAt,
+    owedMinor,
+    isSettled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15023,6 +15052,18 @@ class $BillSplitsTable extends BillSplits
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('owed_minor')) {
+      context.handle(
+        _owedMinorMeta,
+        owedMinor.isAcceptableOrUnknown(data['owed_minor']!, _owedMinorMeta),
+      );
+    }
+    if (data.containsKey('is_settled')) {
+      context.handle(
+        _isSettledMeta,
+        isSettled.isAcceptableOrUnknown(data['is_settled']!, _isSettledMeta),
+      );
+    }
     return context;
   }
 
@@ -15060,6 +15101,14 @@ class $BillSplitsTable extends BillSplits
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      owedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}owed_minor'],
+      )!,
+      isSettled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_settled'],
+      )!,
     );
   }
 
@@ -15077,6 +15126,13 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
   final int? payerAccountId;
   final String? note;
   final int createdAt;
+
+  /// Net amount each contributor is owed (negative = they owe the group).
+  /// Indexed per (splitId, name) so we can look up a member's balance quickly.
+  final int owedMinor;
+
+  /// True when the member's balance has been zeroed via settle-up.
+  final bool isSettled;
   const BillSplit({
     required this.id,
     required this.title,
@@ -15085,6 +15141,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
     this.payerAccountId,
     this.note,
     required this.createdAt,
+    required this.owedMinor,
+    required this.isSettled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15100,6 +15158,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
       map['note'] = Variable<String>(note);
     }
     map['created_at'] = Variable<int>(createdAt);
+    map['owed_minor'] = Variable<int>(owedMinor);
+    map['is_settled'] = Variable<bool>(isSettled);
     return map;
   }
 
@@ -15114,6 +15174,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
           : Value(payerAccountId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
+      owedMinor: Value(owedMinor),
+      isSettled: Value(isSettled),
     );
   }
 
@@ -15130,6 +15192,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
       payerAccountId: serializer.fromJson<int?>(json['payerAccountId']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      owedMinor: serializer.fromJson<int>(json['owedMinor']),
+      isSettled: serializer.fromJson<bool>(json['isSettled']),
     );
   }
   @override
@@ -15143,6 +15207,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
       'payerAccountId': serializer.toJson<int?>(payerAccountId),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<int>(createdAt),
+      'owedMinor': serializer.toJson<int>(owedMinor),
+      'isSettled': serializer.toJson<bool>(isSettled),
     };
   }
 
@@ -15154,6 +15220,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
     Value<int?> payerAccountId = const Value.absent(),
     Value<String?> note = const Value.absent(),
     int? createdAt,
+    int? owedMinor,
+    bool? isSettled,
   }) => BillSplit(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -15164,6 +15232,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
         : this.payerAccountId,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
+    owedMinor: owedMinor ?? this.owedMinor,
+    isSettled: isSettled ?? this.isSettled,
   );
   BillSplit copyWithCompanion(BillSplitsCompanion data) {
     return BillSplit(
@@ -15178,6 +15248,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
           : this.payerAccountId,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      owedMinor: data.owedMinor.present ? data.owedMinor.value : this.owedMinor,
+      isSettled: data.isSettled.present ? data.isSettled.value : this.isSettled,
     );
   }
 
@@ -15190,7 +15262,9 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
           ..write('totalMinor: $totalMinor, ')
           ..write('payerAccountId: $payerAccountId, ')
           ..write('note: $note, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('owedMinor: $owedMinor, ')
+          ..write('isSettled: $isSettled')
           ..write(')'))
         .toString();
   }
@@ -15204,6 +15278,8 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
     payerAccountId,
     note,
     createdAt,
+    owedMinor,
+    isSettled,
   );
   @override
   bool operator ==(Object other) =>
@@ -15215,7 +15291,9 @@ class BillSplit extends DataClass implements Insertable<BillSplit> {
           other.totalMinor == this.totalMinor &&
           other.payerAccountId == this.payerAccountId &&
           other.note == this.note &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.owedMinor == this.owedMinor &&
+          other.isSettled == this.isSettled);
 }
 
 class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
@@ -15226,6 +15304,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
   final Value<int?> payerAccountId;
   final Value<String?> note;
   final Value<int> createdAt;
+  final Value<int> owedMinor;
+  final Value<bool> isSettled;
   const BillSplitsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -15234,6 +15314,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
     this.payerAccountId = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.owedMinor = const Value.absent(),
+    this.isSettled = const Value.absent(),
   });
   BillSplitsCompanion.insert({
     this.id = const Value.absent(),
@@ -15243,6 +15325,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
     this.payerAccountId = const Value.absent(),
     this.note = const Value.absent(),
     required int createdAt,
+    this.owedMinor = const Value.absent(),
+    this.isSettled = const Value.absent(),
   }) : title = Value(title),
        dateKey = Value(dateKey),
        totalMinor = Value(totalMinor),
@@ -15255,6 +15339,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
     Expression<int>? payerAccountId,
     Expression<String>? note,
     Expression<int>? createdAt,
+    Expression<int>? owedMinor,
+    Expression<bool>? isSettled,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -15264,6 +15350,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
       if (payerAccountId != null) 'payer_account_id': payerAccountId,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
+      if (owedMinor != null) 'owed_minor': owedMinor,
+      if (isSettled != null) 'is_settled': isSettled,
     });
   }
 
@@ -15275,6 +15363,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
     Value<int?>? payerAccountId,
     Value<String?>? note,
     Value<int>? createdAt,
+    Value<int>? owedMinor,
+    Value<bool>? isSettled,
   }) {
     return BillSplitsCompanion(
       id: id ?? this.id,
@@ -15284,6 +15374,8 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
       payerAccountId: payerAccountId ?? this.payerAccountId,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
+      owedMinor: owedMinor ?? this.owedMinor,
+      isSettled: isSettled ?? this.isSettled,
     );
   }
 
@@ -15311,6 +15403,12 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (owedMinor.present) {
+      map['owed_minor'] = Variable<int>(owedMinor.value);
+    }
+    if (isSettled.present) {
+      map['is_settled'] = Variable<bool>(isSettled.value);
+    }
     return map;
   }
 
@@ -15323,7 +15421,9 @@ class BillSplitsCompanion extends UpdateCompanion<BillSplit> {
           ..write('totalMinor: $totalMinor, ')
           ..write('payerAccountId: $payerAccountId, ')
           ..write('note: $note, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('owedMinor: $owedMinor, ')
+          ..write('isSettled: $isSettled')
           ..write(')'))
         .toString();
   }
@@ -15404,6 +15504,33 @@ class $BillSplitMembersTable extends BillSplitMembers
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _netOwedMinorMeta = const VerificationMeta(
+    'netOwedMinor',
+  );
+  @override
+  late final GeneratedColumn<int> netOwedMinor = GeneratedColumn<int>(
+    'net_owed_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isSettledMeta = const VerificationMeta(
+    'isSettled',
+  );
+  @override
+  late final GeneratedColumn<bool> isSettled = GeneratedColumn<bool>(
+    'is_settled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_settled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -15412,6 +15539,8 @@ class $BillSplitMembersTable extends BillSplitMembers
     shareMinor,
     isPaid,
     paidOn,
+    netOwedMinor,
+    isSettled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15464,6 +15593,21 @@ class $BillSplitMembersTable extends BillSplitMembers
         paidOn.isAcceptableOrUnknown(data['paid_on']!, _paidOnMeta),
       );
     }
+    if (data.containsKey('net_owed_minor')) {
+      context.handle(
+        _netOwedMinorMeta,
+        netOwedMinor.isAcceptableOrUnknown(
+          data['net_owed_minor']!,
+          _netOwedMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_settled')) {
+      context.handle(
+        _isSettledMeta,
+        isSettled.isAcceptableOrUnknown(data['is_settled']!, _isSettledMeta),
+      );
+    }
     return context;
   }
 
@@ -15497,6 +15641,14 @@ class $BillSplitMembersTable extends BillSplitMembers
         DriftSqlType.string,
         data['${effectivePrefix}paid_on'],
       ),
+      netOwedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_owed_minor'],
+      )!,
+      isSettled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_settled'],
+      )!,
     );
   }
 
@@ -15513,6 +15665,12 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
   final int shareMinor;
   final bool isPaid;
   final String? paidOn;
+
+  /// Net amount this member is owed by the group (negative = they owe).
+  final int netOwedMinor;
+
+  /// True when the member has settled (balance zeroed).
+  final bool isSettled;
   const BillSplitMember({
     required this.id,
     required this.splitId,
@@ -15520,6 +15678,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
     required this.shareMinor,
     required this.isPaid,
     this.paidOn,
+    required this.netOwedMinor,
+    required this.isSettled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15532,6 +15692,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
     if (!nullToAbsent || paidOn != null) {
       map['paid_on'] = Variable<String>(paidOn);
     }
+    map['net_owed_minor'] = Variable<int>(netOwedMinor);
+    map['is_settled'] = Variable<bool>(isSettled);
     return map;
   }
 
@@ -15545,6 +15707,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
       paidOn: paidOn == null && nullToAbsent
           ? const Value.absent()
           : Value(paidOn),
+      netOwedMinor: Value(netOwedMinor),
+      isSettled: Value(isSettled),
     );
   }
 
@@ -15560,6 +15724,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
       shareMinor: serializer.fromJson<int>(json['shareMinor']),
       isPaid: serializer.fromJson<bool>(json['isPaid']),
       paidOn: serializer.fromJson<String?>(json['paidOn']),
+      netOwedMinor: serializer.fromJson<int>(json['netOwedMinor']),
+      isSettled: serializer.fromJson<bool>(json['isSettled']),
     );
   }
   @override
@@ -15572,6 +15738,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
       'shareMinor': serializer.toJson<int>(shareMinor),
       'isPaid': serializer.toJson<bool>(isPaid),
       'paidOn': serializer.toJson<String?>(paidOn),
+      'netOwedMinor': serializer.toJson<int>(netOwedMinor),
+      'isSettled': serializer.toJson<bool>(isSettled),
     };
   }
 
@@ -15582,6 +15750,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
     int? shareMinor,
     bool? isPaid,
     Value<String?> paidOn = const Value.absent(),
+    int? netOwedMinor,
+    bool? isSettled,
   }) => BillSplitMember(
     id: id ?? this.id,
     splitId: splitId ?? this.splitId,
@@ -15589,6 +15759,8 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
     shareMinor: shareMinor ?? this.shareMinor,
     isPaid: isPaid ?? this.isPaid,
     paidOn: paidOn.present ? paidOn.value : this.paidOn,
+    netOwedMinor: netOwedMinor ?? this.netOwedMinor,
+    isSettled: isSettled ?? this.isSettled,
   );
   BillSplitMember copyWithCompanion(BillSplitMembersCompanion data) {
     return BillSplitMember(
@@ -15600,6 +15772,10 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
           : this.shareMinor,
       isPaid: data.isPaid.present ? data.isPaid.value : this.isPaid,
       paidOn: data.paidOn.present ? data.paidOn.value : this.paidOn,
+      netOwedMinor: data.netOwedMinor.present
+          ? data.netOwedMinor.value
+          : this.netOwedMinor,
+      isSettled: data.isSettled.present ? data.isSettled.value : this.isSettled,
     );
   }
 
@@ -15611,14 +15787,24 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
           ..write('name: $name, ')
           ..write('shareMinor: $shareMinor, ')
           ..write('isPaid: $isPaid, ')
-          ..write('paidOn: $paidOn')
+          ..write('paidOn: $paidOn, ')
+          ..write('netOwedMinor: $netOwedMinor, ')
+          ..write('isSettled: $isSettled')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, splitId, name, shareMinor, isPaid, paidOn);
+  int get hashCode => Object.hash(
+    id,
+    splitId,
+    name,
+    shareMinor,
+    isPaid,
+    paidOn,
+    netOwedMinor,
+    isSettled,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -15628,7 +15814,9 @@ class BillSplitMember extends DataClass implements Insertable<BillSplitMember> {
           other.name == this.name &&
           other.shareMinor == this.shareMinor &&
           other.isPaid == this.isPaid &&
-          other.paidOn == this.paidOn);
+          other.paidOn == this.paidOn &&
+          other.netOwedMinor == this.netOwedMinor &&
+          other.isSettled == this.isSettled);
 }
 
 class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
@@ -15638,6 +15826,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
   final Value<int> shareMinor;
   final Value<bool> isPaid;
   final Value<String?> paidOn;
+  final Value<int> netOwedMinor;
+  final Value<bool> isSettled;
   const BillSplitMembersCompanion({
     this.id = const Value.absent(),
     this.splitId = const Value.absent(),
@@ -15645,6 +15835,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
     this.shareMinor = const Value.absent(),
     this.isPaid = const Value.absent(),
     this.paidOn = const Value.absent(),
+    this.netOwedMinor = const Value.absent(),
+    this.isSettled = const Value.absent(),
   });
   BillSplitMembersCompanion.insert({
     this.id = const Value.absent(),
@@ -15653,6 +15845,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
     required int shareMinor,
     this.isPaid = const Value.absent(),
     this.paidOn = const Value.absent(),
+    this.netOwedMinor = const Value.absent(),
+    this.isSettled = const Value.absent(),
   }) : splitId = Value(splitId),
        name = Value(name),
        shareMinor = Value(shareMinor);
@@ -15663,6 +15857,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
     Expression<int>? shareMinor,
     Expression<bool>? isPaid,
     Expression<String>? paidOn,
+    Expression<int>? netOwedMinor,
+    Expression<bool>? isSettled,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -15671,6 +15867,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
       if (shareMinor != null) 'share_minor': shareMinor,
       if (isPaid != null) 'is_paid': isPaid,
       if (paidOn != null) 'paid_on': paidOn,
+      if (netOwedMinor != null) 'net_owed_minor': netOwedMinor,
+      if (isSettled != null) 'is_settled': isSettled,
     });
   }
 
@@ -15681,6 +15879,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
     Value<int>? shareMinor,
     Value<bool>? isPaid,
     Value<String?>? paidOn,
+    Value<int>? netOwedMinor,
+    Value<bool>? isSettled,
   }) {
     return BillSplitMembersCompanion(
       id: id ?? this.id,
@@ -15689,6 +15889,8 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
       shareMinor: shareMinor ?? this.shareMinor,
       isPaid: isPaid ?? this.isPaid,
       paidOn: paidOn ?? this.paidOn,
+      netOwedMinor: netOwedMinor ?? this.netOwedMinor,
+      isSettled: isSettled ?? this.isSettled,
     );
   }
 
@@ -15713,6 +15915,12 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
     if (paidOn.present) {
       map['paid_on'] = Variable<String>(paidOn.value);
     }
+    if (netOwedMinor.present) {
+      map['net_owed_minor'] = Variable<int>(netOwedMinor.value);
+    }
+    if (isSettled.present) {
+      map['is_settled'] = Variable<bool>(isSettled.value);
+    }
     return map;
   }
 
@@ -15724,7 +15932,9 @@ class BillSplitMembersCompanion extends UpdateCompanion<BillSplitMember> {
           ..write('name: $name, ')
           ..write('shareMinor: $shareMinor, ')
           ..write('isPaid: $isPaid, ')
-          ..write('paidOn: $paidOn')
+          ..write('paidOn: $paidOn, ')
+          ..write('netOwedMinor: $netOwedMinor, ')
+          ..write('isSettled: $isSettled')
           ..write(')'))
         .toString();
   }
@@ -33522,6 +33732,8 @@ typedef $$BillSplitsTableCreateCompanionBuilder =
       Value<int?> payerAccountId,
       Value<String?> note,
       required int createdAt,
+      Value<int> owedMinor,
+      Value<bool> isSettled,
     });
 typedef $$BillSplitsTableUpdateCompanionBuilder =
     BillSplitsCompanion Function({
@@ -33532,6 +33744,8 @@ typedef $$BillSplitsTableUpdateCompanionBuilder =
       Value<int?> payerAccountId,
       Value<String?> note,
       Value<int> createdAt,
+      Value<int> owedMinor,
+      Value<bool> isSettled,
     });
 
 final class $$BillSplitsTableReferences
@@ -33612,6 +33826,16 @@ class $$BillSplitsTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get owedMinor => $composableBuilder(
+    column: $table.owedMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSettled => $composableBuilder(
+    column: $table.isSettled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -33703,6 +33927,16 @@ class $$BillSplitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get owedMinor => $composableBuilder(
+    column: $table.owedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSettled => $composableBuilder(
+    column: $table.isSettled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AccountsTableOrderingComposer get payerAccountId {
     final $$AccountsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -33755,6 +33989,12 @@ class $$BillSplitsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get owedMinor =>
+      $composableBuilder(column: $table.owedMinor, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSettled =>
+      $composableBuilder(column: $table.isSettled, builder: (column) => column);
 
   $$AccountsTableAnnotationComposer get payerAccountId {
     final $$AccountsTableAnnotationComposer composer = $composerBuilder(
@@ -33843,6 +34083,8 @@ class $$BillSplitsTableTableManager
                 Value<int?> payerAccountId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> owedMinor = const Value.absent(),
+                Value<bool> isSettled = const Value.absent(),
               }) => BillSplitsCompanion(
                 id: id,
                 title: title,
@@ -33851,6 +34093,8 @@ class $$BillSplitsTableTableManager
                 payerAccountId: payerAccountId,
                 note: note,
                 createdAt: createdAt,
+                owedMinor: owedMinor,
+                isSettled: isSettled,
               ),
           createCompanionCallback:
               ({
@@ -33861,6 +34105,8 @@ class $$BillSplitsTableTableManager
                 Value<int?> payerAccountId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 required int createdAt,
+                Value<int> owedMinor = const Value.absent(),
+                Value<bool> isSettled = const Value.absent(),
               }) => BillSplitsCompanion.insert(
                 id: id,
                 title: title,
@@ -33869,6 +34115,8 @@ class $$BillSplitsTableTableManager
                 payerAccountId: payerAccountId,
                 note: note,
                 createdAt: createdAt,
+                owedMinor: owedMinor,
+                isSettled: isSettled,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -33970,6 +34218,8 @@ typedef $$BillSplitMembersTableCreateCompanionBuilder =
       required int shareMinor,
       Value<bool> isPaid,
       Value<String?> paidOn,
+      Value<int> netOwedMinor,
+      Value<bool> isSettled,
     });
 typedef $$BillSplitMembersTableUpdateCompanionBuilder =
     BillSplitMembersCompanion Function({
@@ -33979,6 +34229,8 @@ typedef $$BillSplitMembersTableUpdateCompanionBuilder =
       Value<int> shareMinor,
       Value<bool> isPaid,
       Value<String?> paidOn,
+      Value<int> netOwedMinor,
+      Value<bool> isSettled,
     });
 
 final class $$BillSplitMembersTableReferences
@@ -34042,6 +34294,16 @@ class $$BillSplitMembersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get netOwedMinor => $composableBuilder(
+    column: $table.netOwedMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSettled => $composableBuilder(
+    column: $table.isSettled,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$BillSplitsTableFilterComposer get splitId {
     final $$BillSplitsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -34100,6 +34362,16 @@ class $$BillSplitMembersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get netOwedMinor => $composableBuilder(
+    column: $table.netOwedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSettled => $composableBuilder(
+    column: $table.isSettled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BillSplitsTableOrderingComposer get splitId {
     final $$BillSplitsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -34149,6 +34421,14 @@ class $$BillSplitMembersTableAnnotationComposer
 
   GeneratedColumn<String> get paidOn =>
       $composableBuilder(column: $table.paidOn, builder: (column) => column);
+
+  GeneratedColumn<int> get netOwedMinor => $composableBuilder(
+    column: $table.netOwedMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isSettled =>
+      $composableBuilder(column: $table.isSettled, builder: (column) => column);
 
   $$BillSplitsTableAnnotationComposer get splitId {
     final $$BillSplitsTableAnnotationComposer composer = $composerBuilder(
@@ -34210,6 +34490,8 @@ class $$BillSplitMembersTableTableManager
                 Value<int> shareMinor = const Value.absent(),
                 Value<bool> isPaid = const Value.absent(),
                 Value<String?> paidOn = const Value.absent(),
+                Value<int> netOwedMinor = const Value.absent(),
+                Value<bool> isSettled = const Value.absent(),
               }) => BillSplitMembersCompanion(
                 id: id,
                 splitId: splitId,
@@ -34217,6 +34499,8 @@ class $$BillSplitMembersTableTableManager
                 shareMinor: shareMinor,
                 isPaid: isPaid,
                 paidOn: paidOn,
+                netOwedMinor: netOwedMinor,
+                isSettled: isSettled,
               ),
           createCompanionCallback:
               ({
@@ -34226,6 +34510,8 @@ class $$BillSplitMembersTableTableManager
                 required int shareMinor,
                 Value<bool> isPaid = const Value.absent(),
                 Value<String?> paidOn = const Value.absent(),
+                Value<int> netOwedMinor = const Value.absent(),
+                Value<bool> isSettled = const Value.absent(),
               }) => BillSplitMembersCompanion.insert(
                 id: id,
                 splitId: splitId,
@@ -34233,6 +34519,8 @@ class $$BillSplitMembersTableTableManager
                 shareMinor: shareMinor,
                 isPaid: isPaid,
                 paidOn: paidOn,
+                netOwedMinor: netOwedMinor,
+                isSettled: isSettled,
               ),
           withReferenceMapper: (p0) => p0
               .map(

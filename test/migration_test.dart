@@ -28,7 +28,7 @@ void main() {
 
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(17));
+    expect(testDb.schemaVersion, equals(18));
 
     testDb.close();
   });
@@ -37,7 +37,7 @@ void main() {
     final executor = NativeDatabase.memory();
     final testDb = AppDatabase(executor);
 
-    expect(testDb.schemaVersion, equals(17));
+    expect(testDb.schemaVersion, equals(18));
 
     testDb.close();
   });
@@ -213,7 +213,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 17);
+      expect(version.data['user_version'], 18);
     },
   );
 
@@ -378,7 +378,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 17);
+      expect(version.data['user_version'], 18);
     },
   );
 
@@ -443,7 +443,52 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data['user_version'], 17);
+      expect(version.data['user_version'], 18);
+    },
+  );
+
+  test(
+    'v18 adds shared expense columns to bill_splits and bill_split_members',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('amb_shared_expense_mig_');
+      final file = File('${dir.path}/v17.sqlite');
+
+      final seed = AppDatabase(NativeDatabase(file));
+      await seed.customSelect('SELECT 1').get();
+      // Simulate a v17 database: remove the new columns physically.
+      await seed.customStatement('ALTER TABLE bill_splits DROP COLUMN owed_minor');
+      await seed.customStatement('ALTER TABLE bill_splits DROP COLUMN is_settled');
+      await seed.customStatement('ALTER TABLE bill_split_members DROP COLUMN net_owed_minor');
+      await seed.customStatement('ALTER TABLE bill_split_members DROP COLUMN is_settled');
+      await seed.customStatement('PRAGMA user_version = 17');
+      await seed.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        if (await dir.exists()) await dir.delete(recursive: true);
+      });
+
+      // Verify bill_splits has the new columns
+      final splitCols = await upgraded
+          .customSelect('PRAGMA table_info(bill_splits)')
+          .get();
+      final splitColNames = splitCols.map((c) => c.data['name'] as String).toSet();
+      expect(splitColNames, contains('owed_minor'));
+      expect(splitColNames, contains('is_settled'));
+
+      // Verify bill_split_members has the new columns
+      final memberCols = await upgraded
+          .customSelect('PRAGMA table_info(bill_split_members)')
+          .get();
+      final memberColNames = memberCols.map((c) => c.data['name'] as String).toSet();
+      expect(memberColNames, contains('net_owed_minor'));
+      expect(memberColNames, contains('is_settled'));
+
+      final version = await upgraded
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.data['user_version'], 18);
     },
   );
 }

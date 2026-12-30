@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -221,6 +221,32 @@ class AppDatabase extends _$AppDatabase {
         ).get();
         if (mandateTables.isEmpty) {
           await m.createTable(upiMandates);
+        }
+      }
+      if (from < 18) {
+        // Phase X B8 — offline shared-expense ledger. Add net-owed and
+        // settled flags to bill splits and their members. Additive, so no
+        // existing rows are touched. The column checks keep this idempotent
+        // for restored backups/snapshots whose user_version lags the schema.
+        final splitColumns = await customSelect(
+          'PRAGMA table_info(bill_splits)',
+        ).get();
+        final splitNames = splitColumns.map((c) => c.data['name']).toSet();
+        if (!splitNames.contains('owed_minor')) {
+          await m.addColumn(billSplits, billSplits.owedMinor);
+        }
+        if (!splitNames.contains('is_settled')) {
+          await m.addColumn(billSplits, billSplits.isSettled);
+        }
+        final memberColumns = await customSelect(
+          'PRAGMA table_info(bill_split_members)',
+        ).get();
+        final memberNames = memberColumns.map((c) => c.data['name']).toSet();
+        if (!memberNames.contains('net_owed_minor')) {
+          await m.addColumn(billSplitMembers, billSplitMembers.netOwedMinor);
+        }
+        if (!memberNames.contains('is_settled')) {
+          await m.addColumn(billSplitMembers, billSplitMembers.isSettled);
         }
       }
     },
