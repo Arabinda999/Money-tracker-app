@@ -261,11 +261,24 @@ jobs:
             OLD_APK=""
             if [[ -n "$PREV_TAG" ]]; then
               mkdir -p prev
-              gh release download "$PREV_TAG" -R "$REPO" -p '*sideload*universal*.apk' -D prev --clobber 2>/dev/null || true
-              if ! ls prev/*.apk >/dev/null 2>&1; then
-                gh release download "$PREV_TAG" -R "$REPO" -p 'DhanDiary-Sideload-Release.apk' -D prev --clobber
+              # Use the newest earlier tag that actually has a sideload APK
+              # asset. Some tags are published without artifacts (for example
+              # v2.3.1); fall back past them instead of failing the matrix.
+              for cand in $(git tag --sort=-v:refname --merged HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true); do
+                [[ "$cand" == "$TAG" ]] && continue
+                gh release download "$cand" -R "$REPO" -p '*sideload*universal*.apk' -D prev --clobber 2>/dev/null || true
+                if ! ls prev/*.apk >/dev/null 2>&1; then
+                  gh release download "$cand" -R "$REPO" -p 'DhanDiary-Sideload-Release.apk' -D prev --clobber 2>/dev/null || true
+                fi
+                if ls prev/*.apk >/dev/null 2>&1; then
+                  OLD_APK="$(ls prev/*.apk | head -1)"
+                  echo "Update-in-place baseline: $cand ($(basename "$OLD_APK"))"
+                  break
+                fi
+              done
+              if [[ -z "$OLD_APK" ]]; then
+                echo "No published sideload APK found in earlier releases; update-in-place check will be skipped."
               fi
-              OLD_APK="$(ls prev/*.apk | head -1)"
             fi
             # The CI emulator is x86_64, so the new sideload APK for these
             # tests is the x86_64 split (the Play APK is universal).
