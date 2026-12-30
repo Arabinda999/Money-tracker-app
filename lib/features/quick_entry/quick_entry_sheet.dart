@@ -617,6 +617,15 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
                 onPressed: () => showTransactionTextImport(context),
                 icon: const Icon(Icons.receipt_long_rounded),
               ),
+              // Loan scan button (visible in loan/card mode)
+              if (isLoanOrCardMode)
+                IconButton(
+                  tooltip: s.quickScan,
+                  onPressed: _showLoanScanSheet,
+                  icon: const Icon(Icons.camera_alt_rounded),
+                  // Disable when wizard data is being populated to avoid race
+                  enabled: _loanWizardData == null || _loanWizardData.loanType == LoanType.personal,
+                ),
               IconButton(
                 tooltip: s.close,
                 onPressed: () => Navigator.of(context).pop(),
@@ -1008,6 +1017,61 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           const SizedBox(height: 40),
         ],
       ),
+    );
+  }
+
+  // --- Scan document for loan creation ---
+  Future<void> _showLoanScanSheet() async {
+    await DocumentScanSheet.show(
+      context,
+      target: DocTarget.loan,
+      onConfirmed: (outcome) async {
+        final d = outcome.loan;
+        if (d == null || !mounted) return;
+        setState(() {
+          // Map OCR-extracted fields to wizard state
+          if (d.type != null) {
+            // Find the matching LoanType chip
+            for (final type in LoanType.values) {
+              if (type.label == d.type) {
+                _loanType.value = type;
+                break;
+              }
+            }
+          }
+          if (d.rateKind != null) {
+            _rateKind.value = d.rateKind!;
+          }
+          if (d.annualRatePct != null) {
+            _ratePct.value = d.annualRatePct!;
+          }
+          if (d.tenureMonths != null) {
+            _tenureMonths.value = d.tenureMonths!;
+          }
+          if (d.startDate != null) {
+            _firstEmiDate.value = d.startDate!;
+          }
+          if (d.dueDay != null) {
+            _dueDay.value = d.dueDay!;
+          }
+          if (d.processingFeeMinor != null) {
+            _processingFee.value = d.processingFeeMinor!;
+          }
+          if (d.gstMinor != null) {
+            _otherCharges.value = d.gstMinor!;
+          }
+          if (d.foreclosurePct != null) {
+            // Could store as additional data if needed
+          }
+          _error = null;
+        });
+        if (mounted) {
+          showSnack(
+            ScaffoldMessenger.of(context),
+            snack('Details filled from the document — check and complete wizard'),
+          );
+        }
+      },
     );
   }
 
