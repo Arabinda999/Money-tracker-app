@@ -28,7 +28,6 @@ ios/*.xcodeproj/xcuserdata/
 android/app/build/
 android/.gradle/
 android/.kotlin/
-android/gradle.properties
 android/gradlew
 android/gradlew.bat
 
