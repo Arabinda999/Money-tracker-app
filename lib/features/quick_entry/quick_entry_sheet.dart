@@ -42,10 +42,69 @@ class QuickEntryPrefill {
   });
 }
 
+/// Quick entry mode determines which fields are shown and how the save works.
+enum QuickEntryMode { expense, income, transfer, loan, card }
+
+/// String labels for each mode
+final Map<QuickEntryMode, String> quickEntryModeLabels = {
+  QuickEntryMode.expense: 'expense',
+  QuickEntryMode.income: 'income',
+  QuickEntryMode.transfer: 'transfer',
+  QuickEntryMode.loan: 'loan',
+  QuickEntryMode.card: 'card',
+};
+
+/// Gets the [TxKind] for a given [QuickEntryMode]
+TxKind txKindFromQuickEntryMode(QuickEntryMode mode) {
+  switch (mode) {
+    case QuickEntryMode.expense:
+      return TxKind.expense;
+    case QuickEntryMode.income:
+      return TxKind.income;
+    case QuickEntryMode.transfer:
+      return TxKind.transfer;
+    case QuickEntryMode.loan:
+      return TxKind.expense;
+    case QuickEntryMode.card:
+      return TxKind.expense;
+  }
+}
+
+/// Gets the [QuickEntryMode] for a given [TxKind]
+QuickEntryMode quickEntryModeFromTxKind(TxKind kind) {
+  switch (kind) {
+    case TxKind.expense:
+      return QuickEntryMode.expense;
+    case TxKind.income:
+      return QuickEntryMode.income;
+    case TxKind.transfer:
+      return QuickEntryMode.transfer;
+    default:
+      return QuickEntryMode.expense;
+  }
+}
+
+/// Gets the format key prefix for the save success message for a given [QuickEntryMode]
+String quickEntryModeSaveFormat(QuickEntryMode mode) {
+  switch (mode) {
+    case QuickEntryMode.expense:
+      return 'saveExpense';
+    case QuickEntryMode.income:
+      return 'saveIncome';
+    case QuickEntryMode.transfer:
+      return 'saveTransfer';
+    case QuickEntryMode.loan:
+      return 'saveLoan';
+    case QuickEntryMode.card:
+      return 'saveCard';
+  }
+}
+
 /// Step-by-step Quick Add flow with system keyboard
 class QuickEntrySheet extends ConsumerStatefulWidget {
   final TxWithRefs? editing;
   final QuickEntryPrefill? prefill;
+  final QuickEntryMode? initialMode;
   final TxKind? initialKind;
   final VoidCallback? onSaved;
 
@@ -53,6 +112,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     super.key,
     this.editing,
     this.prefill,
+    this.initialMode,
     this.initialKind,
     this.onSaved,
   });
@@ -61,6 +121,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
     BuildContext context, {
     TxWithRefs? editing,
     QuickEntryPrefill? prefill,
+    QuickEntryMode? initialMode,
     TxKind? initialKind,
     VoidCallback? onSaved,
   }) {
@@ -72,6 +133,7 @@ class QuickEntrySheet extends ConsumerStatefulWidget {
       builder: (_) => QuickEntrySheet(
         editing: editing,
         prefill: prefill,
+        initialMode: initialMode,
         initialKind: initialKind,
         onSaved: onSaved,
       ),
@@ -90,9 +152,15 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
 
   // Form data
   int _amountMinor = 0;
-  TxKind _kind = TxKind.expense;
+  QuickEntryMode _mode = QuickEntryMode.expense;
+  
+  TxKind get _kind => txKindFromQuickEntryMode(_mode);
+  set _kind(TxKind k) => _mode = quickEntryModeFromTxKind(k);
+
   int? _categoryId;
   int? _accountId;
+  int? _loanId;
+  int? _cardId;
   DateTime _date = DateTime.now();
   final _noteController = TextEditingController();
   final _amountController = TextEditingController();
@@ -171,7 +239,7 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     if (widget.prefill != null) {
       final p = widget.prefill!;
       _amountMinor = p.amountMinor;
-      _kind = p.kind;
+      _mode = quickEntryModeFromTxKind(p.kind);
       _noteController.text = p.note ?? '';
       if (p.date != null) {
         _date = p.date!;
@@ -185,15 +253,19 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
       final cat = widget.editing!.category;
       final acc = widget.editing!.account;
       _amountMinor = tx.amountMinor;
-      _kind = tx.kind;
+      _mode = quickEntryModeFromTxKind(tx.kind);
       _categoryId = cat?.id;
       _accountId = acc?.id;
+      _loanId = tx.loanId;
+      _cardId = tx.cardId;
       _date = DateTime.fromMillisecondsSinceEpoch(tx.occurredAt);
       _noteController.text = tx.note ?? '';
       _currentStep = 4; // Go directly to review step for editing
     }
-    if (widget.initialKind != null) {
-      _kind = widget.initialKind!;
+    if (widget.initialMode != null) {
+      _mode = widget.initialMode!;
+    } else if (widget.initialKind != null) {
+      _mode = quickEntryModeFromTxKind(widget.initialKind!);
     }
     _amountController.text = _amountText(_amountMinor);
   }
@@ -278,10 +350,12 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     try {
       final id = await repo.insert(
         TransactionsCompanion.insert(
-          kind: _kind,
+          kind: txKindFromQuickEntryMode(_mode),
           amountMinor: _amountMinor,
           categoryId: Value(_categoryId!),
           accountId: _accountId!,
+          loanId: _loanId != null ? Value(_loanId!) : const Value.absent(),
+          cardId: _cardId != null ? Value(_cardId!) : const Value.absent(),
           dateKey: AppDate.dateKey(d),
           occurredAt: d.millisecondsSinceEpoch,
           note: Value(note),
@@ -559,6 +633,9 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
     List<Account> accounts,
     List<Category> categories,
   ) {
+    // Add a loan/card selection step after category when mode is loan or card
+    final isLoanOrCardMode = _mode == QuickEntryMode.loan || _mode == QuickEntryMode.card;
+
     switch (_currentStep) {
       case 0:
         return _AmountStep(
@@ -569,12 +646,30 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           onAmountChanged: _onAmountChanged,
           onChipAmount: _applyChipAmount,
           onKindChanged: (k) => setState(() {
-            _kind = k;
+            _kind = txKindFromQuickEntryMode(_mode);
             _categoryId = null;
           }),
           onNext: _amountMinor > 0 ? _nextStep : null,
         );
       case 1:
+        if (isLoanOrCardMode) {
+          return _LoanCardStep(
+            key: const ValueKey('loan-card'),
+            mode: _mode,
+            selectedLoanId: _loanId,
+            selectedCardId: _cardId,
+            onLoanSelected: (loanId) {
+              HapticFeedback.selectionClick();
+              setState(() => _loanId = loanId);
+              _nextStep();
+            },
+            onCardSelected: (cardId) {
+              HapticFeedback.selectionClick();
+              setState(() => _cardId = cardId);
+              _nextStep();
+            },
+          );
+        }
         return _CategoryStep(
           key: const ValueKey('category'),
           categories: categories,
@@ -586,28 +681,102 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           },
         );
       case 2:
-        return _AccountStep(
-          key: const ValueKey('account'),
-          accounts: accounts,
-          selectedId: _accountId,
+        if (isLoanOrCardMode && _loanId != null) {
+          // After loan selection, skip to account step
+          return _AccountStep(
+            key: const ValueKey('account'),
+            accounts: accounts,
+            selectedId: _accountId,
+            onTap: (id) {
+              HapticFeedback.selectionClick();
+              setState(() => _accountId = id);
+              _nextStep();
+            },
+          );
+        }
+        if (isLoanOrCardMode && _cardId != null) {
+          // After card selection, skip to account step
+          return _AccountStep(
+            key: const ValueKey('account'),
+            accounts: accounts,
+            selectedId: _accountId,
+            onTap: (id) {
+              HapticFeedback.selectionClick();
+              setState(() => _accountId = id);
+              _nextStep();
+            },
+          );
+        }
+        return _CategoryStep(
+          key: const ValueKey('category'),
+          categories: categories,
+          selectedId: _categoryId,
           onTap: (id) {
             HapticFeedback.selectionClick();
-            setState(() => _accountId = id);
+            setState(() => _categoryId = id);
             _nextStep();
           },
         );
       case 3:
-        return _NoteStep(
-          key: const ValueKey('note'),
-          controller: _noteController,
-          templates: _templates,
-          onNext: _nextStep,
+        if (isLoanOrCardMode && (_loanId != null || _cardId != null)) {
+          // Loan/card already selected, go directly to note step
+          return _NoteStep(
+            key: const ValueKey('note'),
+            controller: _noteController,
+            templates: _templates,
+            onNext: _nextStep,
+          );
+        }
+        return _CategoryStep(
+          key: const ValueKey('category'),
+          categories: categories,
+          selectedId: _categoryId,
+          onTap: (id) {
+            HapticFeedback.selectionClick();
+            setState(() => _categoryId = id);
+            _nextStep();
+          },
         );
       case 4:
+        if (isLoanOrCardMode && (_loanId != null || _cardId != null)) {
+          // Loan/card already selected, go to review step
+          return _ReviewStep(
+            key: const ValueKey('review'),
+            amountMinor: _amountMinor,
+            kind: txKindFromQuickEntryMode(_mode),
+            categoryId: _categoryId,
+            accountId: _accountId,
+            date: _date,
+            note: _noteController.text.trim().isEmpty
+                ? null
+                : _noteController.text.trim(),
+            onBack: _previousStep,
+            onSave: _save,
+          );
+        }
+        if (isLoanOrCardMode) {
+          // Loan/card not yet selected, go to loan/card selection
+          return _LoanCardStep(
+            key: const ValueKey('loan-card'),
+            mode: _mode,
+            selectedLoanId: _loanId,
+            selectedCardId: _cardId,
+            onLoanSelected: (loanId) {
+              HapticFeedback.selectionClick();
+              setState(() => _loanId = loanId);
+              _nextStep();
+            },
+            onCardSelected: (cardId) {
+              HapticFeedback.selectionClick();
+              setState(() => _cardId = cardId);
+              _nextStep();
+            },
+          );
+        }
         return _ReviewStep(
           key: const ValueKey('review'),
           amountMinor: _amountMinor,
-          kind: _kind,
+          kind: txKindFromQuickEntryMode(_mode),
           categoryId: _categoryId,
           accountId: _accountId,
           date: _date,
@@ -617,6 +786,26 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
           onBack: _previousStep,
           onSave: _save,
         );
+      case 5: // Extra step for loan/card selection when needed
+        if (isLoanOrCardMode && _loanId == null && _cardId == null) {
+          return _LoanCardStep(
+            key: const ValueKey('loan-card'),
+            mode: _mode,
+            selectedLoanId: _loanId,
+            selectedCardId: _cardId,
+            onLoanSelected: (loanId) {
+              HapticFeedback.selectionClick();
+              setState(() => _loanId = loanId);
+              _nextStep();
+            },
+            onCardSelected: (cardId) {
+              HapticFeedback.selectionClick();
+              setState(() => _cardId = cardId);
+              _nextStep();
+            },
+          );
+        }
+        return const SizedBox.shrink();
       default:
         return const SizedBox.shrink();
     }
@@ -1415,6 +1604,82 @@ class _SelectableChipState extends State<_SelectableChip> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Step for selecting loan or card when mode is loan or card.
+class _LoanCardStep extends ConsumerWidget {
+  final QuickEntryMode mode;
+  final int? selectedLoanId;
+  final int? selectedCardId;
+  final void Function(int loanId) onLoanSelected;
+  final void Function(int cardId) onCardSelected;
+
+  const _LoanCardStep({
+    super.key,
+    required this.mode,
+    required this.selectedLoanId,
+    required this.selectedCardId,
+    required this.onLoanSelected,
+    required this.onCardSelected,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
+
+    final isLoanMode = mode == QuickEntryMode.loan;
+    final isCardMode = mode == QuickEntryMode.card;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            isLoanMode ? 'Select loan' : 'Select credit card',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 24),
+
+          // Loan selection (if loan mode)
+          if (isLoanMode) ...[
+            const Text(
+              'Loan selection coming soon',
+              style: TextStyle(color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+          ],
+
+          // Card selection (if card mode)
+          if (isCardMode) ...[
+            const Text(
+              'Card selection coming soon',
+              style: TextStyle(color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+          ],
+
+          // Generic step continue button
+          const SizedBox(height: 32),
+          FilledButton(
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              if (isLoanMode) {
+                onLoanSelected(1);
+              } else if (isCardMode) {
+                onCardSelected(1);
+              }
+            },
+            child: Text(s.onbContinue),
+          ),
+        ],
       ),
     );
   }

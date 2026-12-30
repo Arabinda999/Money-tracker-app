@@ -14,13 +14,12 @@ import '../../data/providers.dart';
 import '../../domain/models/card_math.dart';
 import '../../domain/models/enums.dart';
 import '../cards/card_detail_screen.dart';
-import '../cards/card_editor_sheet.dart';
 import '../cards/cards_providers.dart';
 import 'loan_delete_flow.dart';
 import 'loan_detail_screen.dart';
-import 'loan_editor_sheet.dart';
 import 'loans_providers.dart';
 import 'person_ledger_sheet.dart';
+import '../quick_entry/quick_entry_sheet.dart';
 
 /// The Loans & Cards tab: EMI loans (Phase 5) + credit cards (Phase 6).
 ///
@@ -130,9 +129,15 @@ Future<void> _showAddChooser(BuildContext context) async {
   if (choice == null || !context.mounted) return;
   switch (choice) {
     case _AddChoice.loan:
-      await LoanEditorSheet.show(context);
+      await QuickEntrySheet.show(
+        context,
+        initialMode: QuickEntryMode.loan,
+      );
     case _AddChoice.card:
-      await CardEditorSheet.show(context);
+      await QuickEntrySheet.show(
+        context,
+        initialMode: QuickEntryMode.card,
+      );
     case _AddChoice.lent:
       await PersonLedgerSheet.show(context, direction: LedgerDirection.lent);
     case _AddChoice.borrowed:
