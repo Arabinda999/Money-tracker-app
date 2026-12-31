@@ -250,8 +250,11 @@ void main() {
         );
       }
 
+      // 365 days keeps all four monthly occurrences inside the window no
+      // matter what day of the month the test runs (120 days dropped the
+      // oldest occurrence late in a 31-day month).
       final patterns = await service.detectPatterns(
-        lookbackDays: 120,
+        lookbackDays: 365,
         minOccurrences: 3,
       );
 
