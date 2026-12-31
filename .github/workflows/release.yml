@@ -281,33 +281,6 @@ jobs:
           # KVM is used when available; if a runner ever lacks it, allow TCG
           # software emulation and give the slower boot more time.
           emulator-boot-timeout: 1200
-          script: |
-            set -euo pipefail
-            chmod +x scripts/*.sh
-            OLD_APK=""
-            if [[ -n "$PREV_TAG" ]]; then
-              mkdir -p prev
-              # Use the newest earlier tag that actually has a sideload APK
-              # asset. Some tags are published without artifacts (for example
-              # v2.3.1); fall back past them instead of failing the matrix.
-              for cand in $(git tag --sort=-v:refname --merged HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true); do
-                [[ "$cand" == "$TAG" ]] && continue
-                gh release download "$cand" -R "$REPO" -p '*sideload*universal*.apk' -D prev --clobber 2>/dev/null || true
-                if ! ls prev/*.apk >/dev/null 2>&1; then
-                  gh release download "$cand" -R "$REPO" -p 'DhanDiary-Sideload-Release.apk' -D prev --clobber 2>/dev/null || true
-                fi
-                if ls prev/*.apk >/dev/null 2>&1; then
-                  OLD_APK="$(ls prev/*.apk | head -1)"
-                  echo "Update-in-place baseline: $cand ($(basename "$OLD_APK"))"
-                  break
-                fi
-              done
-              if [[ -z "$OLD_APK" ]]; then
-                echo "No published sideload APK found in earlier releases; update-in-place check will be skipped."
-              fi
-            fi
-            # The CI emulator is x86_64, so the new sideload APK for these
-            # tests is the x86_64 split (the Play APK is universal).
-            ARGS=(--new "emulator-artifacts/DhanDiary-sideload-v${VERSION}-x86_64.apk" --play "dist/DhanDiary-play-v${VERSION}.apk")
-            if [[ -n "$OLD_APK" ]]; then ARGS+=(--previous "$OLD_APK"); fi
-            bash scripts/test_install_matrix.sh "${ARGS[@]}"
+          # The action runs each line of `script` in a separate /bin/sh, so the
+          # multi-line orchestration lives in a bash script in the repo.
+          script: bash scripts/ci_install_matrix.sh
