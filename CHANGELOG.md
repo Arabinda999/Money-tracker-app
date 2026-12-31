@@ -2,6 +2,60 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v2.4.0 (2026-12-31)
+
+Offline shared-expense ledger and settle-up (roadmap B8). No new Android
+permissions, no accounts, no network calls, and no schema change on top of
+v2.3.2 (schema v18 already carried the additive columns).
+
+### Shared-expense ledger and settle-up
+
+- **Settings -> Tools -> Split bills** is now a complete offline ledger. Each
+  row shows the paid count, outstanding amount, progress and an **All settled**
+  badge; tapping opens a live detail sheet with per-member shares, settle-up
+  checkboxes, **Settle all**, edit and export.
+- **Consistent balances:** a member who has not paid owes their share
+  (`netOwedMinor = -shareMinor`), settling zeroes it and stamps `paidOn`; a
+  split's `owedMinor` is the sum of unpaid shares and `isSettled` is true only
+  when it has members and every one is settled. Create, edit, paid toggles,
+  settle-by-name, settle-all and import all recompute these in one transaction.
+- **Privacy-masked amounts:** every share, total and outstanding figure uses the
+  app's `AmountText`, so privacy mode hides shared-expense money too.
+
+### Encrypted `.dhanShare` files
+
+- **Export one split** from the detail sheet after choosing a passphrase (at
+  least 8 characters, entered twice). The file is written through the system
+  save picker to a location the user chooses.
+- **Import** from the list app bar, empty state or a received file. Files are
+  validated strictly before anything is written; wrong passphrases, tampered
+  envelopes and malformed payloads fail with a clean message and leave the
+  database untouched.
+- **Encryption:** PBKDF2-HMAC-SHA256 (120,000 iterations, random 16-byte salt)
+  derives a 256-bit key; AES-256-GCM uses a fresh random 12-byte nonce and
+  binds the envelope AAD. The payload contains only the split title, date,
+  total, note and member names/shares/paid state - no device or account ids,
+  no absolute paths.
+- **Safe merges:** splits match by date and normalised title (trimmed,
+  case-insensitive); existing local members and settled state are preserved,
+  missing members are added, and re-importing the same file is idempotent.
+  The same title on another date stays a separate split.
+- **Removed dead stub:** the unwired `lib/features/shared_expense/` placeholder
+  code is gone; the feature lives in `lib/features/bill_split/` and the
+  existing localized Split bills entry.
+
+### Localization and tests
+
+- 13 new `sharedExpense*` strings in English, Hindi and Odia, and the Odia
+  shared-expense copy was rewritten in proper Odia (it was previously
+  machine transliteration).
+- New `test/shared_expense_test.dart` (17 tests) covers codec round-trip,
+  fresh salt/nonce, short passphrase, wrong passphrase, tamper, malformed
+  envelopes, balance computation, settle/unsettle, settle-all, edit,
+  paid-date updates, export/import round-trip, idempotent re-import, merge
+  preserving local state, same-title-different-date, and the detail sheet
+  settle-up flow.
+
 ## v2.3.2 (2026-12-30)
 
 Scan-to-create for loans and CI/release pipeline fixes. No new permissions, no

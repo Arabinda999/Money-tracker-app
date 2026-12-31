@@ -1,59 +1,92 @@
-# Phase X: Offline Shared-Expense Ledger (B8)
+# B8: Offline Shared-Expense Ledger (as built in v2.4.0)
 
 ## Goal
-Implement a fully offline shared-expense ledger for households and friends, covering the Splitwise gap — encrypted local share files or folder sync, no accounts or social graph required.
 
-## Scope (B8 from ROADMAP.md RICE 0.8)
-- **Data model**: Bill split with multiple contributors, per-member payments, settlement tracking
-- **Encrypted local share**: Serialize a split to a passphrase-encrypted `.ambackup`-style file (reuse existing encryption)
-- **Import from shared file**: Receive a shared split file and merge into the local DB
-- **Settle-up screen**: Show who paid what, net balances, "settle" button to clear a member's balance
-- **UI**: New screen `lib/features/shared_expense/shared_expense_screen.dart` with sheet to add split, view splits, settle-up
-- **Localization**: en/hi/or full parity for all new strings
-- **Tests**: `test/shared_expense_shared_expense_test.dart` covering create, share, import, settle
+A fully offline shared-expense ledger for households and friends: split bills,
+track who has settled their share, and exchange encrypted `.dhanShare` files
+with no accounts, social graph, cloud or network permissions.
 
-## Out of scope
-- No cloud backend, no accounts, no social graph
-- No network permissions
-- No real-time synchronization (folder sync is manual/explicit)
+## What shipped
 
-## Data model (extension of existing bill_split)
-Extend existing `BillSplit` and `BillSplitMember` tables to add:
-- `owedMinor` per member (net amount they're owed by the group)
-- `settled` flag per member
-Or alternatively, create a new `SharedExpense` entity that references `BillSplit` patterns.
+- **Entry point:** Settings -> Tools -> **Split bills** (`BillSplitScreen`).
+  The old unwired `lib/features/shared_expense/` placeholder was removed.
+- **Ledger:** reuses `bill_splits` / `bill_split_members` (schema v18, already
+  additive since v2.3.2). Each split row shows paid count, outstanding amount
+  as privacy-masked `AmountText`, progress bar and an "All settled" badge.
+- **Detail / settle-up sheet:** live split and members from Drift streams;
+  per-member share, owes/settled state, tap-to-toggle settlement checkbox,
+  **Settle all**, edit, and export.
+- **Add/edit sheet:** title, date, total, note and member rows with equal-split
+  helper and per-member shares (existing split UI).
+- **Balance semantics** (`BillSplitRepository`):
+  - unpaid member: `netOwedMinor = -shareMinor`, `isSettled = false`,
+    `paidOn = null`;
+  - settled member: `netOwedMinor = 0`, `isSettled = true`, `isPaid = true`,
+    `paidOn` set to the first settlement date;
+  - split: `owedMinor` = sum of unpaid shares (never negative),
+    `isSettled` = has members and every member is settled.
+  Create, update, `updateMemberPaid`, `setMemberSettled`, `settleMember`,
+  `settleAll` and import all recompute the member and split fields in a single
+  transaction. `watchSharedBalance` returns the outstanding receivable.
+- **Encrypted share file** (`lib/features/bill_split/share_file_codec.dart`):
+  - `.dhanShare` JSON envelope: `format`, `version`, `kdf`
+    (`PBKDF2-HMAC-SHA256`), `iterations` (120,000), random 16-byte `salt`,
+    `cipher` (`AES-256-GCM`), random 12-byte `nonce`, `cipherText`, `mac`;
+  - passphrase minimum 8 characters; wrong passphrase, tampered ciphertext,
+    malformed envelope, non-share file and newer-format files raise
+    `ShareFileException` with user-facing messages;
+  - payload: format/version, `exportedAt`, `splits: [{title, dateKey,
+    totalMinor, note, members: [{name, shareMinor, isPaid, paidOn}]}]`.
+  Device ids, account references, file paths and ids are never written.
+- **Export:** detail sheet asks for passphrase + confirmation, encrypts and
+  saves through `FilePicker.saveFile` to a user-chosen location.
+- **Import:** list app bar / empty state uses `FilePicker.pickFiles`, checks
+  the `.dhanShare` extension, asks for the passphrase and calls
+  `BillSplitRepository.importSharedBytes`. Strict validation rejects bad dates,
+  non-positive totals, duplicate member names, oversize fields, shares that
+  exceed or do not add up to the total, and more than 500 splits / 50 members.
+  Splits match by `dateKey` + normalised title (trimmed, case-insensitive):
+  new splits are inserted, existing ones are merged - local-only members and
+  local settled state are preserved, missing members are added, incoming
+  settled state can settle a local member but never un-settle one. Re-import
+  is idempotent.
+- **Localization:** 13 new `sharedExpense*` keys in en/hi/or; existing `split*`
+  keys retained; Odia shared-expense strings rewritten in Odia script.
+- **Privacy:** amounts use `AmountText`; import/export only moves files through
+  the user's picker; no new permissions and no network code.
 
-## File format (encrypted sharing)
-- JSON payload with `{ splitId, title, dateKey, totalMinor, members: [{userKey, nameMinor, owedMinor, settled}], checksum }`
-- Wrapped in the existing AppDatabase encryption (SQLCipher-like via Dart `cryptography` or just `encrypt` package if already used)
-- File extension: `.dhanShare`
+## Acceptance criteria
 
-## UI flow
-1. From any screen (Transactions, Reports, Home), Fab → "Share expense" → New split sheet
-2. Fill title, total amount, add contributors (name in selected language, optional share amounts)
-3. Save → shows split in list; fab → "Settle-up" opens settle-up screen
-4. Share split → file picker → save `.dhanShare` file locally (Downloads, etc.)
-5. Receive shared file → file picker → passphrase prompt → merge into local splits
+- [x] Split can be created/edited with multiple contributors and per-member
+  shares.
+- [x] Shared-expense list shows total, paid count, outstanding and settled
+  state; detail sheet shows per-member share and owes/settled state.
+- [x] Settling a member zeroes their balance, stamps `paidOn`, and updates the
+  split's outstanding total and settled flag; **Settle all** settles everyone.
+- [x] `.dhanShare` exported on one device imports on another and round-trips
+  all split/member data.
+- [x] Import merges by date + title, preserves local state, allows the same
+  title on different dates and is idempotent.
+- [x] Wrong passphrase/tampered/malformed files fail cleanly without touching
+  the database.
+- [x] en/hi/or key parity and placeholder checks pass; all new UI copy is
+  localized.
+- [x] `flutter test` and `flutter analyze --no-fatal-infos` are green (no
+  errors/warnings).
 
-## Acceptance criteria (mirroring phone checklist format)
-- [ ] New split can be created with 2–6 contributors, each with optional share amount
-- [ ] Split appears in list on Shared Expense screen; total and per-member owed shown
-- [ ] "Settle-up" screen shows net balance per member; "Settle" button zeros their `owedMinor`
-- [ ] Shared `.dhanShare` file can be exported from one device and imported on another (same app version)
-- [ ] Import merges splits without data loss; duplicate split titles are allowed (unique by dateKey+title)
-- [ ] All new strings have en/hi/or translations; no missing-key fallbacks at 360dp/200%
-- [ ] `flutter test` passes (1103/1103); `flutter analyze --no-fatal-infos` 0 errors
-- [ ] Artifacts signed with same cert; `verify_apk.sh` OK
+## Tests
 
-## Implementation phases
-1. **Week 1**: Data model extension + repository methods (watchSettled, netBalance, createShared, importShared)
-2. **Week 2**: UI screen + sheet + theming; EmojiIcon for member avatars; localization strings
-3. **Week 3**: Encryption/decryption for share files; file-picker I/O; import merge logic
-4. **Week 4**: Settle-up screen + button; end-to-end test; analyzer/test cleanup; size delta check
+`test/shared_expense_test.dart` (17 tests): codec round-trip and fresh
+salt/nonce, short passphrase, wrong passphrase, tamper, malformed envelope,
+create balances, settle/unsettle, settle-all, update preserves ids and
+recomputes, `updateMemberPaid`, `settleMember`, export/import round-trip,
+idempotent re-import, merge preserving local state, same title on another
+date, wrong passphrase/damaged payload leaves DB untouched, missing split
+export error, and the widget settle-up flow.
 
-## Rationale
-- Directly addresses the B8 item from the confirmed v2.3.0 roadmap
-- Purely offline; reuses existing encryption/backup infrastructure
-- Leverages existing bill_split code patterns (repository, providers, Drift)
-- No new Android permissions needed
-- Adds genuine sharing value without compromising the offline-first promise
+## Follow-up (not in this release)
+
+- Real-phone ARM install matrix over v2.3.2 remains pending until a physical
+  Android device is connected; emulator x86_64 and CI matrices cover install,
+  update, fresh install and Play/Sideload coexistence.
+- Folder-sync pairing and receipts remain separate roadmap items.

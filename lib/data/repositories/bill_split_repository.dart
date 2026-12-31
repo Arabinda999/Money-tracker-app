@@ -1,41 +1,73 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:encrypt/encrypt.dart' as encrypt;
-import 'package:path_provider/path_provider.dart';
 
+import '../../core/formatting/app_date.dart';
+import '../../features/bill_split/share_file_codec.dart';
 import '../db/app_database.dart';
 
-/// Repository for bill splits and split members.
+/// Result of merging a shared-expense file into the local database.
+class SharedImportResult {
+  final bool ok;
+  final String message;
+
+  /// Splits created locally because no match existed.
+  final int added;
+
+  /// Existing splits (same date and title) that were merged.
+  final int merged;
+
+  /// Individual members appended to existing splits during a merge.
+  final int membersAdded;
+
+  const SharedImportResult({
+    required this.ok,
+    required this.message,
+    this.added = 0,
+    this.merged = 0,
+    this.membersAdded = 0,
+  });
+
+  factory SharedImportResult.failure(String message) =>
+      SharedImportResult(ok: false, message: message);
+}
+
+/// Repository for shared expenses (bill splits) and their settlement state.
+///
+/// Balance convention:
+/// - A member's `netOwedMinor` is negative when they still owe their share
+///   and zero once settled (or positive if they were overpaid).
+/// - A split's `owedMinor` is the positive amount still receivable from
+///   members, and `isSettled` is true when it has members and every member
+///   is settled.
 class BillSplitRepository {
   final AppDatabase db;
   BillSplitRepository(this.db);
 
   /// Watch all bill splits, newest first.
   Stream<List<BillSplit>> watchAll() {
-    return (db.select(db.billSplits)
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-        .watch();
+    return (db.select(
+      db.billSplits,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
   }
 
   /// Get all bill splits, newest first.
   Future<List<BillSplit>> getAll() {
-    return (db.select(db.billSplits)
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-        .get();
+    return (db.select(
+      db.billSplits,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
   }
 
   /// Get a single bill split by ID.
   Future<BillSplit?> byId(int id) {
-    return (db.select(db.billSplits)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (db.select(
+      db.billSplits,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   /// Watch a single bill split by ID.
   Stream<BillSplit?> watchById(int id) {
-    return (db.select(db.billSplits)..where((t) => t.id.equals(id)))
-        .watchSingleOrNull();
+    return (db.select(
+      db.billSplits,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   /// Watch members for a given split.
@@ -46,47 +78,63 @@ class BillSplitRepository {
         .watch();
   }
 
-  /// Watch shared splits (all splits, newest first).
-  Stream<List<BillSplit>> watchSharedSplits() {
-    return (db.select(db.billSplits)
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-        .watch();
-  }
+  /// Watch all shared splits, newest first.
+  Stream<List<BillSplit>> watchSharedSplits() => watchAll();
 
-  /// Net balance for a split (sum of all members' netOwedMinor).
+  /// Outstanding amount still owed to the user for a split (never negative).
   Stream<int> watchSharedBalance(int splitId) {
-    return (db.select(db.billSplitMembers)
-          ..where((t) => t.splitId.equals(splitId)))
-        .watch()
-        .map((members) => members.fold<int>(0, (sum, m) => sum + m.netOwedMinor));
+    return watchMembers(splitId).map(_outstandingOf);
   }
 
-  /// Create a split with its members (convenience for importShared flow).
-  Future<int> addSplitWithMembers(
-    BillSplitsCompanion splitCompanion,
-    List<BillSplitMember> members,
-  ) async {
-    return await db.transaction(() async {
-      final splitId = await db.into(db.billSplits).insert(splitCompanion);
-      for (final member in members) {
-        final memberCompanion = BillSplitMembersCompanion.insert(
-          splitId: splitId,
-          name: member.name,
-          shareMinor: member.shareMinor,
-          netOwedMinor: Value(member.netOwedMinor),
-          isSettled: Value(member.isSettled),
-          isPaid: Value(member.isPaid),
-          paidOn: Value(member.paidOn),
+  /// Creates a split and its members in one transaction and computes each
+  /// member's balance plus the split's outstanding total / settled flag.
+  Future<int> create({
+    required String title,
+    required String dateKey,
+    required int totalMinor,
+    required int? payerAccountId,
+    required String? note,
+    required List<BillSplitMembersCompanion> members,
+  }) async {
+    return db.transaction(() async {
+      final prepared = members.map((m) {
+        final paid = m.isPaid.present ? m.isPaid.value : false;
+        final share = m.shareMinor.value;
+        return m.copyWith(
+          isPaid: Value(paid),
+          netOwedMinor: Value(paid ? 0 : -share),
+          isSettled: Value(paid),
         );
-        await db.into(db.billSplitMembers).insert(memberCompanion);
+      }).toList();
+      final owed = prepared
+          .where((m) => !m.isPaid.value)
+          .fold<int>(0, (sum, m) => sum + m.shareMinor.value);
+      final settled =
+          prepared.isNotEmpty && prepared.every((m) => m.isPaid.value);
+
+      final splitId = await db
+          .into(db.billSplits)
+          .insert(
+            BillSplitsCompanion.insert(
+              title: title,
+              dateKey: dateKey,
+              totalMinor: totalMinor,
+              payerAccountId: payerAccountId == null
+                  ? const Value.absent()
+                  : Value(payerAccountId),
+              note: note == null ? const Value.absent() : Value(note),
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+              owedMinor: Value(owed),
+              isSettled: Value(settled),
+            ),
+          );
+      for (final m in prepared) {
+        await db
+            .into(db.billSplitMembers)
+            .insert(m.copyWith(splitId: Value(splitId)));
       }
       return splitId;
     });
-  }
-
-  /// Create a split only (without members).
-  Future<int> addSplitOnly(BillSplitsCompanion splitCompanion) async {
-    return await db.into(db.billSplits).insert(splitCompanion);
   }
 
   /// Get members for a given split.
@@ -97,45 +145,7 @@ class BillSplitRepository {
         .get();
   }
 
-  /// Create a new bill split with members in a transaction.
-  /// Returns the new split ID.
-  Future<int> create({
-    required String title,
-    required String dateKey,
-    required int totalMinor,
-    required int? payerAccountId,
-    required String? note,
-    required List<BillSplitMembersCompanion> members,
-  }) async {
-    return await db.transaction(() async {
-      final splitId = await db.into(db.billSplits).insert(
-            BillSplitsCompanion.insert(
-              title: title,
-              dateKey: dateKey,
-              totalMinor: totalMinor,
-              payerAccountId: payerAccountId == null
-                  ? const Value.absent()
-                  : Value(payerAccountId),
-              note: note == null ? const Value.absent() : Value(note),
-              createdAt: DateTime.now().millisecondsSinceEpoch,
-            ),
-          );
-      for (final m in members) {
-        await db.into(db.billSplitMembers).insert(
-              BillSplitMembersCompanion.insert(
-                splitId: splitId,
-                name: m.name.value,
-                shareMinor: m.shareMinor.value,
-                isPaid: Value(m.isPaid.value),
-                paidOn: m.paidOn.present ? m.paidOn : const Value.absent(),
-              ),
-            );
-      }
-      return splitId;
-    });
-  }
-
-  /// Update a bill split and its members.
+  /// Update a bill split and its members, keeping balance fields in sync.
   Future<void> update({
     required int splitId,
     required String title,
@@ -146,59 +156,63 @@ class BillSplitRepository {
     required List<BillSplitMemberUpdate> members,
   }) async {
     await db.transaction(() async {
-      // Update the split
-      await (db.update(db.billSplits)..where((t) => t.id.equals(splitId)))
-          .write(BillSplitsCompanion(
-        title: Value(title),
-        dateKey: Value(dateKey),
-        totalMinor: Value(totalMinor),
-        payerAccountId: payerAccountId == null
-            ? const Value.absent()
-            : Value(payerAccountId),
-        note: note == null ? const Value.absent() : Value(note),
-      ));
+      await (db.update(
+        db.billSplits,
+      )..where((t) => t.id.equals(splitId))).write(
+        BillSplitsCompanion(
+          title: Value(title),
+          dateKey: Value(dateKey),
+          totalMinor: Value(totalMinor),
+          payerAccountId: Value(payerAccountId),
+          note: Value(note),
+        ),
+      );
 
-      // Get existing member IDs
       final existingMembers = await getMembers(splitId);
       final existingIds = existingMembers.map((m) => m.id).toSet();
       final updatedIds = <int>{};
 
       for (final m in members) {
-        if (m.id != null) {
-          // Update existing
+        final netOwed = m.isPaid ? 0 : -m.shareMinor;
+        if (m.id != null && existingIds.contains(m.id)) {
           updatedIds.add(m.id!);
-          await (db.update(db.billSplitMembers)
-                ..where((t) => t.id.equals(m.id!)))
-              .write(BillSplitMembersCompanion(
-            name: Value(m.name),
-            shareMinor: Value(m.shareMinor),
-            isPaid: Value(m.isPaid),
-            paidOn: m.paidOn == null
-                ? const Value.absent()
-                : Value(m.paidOn!),
-          ));
+          await (db.update(
+            db.billSplitMembers,
+          )..where((t) => t.id.equals(m.id!))).write(
+            BillSplitMembersCompanion(
+              name: Value(m.name),
+              shareMinor: Value(m.shareMinor),
+              isPaid: Value(m.isPaid),
+              paidOn: Value(m.isPaid ? m.paidOn : null),
+              netOwedMinor: Value(netOwed),
+              isSettled: Value(m.isPaid),
+            ),
+          );
         } else {
-          // Insert new
-          await db.into(db.billSplitMembers).insert(
+          final id = await db
+              .into(db.billSplitMembers)
+              .insert(
                 BillSplitMembersCompanion.insert(
                   splitId: splitId,
                   name: m.name,
                   shareMinor: m.shareMinor,
                   isPaid: Value(m.isPaid),
-                  paidOn: m.paidOn == null
-                      ? const Value.absent()
-                      : Value(m.paidOn!),
+                  paidOn: Value(m.isPaid ? m.paidOn : null),
+                  netOwedMinor: Value(netOwed),
+                  isSettled: Value(m.isPaid),
                 ),
               );
+          updatedIds.add(id);
         }
       }
 
-      // Delete removed members
       final toDelete = existingIds.difference(updatedIds);
       for (final id in toDelete) {
-        await (db.delete(db.billSplitMembers)..where((t) => t.id.equals(id)))
-            .go();
+        await (db.delete(
+          db.billSplitMembers,
+        )..where((t) => t.id.equals(id))).go();
       }
+      await _syncSplitTotals(splitId);
     });
   }
 
@@ -208,21 +222,54 @@ class BillSplitRepository {
     required bool isPaid,
     String? paidOn,
   }) async {
-    await (db.update(db.billSplitMembers)..where((t) => t.id.equals(memberId)))
-        .write(BillSplitMembersCompanion(
-      isPaid: Value(isPaid),
-      paidOn: paidOn == null ? const Value.absent() : Value(paidOn),
-    ));
+    await db.transaction(() async {
+      final member = await (db.select(
+        db.billSplitMembers,
+      )..where((t) => t.id.equals(memberId))).getSingleOrNull();
+      if (member == null) return;
+      await (db.update(
+        db.billSplitMembers,
+      )..where((t) => t.id.equals(memberId))).write(
+        BillSplitMembersCompanion(
+          isPaid: Value(isPaid),
+          paidOn: Value(isPaid ? paidOn : null),
+          netOwedMinor: Value(isPaid ? 0 : -member.shareMinor),
+          isSettled: Value(isPaid),
+        ),
+      );
+      await _syncSplitTotals(member.splitId);
+    });
+  }
+
+  /// Marks a member settled/unsettled and recalculates balances.
+  Future<void> setMemberSettled(int memberId, bool settled) async {
+    await db.transaction(() async {
+      final member = await (db.select(
+        db.billSplitMembers,
+      )..where((t) => t.id.equals(memberId))).getSingleOrNull();
+      if (member == null) return;
+      final paidOn = settled ? (member.paidOn ?? _todayKey()) : null;
+      await (db.update(
+        db.billSplitMembers,
+      )..where((t) => t.id.equals(memberId))).write(
+        BillSplitMembersCompanion(
+          isPaid: Value(settled),
+          paidOn: Value(paidOn),
+          netOwedMinor: Value(settled ? 0 : -member.shareMinor),
+          isSettled: Value(settled),
+        ),
+      );
+      await _syncSplitTotals(member.splitId);
+    });
   }
 
   /// Delete a bill split and its members.
   Future<void> delete(int splitId) {
     return db.transaction(() async {
-      await (db.delete(db.billSplitMembers)
-            ..where((t) => t.splitId.equals(splitId)))
-          .go();
-      await (db.delete(db.billSplits)..where((t) => t.id.equals(splitId)))
-          .go();
+      await (db.delete(
+        db.billSplitMembers,
+      )..where((t) => t.splitId.equals(splitId))).go();
+      await (db.delete(db.billSplits)..where((t) => t.id.equals(splitId))).go();
     });
   }
 
@@ -247,223 +294,396 @@ class BillSplitRepository {
 
   /// Settle a member's balance (zero their netOwedMinor and mark isSettled).
   Future<void> settleMember(int splitId, String memberName) async {
-    await (db.update(db.billSplitMembers)
-          ..where((t) => t.splitId.equals(splitId) & t.name.equals(memberName)))
-        .write(BillSplitMembersCompanion(
-          netOwedMinor: const Value(0),
-          isSettled: const Value(true),
-        ));
+    await db.transaction(() async {
+      final rows =
+          await (db.select(db.billSplitMembers)..where(
+                (t) => t.splitId.equals(splitId) & t.name.equals(memberName),
+              ))
+              .get();
+      final today = _todayKey();
+      for (final m in rows) {
+        await (db.update(
+          db.billSplitMembers,
+        )..where((t) => t.id.equals(m.id))).write(
+          BillSplitMembersCompanion(
+            isPaid: const Value(true),
+            paidOn: Value(m.paidOn ?? today),
+            netOwedMinor: const Value(0),
+            isSettled: const Value(true),
+          ),
+        );
+      }
+      await _syncSplitTotals(splitId);
+    });
   }
 
   /// Settle all members' balances for a given split.
   Future<void> settleAll(int splitId) async {
-    await (db.update(db.billSplitMembers)
-          ..where((t) => t.splitId.equals(splitId)))
-        .write(BillSplitMembersCompanion(
-          netOwedMinor: const Value(0),
-          isSettled: const Value(true),
-        ));
+    await db.transaction(() async {
+      final rows = await getMembers(splitId);
+      final today = _todayKey();
+      for (final m in rows) {
+        await (db.update(
+          db.billSplitMembers,
+        )..where((t) => t.id.equals(m.id))).write(
+          BillSplitMembersCompanion(
+            isPaid: const Value(true),
+            paidOn: Value(m.paidOn ?? today),
+            netOwedMinor: const Value(0),
+            isSettled: const Value(true),
+          ),
+        );
+      }
+      await _syncSplitTotals(splitId);
+    });
   }
 
-  /// Serialize a split and its members into an encrypted share file.
-  /// Returns the file path (local filesystem) or throws on failure.
-  Future<String> exportShared({
+  /// Encrypts one split (without device-local ids or account references) into
+  /// a `.dhanShare` file payload protected by [passphrase].
+  Future<Uint8List> exportSharedBytes({
     required int splitId,
     required String passphrase,
   }) async {
-    // Fetch the split and all members
-    final split = await (db.select(db.billSplits)..where((t) => t.id.equals(splitId))).getSingle();
-    final members = await (db.select(db.billSplitMembers)..where((t) => t.splitId.equals(splitId))).get();
-
-    // Build the JSON payload
-    final payload = {
-      'splitId': split.id,
-      'title': split.title,
-      'dateKey': split.dateKey,
-      'totalMinor': split.totalMinor,
-      'payerAccountId': split.payerAccountId,
-      'note': split.note,
-      'members': members.map((m) => {
-        'name': m.name,
-        'shareMinor': m.shareMinor,
-        'netOwedMinor': m.netOwedMinor,
-        'isSettled': m.isSettled,
-        'isPaid': m.isPaid,
-        'paidOn': m.paidOn,
-      }).toList(),
-      'exportedAt': DateTime.now().millisecondsSinceEpoch,
-    };
-
-    // Encrypt using the passphrase (AES-256 GCM via the `encrypt` package)
-    final encrypted = await _encryptPayload(jsonEncode(payload), passphrase);
-
-    // Write to a well-known location (Downloads/DhanDiary/Shares)
-    final dir = await getApplicationDocumentsDirectory();
-    final shareDir = Directory('${dir.path}/DhanDiary/Shares');
-    if (!shareDir.existsSync()) {
-      shareDir.createSync(recursive: true);
+    final split = await byId(splitId);
+    if (split == null) {
+      throw const ShareFileException('That shared expense no longer exists.');
     }
-    final file = File('${shareDir.path}/split_${splitId}_${DateTime.now().millisecondsSinceEpoch}.dhanShare');
-    await file.writeAsBytes(utf8.encode(encrypted));
-
-    return file.path;
+    final members = await getMembers(splitId);
+    final payload = <String, dynamic>{
+      'format': ShareFileCodec.payloadFormat,
+      'version': ShareFileCodec.payloadVersion,
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'splits': [
+        <String, dynamic>{
+          'title': split.title,
+          'dateKey': split.dateKey,
+          'totalMinor': split.totalMinor,
+          'note': split.note,
+          'members': [
+            for (final m in members)
+              <String, dynamic>{
+                'name': m.name,
+                'shareMinor': m.shareMinor,
+                'isPaid': m.isPaid,
+                'paidOn': m.paidOn,
+              },
+          ],
+        },
+      ],
+    };
+    return ShareFileCodec.encrypt(payload, passphrase);
   }
 
-  /// Deserialize a shared `.dhanShare` file and merge it into the local database.
-  /// The [passphrase] is required to decrypt the payload.
-  Future<ImportResult> importShared({
-    required String filePath,
+  /// Decrypts and merges a `.dhanShare` file into the local database.
+  ///
+  /// Splits are matched by `dateKey` + title (case-insensitive, trimmed), so
+  /// the same title may exist on different dates. Re-importing the same file
+  /// is idempotent; existing local members and settled state are preserved,
+  /// and members from the file are added or merged in.
+  Future<SharedImportResult> importSharedBytes({
+    required Uint8List bytes,
     required String passphrase,
   }) async {
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      return ImportResult.failure('File not found: $filePath');
-    }
+    try {
+      final payload = await ShareFileCodec.decrypt(bytes, passphrase);
+      final incomingSplits = _parseSharedPayload(payload);
+      return await db.transaction(() async {
+        var added = 0;
+        var merged = 0;
+        var membersAdded = 0;
+        for (final incoming in incomingSplits) {
+          final sameDate = await (db.select(
+            db.billSplits,
+          )..where((t) => t.dateKey.equals(incoming.dateKey))).get();
+          BillSplit? existing;
+          final wanted = _normalizeTitle(incoming.title);
+          for (final s in sameDate) {
+            if (_normalizeTitle(s.title) == wanted) {
+              existing = s;
+              break;
+            }
+          }
 
-    final encrypted = await file.readAsString();
-    final decrypted = await _decryptPayload(encrypted, passphrase);
-    final Map<String, dynamic> payload = jsonDecode(decrypted);
-
-    // Validate required fields
-    final requiredFields = ['splitId', 'title', 'dateKey', 'totalMinor', 'members'];
-    for (final f in requiredFields) {
-      if (!payload.containsKey(f)) {
-        return ImportResult.failure('Missing required field: $f');
-      }
-    }
-
-    final splitId = payload['splitId'] as int;
-    final title = payload['title'] as String;
-    final dateKey = payload['dateKey'] as String;
-    final totalMinor = payload['totalMinor'] as int;
-    final members = (payload['members'] as List).cast<Map<String, dynamic>>();
-
-    // Check if this split already exists locally
-    final existing = await (db.select(db.billSplits)..where((t) => t.id.equals(splitId))).get();
-    if (existing.isNotEmpty) {
-      // Merge: update the existing split's metadata but keep local member history
-      await db.transaction(() async {
-        await (db.update(db.billSplits)..where((t) => t.id.equals(splitId)))
-            .write(BillSplitsCompanion(
-          title: Value(title),
-          dateKey: Value(dateKey),
-          totalMinor: Value(totalMinor),
-          payerAccountId: payload.containsKey('payerAccountId')
-              ? Value(payload['payerAccountId'])
-              : const Value.absent(),
-          note: payload.containsKey('note') ? Value(payload['note']) : const Value.absent(),
-        ));
-
-        // Update / add members
-        for (final m in members) {
-          final name = m['name'] as String;
-          final shareMinor = m['shareMinor'] as int?;
-          final netOwedMinor = m['netOwedMinor'] as int?;
-          final isSettled = m['isSettled'] as bool?;
-          final isPaid = m['isPaid'] as bool?;
-          final paidOn = m['paidOn'] as String?;
-
-          // Try to find existing member
-          final existingMember = await (db.select(db.billSplitMembers)
-                ..where(
-                  (t) => t.splitId.equals(splitId) & t.name.equals(name),
-                ))
-              .get();
-
-          if (existingMember.isNotEmpty) {
-            // Update existing
-            await (db.update(db.billSplitMembers)..where((t) => t.id.equals(existingMember.first.id)))
-                .write(BillSplitMembersCompanion(
-              shareMinor: shareMinor != null ? Value(shareMinor) : const Value.absent(),
-              netOwedMinor: netOwedMinor != null ? Value(netOwedMinor) : const Value.absent(),
-              isSettled: isSettled != null ? Value(isSettled) : const Value.absent(),
-              isPaid: isPaid != null ? Value(isPaid) : const Value.absent(),
-              paidOn: paidOn != null ? Value(paidOn) : const Value.absent(),
-            ));
+          if (existing == null) {
+            final splitId = await db
+                .into(db.billSplits)
+                .insert(
+                  BillSplitsCompanion.insert(
+                    title: incoming.title,
+                    dateKey: incoming.dateKey,
+                    totalMinor: incoming.totalMinor,
+                    payerAccountId: const Value.absent(),
+                    note: incoming.note == null
+                        ? const Value.absent()
+                        : Value(incoming.note),
+                    createdAt: DateTime.now().millisecondsSinceEpoch,
+                  ),
+                );
+            for (final m in incoming.members) {
+              await _insertIncomingMember(splitId, m);
+            }
+            await _syncSplitTotals(splitId);
+            added++;
           } else {
-            // Insert new member
-            await db.into(db.billSplitMembers).insert(
-                  BillSplitMembersCompanion.insert(
-                splitId: splitId,
-                name: name,
-                shareMinor: shareMinor ?? 0,
-                netOwedMinor: Value(netOwedMinor ?? 0),
-                isSettled: Value(isSettled ?? false),
-                isPaid: Value(isPaid ?? false),
-                paidOn: Value(paidOn ?? ''),
+            await (db.update(
+              db.billSplits,
+            )..where((t) => t.id.equals(existing!.id))).write(
+              BillSplitsCompanion(
+                totalMinor: Value(incoming.totalMinor),
+                note: incoming.note == null
+                    ? const Value.absent()
+                    : Value(incoming.note),
               ),
             );
+            final localMembers = await getMembers(existing.id);
+            for (final m in incoming.members) {
+              BillSplitMember? local;
+              final wantedName = _normalizeName(m.name);
+              for (final lm in localMembers) {
+                if (_normalizeName(lm.name) == wantedName) {
+                  local = lm;
+                  break;
+                }
+              }
+              if (local == null) {
+                await _insertIncomingMember(existing.id, m);
+                membersAdded++;
+              } else {
+                final isPaid = local.isPaid || m.isPaid;
+                await (db.update(
+                  db.billSplitMembers,
+                )..where((t) => t.id.equals(local!.id))).write(
+                  BillSplitMembersCompanion(
+                    shareMinor: Value(m.shareMinor),
+                    isPaid: Value(isPaid),
+                    paidOn: Value(
+                      isPaid ? (local.paidOn ?? m.paidOn ?? _todayKey()) : null,
+                    ),
+                    netOwedMinor: Value(isPaid ? 0 : -m.shareMinor),
+                    isSettled: Value(isPaid),
+                  ),
+                );
+              }
+            }
+            await _syncSplitTotals(existing.id);
+            merged++;
           }
         }
+        return SharedImportResult(
+          ok: true,
+          message: 'Imported shared expenses.',
+          added: added,
+          merged: merged,
+          membersAdded: membersAdded,
+        );
       });
-    } else {
-      // Create new split + members
-      await db.transaction(() async {
-        // Insert the split
-        final newSplitId = await db.into(db.billSplits).insert(
-              BillSplitsCompanion.insert(
-                title: title,
-                dateKey: dateKey,
-                totalMinor: totalMinor,
-                payerAccountId: const Value.absent(),
-                createdAt: DateTime.now().millisecondsSinceEpoch,
-              ),
-            );
+    } on ShareFileException catch (e) {
+      return SharedImportResult.failure(e.message);
+    } catch (e) {
+      return SharedImportResult.failure(
+        'Could not import that shared expense file: $e',
+      );
+    }
+  }
 
-        // Insert members
-        for (final m in members) {
-          final name = m['name'] as String;
-          final shareMinor = m['shareMinor'] as int?;
-          final netOwedMinor = m['netOwedMinor'] as int?;
-          final isSettled = m['isSettled'] as bool?;
-          final isPaid = m['isPaid'] as bool?;
-          final paidOn = m['paidOn'] as String?;
+  Future<void> _insertIncomingMember(int splitId, _IncomingMember m) async {
+    final paid = m.isPaid;
+    await db
+        .into(db.billSplitMembers)
+        .insert(
+          BillSplitMembersCompanion.insert(
+            splitId: splitId,
+            name: m.name,
+            shareMinor: m.shareMinor,
+            isPaid: Value(paid),
+            paidOn: Value(paid ? (m.paidOn ?? _todayKey()) : null),
+            netOwedMinor: Value(paid ? 0 : -m.shareMinor),
+            isSettled: Value(paid),
+          ),
+        );
+  }
 
-          await db.into(db.billSplitMembers).insert(
-                BillSplitMembersCompanion.insert(
-              splitId: newSplitId,
-              name: name,
-              shareMinor: shareMinor ?? 0,
-              netOwedMinor: Value(netOwedMinor ?? 0),
-              isSettled: Value(isSettled ?? false),
-              isPaid: Value(isPaid ?? false),
-              paidOn: Value(paidOn ?? ''),
-            ),
-          );
-        }
-      });
+  Future<void> _syncSplitTotals(int splitId) async {
+    final members = await getMembers(splitId);
+    final owed = _outstandingOf(members);
+    final settled = members.isNotEmpty && members.every((m) => m.isPaid);
+    await (db.update(db.billSplits)..where((t) => t.id.equals(splitId))).write(
+      BillSplitsCompanion(owedMinor: Value(owed), isSettled: Value(settled)),
+    );
+  }
+
+  static int _outstandingOf(List<BillSplitMember> members) => members
+      .where((m) => !m.isPaid)
+      .fold<int>(0, (sum, m) => sum + m.shareMinor);
+
+  static String _normalizeTitle(String value) => value.trim().toLowerCase();
+  static String _normalizeName(String value) => value.trim().toLowerCase();
+  static String _todayKey() => AppDate.dateKey(DateTime.now());
+
+  static final RegExp _dateKeyRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  static List<_IncomingSplit> _parseSharedPayload(
+    Map<String, dynamic> payload,
+  ) {
+    if (payload['format'] != ShareFileCodec.payloadFormat) {
+      throw const ShareFileException(ShareFileCodec.damagedMessage);
+    }
+    final version = payload['version'];
+    if (version is! int || version < 1) {
+      throw const ShareFileException(ShareFileCodec.damagedMessage);
+    }
+    if (version > ShareFileCodec.payloadVersion) {
+      throw const ShareFileException(
+        'This shared expense file was made by a newer version of Dhan Diary.',
+      );
+    }
+    final splitsRaw = payload['splits'];
+    if (splitsRaw is! List || splitsRaw.isEmpty || splitsRaw.length > 500) {
+      throw const ShareFileException(ShareFileCodec.damagedMessage);
     }
 
-    return ImportResult.success('Imported split ID $splitId from shared file');
+    final splits = <_IncomingSplit>[];
+    for (final raw in splitsRaw) {
+      if (raw is! Map) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+      final map = Map<String, dynamic>.from(raw);
+
+      final titleRaw = map['title'];
+      final title = titleRaw is String ? titleRaw.trim() : '';
+      if (title.isEmpty || title.length > 120) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+
+      final dateKey = map['dateKey'];
+      if (dateKey is! String ||
+          !_dateKeyRe.hasMatch(dateKey) ||
+          !_isRealDate(dateKey)) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+
+      final total = map['totalMinor'];
+      if (total is! int || total <= 0 || total > 1000000000000000) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+
+      final noteRaw = map['note'];
+      if (noteRaw != null && (noteRaw is! String || noteRaw.length > 500)) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+
+      final membersRaw = map['members'];
+      if (membersRaw is! List || membersRaw.length > 50) {
+        throw const ShareFileException(ShareFileCodec.damagedMessage);
+      }
+
+      final members = <_IncomingMember>[];
+      final names = <String>{};
+      var shareSum = 0;
+      for (final memberRaw in membersRaw) {
+        if (memberRaw is! Map) {
+          throw const ShareFileException(ShareFileCodec.damagedMessage);
+        }
+        final m = Map<String, dynamic>.from(memberRaw);
+        final nameRaw = m['name'];
+        final name = nameRaw is String ? nameRaw.trim() : '';
+        if (name.isEmpty || name.length > 80) {
+          throw const ShareFileException(ShareFileCodec.damagedMessage);
+        }
+        if (!names.add(_normalizeName(name))) {
+          throw const ShareFileException(
+            'This shared expense file has duplicate member names.',
+          );
+        }
+        final share = m['shareMinor'];
+        if (share is! int || share < 0) {
+          throw const ShareFileException(ShareFileCodec.damagedMessage);
+        }
+        shareSum += share;
+        if (shareSum > total) {
+          throw const ShareFileException(
+            'This shared expense file has shares larger than its total.',
+          );
+        }
+        final paidRaw = m['isPaid'];
+        if (paidRaw != null && paidRaw is! bool) {
+          throw const ShareFileException(ShareFileCodec.damagedMessage);
+        }
+        final paidOnRaw = m['paidOn'];
+        if (paidOnRaw != null &&
+            (paidOnRaw is! String || paidOnRaw.length > 20)) {
+          throw const ShareFileException(ShareFileCodec.damagedMessage);
+        }
+        members.add(
+          _IncomingMember(
+            name: name,
+            shareMinor: share,
+            isPaid: paidRaw == true,
+            paidOn: paidOnRaw is String && paidOnRaw.isNotEmpty
+                ? paidOnRaw
+                : null,
+          ),
+        );
+      }
+      if (members.isNotEmpty && shareSum != total) {
+        throw const ShareFileException(
+          'This shared expense file has shares that do not add up to its total.',
+        );
+      }
+      splits.add(
+        _IncomingSplit(
+          title: title,
+          dateKey: dateKey,
+          totalMinor: total,
+          note: noteRaw is String && noteRaw.trim().isNotEmpty
+              ? noteRaw.trim()
+              : null,
+          members: members,
+        ),
+      );
+    }
+    return splits;
+  }
+
+  static bool _isRealDate(String dateKey) {
+    final parts = dateKey.split('-');
+    final y = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    final d = int.tryParse(parts[2]);
+    if (y == null || m == null || d == null) return false;
+    final date = DateTime(y, m, d);
+    return date.year == y && date.month == m && date.day == d;
   }
 }
 
-/// Result of importing a shared split file.
-class ImportResult {
-  final bool success;
-  final String message;
-  ImportResult(this.success, this.message);
-  factory ImportResult.success(String msg) => ImportResult(true, msg);
-  factory ImportResult.failure(String msg) => ImportResult(false, msg);
+class _IncomingSplit {
+  final String title;
+  final String dateKey;
+  final int totalMinor;
+  final String? note;
+  final List<_IncomingMember> members;
+
+  const _IncomingSplit({
+    required this.title,
+    required this.dateKey,
+    required this.totalMinor,
+    required this.note,
+    required this.members,
+  });
 }
 
-/// Helper: encrypt a JSON payload string using AES-256 GCM with the given passphrase.
-Future<String> _encryptPayload(String payload, String passphrase) async {
-  // Derive a 32-byte key from passphrase (simple padding for compatibility)
-  final key = encrypt.Key.fromUtf8(passphrase.padRight(32, '0').substring(0, 32));
-  final iv = encrypt.IV.fromLength(16);
-  final enc = encrypt.Encrypter(encrypt.AES(key, mode: encrypt.AESMode.gcm));
-  final encrypted = enc.encrypt(payload, iv: iv);
-  return encrypted.base64;
-}
+class _IncomingMember {
+  final String name;
+  final int shareMinor;
+  final bool isPaid;
+  final String? paidOn;
 
-/// Helper: decrypt a base64-encoded AES-256 GCM payload.
-Future<String> _decryptPayload(String encryptedB64, String passphrase) async {
-  final key = encrypt.Key.fromUtf8(passphrase.padRight(32, '0').substring(0, 32));
-  final iv = encrypt.IV.fromLength(16);
-  final enc = encrypt.Encrypter(encrypt.AES(key, mode: encrypt.AESMode.gcm));
-  final encrypted = encrypt.Encrypted.fromBase64(encryptedB64);
-  return enc.decrypt(encrypted, iv: iv);
+  const _IncomingMember({
+    required this.name,
+    required this.shareMinor,
+    required this.isPaid,
+    required this.paidOn,
+  });
 }
 
 /// Helper for updating members in [BillSplitRepository.update].
@@ -480,7 +700,7 @@ class BillSplitMemberUpdate {
     this.id,
     required this.name,
     required this.shareMinor,
-    required this.isPaid,
+    this.isPaid = false,
     this.paidOn,
     this.netOwedMinor = 0,
     this.isSettled = false,

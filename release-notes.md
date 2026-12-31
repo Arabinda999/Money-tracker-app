@@ -1,25 +1,28 @@
-# Dhan Diary v2.3.2
+# Dhan Diary v2.4.0
 
-Scan-to-create for loans, plus CI/release fixes. No new permissions, no cloud dependency, and the existing quick-add, edit and undo flows are unchanged.
+Offline shared-expense ledger and settle-up. No new permissions, no accounts, no cloud, and no schema change on top of v2.3.2.
 
-**Install:** use `DhanDiary-sideload-v2.3.2-arm64-v8a.apk` (most phones) or `DhanDiary-sideload-v2.3.2-universal.apk` if unsure. Both install over earlier sideload builds with the same signing key and keep your data. Play artifacts (`DhanDiary-play-v2.3.2.apk` / `.aab`) are attached for transparency. Verify against `SHA256SUMS.txt` before installing.
+**Install:** use `DhanDiary-sideload-v2.4.0-arm64-v8a.apk` (most phones) or `DhanDiary-sideload-v2.4.0-universal.apk` if unsure. Both install over earlier sideload builds with the same signing key and keep your data. Play artifacts (`DhanDiary-play-v2.4.0.apk` / `.aab`) are attached for transparency. Verify against `SHA256SUMS.txt` before installing.
 
 ## What's new
 
-### Scan-to-create loan
+### Shared-expense ledger and settle-up
 
-- **Loans & Cards → + → Scan loan document** reads a sanction letter or statement on-device (camera, gallery or PDF), lets you review every extracted field, then creates the loan in one step.
-- **One transaction:** the loan, its full amortization schedule and the optional encrypted document copy are written together; duplicate scans of the same lender, amount and tenure are rejected with a clear message.
-- **First EMI date honoured:** when the document prints a first EMI date, the schedule starts on that date (with day clamping for short months).
-- **Undo:** the confirmation snackbar can remove the new loan, schedule and attachment again for 8 seconds.
-- **Edit in form:** choose "Edit in form" on the review screen to open the Add loan form prefilled from the scan and save manually.
+- **Settings -> Tools -> Split bills** now shows outstanding amounts, paid counts, progress and an "All settled" badge. Tap any split for the live settle-up sheet.
+- **Settle-up:** toggle each member's checkbox or tap **Settle all**; balances and the split's settled state update immediately and are kept in sync by create, edit and import.
+- **Privacy mode** hides shared-expense amounts along with the rest of the app.
 
-### CI and release pipeline
+### Encrypted `.dhanShare` files
 
-- **Restored green main:** reverted the non-compiling intermediate commits that broke `flutter analyze` and removed the unused imports flagged by CI.
-- **Release workflow:** passes the previous release tag to the emulator install-matrix job and unpacks build artifacts at the workspace root where the install-matrix script expects them.
-- **Version:** bumped to 2.3.2 (build 18) for a clean release tag.
+- **Export** a split with a passphrase of at least 8 characters. The file is saved through the system file picker wherever you choose.
+- **Import** a received `.dhanShare` file from the list app bar or the empty state. Files are encrypted with PBKDF2-HMAC-SHA256 (120,000 iterations, random salt) and AES-256-GCM (random nonce), and contain no device or account identifiers.
+- **Merges safely:** same date + title is merged without losing local settled state or local-only members; importing the same file twice changes nothing.
+- Wrong passphrase, damaged or non-share files fail with a clear message and leave your data untouched. Everything stays offline - no accounts, no social graph, no network.
+
+### Localization
+
+- New strings in English, Hindi and Odia, with corrected Odia copy for the shared-expense screen.
 
 ### Compatibility
 
-- Existing Phase 1 quick-add flow, edit flow, schema and backups are unchanged; no new Android permissions.
+- Existing quick-add, edit, undo, backups and schema v18 are unchanged; no new Android permissions.

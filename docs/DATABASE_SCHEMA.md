@@ -1,4 +1,4 @@
-# Database Schema (Drift/SQLite, schemaVersion = 17)
+# Database Schema (Drift/SQLite, schemaVersion = 18)
 
 Conventions:
 - Money = **int minor units (paise)**.
@@ -25,7 +25,7 @@ Conventions:
 | reminders | title, kind(loanEmi/cardDue/cardStatement/rent/bill/subscription/insurance/sip/custom), linkType+linkId, amountMinor, dueDate, dueTime "HH:mm", leads "7,3,1,0", repeat(once/monthly/untilPaid), isActive, isDone, lastFiredAt, snoozeUntil, createdAt, anchorDay, isDemo | exact-alarm scheduling; `anchorDay` keeps the picked day-of-month so February clamping never permanently shifts a monthly bill |
 | goals / goal_contributions | target, deadline, emoji / goalId, amountMinor, dateKey, transactionId? | savings goals |
 | person_ledger / person_ledger_entries | personName, direction(lent/borrowed), amountMinor, dueDate / partial repayments | "money I lent/borrowed" (deferred) |
-| bill_splits / bill_split_members | title, total, payerAccount / member name, shareMinor, isPaid | shared expenses (deferred) |
+| bill_splits / bill_split_members | title, dateKey, totalMinor, note, payerAccountId, owedMinor, isSettled / splitId, name, shareMinor, isPaid, paidOn, netOwedMinor, isSettled | offline shared-expense ledger (B8, v2.4.0). `owedMinor` = outstanding unpaid shares on the split; member `netOwedMinor` = `-shareMinor` while unpaid and `0` once settled. `.dhanShare` exports are encrypted PBKDF2/AES-GCM files, not stored in the DB |
 | net_worth_snapshots | dateKey (unique), assetsMinor, liabilitiesMinor | monthly trend |
 | gold_holdings | dateKey, purity, grams, purchasePricePerGramMinor, makingChargesMinor, accountId, isSold, soldDateKey, soldPricePerGramMinor, isDemo | `idx_gold_sold_created (isSold, createdAt)`; value = grams × rate(purity) − making charges if sold |
 | loan_prepayments | loanId, dateKey, amountMinor, chargesMinor, gstMinor, mode, note, isDemo | immutable prepayment/foreclosure audit trail |
@@ -53,6 +53,7 @@ Conventions:
 | v15 | `sync_records`, `sync_outbox`, `sync_kv`, `sync_conflicts`, `sync_devices`, `sync_snapshots` tables |
 | v16 | `loans.deleted_at` soft-delete tombstone (column-checked, additive) |
 | v17 | `upi_mandates` table for the UPI autopay / mandate tracker (table-checked, additive; no existing rows touched) |
+| v18 | Shared-expense B8 columns (column-checked, additive, defaults preserve existing rows): `bill_splits.owed_minor`, `bill_splits.is_settled`; `bill_split_members.net_owed_minor`, `bill_split_members.is_settled` |
 
 The Drift-generated schema is in `lib/data/db/app_database.g.dart`.
 

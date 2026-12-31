@@ -374,10 +374,9 @@ class BillSplits extends Table {
       integer().nullable().references(Accounts, #id)();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
-  /// Net amount each contributor is owed (negative = they owe the group).
-  /// Indexed per (splitId, name) so we can look up a member's balance quickly.
+  /// Outstanding amount still receivable from members (sum of unpaid shares).
   IntColumn get owedMinor => integer().withDefault(const Constant(0))();
-  /// True when the member's balance has been zeroed via settle-up.
+  /// True when every member has settled and nothing is outstanding.
   BoolColumn get isSettled => boolean().withDefault(const Constant(false))();
 }
 

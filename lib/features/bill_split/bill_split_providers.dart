@@ -8,7 +8,13 @@ final billSplitsProvider = StreamProvider<List<BillSplit>>(
   (ref) => ref.watch(billSplitRepoProvider).watchAll(),
 );
 
-/// Members for a given split.
-final billSplitMembersProvider = StreamProvider.family<List<BillSplitMember>, int>(
-  (ref, splitId) => ref.watch(billSplitRepoProvider).watchMembers(splitId),
+/// A single bill split, kept live for the settle-up sheet.
+final billSplitByIdProvider = StreamProvider.family<BillSplit?, int>(
+  (ref, id) => ref.watch(billSplitRepoProvider).watchById(id),
 );
+
+/// Members for a given split.
+final billSplitMembersProvider =
+    StreamProvider.family<List<BillSplitMember>, int>(
+      (ref, splitId) => ref.watch(billSplitRepoProvider).watchMembers(splitId),
+    );

@@ -144,7 +144,7 @@ effort.
 | 8 | B10 | **Multi-device sync pairing UX** (QR/key exchange on top of encrypted folder sync) | 3 | 2.5 | 0.7 | 4.0 | **1.3** | Strong privacy-preserving sync story, small reach. |
 | 9 | B9 | **Investment / MF price tracking** (manual folio + optional daily NAV fetch) | 4 | 2.5 | 0.6 | 6.0 | **1.0** | Network fetch conflicts with the offline promise; needs opt-in and caching. |
 | 10 | B11 | **Bank account aggregation (AA)** | 9 | 3.0 | 0.4 | 12.0 | **0.9** | High compliance, cost and privacy risk. Evaluate only as explicit opt-in later; never default. |
-| 11 | B8 | **Offline shared-expense ledger** for households/friends (Splitwise gap) | 4 | 2.0 | 0.6 | 6.0 | **0.8** | Encrypted local share files or folder sync; no accounts or social graph. |
+| **Shipped in v2.4.0** | B8 | **Offline shared-expense ledger** for households/friends (Splitwise gap) | 4 | 2.0 | 0.6 | 6.0 | **0.8** | Shipped in v2.4.0 (`docs/b8_plan.md`). Settings -> Tools -> Split bills is a full offline ledger with per-member settle-up, outstanding totals and settled state; encrypted `.dhanShare` export/import uses PBKDF2-HMAC-SHA256 + AES-256-GCM and merges by date + normalised title while preserving local state. No accounts, network or new permissions; en/hi/or copy. |
 
 **Not doing now:** ads, credit-card bill payment, rewards, lending, social
 feeds, cloud storage of plaintext data, dark-pattern streaks.
@@ -201,7 +201,8 @@ Theme: turn tracking into outcomes and let households share without accounts.
 
 - Round-up reminder shipped early in v2.2.0; goal contribution streaks
   shown factually (no shaming) remain open.
-- Offline shared-expense ledger / settle-up for households and friends.
+- Offline shared-expense ledger / settle-up for households and friends
+  (shipped in v2.4.0, see `docs/b8_plan.md`).
 - Improved encrypted multi-device sync pairing UX.
 - Only if privacy review passes: opt-in investment price refresh.
 - Success gate: ≥15% of goal owners create a round-up goal; export/share
