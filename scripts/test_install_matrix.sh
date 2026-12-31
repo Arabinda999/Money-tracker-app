@@ -58,13 +58,13 @@ device_serial() {
   echo "  device: $("$ADB" shell getprop ro.product.model | tr -d '\r') (Android $("$ADB" shell getprop ro.build.version.release | tr -d '\r'), ABI $("$ADB" shell getprop ro.product.cpu.abi | tr -d '\r'))"
 }
 
-install_apk() { "$ADB" install -r "$1" 2>&1 | grep -E 'Success|Failure' | tr -d '\r'; }
+install_apk() { "$ADB" install -r "$1" 2>&1 | grep -E 'Success|Failure' | tr -d '\r' || true; }
 
 pkg_version_code() {
-  "$ADB" shell dumpsys package "$1" 2>/dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1
+  { "$ADB" shell dumpsys package "$1" 2>/dev/null || true; } | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1
 }
 pkg_version_name() {
-  "$ADB" shell dumpsys package "$1" 2>/dev/null | tr -d '\r' | sed -n 's/.*versionName=\(.*\)/\1/p' | head -1
+  { "$ADB" shell dumpsys package "$1" 2>/dev/null || true; } | tr -d '\r' | sed -n 's/.*versionName=\(.*\)/\1/p' | head -1
 }
 pkg_installed() {
   "$ADB" shell pm path "$1" 2>/dev/null | tr -d '\r' | grep -q '^package:'
@@ -80,17 +80,28 @@ adb_root() {
 
 db_hash() {
   local pkg="$1"
-  "$ADB" shell "if [ -d /data/data/$pkg/databases ]; then (cd /data/data/$pkg/databases && ls -1 | sort | while read f; do sha256sum \"\$f\"; done) | sha256sum; fi" 2>/dev/null | tr -d '\r' | awk '{print $1}'
+  { "$ADB" shell "if [ -d /data/data/$pkg/databases ]; then (cd /data/data/$pkg/databases && ls -1 | sort | while read f; do sha256sum \"\$f\"; done) | sha256sum; fi" 2>/dev/null || true; } | tr -d '\r' | awk '{print $1}'
 }
 
 launch_and_wait() {
   local pkg="$1"
   "$ADB" shell am force-stop "$pkg" >/dev/null 2>&1 || true
-  "$ADB" shell am start -W -n "$pkg/$ACTIVITY" >/dev/null 2>&1 || true
-  sleep 6
-  local pid
-  pid="$("$ADB" shell pidof "$pkg" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
-  if [[ -n "$pid" ]]; then ok "$pkg is running (pid $pid)"; else fail "$pkg is not running after launch"; fi
+  local start_out pid=""
+  start_out="$("$ADB" shell am start -W -n "$pkg/$ACTIVITY" 2>&1 | tr -d '\r' || true)"
+  # Cold start after a fresh install can take well over the old fixed 6s on a
+  # freshly booted emulator; poll for the process instead of aborting under
+  # `set -euo pipefail`.
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    pid="$("$ADB" shell pidof "$pkg" 2>/dev/null | tr -d '\r' | awk '{print $1}' || true)"
+    [[ -n "$pid" ]] && break
+    sleep 2
+  done
+  if [[ -n "$pid" ]]; then
+    ok "$pkg is running (pid $pid)"
+  else
+    fail "$pkg is not running after launch"
+    echo "  am start: $start_out"
+  fi
   local focus
   focus="$("$ADB" shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -E 'mResumedActivity|topResumedActivity' | head -1 || true)"
   if grep -q "$pkg" <<<"$focus"; then ok "$pkg is in the foreground"; else echo "  note: focus line: $focus"; fi
