@@ -18,8 +18,8 @@ if [[ -n "${PREV_TAG:-}" ]]; then
   PREV_DIR="prev"
   mkdir -p "$PREV_DIR"
   # Use the newest earlier semver tag that actually has a sideload APK. Some
-  # tags are published without artifacts (for example v2.3.1), so fall back
-  # past them instead of failing the matrix.
+  # tags may be published without artifacts, so fall back past them instead of
+  # failing the matrix.
   for cand in $(git tag --sort=-v:refname --merged HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true); do
     [[ "$cand" == "$TAG" ]] && continue
     rm -f "$PREV_DIR"/*.apk
