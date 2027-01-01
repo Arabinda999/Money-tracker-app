@@ -332,11 +332,17 @@ void main() {
     expect(find.textContaining('Prepay part of the loan'), findsOneWidget);
     expect(find.text('Prepayment applied to EMI #1'), findsNothing);
 
-    // Mark EMI #2 paid from the detail screen.
+    // Mark EMI #2 paid from the detail screen. Its due date is in the future,
+    // so the app must ask for confirmation before marking it paid in advance.
     await tester.tap(find.text('Mark paid'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('Pay in advance?'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
     expect(find.text('EMI #2 paid'), findsOneWidget);
     expect(find.text('2/12 paid'), findsOneWidget);
+    // The schedule visibly tags installments settled before their due date.
+    expect(find.text('Paid in advance'), findsWidgets);
 
     await clearSnackbars(tester);
     await unmount(tester);

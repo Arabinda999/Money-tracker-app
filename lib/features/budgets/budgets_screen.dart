@@ -1032,6 +1032,9 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
             if (picking) ...[
               DropdownButtonFormField<int>(
                 initialValue: _categoryId,
+                // Let the field (not the widest item) decide the width, so a
+                // badge + name row never gets unbounded constraints.
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),

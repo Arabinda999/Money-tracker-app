@@ -8,7 +8,6 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -759,16 +758,6 @@ class _NextEmiCard extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (next.status == InstallmentStatus.paid && due.isAfter(DateTime.now()))
-                  const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: EntityBadge(
-                        emoji: '🛡️',
-                        label: 'Paid in advance',
-                        colorValue: 0,
-                        size: 20,
-                        iconSize: 12),
-                  ),
               ],
             ),
           ),
@@ -948,6 +937,30 @@ class _ScheduleRow extends ConsumerWidget {
                     ],
                   ],
                 ),
+                if (paid &&
+                    row.paidOn != null &&
+                    row.paidOn!.compareTo(row.dueDate) < 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withAlpha(24),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'Paid in advance',
+                          style: TextStyle(
+                              color: AppColors.success,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

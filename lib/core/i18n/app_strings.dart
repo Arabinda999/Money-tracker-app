@@ -972,11 +972,96 @@ class AppStrings {
   String get pdfNoRows => _t('pdfNoRows');
 
   String templateFormat(String template, Map<String, String> params) {
-    var result = template;
+    var result = _resolvePlurals(template, params);
     params.forEach((key, value) {
       result = result.replaceAll('{$key}', value);
     });
     return result;
+  }
+
+  /// Resolves ICU plural blocks such as
+  /// `{days, plural, one{{days} day left} other{{days} days left}}`.
+  ///
+  /// Only the `plural` form this app uses is supported, with `=N`, `one` and
+  /// `other` selectors. Placeholders inside the winning branch are filled by
+  /// [templateFormat] afterwards.
+  static String _resolvePlurals(String template, Map<String, String> params) {
+    final out = StringBuffer();
+    var i = 0;
+    while (i < template.length) {
+      final start = template.indexOf('{', i);
+      if (start < 0) {
+        out.write(template.substring(i));
+        break;
+      }
+      out.write(template.substring(i, start));
+      final match = _parsePlural(template, start, params);
+      if (match == null) {
+        out.write('{');
+        i = start + 1;
+      } else {
+        out.write(match.text);
+        i = match.end;
+      }
+    }
+    return out.toString();
+  }
+
+  static final RegExp _pluralHeader = RegExp(
+    r'^\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*plural\s*,',
+  );
+
+  static ({String text, int end})? _parsePlural(
+    String s,
+    int start,
+    Map<String, String> params,
+  ) {
+    final header = _pluralHeader.matchAsPrefix(s, start);
+    if (header == null) return null;
+    final name = header.group(1)!;
+    var i = header.end;
+    final branches = <String, String>{};
+    while (i < s.length) {
+      while (i < s.length && ' \t\r\n,'.contains(s[i])) {
+        i++;
+      }
+      if (i >= s.length) return null;
+      if (s[i] == '}') {
+        i++;
+        break;
+      }
+      final selectorStart = i;
+      while (i < s.length && s[i] != '{' && s[i] != ' ' && s[i] != '}') {
+        i++;
+      }
+      final selector = s.substring(selectorStart, i).trim();
+      while (i < s.length && s[i] == ' ') {
+        i++;
+      }
+      if (i >= s.length || s[i] != '{' || selector.isEmpty) return null;
+      var depth = 1;
+      i++;
+      final bodyStart = i;
+      while (i < s.length && depth > 0) {
+        if (s[i] == '{') {
+          depth++;
+        } else if (s[i] == '}') {
+          depth--;
+          if (depth == 0) break;
+        }
+        i++;
+      }
+      if (i >= s.length) return null;
+      branches[selector] = s.substring(bodyStart, i);
+      i++;
+    }
+    if (branches.isEmpty) return null;
+    final count = int.tryParse(params[name] ?? '') ?? 0;
+    final chosen = branches['=$count'] ??
+        (count == 1 ? branches['one'] : null) ??
+        branches['other'] ??
+        branches.values.first;
+    return (text: chosen, end: i);
   }
 
   String _format(String template, Map<String, String> params) =>

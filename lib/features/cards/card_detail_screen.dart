@@ -767,6 +767,7 @@ class _PayBillSheetState extends ConsumerState<PayBillSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _fromAccountId ?? _defaultFrom(),
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Pay from account',
                 border: OutlineInputBorder(),
@@ -779,7 +780,13 @@ class _PayBillSheetState extends ConsumerState<PayBillSheet> {
                       children: [
                         EmojiIcon(a.emoji, label: a.name, size: 18),
                         const SizedBox(width: 8),
-                        Text(a.name),
+                        Flexible(
+                          child: Text(
+                            a.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     ),
                   ),
