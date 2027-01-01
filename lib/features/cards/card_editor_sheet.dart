@@ -6,7 +6,6 @@ import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/emoji_icon.dart';
-import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
