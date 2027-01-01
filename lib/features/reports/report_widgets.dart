@@ -604,10 +604,10 @@ class _CategoryLegendRow extends StatelessWidget {
       child: Row(
         children: [
           EntityBadge(
-            emoji: category.emoji ?? '✨',
+            emoji: category.emoji,
             label: category.name,
             colorValue: category.colorValue,
-            seed: category.id,
+            seed: category.id ?? 0,
             size: 26,
             shape: EntityBadgeShape.rounded,
           ),
