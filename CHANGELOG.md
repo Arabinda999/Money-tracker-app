@@ -2,6 +2,46 @@
 
 All notable changes to Dhan Diary will be documented in this file.
 
+## v2.4.1 (2027-01-01)
+
+Part 1 UI, accounting and localization fixes. No new Android permissions, no
+accounts, no network calls, and no schema change on top of v2.4.0 (schema v18).
+
+### UI and interactions
+
+- **One primary add action per screen:** the shell Quick Add FAB only appears on
+  Home, History and Reports; Budgets gets its own FAB (header duplicate removed).
+  Loans uses a single chooser for Loan / Credit card / lent / borrowed / scan and
+  never opens the expense sheet.
+- **Shared create + Undo:** creating a loan or credit card shows an 8-second
+  Undo snackbar. Undoing a card also removes its freshly auto-created card
+  account if still unused.
+- **Pinned actions and scroll cues:** the goal wizard keeps Back / Next / Create
+  goal pinned below a scrolling body with a bottom fade; long lists fade where
+  content continues.
+- **Manage categories & accounts:** new Settings -> Tools screen to add, edit
+  (name, kind/type, colour, icon) and archive/restore with Undo, in en/hi/or.
+
+### Accounting
+
+- **Total assets** counts positive holdings only; negative balances are surfaced
+  as a warning/action, while net worth keeps a liability adjustment.
+- Investment gain/loss and XIRR show an em dash when not computable; opening
+  balance prompt for accounts with history; gold rate age/CTA with no fake rate.
+- **Safe-to-spend** includes itemised committed outflows and explains a below
+  zero result calmly.
+- **EMIs:** only instalments due on or before today auto-mark paid; future ones
+  require "Pay in advance" confirmation and carry a visible tag.
+
+### Localization and formatting
+
+- ICU plural resolver (`=N`, `one`, `other`) used for en/hi/or plurals.
+- Single Indian-grouping money formatter across the app; raw `₹${...}` and
+  duplicate grouping removed, enforced by `scripts/check_raw_money.dart` and a
+  Dart test.
+- Real en/hi/or key + placeholder + plural parity gate in
+  `scripts/check_parity.dart`, wired into CI, Release and tests.
+
 ## v2.4.0 (2026-12-31)
 
 Offline shared-expense ledger and settle-up (roadmap B8). No new Android
