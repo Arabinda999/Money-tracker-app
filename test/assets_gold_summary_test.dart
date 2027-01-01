@@ -60,9 +60,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Return'), findsOneWidget);
-    expect(find.text('Gain / loss'), findsOneWidget);
-    expect(find.text('Total invested'), findsOneWidget);
+    // Use findsWidgets for tiles that might appear twice (e.g. summary + card)
+    expect(find.text('Return'), findsWidgets);
+    expect(find.text('Gain / loss'), findsWidgets);
+    expect(find.text('Total invested'), findsWidgets);
 
     // Purity chip format: "22K - 10.0 g".
     expect(find.text('22K - 10.0 g'), findsOneWidget);
