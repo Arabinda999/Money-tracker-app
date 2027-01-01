@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'emoji_icon.dart';
 
 /// Big empty state used across screens. Pass [icon] for a themeable Material
 /// symbol, or [emoji] for content where an emoji is intentional.
@@ -39,7 +40,7 @@ class EmptyState extends StatelessWidget {
               alignment: Alignment.center,
               child: icon != null
                   ? Icon(icon, size: 44, color: palette.gold)
-                  : Text(emoji!, style: const TextStyle(fontSize: 44)),
+                  : EmojiIcon(emoji!, label: title, size: 44, color: palette.gold),
             ),
             const SizedBox(height: 20),
             Text(

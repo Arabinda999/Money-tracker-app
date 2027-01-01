@@ -390,7 +390,8 @@ class DocumentExtractor {
           ],
         );
         warnings.add(
-          'The schedule\'s regular installment is ₹$regular. The amount printed '
+          'The schedule\'s regular installment is ${formatRupeeText(recurring)}. '
+          'The amount printed '
           'as the installment includes the first part-month period.',
         );
         emi = recurring;
@@ -498,7 +499,7 @@ class DocumentExtractor {
 
     final notes = <String>[
       if (accountLast4 != null) 'Loan account ending $accountLast4',
-      if (outstanding != null) 'Outstanding as on scan: ₹${formatRupees(outstanding)}',
+      if (outstanding != null) 'Outstanding as on scan: ${formatRupeeText(outstanding)}',
       if (borrower != null) 'Borrower: $borrower',
     ].join('\n');
 
@@ -589,8 +590,8 @@ class DocumentExtractor {
       final diff = (expectedE - currentE).abs();
       if (diff > 500) { // ₹5 tolerance
         warnings.add(
-          'The document says the EMI is ₹${formatRupees(currentE)} but the standard '
-          'EMI for these terms is ₹${formatRupees(expectedE)}. Check the rate or '
+          'The document says the EMI is ${formatRupeeText(currentE)} but the standard '
+          'EMI for these terms is ${formatRupeeText(expectedE)}. Check the rate or '
           'tenure before saving.',
         );
         // Downgrade EMI confidence on mismatch
@@ -757,9 +758,9 @@ class DocumentExtractor {
       }
     }
     // Keep the reviewable display values in sync with the resolved amounts.
-    if (invested != null) setDisplay(DocFields.invested, '₹${formatRupees(invested)}');
+    if (invested != null) setDisplay(DocFields.invested, '${formatRupeeText(invested)}');
     if (currentValue != null) {
-      setDisplay(DocFields.currentValue, '₹${formatRupees(currentValue)}');
+      setDisplay(DocFields.currentValue, '${formatRupeeText(currentValue)}');
     }
 
     final rateText = read(DocFields.annualRate, ['interest rate', 'roi', 'return', 'coupon rate']);

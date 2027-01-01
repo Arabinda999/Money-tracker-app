@@ -38,6 +38,12 @@ void main() {
 
   Future<void> seedMonth(AppDatabase db) async {
     final now = DateTime.now();
+    // Keep the second expense in the current month even when the suite runs
+    // on the 1st (where yesterday falls into the previous month).
+    final noon = DateTime(now.year, now.month, now.day, 12);
+    final earlier = now.day > 1
+        ? noon.subtract(const Duration(days: 1))
+        : noon.subtract(const Duration(hours: 2));
     await addTx(
       db,
       kind: TxKind.expense,
@@ -63,7 +69,7 @@ void main() {
       accountId: 1,
       categoryId: await idOfCategory(db, 'Transport'),
       note: 'Metro card',
-      at: now.subtract(const Duration(days: 1)),
+      at: earlier,
     );
   }
 
@@ -130,9 +136,18 @@ void main() {
     await tester.tap(cell);
     await tester.pumpAndSettle(const Duration(milliseconds: 250));
 
-    expect(find.textContaining('1 entry'), findsOneWidget);
+    // On the 1st the "yesterday" seed lands on today, so today holds both
+    // expense entries (Lunch + Metro card).
+    final sameDay = DateTime.now().day == 1;
+    expect(
+      find.textContaining(sameDay ? '2 entries' : '1 entry'),
+      findsOneWidget,
+    );
     expect(find.textContaining('tap again to clear'), findsOneWidget);
-    expect(find.textContaining('₹1,250'), findsWidgets);
+    expect(
+      find.textContaining(sameDay ? '₹1,590' : '₹1,250'),
+      findsWidgets,
+    );
 
     // Tapping the selected day clears the detail again.
     await tester.tap(cell);

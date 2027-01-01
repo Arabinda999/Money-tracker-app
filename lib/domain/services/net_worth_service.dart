@@ -116,20 +116,30 @@ class NetWorthService {
     var totalCount = 0;
 
     // ---- Cash & bank from account balances ----
+    final liabilities = <NetWorthLiability>[];
     if (selection.includes(AssetGroup.cashOther)) {
       final balances = await _accountBalances();
       for (final b in balances) {
         totalCount++;
-        if (b.valueMinor == 0) continue;
-        assets.add(
-          NetWorthAsset(
-            label: b.label,
-            valueMinor: b.valueMinor,
-            group: AssetGroup.cashOther,
-            emoji: b.emoji,
-            isLiquid: true,
-          ),
-        );
+        if (b.valueMinor > 0) {
+          assets.add(
+            NetWorthAsset(
+              label: b.label,
+              valueMinor: b.valueMinor,
+              group: AssetGroup.cashOther,
+              emoji: b.emoji,
+              isLiquid: true,
+            ),
+          );
+        } else if (b.valueMinor < 0) {
+          liabilities.add(
+            NetWorthLiability(
+              label: b.label,
+              valueMinor: b.valueMinor.abs(),
+              emoji: b.emoji,
+            ),
+          );
+        }
       }
     } else {
       totalCount += (await _accountBalances()).length;
@@ -162,19 +172,28 @@ class NetWorthService {
       final liquid = a.type == AssetType.cashBank ||
           a.type == AssetType.fixedDeposit ||
           a.type == AssetType.recurringDeposit;
-      assets.add(
-        NetWorthAsset(
-          label: a.name,
-          valueMinor: a.currentValueMinor,
-          group: a.type.group,
-          emoji: a.type.emoji,
-          isLiquid: liquid,
-        ),
-      );
+      if (a.currentValueMinor >= 0) {
+        assets.add(
+          NetWorthAsset(
+            label: a.name,
+            valueMinor: a.currentValueMinor,
+            group: a.type.group,
+            emoji: a.type.emoji,
+            isLiquid: liquid,
+          ),
+        );
+      } else {
+        liabilities.add(
+          NetWorthLiability(
+            label: a.name,
+            valueMinor: a.currentValueMinor.abs(),
+            emoji: a.type.emoji,
+          ),
+        );
+      }
     }
 
     // ---- Liabilities ----
-    final liabilities = <NetWorthLiability>[];
     liabilities.addAll(await _loanLiabilities());
     liabilities.addAll(await _cardLiabilities());
     liabilities.addAll(await _borrowedLiabilities());

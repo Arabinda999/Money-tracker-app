@@ -8,6 +8,7 @@ import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/snack.dart';
@@ -33,6 +34,12 @@ class BudgetsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.of(context).text('navBudgets'))),
+      // The single primary add action on this screen: opens a new envelope.
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _openEnvelopeEditor(context, ref),
+        tooltip: AppStrings.of(context).text('addEnvelope'),
+        child: const Icon(Icons.add),
+      ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -55,13 +62,6 @@ class BudgetsScreen extends ConsumerWidget {
               const SizedBox(height: 18),
               SectionHeader(
                 AppStrings.of(context).text('budgetsSectionHeader'),
-                trailing: TextButton.icon(
-                  onPressed: () => _openEnvelopeEditor(context, ref),
-                  icon: const Icon(Icons.add, size: 17),
-                  label: Text(AppStrings.of(context).text('addEnvelope'),
-                      style: const TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700)),
-                ),
               ),
               if (d.envelopes.isEmpty)
                 Padding(
@@ -322,6 +322,7 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = AppPalette.of(context);
+    final t = AppStrings.of(context);
     final remaining = d.headlineRemainingMinor;
     final over = remaining < 0;
     final usageColor = _usageColor(scheme, palette, d.headlineUsage);
@@ -447,7 +448,7 @@ class _StatusCard extends StatelessWidget {
                   size: 13, color: scheme.onSurfaceVariant),
               const SizedBox(width: 4),
               Text(
-                '${d.window.daysLeft(DateTime.now())} days left',
+                t.daysLeft(d.window.daysLeft(DateTime.now())),
                 style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
               ),
               if (alert != null) ...[
@@ -658,16 +659,12 @@ class _EnvelopeRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(s.categoryEmoji ?? '🎯',
-                  style: const TextStyle(fontSize: 17)),
+            EntityBadge(
+              emoji: s.categoryEmoji ?? '🎯',
+              label: s.categoryName ?? 'Envelope',
+              colorValue: s.categoryColorValue,
+              seed: s.categoryId ?? s.id,
+              size: 40,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -832,6 +829,7 @@ Future<void> _openEnvelopeEditor(
     categoryId: editing?.categoryId,
     categoryName: editing?.categoryName,
     categoryEmoji: editing?.categoryEmoji,
+    categoryColorValue: editing?.categoryColorValue,
     editing: editing,
     availableCategories: editing == null ? available : null,
     thisMonthSpent: editing?.spentMinor ?? 0,
@@ -880,6 +878,7 @@ class _BudgetEditorSheet extends ConsumerStatefulWidget {
   final int? categoryId;
   final String? categoryName;
   final String? categoryEmoji;
+  final int? categoryColorValue;
 
   /// When editing, [categoryId]/name/emoji come from this status.
   final BudgetStatus? editing;
@@ -894,6 +893,7 @@ class _BudgetEditorSheet extends ConsumerStatefulWidget {
     required this.categoryId,
     required this.categoryName,
     required this.categoryEmoji,
+    this.categoryColorValue,
     required this.editing,
     required this.thisMonthSpent,
     required this.lastMonthSpent,
@@ -905,6 +905,7 @@ class _BudgetEditorSheet extends ConsumerStatefulWidget {
     required int? categoryId,
     String? categoryName,
     String? categoryEmoji,
+    int? categoryColorValue,
     BudgetStatus? editing,
     List<Category>? availableCategories,
     required int thisMonthSpent,
@@ -919,6 +920,7 @@ class _BudgetEditorSheet extends ConsumerStatefulWidget {
         categoryId: categoryId,
         categoryName: categoryName,
         categoryEmoji: categoryEmoji,
+        categoryColorValue: categoryColorValue,
         editing: editing,
         availableCategories: availableCategories,
         thisMonthSpent: thisMonthSpent,
@@ -1029,6 +1031,9 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
             if (picking) ...[
               DropdownButtonFormField<int>(
                 initialValue: _categoryId,
+                // Let the field (not the widest item) decide the width, so a
+                // badge + name row never gets unbounded constraints.
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),
@@ -1039,9 +1044,22 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
                       value: c.id,
                       child: Row(
                         children: [
-                          Text(c.emoji),
+                          EntityBadge(
+                            emoji: c.emoji,
+                            label: c.name,
+                            colorValue: c.colorValue,
+                            seed: c.id,
+                            size: 26,
+                            shape: EntityBadgeShape.rounded,
+                          ),
                           const SizedBox(width: 8),
-                          Text(c.name),
+                          Flexible(
+                            child: Text(
+                              c.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1052,8 +1070,14 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
             ] else ...[
               Row(
                 children: [
-                  Text(widget.categoryEmoji ?? '💰',
-                      style: const TextStyle(fontSize: 22)),
+                  EntityBadge(
+                    emoji: widget.categoryEmoji ?? '💰',
+                    label: widget.categoryName ?? '',
+                    colorValue: widget.categoryColorValue ?? 0,
+                    seed: widget.categoryId ?? 0,
+                    size: 30,
+                    shape: EntityBadgeShape.rounded,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1096,7 +1120,7 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
                     ActionChip(
                       avatar: const Icon(Icons.history, size: 15),
                       label:
-                          Text('Last month: ₹${Money.group(lastMonthR100 ~/ 100)}'),
+                          Text('Last month: ${Money.inr(lastMonthR100)}'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         _amountCtrl.text = (lastMonthR100 ~/ 100).toString();
@@ -1107,7 +1131,7 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
                     InputChip(
                       avatar: const Icon(Icons.trending_up, size: 15),
                       label: Text(
-                          'This month: ₹${Money.group(widget.thisMonthSpent ~/ 100)}'),
+                          'This month: ${Money.inr(widget.thisMonthSpent)}'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         _amountCtrl.text =

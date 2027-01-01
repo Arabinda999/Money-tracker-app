@@ -213,8 +213,8 @@ class _ReportSearchScreenState extends ConsumerState<ReportSearchScreen> {
       AppDate.fmtWeekday(date),
       Money.inr(tx.amountMinor),
       Money.inr(tx.amountMinor, decimals: true),
-      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(2),
-      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(0),
+      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(2), // raw-money-ok: search token, not display
+      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(0), // raw-money-ok: search token, not display
       tx.currency,
     ].join(' ').toLowerCase();
     return tokens.every(haystack.contains);

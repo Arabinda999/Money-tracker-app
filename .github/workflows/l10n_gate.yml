@@ -5,8 +5,13 @@ jobs:
   check-l10n:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.44.8'
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
       - name: Run Localization Checks
-        run: |
-          # Use the script created
-          ./scripts/check_l10n.sh
+        run: bash scripts/check_l10n.sh

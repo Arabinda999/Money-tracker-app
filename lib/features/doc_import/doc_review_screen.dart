@@ -1303,7 +1303,7 @@ class _FieldEditorSheetState extends State<_FieldEditorSheet> {
     switch (_kind) {
       case _FieldKind.money:
         final minor = parseIndianMoneyMinor(text);
-        return minor == null ? null : 'Will save ₹${formatRupees(minor)}';
+        return minor == null ? null : 'Will save ${formatRupeeText(minor)}';
       case _FieldKind.percent:
         final pct = parsePercent(text);
         if (pct == null) return null;
@@ -1362,7 +1362,7 @@ class _FieldEditorSheetState extends State<_FieldEditorSheet> {
     String display = text;
     switch (_kind) {
       case _FieldKind.money:
-        display = '₹${formatRupees(parseIndianMoneyMinor(text)!)}';
+        display = '${formatRupeeText(parseIndianMoneyMinor(text)!)}';
       case _FieldKind.percent:
         final pct = parsePercent(text)!;
         display = '${pct % 1 == 0 ? pct.toInt() : pct}%';

@@ -289,6 +289,33 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  /// Contextual FAB per tab.
+  ///
+  /// Budgets, Loans & Cards and Assets own their FABs inside the tab's own
+  /// Scaffold (envelope editor, loan/card/lent/borrowed chooser, asset/goal
+  /// editor). Rendering a second FAB here would stack two primary actions on
+  /// top of each other, so the shell only contributes the Quick Add FAB on
+  /// Home, Transactions and Reports.
+  Widget _buildFab(BuildContext context, int index, AppStrings s) {
+    if (index == 2 || index == 3 || index == 4) {
+      return const SizedBox.shrink();
+    }
+    return GestureDetector(
+      onLongPress: () {
+        HapticFeedback.heavyImpact();
+        _openVoiceEntry();
+      },
+      child: FloatingActionButton(
+        onPressed: () {
+          HapticFeedback.mediumImpact();
+          _openQuickEntry();
+        },
+        tooltip: s.quickAddTooltip,
+        child: const Icon(Icons.add, size: 30),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final index = ref.watch(tabIndexProvider);
@@ -371,20 +398,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             scale: _fabPressed ? 0.9 : 1.0,
             duration: AppMotion.maybe(context, AppMotion.standard),
             curve: AppMotion.springCurve,
-            child: GestureDetector(
-              onLongPress: () {
-                HapticFeedback.heavyImpact();
-                _openVoiceEntry();
-              },
-              child: FloatingActionButton(
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  _openQuickEntry();
-                },
-                tooltip: s.quickAddTooltip,
-                child: const Icon(Icons.add, size: 30),
-              ),
-            ),
+            child: _buildFab(context, index, s),
           ),
         ),
       ),

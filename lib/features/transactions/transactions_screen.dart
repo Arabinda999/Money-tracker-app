@@ -9,6 +9,7 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -859,17 +860,12 @@ class _TxRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Color(
-                  cat?.colorValue ?? acc?.colorValue ?? 0xFF90A4AE,
-                ).withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 17)),
+            EntityBadge(
+              emoji: emoji,
+              label: cat?.name ?? acc?.name ?? title,
+              colorValue: cat?.colorValue ?? acc?.colorValue ?? 0,
+              seed: cat?.id ?? acc?.id ?? 0,
+              size: 42,
             ),
             const SizedBox(width: 12),
             Expanded(

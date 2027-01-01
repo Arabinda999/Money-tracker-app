@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
+import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/snack.dart';
@@ -387,7 +388,7 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                       prefixText: '₹ ',
                       helperText: suggested == null
                           ? null
-                          : 'Calc: ${_rupees(suggested)}',
+                          : 'Calc: ${Money.inr(suggested)}',
                       helperMaxLines: 1,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -403,7 +404,7 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                   onPressed: () =>
                       setState(() => _current.text = _rupeeText(suggested)),
                   icon: const Icon(Icons.calculate_outlined, size: 16),
-                  label: Text('Use calculated ${_rupees(suggested)}'),
+                  label: Text('Use calculated ${Money.inr(suggested)}'),
                 ),
               ),
             ],
@@ -559,12 +560,12 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
                     const SizedBox(height: 4),
                     Text(
                       _type == AssetType.recurringDeposit
-                          ? '₹${_rupees(_monthlyMinor)} × $_months months at '
+                          ? '${Money.inr(_monthlyMinor)} × $_months months at '
                                 '${_ratePct.toStringAsFixed(1)}% → '
-                                '${_rupees(suggested)}'
-                          : '${_rupees(_investedMinor)} at '
+                                '${Money.inr(suggested)}'
+                          : '${Money.inr(_investedMinor)} at '
                                 '${_ratePct.toStringAsFixed(1)}% for $_months '
-                                'months → ${_rupees(suggested)}',
+                                'months → ${Money.inr(suggested)}',
                       style: const TextStyle(fontSize: 12.5, height: 1.35),
                     ),
                   ],
@@ -591,8 +592,6 @@ class AssetEditorSheetState extends ConsumerState<AssetEditorSheet> {
     );
   }
 }
-
-String _rupees(int minor) => '₹${(minor / 100).round()}';
 
 String _rupeeText(int minor) =>
     (minor / 100).toStringAsFixed(minor % 100 == 0 ? 0 : 2);

@@ -5,6 +5,7 @@ import '../../core/formatting/app_date.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/report_math.dart';
@@ -602,13 +603,13 @@ class _CategoryLegendRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3.5),
       child: Row(
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: Color(category.colorValue),
-              shape: BoxShape.circle,
-            ),
+          EntityBadge(
+            emoji: category.emoji,
+            label: category.name,
+            colorValue: category.colorValue,
+            seed: category.id ?? 0,
+            size: 26,
+            shape: EntityBadgeShape.rounded,
           ),
           const SizedBox(width: 7),
           Expanded(
@@ -1127,16 +1128,12 @@ class ReportTxTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: Color(cat?.colorValue ?? acc?.colorValue ?? 0xFF90A4AE)
-                    .withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 17)),
+            EntityBadge(
+              emoji: emoji,
+              label: cat?.name ?? acc?.name ?? title,
+              colorValue: cat?.colorValue ?? acc?.colorValue ?? 0,
+              seed: cat?.id ?? acc?.id ?? 0,
+              size: 38,
             ),
             const SizedBox(width: 11),
             Expanded(

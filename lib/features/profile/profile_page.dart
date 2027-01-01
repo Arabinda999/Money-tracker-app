@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
@@ -1292,7 +1293,7 @@ class _EmojiPickerSheet extends StatelessWidget {
                         width: 2,
                       ),
                     ),
-                    child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                    child: EmojiIcon(emoji, size: 24),
                   ),
                 );
               }).toList(),

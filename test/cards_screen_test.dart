@@ -87,7 +87,8 @@ void main() {
 
   /// Expires any auto-dismissing snackbars so no timer leaks into teardown.
   Future<void> clearSnackbars(WidgetTester tester) async {
-    await tester.pump(const Duration(seconds: 5));
+    // Create confirmations keep their Undo action visible for 8 seconds.
+    await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
   }
 
@@ -259,6 +260,48 @@ void main() {
     // The new card account is offered (and is the only card account, so it
     // becomes the dropdown's initial value).
     expect(find.text('Axis Ace'), findsWidgets);
+
+    await clearSnackbars(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('created card Undo removes the card and its fresh account',
+      (tester) async {
+    await pumpScreen(tester);
+    final accountsBefore = await (db.select(db.accounts).get());
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Credit card'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Card name'), 'Undo Card');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Last 4'), '4242');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Bank'), 'Test Bank');
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Credit limit'), '50000');
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    await tester.ensureVisible(find.byKey(const Key('card-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('card-editor-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+
+    expect(find.text('Card added'), findsOneWidget);
+    expect(await repo.cardsOnce(), hasLength(1));
+    expect((await db.select(db.accounts).get()),
+        hasLength(accountsBefore.length + 1));
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('Card removed'), findsOneWidget);
+    expect(await repo.cardsOnce(), isEmpty);
+    // The auto-created card account was unused, so Undo removes it too.
+    expect((await db.select(db.accounts).get()),
+        hasLength(accountsBefore.length));
 
     await clearSnackbars(tester);
     await unmount(tester);

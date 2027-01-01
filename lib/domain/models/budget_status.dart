@@ -16,6 +16,7 @@ class BudgetStatus {
   final int? categoryId;
   final String? categoryName;
   final String? categoryEmoji;
+  final int categoryColorValue;
 
   final int amountMinor;
 
@@ -39,6 +40,7 @@ class BudgetStatus {
     required this.categoryId,
     required this.categoryName,
     required this.categoryEmoji,
+    this.categoryColorValue = 0,
     required this.amountMinor,
     required this.rolloverMinor,
     required this.effectiveMinor,
@@ -79,6 +81,7 @@ class BudgetStatus {
     required int? categoryId,
     required String? categoryName,
     required String? categoryEmoji,
+    int categoryColorValue = 0,
     required int amountMinor,
     required bool rolloverEnabled,
     required int spentMinor,
@@ -94,6 +97,7 @@ class BudgetStatus {
       categoryId: categoryId,
       categoryName: categoryName,
       categoryEmoji: categoryEmoji,
+      categoryColorValue: categoryColorValue,
       amountMinor: amountMinor,
       rolloverMinor: carry,
       effectiveMinor: amountMinor + carry,

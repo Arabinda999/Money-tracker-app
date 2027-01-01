@@ -135,6 +135,7 @@ Stream<BudgetsViewData> _budgetsStream(
         categoryId: b.categoryId,
         categoryName: cat?.name,
         categoryEmoji: cat?.emoji,
+        categoryColorValue: cat?.colorValue ?? 0,
         amountMinor: b.amountMinor,
         rolloverEnabled: b.rollover,
         spentMinor: isOverall ? windowSpent : spentOf(spendNow, b.categoryId),

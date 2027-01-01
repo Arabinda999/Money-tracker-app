@@ -1,6 +1,7 @@
 /// Domain model for Gold Holding with valuation math.
 library;
 
+import '../../core/formatting/money.dart';
 import 'enums.dart';
 
 /// Represents a gold holding (jewellery, coin, bar).
@@ -118,7 +119,8 @@ class GoldHolding {
 
   @override
   String toString() {
-    return 'GoldHolding(id: $id, $purityLabel ${grams}g, invested: ₹${investedMinor / 100})';
+    return 'GoldHolding(id: $id, $purityLabel ${grams}g, '
+        'invested: ${Money.inr(investedMinor)})';
   }
 }
 

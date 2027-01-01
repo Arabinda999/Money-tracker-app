@@ -5,6 +5,7 @@ import 'package:dhan_diary/core/i18n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dhan_diary/core/formatting/app_date.dart';
+import 'package:dhan_diary/core/formatting/money.dart';
 import 'package:dhan_diary/core/theme/app_theme.dart';
 import 'package:dhan_diary/core/widgets/amount_text.dart';
 import 'package:dhan_diary/core/widgets/emoji_icon.dart';
@@ -605,7 +606,8 @@ class _PreviewCard extends StatelessWidget {
           const SizedBox(height: 8),
           _PreviewRow(
             label:
-                'Gold value (${grams}g × ₹${pricePerGram.toStringAsFixed(0)})',
+                'Gold value (${grams}g × '
+                '${Money.inr((pricePerGram * 100).round())})',
             value: pricePerGram * grams,
             scheme: scheme,
           ),

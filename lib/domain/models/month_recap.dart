@@ -7,12 +7,14 @@ class CategoryAmount {
   final int? categoryId;
   final String? name;
   final String? emoji;
+  final int colorValue;
   final int totalMinor;
 
   const CategoryAmount({
     this.categoryId,
     this.name,
     this.emoji,
+    this.colorValue = 0,
     required this.totalMinor,
   });
 }
@@ -21,12 +23,14 @@ class CategoryAmount {
 class CategoryShift {
   final String? categoryName;
   final String? categoryEmoji;
+  final int categoryColorValue;
   final int currentMinor;
   final int previousMinor;
 
   const CategoryShift({
     required this.categoryName,
     required this.categoryEmoji,
+    this.categoryColorValue = 0,
     required this.currentMinor,
     required this.previousMinor,
   });
@@ -133,6 +137,9 @@ class MonthRecap {
                 categoryId: key,
                 name: existing.name ?? row.name,
                 emoji: existing.emoji ?? row.emoji,
+                colorValue: existing.colorValue != 0
+                    ? existing.colorValue
+                    : row.colorValue,
                 totalMinor: existing.totalMinor + row.totalMinor,
               );
       }
@@ -160,6 +167,9 @@ class MonthRecap {
         CategoryShift(
           categoryName: c?.name ?? p?.name,
           categoryEmoji: c?.emoji ?? p?.emoji,
+          categoryColorValue: (c?.colorValue ?? 0) != 0
+              ? c!.colorValue
+              : (p?.colorValue ?? 0),
           currentMinor: curMinor,
           previousMinor: prevMinor,
         ),

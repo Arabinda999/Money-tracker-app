@@ -7,6 +7,8 @@ import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/snack.dart';
 import '../../core/theme/app_theme.dart';
@@ -371,8 +373,8 @@ class _SafeToSpendHero extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                '₹${(safe / 100).toStringAsFixed(0)}',
+                              AmountText(
+                                safe,
                                 style: TextStyle(
                                   fontSize: 36,
                                   fontWeight: FontWeight.w800,
@@ -643,19 +645,12 @@ class _RecapRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                emoji,
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(fontSize: 17),
-              ),
+            EntityBadge(
+              emoji: emoji,
+              label: name,
+              colorValue: shift.categoryColorValue,
+              seed: shift.categoryName?.hashCode ?? 0,
+              size: 36,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -757,14 +752,14 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
               children: [
                 Expanded(
                   child: Text(
-                    'How safe-to-spend is calculated',
+                    t.breakdownTitle,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: t.close,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -772,8 +767,7 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
             ),
             const SizedBox(height: 4),
             Text(
-              'Money left for the rest of ${s.monthLabel}, divided by the '
-              '${s.daysLeft} spending days left (including today).',
+              t.breakdownExplain(s.daysLeft, s.monthLabel),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: 12.5,
@@ -781,24 +775,24 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
               ),
             ),
             const Divider(height: 24),
-            row('Income', s.incomeMinor),
+            row(t.breakdownIncome, s.incomeMinor),
             if (s.openingBalanceMinor > 0)
-              row('Opening balance', s.openingBalanceMinor),
-            row('Spent', s.expenseMinor, negative: true),
+              row(t.breakdownOpeningBalance, s.openingBalanceMinor),
+            row(t.breakdownSpent, s.expenseMinor, negative: true),
             if (s.committedMinor > 0)
               row(
-                'Committed (EMIs, cards, bills)',
+                t.breakdownCommitted,
                 s.committedMinor,
                 negative: true,
               ),
             if (s.savingsTargetMinor > 0)
-              row('Savings target', s.savingsTargetMinor, negative: true),
+              row(t.breakdownSavingsTarget, s.savingsTargetMinor, negative: true),
             const Divider(height: 24),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Left to spend',
+                    t.breakdownLeftToSpend,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -820,7 +814,7 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
               children: [
                 Expanded(
                   child: Text(
-                    '÷ ${s.daysLeft} days',
+                    t.breakdownPerDay(s.daysLeft),
                     style: TextStyle(
                       color: scheme.onSurfaceVariant,
                       fontSize: 13,
@@ -835,15 +829,47 @@ void _showBreakdown(BuildContext context, HomeSummary s) {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
-                Text(
-                  ' /day',
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 13,
-                  ),
-                ),
               ],
             ),
+            if (s.remainingMinor < 0) ...[
+              const Divider(height: 24),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: scheme.onErrorContainer, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t.belowZeroWarning,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onErrorContainer,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.belowZeroAction,
+                            style: TextStyle(
+                              color: scheme.onErrorContainer,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (s.forecast case final f?) ...[
               const Divider(height: 24),
               Text(
@@ -1257,9 +1283,10 @@ class _DueRow extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: Text(
+                  child: EmojiIcon(
                     reminder.kind.emoji,
-                    style: const TextStyle(fontSize: 17),
+                    size: 18,
+                    color: accent,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1339,11 +1366,9 @@ class _TxRow extends StatelessWidget {
     final isIncome = tx.kind == TxKind.income;
     final isTransfer = tx.kind == TxKind.transfer;
     final emoji = cat?.emoji ?? acc?.emoji ?? '💸';
-    final iconColor = cat != null
-        ? Color(cat.colorValue)
-        : acc != null
-        ? Color(acc.colorValue)
-        : scheme.primary;
+    final badgeLabel = cat?.name ?? acc?.name ?? 'Expense';
+    final colorValue = cat?.colorValue ?? acc?.colorValue ?? 0;
+    final seed = cat?.id ?? acc?.id ?? 0;
     final title = tx.merchant?.isNotEmpty == true
         ? tx.merchant!
         : cat?.name ??
@@ -1363,15 +1388,12 @@ class _TxRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 19)),
+            EntityBadge(
+              emoji: emoji,
+              label: badgeLabel,
+              colorValue: colorValue,
+              seed: seed,
+              size: 42,
             ),
             const SizedBox(width: 12),
             Expanded(

@@ -1,3 +1,4 @@
+import '../../core/formatting/money.dart';
 import '../../data/repositories/recurring_detection_service.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../data/db/app_database.dart';
@@ -28,8 +29,7 @@ class SubscriptionAudit {
   bool get hasAlerts => alerts.isNotEmpty;
 
   /// Total monthly cost formatted as INR string.
-  String get totalMonthlyFormatted =>
-      '₹${(totalMonthlyMinor / 100).toStringAsFixed(0)}';
+  String get totalMonthlyFormatted => Money.inr(totalMonthlyMinor);
 }
 
 /// A price hike alert for a subscription.
@@ -64,7 +64,8 @@ class PriceHikeAlert {
   /// Human-readable description.
   String get description {
     final pct = (percentIncrease * 100).round();
-    return '${pattern.merchant}: ₹${(baselineAmountMinor / 100).toStringAsFixed(0)} → ₹${(hikeAmountMinor / 100).toStringAsFixed(0)} (+$pct%)';
+    return '${pattern.merchant}: ${Money.inr(baselineAmountMinor)} → '
+        '${Money.inr(hikeAmountMinor)} (+$pct%)';
   }
 }
 

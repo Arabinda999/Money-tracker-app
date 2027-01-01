@@ -31,7 +31,11 @@ void main() {
   Future<void> addMany({int count = 60}) async {
     final cash = await idOfAccount(db, 'Cash');
     final food = await idOfCategory(db, 'Food');
-    final base = DateTime.now().subtract(Duration(minutes: count));
+    // Anchor at noon today so the rows always land inside the default
+    // "This month" period, even when run on the 1st shortly after midnight.
+    final now = DateTime.now();
+    final anchor = DateTime(now.year, now.month, now.day, 12);
+    final base = anchor.subtract(Duration(minutes: count));
     for (var i = 0; i < count; i++) {
       final at = base.add(Duration(minutes: i));
       await addTx(
@@ -108,7 +112,13 @@ void main() {
     // The match is the oldest row, outside the initial 50-row page.
     final cash = await idOfAccount(db, 'Cash');
     final food = await idOfCategory(db, 'Food');
-    final oldest = DateTime.now().subtract(const Duration(days: 1));
+    // Keep the oldest row inside the default "This month" window even on
+    // the 1st (where yesterday would fall into the previous month).
+    final now = DateTime.now();
+    final noon = DateTime(now.year, now.month, now.day, 12);
+    final oldest = now.day > 1
+        ? noon.subtract(const Duration(days: 1))
+        : noon.subtract(const Duration(hours: 2));
     await addTx(
       db,
       kind: TxKind.expense,

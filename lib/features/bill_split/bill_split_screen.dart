@@ -11,6 +11,7 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -1290,7 +1291,13 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             const Divider(height: 1),
             for (final acc in accounts)
               ListTile(
-                leading: Text(acc.emoji, style: const TextStyle(fontSize: 20)),
+                leading: EntityBadge(
+                  emoji: acc.emoji,
+                  label: acc.name,
+                  colorValue: acc.colorValue,
+                  seed: acc.id,
+                  size: 36,
+                ),
                 title: Text(acc.name),
                 subtitle: Text(_accountTypeLabel(t, acc.type)),
                 trailing: Icon(
