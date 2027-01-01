@@ -185,10 +185,10 @@ void main() {
 
     await pumpScreen(tester);
 
-    // 'Add' sits below the fold on the default 800x600 test surface.
-    await tester.drag(find.byType(ListView), const Offset(0, -300));
-    await tester.pumpAndSettle(const Duration(milliseconds: 200));
-    await tester.tap(find.text('Add'));
+    // The single primary add action is the FAB (never a second header button).
+    expect(find.byTooltip('Add'), findsOneWidget);
+    expect(find.text('Add'), findsNothing);
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
     expect(find.text('New envelope'), findsOneWidget);

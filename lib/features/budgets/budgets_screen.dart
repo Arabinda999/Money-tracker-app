@@ -34,6 +34,12 @@ class BudgetsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.of(context).text('navBudgets'))),
+      // The single primary add action on this screen: opens a new envelope.
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _openEnvelopeEditor(context, ref),
+        tooltip: AppStrings.of(context).text('addEnvelope'),
+        child: const Icon(Icons.add),
+      ),
       body: view.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -56,13 +62,6 @@ class BudgetsScreen extends ConsumerWidget {
               const SizedBox(height: 18),
               SectionHeader(
                 AppStrings.of(context).text('budgetsSectionHeader'),
-                trailing: TextButton.icon(
-                  onPressed: () => _openEnvelopeEditor(context, ref),
-                  icon: const Icon(Icons.add, size: 17),
-                  label: Text(AppStrings.of(context).text('addEnvelope'),
-                      style: const TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700)),
-                ),
               ),
               if (d.envelopes.isEmpty)
                 Padding(
@@ -1121,7 +1120,7 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
                     ActionChip(
                       avatar: const Icon(Icons.history, size: 15),
                       label:
-                          Text('Last month: ₹${Money.group(lastMonthR100 ~/ 100)}'),
+                          Text('Last month: ${Money.inr(lastMonthR100)}'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         _amountCtrl.text = (lastMonthR100 ~/ 100).toString();
@@ -1132,7 +1131,7 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
                     InputChip(
                       avatar: const Icon(Icons.trending_up, size: 15),
                       label: Text(
-                          'This month: ₹${Money.group(widget.thisMonthSpent ~/ 100)}'),
+                          'This month: ${Money.inr(widget.thisMonthSpent)}'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         _amountCtrl.text =

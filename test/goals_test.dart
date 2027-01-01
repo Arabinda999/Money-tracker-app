@@ -80,6 +80,44 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('wizard Back/Next stay pinned while step content scrolls',
+      (tester) async {
+    // Short viewport: step one overflows, so the action bar must be pinned
+    // instead of scrolling away with the form fields.
+    tester.view.physicalSize = const Size(400, 520);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pump(tester);
+
+    await tester.tap(find.text('Emergency fund'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('New goal'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+
+    // The primary action is still on screen and tappable after scrolling.
+    final next = find.text('Next');
+    expect(next, findsOneWidget);
+    expect(next.hitTestable(), findsOneWidget);
+    expect(tester.getRect(next).bottom, lessThanOrEqualTo(520));
+
+    await tester.tap(next);
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.textContaining('Required / month'), findsWidgets);
+
+    // Step two's Back button is also pinned.
+    final back = find.text('Back');
+    expect(back, findsOneWidget);
+    expect(back.hitTestable(), findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.text('New goal'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
   testWidgets('round-up card finds spare change and prefills a goal',
       (tester) async {
     tester.view.physicalSize = const Size(420, 1400);

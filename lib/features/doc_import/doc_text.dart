@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/formatting/money.dart';
+
 /// Text helpers shared by the document extractor and the OCR service.
 ///
 /// Everything here is pure Dart so it can run in a background isolate and be
@@ -334,27 +336,21 @@ int? parseDueDay(String raw) {
 }
 
 /// Formats paise the way Indian lenders print them, without the rupee sign
-/// (used in snippets and test expectations).
-String formatRupees(int paise) {
-  final sign = paise < 0 ? '-' : '';
-  final value = paise.abs() / 100;
-  final whole = value.floor();
-  final fraction = value - whole;
-  final digits = whole.toString();
-  final last3 = digits.length <= 3
-      ? digits
-      : digits.substring(digits.length - 3);
-  var head = digits.length <= 3 ? '' : digits.substring(0, digits.length - 3);
-  final groups = <String>[];
-  while (head.length > 2) {
-    groups.insert(0, head.substring(head.length - 2));
-    head = head.substring(0, head.length - 2);
-  }
-  if (head.isNotEmpty) groups.insert(0, head);
-  final grouped = [...groups, last3].where((s) => s.isNotEmpty).join(',');
-  if (fraction == 0) return '$sign$grouped';
-  return '$sign$grouped.${(fraction * 100).round().toString().padLeft(2, '0')}';
-}
+/// (used in snippets and test expectations). Delegates to the single Indian
+/// grouping formatter in [Money] so document output never drifts from the
+/// rest of the app.
+String formatRupees(int paise) => Money.inr(
+      paise,
+      withSymbol: false,
+      decimals: paise % Money.paisePerRupee != 0,
+    );
+
+/// Paise with the rupee sign, grouped the Indian way, keeping paise only when
+/// they are present ("₹1,25,000" / "₹1,25,000.50").
+String formatRupeeText(int paise) => Money.inr(
+      paise,
+      decimals: paise % Money.paisePerRupee != 0,
+    );
 
 /// Rounds a double percentage to one decimal place.
 double roundRate(double rate) => (rate * 10).roundToDouble() / 10;

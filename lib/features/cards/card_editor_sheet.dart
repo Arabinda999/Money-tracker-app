@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/create_undo.dart';
 import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/card_math.dart';
 import '../../domain/models/enums.dart';
+import 'cards_providers.dart';
 
 /// Bottom sheet to create or edit a credit card. The next statement and
 /// bill-due dates are previewed live as the day chips change.
@@ -127,9 +129,10 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
     final cardRepo = ref.read(cardRepoProvider);
     final accounts = await ref.read(accountsOnceProvider.future);
     var accountId = await _resolveAccountId(accounts);
+    int? createdAccountId;
     if (accountId == -1) {
       // "Create new card account" picked (or nothing sensible to reuse).
-      accountId = await ref.read(accountRepoProvider).create(
+      createdAccountId = await ref.read(accountRepoProvider).create(
             AccountsCompanion.insert(
               name: nickname,
               type: AccountType.card,
@@ -138,6 +141,7 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
               createdAt: DateTime.now().millisecondsSinceEpoch,
             ),
           );
+      accountId = createdAccountId;
     }
     if (accountId == null) {
       setState(() => _error = 'Pick the card account');
@@ -145,8 +149,9 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
     }
 
     final editing = widget.editing;
+    int? createdCardId;
     if (editing == null) {
-      await cardRepo.createCard(
+      createdCardId = await cardRepo.createCard(
         nickname: nickname,
         bank: bank,
         last4: last4,
@@ -178,10 +183,35 @@ class _CardEditorSheetState extends ConsumerState<CardEditorSheet> {
     // Saving can create a fresh card account — refresh the snapshot so the
     // next editor / pay-bill sheet sees it within the same session.
     ref.invalidate(accountsOnceProvider);
-    if (mounted) {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (createdCardId != null) {
+      // Shared create + Undo: removes the new card and, when this save also
+      // created its dedicated card account, that account too (if still unused).
+      final container = ProviderScope.containerOf(context, listen: false);
+      final cardId = createdCardId;
       Navigator.of(context).pop();
-      showSnack(ScaffoldMessenger.of(context),
-          snack(_editing ? 'Card updated' : 'Card added'));
+      showCreatedWithUndo(
+        messenger: messenger,
+        createdMessage: 'Card added',
+        undoneMessage: 'Card removed',
+        undo: () async {
+          await cardRepo.deleteCard(cardId);
+          if (createdAccountId != null) {
+            await container
+                .read(accountRepoProvider)
+                .deleteIfUnused(createdAccountId);
+          }
+          return true;
+        },
+        onUndone: () {
+          container.invalidate(cardsViewProvider);
+          container.invalidate(accountsOnceProvider);
+        },
+      );
+    } else {
+      Navigator.of(context).pop();
+      showSnack(messenger, snack('Card updated'));
     }
   }
 

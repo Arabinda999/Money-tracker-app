@@ -205,7 +205,7 @@ String buildTransactionsCsv(
       tx.kind == TxKind.transfer ? '' : (row.category?.name ?? ''),
       accountNames[tx.accountId] ?? '',
       tx.toAccountId == null ? '' : (accountNames[tx.toAccountId] ?? ''),
-      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(2),
+      (tx.amountMinor / Money.paisePerRupee).toStringAsFixed(2), // raw-money-ok: CSV numeric column, no symbol
       tx.currency,
       tx.note ?? '',
       tx.merchant ?? '',

@@ -718,7 +718,7 @@ class _AllocationCard extends StatelessWidget {
     final topLabels = <String>[];
     for (final e in top5) {
       final pct = (e.value / total * 100).round();
-      topLabels.add('${_groupLabel(e.key)} ₹${Money.inr(e.value)} $pct%');
+      topLabels.add('${_groupLabel(e.key)} ${Money.inr(e.value)} $pct%');
     }
     final topStr = topLabels.isNotEmpty ? topLabels.join(', ') : 'No data';
     final semanticsLabel = 'Allocation breakdown: $topStr';

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
+import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/entity_tone.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/entity_badge.dart';
+import '../../core/widgets/scroll_fade.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -251,7 +253,7 @@ class _RoundUpCardState extends ConsumerState<_RoundUpCard> {
     });
   }
 
-  static String _stepLabel(int minor) => '₹${minor ~/ 100}';
+  static String _stepLabel(int minor) => Money.inr(minor);
 
   void _createGoal(RoundUpPlan plan) {
     HapticFeedback.selectionClick();
@@ -612,7 +614,7 @@ class _GoalCard extends ConsumerWidget {
   }
 }
 
-String _rupees(int minor) => '₹${(minor / 100).round()}';
+String _rupees(int minor) => Money.inr(minor);
 
 class _ProgressRing extends StatelessWidget {
   final double progress;
@@ -870,62 +872,94 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
         expand: false,
         initialChildSize: 0.9,
         maxChildSize: 0.95,
-        builder: (context, scroll) => ListView(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        builder: (context, scroll) => Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.editing == null ? 'New goal' : 'Edit goal',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: i <= _step
-                            ? scheme.primary
-                            : scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+            // Scrollable wizard steps with a fade hint when more content is
+            // below the fold; Back / Continue stay pinned underneath.
+            Expanded(
+              child: ScrollFade(
+                child: ListView(
+                  controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.editing == null ? 'New goal' : 'Edit goal',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
                     ),
-                  ),
-                  if (i < 2) const SizedBox(width: 6),
-                ],
-              ],
-            ),
-            const SizedBox(height: 18),
-            if (_step == 0) ..._stepOne(context) else if (_step == 1) ..._stepTwo(context) else ..._stepThree(context),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                if (_step > 0)
-                  OutlinedButton(
-                    onPressed: () => setState(() => _step--),
-                    child: Text(AppStrings.of(context).text('onbBack')),
-                  ),
-                const Spacer(),
-                FilledButton(
-                  onPressed: _step == 2 ? _save : _next,
-                  child: Text(_step == 2 ? AppStrings.of(context).text('goalCreate') : AppStrings.of(context).text('next')),
+                    Row(
+                      children: [
+                        for (var i = 0; i < 3; i++) ...[
+                          Expanded(
+                            child: Container(
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: i <= _step
+                                    ? scheme.primary
+                                    : scheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          if (i < 2) const SizedBox(width: 6),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    if (_step == 0)
+                      ..._stepOne(context)
+                    else if (_step == 1)
+                      ..._stepTwo(context)
+                    else
+                      ..._stepThree(context),
+                  ],
                 ),
-              ],
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                border: Border(
+                  top: BorderSide(color: scheme.outlineVariant, width: 1),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                  child: Row(
+                    children: [
+                      if (_step > 0)
+                        OutlinedButton(
+                          onPressed: () => setState(() => _step--),
+                          child: Text(AppStrings.of(context).text('onbBack')),
+                        ),
+                      const Spacer(),
+                      FilledButton(
+                        onPressed: _step == 2 ? _save : _next,
+                        child: Text(
+                          _step == 2
+                              ? AppStrings.of(context).text('goalCreate')
+                              : AppStrings.of(context).text('next'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),

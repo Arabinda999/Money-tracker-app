@@ -499,7 +499,7 @@ class _DonutChart extends ConsumerWidget {
     final topLabels = <String>[];
     for (final c in d.byCategory.take(5)) {
       final pct = (c.totalMinor / d.spentMinor * 100).round();
-      topLabels.add('${c.category?.name ?? 'Uncategorised'} ₹${Money.inr(c.totalMinor)} $pct%');
+      topLabels.add('${c.category?.name ?? 'Uncategorised'} ${Money.inr(c.totalMinor)} $pct%');
     }
     final topStr = topLabels.isNotEmpty ? topLabels.join(', ') : 'No data';
     final semanticsLabel = 'Spending breakdown: $topStr';
@@ -805,7 +805,9 @@ class _DailyBars extends ConsumerWidget {
     final minDaily = nonzero.isNotEmpty ? Money.inr(nonzero.first) : '₹0';
     final maxDaily = Money.inr(dailyValues.reduce(math.max));
     final rangeStr = '${nonzero.length} days with spend';
-    final semanticsLabel = 'Daily spend chart. Range: $minDaily to $maxDaily. $rangeStr. Total: ₹$dailyTotal';
+    final semanticsLabel =
+        'Daily spend chart. Range: $minDaily to $maxDaily. $rangeStr. '
+        'Total: ${Money.inr(dailyTotal)}';
 
     return Semantics(
       label: semanticsLabel,

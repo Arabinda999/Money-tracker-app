@@ -177,6 +177,31 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('Loans FAB never opens the expense quick-add sheet',
+      (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+
+    // The FAB opens the loan/card chooser, never the global expense sheet.
+    expect(find.text('Loan'), findsOneWidget);
+    expect(find.text('Credit card'), findsOneWidget);
+    expect(find.byKey(const Key('quick-amount-field')), findsNothing);
+    expect(find.byKey(const Key('quick-step-scroll-fade')), findsNothing);
+    expect(find.byKey(const Key('save-button')), findsNothing);
+    expect(await repo.loansOnce(), isEmpty);
+
+    // Dismissing the chooser leaves the Loans screen as it was — no expense
+    // sheet was pushed underneath it.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle(const Duration(milliseconds: 250));
+    expect(find.byKey(const Key('quick-amount-field')), findsNothing);
+    expect(find.text('No loans tracked'), findsOneWidget);
+
+    await unmount(tester);
+  });
+
   testWidgets('FAB chooser opens the loan scan sheet', (tester) async {
     await pumpScreen(tester);
 
@@ -477,6 +502,15 @@ void main() {
     expect(find.text('Loan added'), findsOneWidget);
     expect(find.text('Bajaj Finserv'), findsOneWidget);
     expect((await repo.loansOnce()), hasLength(1));
+
+    // Shared create flow: the new loan can be undone straight from the
+    // confirmation snackbar, removing the loan and its schedule together.
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('Loan removed'), findsOneWidget);
+    expect(await repo.loansOnce(), isEmpty);
+    expect(find.text('Bajaj Finserv'), findsNothing);
 
     await clearSnackbars(tester);
     await unmount(tester);

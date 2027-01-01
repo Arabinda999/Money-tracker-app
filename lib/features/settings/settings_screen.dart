@@ -19,6 +19,7 @@ import '../home_widget/home_widget_providers.dart';
 import '../home_widget/home_widget_service.dart';
 import '../import/csv_import_sheet.dart';
 import '../import/pdf_import_sheet.dart';
+import 'manage_entities_screen.dart';
 import '../sync/sync_screen.dart';
 import '../bill_split/bill_split_screen.dart';
 import '../net_worth/net_worth_screen.dart';
@@ -361,6 +362,21 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  key: const Key('settings-manage-entities'),
+                  leading: Icon(
+                    Icons.category_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(s.manageEntitiesTitle),
+                  subtitle: Text(s.manageEntitiesSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ManageEntitiesScreen(),
+                    ),
+                  ),
+                ),
                 ListTile(
                   leading: Icon(
                     Icons.trending_up_rounded,

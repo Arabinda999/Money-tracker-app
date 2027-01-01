@@ -289,51 +289,31 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  /// Contextual FAB per tab.
+  ///
+  /// Budgets, Loans & Cards and Assets own their FABs inside the tab's own
+  /// Scaffold (envelope editor, loan/card/lent/borrowed chooser, asset/goal
+  /// editor). Rendering a second FAB here would stack two primary actions on
+  /// top of each other, so the shell only contributes the Quick Add FAB on
+  /// Home, Transactions and Reports.
   Widget _buildFab(BuildContext context, int index, AppStrings s) {
-    switch (index) {
-      case 3: // Loans
-        return FloatingActionButton.extended(
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            // TODO: show Loans chooser
-          },
-          label: Text(s.add),
-          icon: const Icon(Icons.add),
-        );
-      case 4: // Assets
-        return FloatingActionButton(
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            // TODO: navigate to AssetEditor
-          },
-          tooltip: s.addAsset,
-          child: const Icon(Icons.add),
-        );
-      case 2: // Budgets
-        return FloatingActionButton(
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            // TODO: navigate to BudgetEditor
-          },
-          tooltip: s.add,
-          child: const Icon(Icons.add),
-        );
-      default:
-        return GestureDetector(
-          onLongPress: () {
-            HapticFeedback.heavyImpact();
-            _openVoiceEntry();
-          },
-          child: FloatingActionButton(
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              _openQuickEntry();
-            },
-            tooltip: s.quickAddTooltip,
-            child: const Icon(Icons.add, size: 30),
-          ),
-        );
+    if (index == 2 || index == 3 || index == 4) {
+      return const SizedBox.shrink();
     }
+    return GestureDetector(
+      onLongPress: () {
+        HapticFeedback.heavyImpact();
+        _openVoiceEntry();
+      },
+      child: FloatingActionButton(
+        onPressed: () {
+          HapticFeedback.mediumImpact();
+          _openQuickEntry();
+        },
+        tooltip: s.quickAddTooltip,
+        child: const Icon(Icons.add, size: 30),
+      ),
+    );
   }
 
   @override

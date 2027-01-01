@@ -54,7 +54,7 @@ class TaxPackExportService {
 
     for (final section in pack.sections) {
       String amount(int minor) =>
-          (minor / Money.paisePerRupee).toStringAsFixed(2);
+          (minor / Money.paisePerRupee).toStringAsFixed(2); // raw-money-ok: CSV numeric column, no symbol
       if (section.contributions.isEmpty) {
         buffer.writeln([
           pack.fyLabel,

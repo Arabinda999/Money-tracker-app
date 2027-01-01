@@ -102,18 +102,105 @@ class AccountRepository {
 
   Future<int> create(AccountsCompanion entry) =>
       db.into(db.accounts).insert(entry);
+
+  /// Everything, including archived rows — for the Manage accounts screen.
+  Future<List<Account>> allIncludingArchived() => (db.select(db.accounts)
+        ..orderBy([
+          (a) => OrderingTerm.asc(a.isArchived),
+          (a) => OrderingTerm.asc(a.sortOrder),
+          (a) => OrderingTerm.asc(a.id),
+        ]))
+      .get();
+
+  Stream<List<Account>> watchAllIncludingArchived() => (db.select(db.accounts)
+        ..orderBy([
+          (a) => OrderingTerm.asc(a.isArchived),
+          (a) => OrderingTerm.asc(a.sortOrder),
+          (a) => OrderingTerm.asc(a.id),
+        ]))
+      .watch();
+
+  /// Edit the user-visible name / icon / tone. Omitted fields stay unchanged.
+  Future<int> updateDetails(
+    int id, {
+    String? name,
+    String? emoji,
+    int? colorValue,
+  }) {
+    return (db.update(db.accounts)..where((a) => a.id.equals(id))).write(
+      AccountsCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        emoji: emoji == null ? const Value.absent() : Value(emoji),
+        colorValue: colorValue == null ? const Value.absent() : Value(colorValue),
+      ),
+    );
+  }
+
+  /// Archive hides an account from entry pickers while keeping its history.
+  /// Unarchive brings it back.
+  Future<int> setArchived(int id, bool archived) =>
+      (db.update(db.accounts)..where((a) => a.id.equals(id)))
+          .write(AccountsCompanion(isArchived: Value(archived)));
+
+  /// Hard-deletes an account only when nothing references it. Used to undo a
+  /// "create card + new card account" in one step without touching history.
+  Future<bool> deleteIfUnused(int id) async {
+    final txCount = db.transactions.id.count();
+    final txQ = db.selectOnly(db.transactions)..addColumns([txCount]);
+    txQ.where(
+      db.transactions.accountId.equals(id) |
+          db.transactions.toAccountId.equals(id),
+    );
+    if (((await txQ.getSingle()).read(txCount) ?? 0) > 0) return false;
+
+    final cardCount = db.creditCards.id.count();
+    final cardQ = db.selectOnly(db.creditCards)..addColumns([cardCount]);
+    cardQ.where(db.creditCards.accountId.equals(id));
+    if (((await cardQ.getSingle()).read(cardCount) ?? 0) > 0) return false;
+
+    final loanCount = db.loans.id.count();
+    final loanQ = db.selectOnly(db.loans)..addColumns([loanCount]);
+    loanQ.where(db.loans.accountId.equals(id));
+    if (((await loanQ.getSingle()).read(loanCount) ?? 0) > 0) return false;
+
+    final ruleCount = db.recurringRules.id.count();
+    final ruleQ = db.selectOnly(db.recurringRules)..addColumns([ruleCount]);
+    ruleQ.where(db.recurringRules.accountId.equals(id));
+    if (((await ruleQ.getSingle()).read(ruleCount) ?? 0) > 0) return false;
+
+    await (db.delete(db.accounts)..where((a) => a.id.equals(id))).go();
+    return true;
+  }
 }
 
 class CategoryRepository {
   final AppDatabase db;
   CategoryRepository(this.db);
 
-  Stream<List<Category>> watchAll({CategoryKind? kind}) {
+  Stream<List<Category>> watchAll({
+    CategoryKind? kind,
+    bool includeArchived = false,
+  }) {
     final q = db.select(db.categories)
-      ..where((c) => c.isArchived.equals(false))
-      ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]);
+      ..orderBy([
+        (c) => OrderingTerm.asc(c.sortOrder),
+        (c) => OrderingTerm.asc(c.id),
+      ]);
+    if (!includeArchived) q.where((c) => c.isArchived.equals(false));
     if (kind != null) q.where((c) => c.kind.equalsValue(kind));
     return q.watch();
+  }
+
+  /// Snapshot including archived rows — for the Manage categories screen.
+  Future<List<Category>> allIncludingArchived({CategoryKind? kind}) async {
+    final q = db.select(db.categories)
+      ..orderBy([
+        (c) => OrderingTerm.asc(c.isArchived),
+        (c) => OrderingTerm.asc(c.sortOrder),
+        (c) => OrderingTerm.asc(c.id),
+      ]);
+    if (kind != null) q.where((c) => c.kind.equalsValue(kind));
+    return q.get();
   }
 
   /// One-shot snapshot — used by voice/quick entry fallback when a
@@ -141,6 +228,28 @@ class CategoryRepository {
 
   Future<int> create(CategoriesCompanion entry) =>
       db.into(db.categories).insert(entry);
+
+  /// Edit the user-visible name / icon / tone. Omitted fields stay unchanged.
+  Future<int> updateDetails(
+    int id, {
+    String? name,
+    String? emoji,
+    int? colorValue,
+  }) {
+    return (db.update(db.categories)..where((c) => c.id.equals(id))).write(
+      CategoriesCompanion(
+        name: name == null ? const Value.absent() : Value(name),
+        emoji: emoji == null ? const Value.absent() : Value(emoji),
+        colorValue: colorValue == null ? const Value.absent() : Value(colorValue),
+      ),
+    );
+  }
+
+  /// Archive hides a category from entry pickers and budget envelopes while
+  /// keeping every past transaction intact. Unarchive restores it.
+  Future<int> setArchived(int id, bool archived) =>
+      (db.update(db.categories)..where((c) => c.id.equals(id)))
+          .write(CategoriesCompanion(isArchived: Value(archived)));
 }
 
 class BudgetRepository {

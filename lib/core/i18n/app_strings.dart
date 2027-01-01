@@ -971,6 +971,44 @@ class AppStrings {
   String get pdfNoAccount => _t('pdfNoAccount');
   String get pdfNoRows => _t('pdfNoRows');
 
+  // Manage categories & accounts
+  String get manageEntitiesTitle => _t('manageEntitiesTitle');
+  String get manageEntitiesSubtitle => _t('manageEntitiesSubtitle');
+  String get manageCategoriesTab => _t('manageCategoriesTab');
+  String get manageAccountsTab => _t('manageAccountsTab');
+  String get newCategoryTitle => _t('newCategoryTitle');
+  String get editCategoryTitle => _t('editCategoryTitle');
+  String get newAccountTitle => _t('newAccountTitle');
+  String get editAccountTitle => _t('editAccountTitle');
+  String get categoryKindLabel => _t('categoryKindLabel');
+  String get categoryKindExpense => _t('categoryKindExpense');
+  String get categoryKindIncome => _t('categoryKindIncome');
+  String get accountTypeLabel => _t('accountTypeLabel');
+  String get entityNameLabel => _t('entityNameLabel');
+  String get entityNameRequired => _t('entityNameRequired');
+  String get entityEmojiLabel => _t('entityEmojiLabel');
+  String get entityColorLabel => _t('entityColorLabel');
+  String get entitySaveAction => _t('entitySaveAction');
+  String get entityCreateAction => _t('entityCreateAction');
+  String get categoryCreated => _t('categoryCreated');
+  String get categoryUpdated => _t('categoryUpdated');
+  String get accountCreated => _t('accountCreated');
+  String get accountUpdated => _t('accountUpdated');
+  String get archiveAction => _t('archiveAction');
+  String get unarchiveAction => _t('unarchiveAction');
+  String get archivedBadge => _t('archivedBadge');
+  String get categoryArchived => _t('categoryArchived');
+  String get accountArchived => _t('accountArchived');
+  String get entityRestored => _t('entityRestored');
+  String get manageCategoriesEmpty => _t('manageCategoriesEmpty');
+  String get manageAccountsEmpty => _t('manageAccountsEmpty');
+  String get accountTypeCash => _t('accountTypeCash');
+  String get accountTypeBank => _t('accountTypeBank');
+  String get accountTypeUpi => _t('accountTypeUpi');
+  String get accountTypeWallet => _t('accountTypeWallet');
+  String get accountTypeCard => _t('accountTypeCard');
+  String get accountTypeOther => _t('accountTypeOther');
+
   String templateFormat(String template, Map<String, String> params) {
     var result = _resolvePlurals(template, params);
     params.forEach((key, value) {
@@ -2649,6 +2687,44 @@ const _english = <String, String>{
   'breakdownPerDay': '{daysLeft} days left → /day',
   'belowZeroWarning': 'Below zero — you are spending more than you have left.',
   'belowZeroAction': 'Review budgets, cut discretionary spend, or add income.',
+  // Manage categories & accounts
+  'manageEntitiesTitle': 'Categories & accounts',
+  'manageEntitiesSubtitle': 'Add, edit, or archive categories and accounts',
+  'manageCategoriesTab': 'Categories',
+  'manageAccountsTab': 'Accounts',
+  'newCategoryTitle': 'New category',
+  'editCategoryTitle': 'Edit category',
+  'newAccountTitle': 'New account',
+  'editAccountTitle': 'Edit account',
+  'categoryKindLabel': 'Kind',
+  'categoryKindExpense': 'Expense',
+  'categoryKindIncome': 'Income',
+  'accountTypeLabel': 'Account type',
+  'entityNameLabel': 'Name',
+  'entityNameRequired': 'Give it a name',
+  'entityEmojiLabel': 'Icon',
+  'entityColorLabel': 'Colour',
+  'entitySaveAction': 'Save',
+  'entityCreateAction': 'Create',
+  'categoryCreated': 'Category added',
+  'categoryUpdated': 'Category updated',
+  'accountCreated': 'Account added',
+  'accountUpdated': 'Account updated',
+  'archiveAction': 'Archive',
+  'unarchiveAction': 'Restore',
+  'archivedBadge': 'Archived',
+  'categoryArchived': 'Category archived',
+  'accountArchived': 'Account archived',
+  'entityRestored': 'Restored',
+  'manageCategoriesEmpty':
+      'No categories yet. Add one to organise your spending.',
+  'manageAccountsEmpty': 'No accounts yet. Add where your money lives.',
+  'accountTypeCash': 'Cash',
+  'accountTypeBank': 'Bank',
+  'accountTypeUpi': 'UPI',
+  'accountTypeWallet': 'Wallet',
+  'accountTypeCard': 'Credit card',
+  'accountTypeOther': 'Other',
 };
 
 const _hindi = <String, String>{
@@ -4195,6 +4271,44 @@ const _hindi = <String, String>{
   'breakdownPerDay': '{daysLeft} दिन बचे → /दिन',
   'belowZeroWarning': 'शून्य से नीचे — आपके पास जितना बचा है उससे अधिक खर्च कर रहे हैं।',
   'belowZeroAction': 'बजट की समीक्षा करें, विवेकाधीन खर्च घटाएँ, या आय जोड़ें।',
+  // Manage categories & accounts
+  'manageEntitiesTitle': 'श्रेणियाँ और खाते',
+  'manageEntitiesSubtitle': 'श्रेणियाँ और खाते जोड़ें, संपादित करें या संग्रहीत करें',
+  'manageCategoriesTab': 'श्रेणियाँ',
+  'manageAccountsTab': 'खाते',
+  'newCategoryTitle': 'नई श्रेणी',
+  'editCategoryTitle': 'श्रेणी संपादित करें',
+  'newAccountTitle': 'नया खाता',
+  'editAccountTitle': 'खाता संपादित करें',
+  'categoryKindLabel': 'प्रकार',
+  'categoryKindExpense': 'खर्च',
+  'categoryKindIncome': 'आय',
+  'accountTypeLabel': 'खाते का प्रकार',
+  'entityNameLabel': 'नाम',
+  'entityNameRequired': 'इसे कोई नाम दें',
+  'entityEmojiLabel': 'आइकन',
+  'entityColorLabel': 'रंग',
+  'entitySaveAction': 'सहेजें',
+  'entityCreateAction': 'बनाएँ',
+  'categoryCreated': 'श्रेणी जोड़ी गई',
+  'categoryUpdated': 'श्रेणी अपडेट हुई',
+  'accountCreated': 'खाता जोड़ा गया',
+  'accountUpdated': 'खाता अपडेट हुआ',
+  'archiveAction': 'संग्रह करें',
+  'unarchiveAction': 'पुनर्स्थापित करें',
+  'archivedBadge': 'संग्रहीत',
+  'categoryArchived': 'श्रेणी संग्रहीत',
+  'accountArchived': 'खाता संग्रहीत',
+  'entityRestored': 'पुनर्स्थापित',
+  'manageCategoriesEmpty':
+      'अभी कोई श्रेणी नहीं। अपने खर्चों को व्यवस्थित करने के लिए एक जोड़ें।',
+  'manageAccountsEmpty': 'अभी कोई खाता नहीं। जहाँ आपका पैसा है वह जोड़ें।',
+  'accountTypeCash': 'नकद',
+  'accountTypeBank': 'बैंक',
+  'accountTypeUpi': 'UPI',
+  'accountTypeWallet': 'वॉलेट',
+  'accountTypeCard': 'क्रेडिट कार्ड',
+  'accountTypeOther': 'अन्य',
 };
 
 const _odia = <String, String>{
@@ -5752,4 +5866,42 @@ const _odia = <String, String>{
   'breakdownPerDay': '{daysLeft} ଦିନ ବାକି → /ଦିନ',
   'belowZeroWarning': 'ଶୂନ୍ୟରୁ ନିମ୍ନକୁ — ଆପଣ ବାକି ଅଛି ତାହାରୁ ଅଧିକ ଖର୍ଚ୍ଚ କରୁଛନ୍ତି।',
   'belowZeroAction': 'ବଜେଟ ସମୀକ୍ଷା କରନ୍ତୁ, ବିବେଚନାତ୍ମକ ଖର୍ଚ୍ଚ କମାନ୍ତୁ, କିମ୍ବା ଆୟ ଯୋଡ଼ନ୍ତୁ।',
+  // Manage categories & accounts
+  'manageEntitiesTitle': 'ଶ୍ରେଣୀ ଓ ଖାତା',
+  'manageEntitiesSubtitle': 'ଶ୍ରେଣୀ ଓ ଖାତା ଯୋଡ଼ନ୍ତୁ, ସମ୍ପାଦନ କରନ୍ତୁ କିମ୍ବା ସଂଗ୍ରହ କରନ୍ତୁ',
+  'manageCategoriesTab': 'ଶ୍ରେଣୀ',
+  'manageAccountsTab': 'ଖାତା',
+  'newCategoryTitle': 'ନୂଆ ଶ୍ରେଣୀ',
+  'editCategoryTitle': 'ଶ୍ରେଣୀ ସମ୍ପାଦନ କରନ୍ତୁ',
+  'newAccountTitle': 'ନୂଆ ଖାତା',
+  'editAccountTitle': 'ଖାତା ସମ୍ପାଦନ କରନ୍ତୁ',
+  'categoryKindLabel': 'ପ୍ରକାର',
+  'categoryKindExpense': 'ଖର୍ଚ୍ଚ',
+  'categoryKindIncome': 'ଆୟ',
+  'accountTypeLabel': 'ଖାତା ପ୍ରକାର',
+  'entityNameLabel': 'ନାମ',
+  'entityNameRequired': 'ଏହାକୁ ଏକ ନାମ ଦିଅନ୍ତୁ',
+  'entityEmojiLabel': 'ଆଇକନ୍',
+  'entityColorLabel': 'ରଙ୍ଗ',
+  'entitySaveAction': 'ସଞ୍ଚୟ କରନ୍ତୁ',
+  'entityCreateAction': 'ତିଆରି କରନ୍ତୁ',
+  'categoryCreated': 'ଶ୍ରେଣୀ ଯୋଡ଼ାଗଲା',
+  'categoryUpdated': 'ଶ୍ରେଣୀ ଅଦ୍ୟତନ ହେଲା',
+  'accountCreated': 'ଖାତା ଯୋଡ଼ାଗଲା',
+  'accountUpdated': 'ଖାତା ଅଦ୍ୟତନ ହେଲା',
+  'archiveAction': 'ସଂଗ୍ରହ କରନ୍ତୁ',
+  'unarchiveAction': 'ପୁନଃସ୍ଥାପନ କରନ୍ତୁ',
+  'archivedBadge': 'ସଂଗ୍ରହିତ',
+  'categoryArchived': 'ଶ୍ରେଣୀ ସଂଗ୍ରହିତ',
+  'accountArchived': 'ଖାତା ସଂଗ୍ରହିତ',
+  'entityRestored': 'ପୁନଃସ୍ଥାପିତ',
+  'manageCategoriesEmpty':
+      'ଏପର୍ଯ୍ୟନ୍ତ କୋଣସି ଶ୍ରେଣୀ ନାହିଁ। ଆପଣଙ୍କ ଖର୍ଚ୍ଚ ସଜାଡ଼ିବାକୁ ଗୋଟିଏ ଯୋଡ଼ନ୍ତୁ।',
+  'manageAccountsEmpty': 'ଏପର୍ଯ୍ୟନ୍ତ କୋଣସି ଖାତା ନାହିଁ। ଆପଣଙ୍କ ଟଙ୍କା କେଉଁଠି ଅଛି ଯୋଡ଼ନ୍ତୁ।',
+  'accountTypeCash': 'ନଗଦ',
+  'accountTypeBank': 'ବ୍ୟାଙ୍କ',
+  'accountTypeUpi': 'UPI',
+  'accountTypeWallet': 'ୱାଲେଟ୍',
+  'accountTypeCard': 'କ୍ରେଡିଟ୍ କାର୍ଡ',
+  'accountTypeOther': 'ଅନ୍ୟାନ୍ୟ',
 };

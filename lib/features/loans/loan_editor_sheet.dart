@@ -7,6 +7,7 @@ import '../../core/formatting/app_date.dart';
 import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/create_undo.dart';
 import '../../core/widgets/emoji_icon.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
@@ -17,6 +18,8 @@ import '../../domain/models/loan_math.dart';
 import '../doc_import/attachment_store.dart';
 import '../doc_import/doc_models.dart';
 import '../doc_import/doc_scan_sheet.dart';
+import '../doc_import/doc_use_cases.dart';
+import 'loans_providers.dart';
 
 /// Bottom sheet to create or edit an EMI loan. The EMI is auto-computed and
 /// shown live as the inputs change — no manual override in this phase.
@@ -328,8 +331,9 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
 
     final repo = ref.read(loanRepoProvider);
     final editing = widget.editing;
+    int? createdLoanId;
     if (editing == null) {
-      final loanId = await repo.createLoan(
+      createdLoanId = await repo.createLoan(
         name: name,
         type: _type,
         principalMinor: principal,
@@ -345,7 +349,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
         foreclosureChargesPct: foreclosurePct,
         minPrepayMinor: minPrepay,
       );
-      await _saveAttachment(loanId);
+      await _saveAttachment(createdLoanId);
     } else {
       await repo.updateLoan(
         editing,
@@ -365,12 +369,28 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
       );
       await _saveAttachment(editing.id);
     }
-    if (mounted) {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (createdLoanId != null) {
+      // Shared create + Undo: removes the new loan, its schedule and any
+      // pending attachment scanned with it, then refreshes loan views.
+      final container = ProviderScope.containerOf(context, listen: false);
+      final undoUseCase = ref.read(createLoanFromScanUseCaseProvider);
+      final loanId = createdLoanId;
       Navigator.of(context).pop();
-      showSnack(
-        ScaffoldMessenger.of(context),
-        snack(_editing ? 'Loan updated' : 'Loan added'),
+      showCreatedWithUndo(
+        messenger: messenger,
+        createdMessage: 'Loan added',
+        undoneMessage: 'Loan removed',
+        undo: () => undoUseCase.undo(loanId),
+        onUndone: () {
+          container.invalidate(loansViewProvider);
+          container.invalidate(loanDetailProvider(loanId));
+        },
       );
+    } else {
+      Navigator.of(context).pop();
+      showSnack(messenger, snack('Loan updated'));
     }
   }
 
@@ -642,7 +662,7 @@ class _LoanEditorSheetState extends ConsumerState<LoanEditorSheet> {
                         const SizedBox(height: 2),
                         if (emi != null)
                           Text(
-                            '₹${Money.group(emi ~/ 100)}',
+                            Money.inr(emi),
                             style: TextStyle(
                               color: scheme.onPrimaryContainer,
                               fontSize: 22,
