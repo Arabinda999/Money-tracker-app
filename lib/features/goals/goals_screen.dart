@@ -9,8 +9,11 @@ import '../../core/calc/calc.dart';
 import '../../core/formatting/app_date.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/entity_tone.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -114,7 +117,7 @@ class _EmptyGoals extends StatelessWidget {
           children: [
             for (final t in goalTemplates)
               ActionChip(
-                avatar: Text(t.emoji),
+                avatar: EmojiIcon(t.emoji, label: t.name, size: 18),
                 label: Text(t.name),
                 onPressed: () => onCreate(t),
               ),
@@ -495,7 +498,11 @@ class _GoalCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  _ProgressRing(progress: progress, color: Color(g.colorValue)),
+                  _ProgressRing(
+                    progress: progress,
+                    color: EntityTone.of(context, g.colorValue, seed: g.id)
+                        .accent,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -503,7 +510,7 @@ class _GoalCard extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Text(g.emoji, style: const TextStyle(fontSize: 16)),
+                            EmojiIcon(g.emoji, label: g.name, size: 17),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -954,7 +961,7 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
               '🪙',
             ])
               ChoiceChip(
-                label: Text(e, style: const TextStyle(fontSize: 16)),
+                label: EmojiIcon(e, label: _name.text, size: 18),
                 selected: _emoji == e,
                 onSelected: (_) => setState(() => _emoji = e),
               ),
@@ -1050,7 +1057,14 @@ class _GoalWizardState extends ConsumerState<_GoalWizard> {
             children: [
               Row(
                 children: [
-                  Text(_emoji, style: const TextStyle(fontSize: 22)),
+                  EntityBadge(
+                    emoji: _emoji,
+                    label: _name.text.trim(),
+                    colorValue: 0,
+                    seed: _emoji.codeUnitAt(0),
+                    size: 34,
+                    shape: EntityBadgeShape.rounded,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1229,7 +1243,10 @@ class _GoalDetailBody extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                _ProgressRing(progress: progress, color: Color(g.colorValue)),
+                _ProgressRing(
+                  progress: progress,
+                  color: EntityTone.of(context, g.colorValue, seed: g.id).accent,
+                ),
                 const SizedBox(height: 12),
                 AmountText(
                   saved,
@@ -1426,7 +1443,15 @@ class _GoalDetailBody extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('${g.emoji} Goal achieved!'),
+        title: Row(
+          children: [
+            EmojiIcon(g.emoji, label: g.name, size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(AppStrings.of(context).text('goalAchievedTitle')),
+            ),
+          ],
+        ),
         content: Text(
           'You reached "${g.name}". That is real progress — take a moment to enjoy it.',
         ),

@@ -8,6 +8,7 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -758,6 +759,16 @@ class _NextEmiCard extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (next.status == InstallmentStatus.paid && due.isAfter(DateTime.now()))
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: EntityBadge(
+                        emoji: '🛡️',
+                        label: 'Paid in advance',
+                        colorValue: 0,
+                        size: 20,
+                        iconSize: 12),
+                  ),
               ],
             ),
           ),
@@ -775,6 +786,30 @@ class _NextEmiCard extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(loanRepoProvider);
     final seq = d.nextInstallment!.seq;
+    final dueDate = AppDate.parseKey(d.nextInstallment!.dueDate);
+    final today = DateTime.now();
+    final isFuture = dueDate.isAfter(DateTime(today.year, today.month, today.day));
+
+    if (isFuture) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Pay in advance?'),
+          content: const Text(
+              'This EMI is for a future date. Are you sure you want to mark it as paid now?'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Confirm')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
     await repo.markPaid(d.loan.id, seq, isDemo: d.loan.isDemo);
     showSnack(
       messenger,

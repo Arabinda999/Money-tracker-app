@@ -85,10 +85,15 @@ class AppStrings {
   String get goldPricePerGramLabel => _t('goldPricePerGramLabel');
   String get goldRateStaleManual => _t('goldRateStaleManual');
   String get goldRateStaleHours => _t('goldRateStaleHours');
+  String get rateNeverSet => _t('rateNeverSet');
+  String get setTodaysRate => _t('setTodaysRate');
   String get enterRateGreaterThanZero => _t('enterRateGreaterThanZero');
   String get goldRateUpdated => _t('goldRateUpdated');
   String get cannotFetchLiveBullionRates => _t('cannotFetchLiveBullionRates');
   String get portfolioValue => _t('portfolioValue');
+  String get gainLoss => _t('gainLoss');
+  String get returnLabel => _t('returnLabel');
+  String get xirr => _t('xirr');
   String get pnl => _t('pnl');
   String get soldHoldings => _t('soldHoldings');
   String get itemsCount => _t('itemsCount');
@@ -122,7 +127,6 @@ class AppStrings {
   String get totalAssetsFormula => _t('totalAssetsFormula');
   String get goldPurityNote => _t('goldPurityNote');
   String get holdingsCounted => _t('holdingsCounted');
-  String get gainLoss => _t('gainLoss');
   String get newGoal => _t('newGoal');
   String get allocation => _t('allocation');
   String get groups => _t('groups');
@@ -137,7 +141,6 @@ class AppStrings {
   String get assetGroupSmallSavings => _t('assetGroupSmallSavings');
   String get assetGroupOther => _t('assetGroupOther');
   String get assetGroupCashBank => _t('assetGroupCashBank');
-  String get xirr => _t('xirr');
   String get addAsset => _t('addAsset');
   String get addHolding => _t('addHolding');
   String get overviewTab => _t('overviewTab');
@@ -170,6 +173,7 @@ class AppStrings {
   String get quickReviewAndTapSave => _t('quickReviewAndTapSave');
   String get quickExpense => _t('quickExpense');
   String get goalReview => _t('goalReview');
+  String get goalAchievedTitle => _t('goalAchievedTitle');
   String get goalStreakToday => _t('goalStreakToday');
   String goalStreakDays(int days) => format(_t('goalStreakDays'), {'days': '$days'});
   String goalBestStreak(int days) => format(_t('goalBestStreak'), {'days': '$days'});
@@ -203,7 +207,21 @@ class AppStrings {
   String get savings => _t('savings');
   String get budgetLeft => _t('budgetLeft');
   String get perDay => _t('perDay');
+  String get breakdownTitle => _t('breakdownTitle');
+  String breakdownExplain(int daysLeft, String monthLabel) =>
+      format(_t('breakdownExplain'), {'daysLeft': '$daysLeft', 'monthLabel': monthLabel});
+  String get breakdownIncome => _t('breakdownIncome');
+  String get breakdownOpeningBalance => _t('breakdownOpeningBalance');
+  String get breakdownSpent => _t('breakdownSpent');
+  String get breakdownCommitted => _t('breakdownCommitted');
+  String get breakdownSavingsTarget => _t('breakdownSavingsTarget');
+  String get breakdownLeftToSpend => _t('breakdownLeftToSpend');
+  String breakdownPerDay(int daysLeft) => format(_t('breakdownPerDay'), {'daysLeft': '$daysLeft'});
+  String get belowZeroWarning => _t('belowZeroWarning');
+  String get belowZeroAction => _t('belowZeroAction');
   String daysLeft(int days) => format(_t('daysLeft'), {'days': '$days'});
+  String rateStaleHours(int hours) => format(_t('rateStaleHours'), {'hours': '$hours'});
+  String rateFreshHours(int hours) => format(_t('rateFreshHours'), {'hours': '$hours'});
   String get addExpense => _t('addExpense');
   String get addIncome => _t('addIncome');
   String get scanSms => _t('scanSms');
@@ -1038,7 +1056,7 @@ const _english = <String, String>{
   'savings': 'Savings',
   'budgetLeft': 'Budget left',
   'perDay': '/day',
-  'daysLeft': '{days} days left',
+  'daysLeft': '{days, plural, one{{days} day left} other{{days} days left}}',
   'addExpense': 'Add expense',
   'addIncome': 'Add income',
   'scanSms': 'Scan SMS',
@@ -1102,6 +1120,7 @@ const _english = <String, String>{
   'holdingsTab': 'Holdings',
   'netWorthTab': 'Net worth',
   'goalsTab': 'Goals',
+  'goalAchievedTitle': 'Goal achieved!',
   'overviewTab': 'Overview',
   'setGoldRate': 'Set 24K gold rate',
   'addHolding': 'Add holding',
@@ -1120,10 +1139,18 @@ const _english = <String, String>{
   'goldPricePerGramLabel': 'Price per gram (24K)',
   'goldRateStaleManual': 'Using the fallback ₹6,500/g until you set a rate.',
   'goldRateStaleHours': 'Your saved rate is over {hours}h old.',
+  'rateStaleHours': '{hours}h old',
+  'rateFreshHours': '{hours}h old',
+  'rateNeverSet': 'never set',
+  'setTodaysRate': 'Set today\'s rate',
   'enterRateGreaterThanZero': 'Enter a rate greater than zero',
   'goldRateUpdated': 'Gold rate updated',
   'cannotFetchLiveBullionRates': 'cannot fetch live bullion rates — this value drives all gold valuations until you change it.',
   'portfolioValue': 'Portfolio Value',
+  'totalInvested': 'Total invested',
+  'gainLoss': 'Gain / loss',
+  'returnLabel': 'Return',
+  'xirr': 'XIRR',
   'pnl': 'P&L',
   'soldHoldings': 'Sold Holdings',
   'itemsCount': '{count} {items}',
@@ -1147,7 +1174,6 @@ const _english = <String, String>{
   'preview': 'Preview',
   'goldValueCalc': 'Gold value ({grams}g × ₹{price})',
   'makingCharges': 'Making charges',
-  'totalInvested': 'Total invested',
   'purityAdjustedRate': 'Purity-adjusted rate: {percent}% of 24K rate',
   'holdingUpdated': 'Holding updated',
   'holdingAdded': 'Holding added',
@@ -1159,8 +1185,6 @@ const _english = <String, String>{
   'goldPurityNote':
       'Gold purity is applied as 22K = 91.6%, 18K = 75%, 24K = 99.9%.',
   'holdingsCounted': 'Holdings counted',
-  'gainLoss': 'Gain / loss',
-  'xirr': 'XIRR',
   'couldNotLoadHoldings': 'Could not load holdings',
   'error': 'Error',
   'add': 'Add',
@@ -2528,6 +2552,18 @@ const _english = <String, String>{
   'smsUnblockSender': 'Unblock sender',
   'smsDismiss': 'Dismiss',
   'smsAdd': 'Add',
+  // Safe-to-spend breakdown sheet
+  'breakdownTitle': 'Safe-to-spend breakdown',
+  'breakdownExplain': 'This month has {daysLeft} days left ({monthLabel}). Here is how the daily number is calculated:',
+  'breakdownIncome': 'Income',
+  'breakdownOpeningBalance': 'Opening balance',
+  'breakdownSpent': 'Spent so far',
+  'breakdownCommitted': 'Committed outflows (EMIs, card dues, reminders)',
+  'breakdownSavingsTarget': 'Savings target',
+  'breakdownLeftToSpend': 'Left to spend',
+  'breakdownPerDay': '{daysLeft} days left → /day',
+  'belowZeroWarning': 'Below zero — you are spending more than you have left.',
+  'belowZeroAction': 'Review budgets, cut discretionary spend, or add income.',
 };
 
 const _hindi = <String, String>{
@@ -2594,7 +2630,7 @@ const _hindi = <String, String>{
   'savings': 'बचत',
   'budgetLeft': 'बजट शेष',
   'perDay': '/दिन',
-  'daysLeft': '{days} दिन शेष',
+  'daysLeft': '{days, plural, one{{days} दिन शेष} other{{days} दिन शेष}}',
   'addExpense': 'खर्च जोड़ें',
   'addIncome': 'आय जोड़ें',
   'scanSms': 'SMS स्कैन करें',
@@ -2660,10 +2696,18 @@ const _hindi = <String, String>{
   'goldPricePerGramLabel': 'प्रति ग्राम मूल्य (24K)',
   'goldRateStaleManual': 'जब तक आप दर सेट नहीं करते तब तक ₹6,500/ग्राम का उपयोग कर रहे हैं।',
   'goldRateStaleHours': 'आपकी सेव की गई दर {hours} घंटे से अधिक पुरानी है।',
+  'rateStaleHours': '{hours} घंटे पुराना',
+  'rateFreshHours': '{hours} घंटे पुराना',
+  'rateNeverSet': 'कभी सेट नहीं किया गया',
+  'setTodaysRate': 'आज की दर सेट करें',
   'enterRateGreaterThanZero': 'शून्य से अधिक दर दर्ज करें',
   'goldRateUpdated': 'सोने की दर अपडेट हो गई',
   'cannotFetchLiveBullionRates': 'जब तक आप दर सेट नहीं करते, तब तक लाइव बुलियन दरें प्राप्त नहीं कर सकते — जब तक आप इसे बदलते नहीं हैं, तब तक यह मान सभी सोने के मूल्यांकन को संचालित करता है।',
   'portfolioValue': 'पोर्टफोलियो मूल्य',
+  'totalInvested': 'कुल निवेश',
+  'gainLoss': 'लाभ / हानि',
+  'returnLabel': 'रिटर्न',
+  'xirr': 'XIRR',
   'pnl': 'लाभ और हानि',
   'soldHoldings': 'बिकी हुई होल्डिंग्स',
   'itemsCount': '{count} {items}',
@@ -2687,7 +2731,6 @@ const _hindi = <String, String>{
   'preview': 'पूर्वावलोकन',
   'goldValueCalc': 'सोने का मूल्य ({grams} ग्राम × ₹{price})',
   'makingCharges': 'मेकिंग चार्ज',
-  'totalInvested': 'कुल निवेश',
   'purityAdjustedRate': 'शुद्धता-समायोजित दर: 24K दर का {percent}%',
   'holdingUpdated': 'होल्डिंग अपडेट हो गई',
   'holdingAdded': 'होल्डिंग जुड़ गई',
@@ -2703,12 +2746,11 @@ const _hindi = <String, String>{
   'goldPurityNote':
       'सोने की शुद्धता 22K = 91.6%, 18K = 75%, 24K = 99.9% के रूप में लागू की जाती है।',
   'holdingsCounted': 'गिने गए होल्डिंग्स',
-  'gainLoss': 'लाभ / हानि',
-  'xirr': 'XIRR',
   'addAsset': 'संपत्ति जोड़ें',
   'addHolding': 'होल्डिंग जोड़ें',
   'holdingsTab': 'होल्डिंग्स',
   'goalsTab': 'लक्ष्य',
+  'goalAchievedTitle': 'लक्ष्य हासिल हुआ!',
   'setGoldRate': 'सोने की दर सेट करें',
   'couldNotLoadHoldings': 'होल्डिंग्स लोड नहीं हो सकीं',
   'error': 'त्रुटि',
@@ -4056,6 +4098,18 @@ const _hindi = <String, String>{
   'smsUnblockSender': 'प्रेषक अनब्लॉक करें',
   'smsDismiss': 'हटाएँ',
   'smsAdd': 'जोड़ें',
+  // Safe-to-spend breakdown sheet
+  'breakdownTitle': 'सेफ-टू-स्पेंड विवरण',
+  'breakdownExplain': 'इस महीने में {daysLeft} दिन बचे हैं ({monthLabel})। यहाँ दैनिक संख्या की गणना है:',
+  'breakdownIncome': 'आय',
+  'breakdownOpeningBalance': 'प्रारंभिक शेष',
+  'breakdownSpent': 'अब तक खर्च',
+  'breakdownCommitted': 'प्रतिबद्ध बहिर्वाह (EMI, कार्ड बकाया, रिमाइंडर)',
+  'breakdownSavingsTarget': 'बचत लक्ष्य',
+  'breakdownLeftToSpend': 'खर्च करने के लिए शेष',
+  'breakdownPerDay': '{daysLeft} दिन बचे → /दिन',
+  'belowZeroWarning': 'शून्य से नीचे — आपके पास जितना बचा है उससे अधिक खर्च कर रहे हैं।',
+  'belowZeroAction': 'बजट की समीक्षा करें, विवेकाधीन खर्च घटाएँ, या आय जोड़ें।',
 };
 
 const _odia = <String, String>{
@@ -4110,7 +4164,7 @@ const _odia = <String, String>{
   'savings': 'ସଞ୍ଚୟ',
   'budgetLeft': 'ବଜେଟ ବାକି',
   'perDay': '/ଦିନ',
-  'daysLeft': '{days} ଦିନ ବାକି',
+  'daysLeft': '{days, plural, one{{days} ଦିନ ବାକି} other{{days} ଦିନ ବାକି}}',
   'addExpense': 'ଖର୍ଚ୍ଚ ଯୋଡ଼ନ୍ତୁ',
   'addIncome': 'ଆୟ ଯୋଡ଼ନ୍ତୁ',
   'scanSms': 'SMS ସ୍କାନ୍ କରନ୍ତୁ',
@@ -4176,10 +4230,18 @@ const _odia = <String, String>{
   'goldPricePerGramLabel': 'ଗ୍ରାମ ପ୍ରତି ମୂଲ୍ୟ (24K)',
   'goldRateStaleManual': 'ଆପଣ ହାର ସେଟ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ₹6,500/ଗ୍ରାମ ବ୍ୟବହାର କରାଯାଉଛି।',
   'goldRateStaleHours': 'ଆପଣଙ୍କର ସେଭ୍ ହୋଇଥିବା ହାର {hours} ଘଣ୍ଟାରୁ ଅଧିକ ପୁରୁଣା।',
-  'enterRateGreaterThanZero': 'ଶୂନରୁ ଅଧିକ ହାର ଦିଅନ୍ତୁ',
+  'rateStaleHours': '{hours} ଘଣ୍ଟା ପୁରୁଣା',
+  'rateFreshHours': '{hours} ଘଣ୍ଟା ପୁରୁଣା',
+  'rateNeverSet': 'କୌଣସି ସେଟ୍ କରାଗଲା ନାହିଁ',
+  'setTodaysRate': 'ଆଜିର ହାର ସେଟ୍ କରନ୍ତୁ',
+  'enterRateGreaterThanZero': 'ଶୂନ୍ୟରୁ ଅଧିକ ହାର ଦିଅନ୍ତୁ',
   'goldRateUpdated': 'ସୁନା ହାର ଅପଡେଟ୍ ହୋଇଛି',
   'cannotFetchLiveBullionRates': 'ଲାଇଭ୍ ବୁଲିଅନ୍ ହାର ସଂଗ୍ରହ କରିପାରିବେ ନାହିଁ — ଆପଣ ଏହାକୁ ପରିବର୍ତ୍ତନ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଏହି ମୂଲ୍ୟ ସମସ୍ତ ସୁନା ମୂଲ୍ୟାୟନକୁ ପରିଚାଳିତ କରେ।',
   'portfolioValue': 'ପୋର୍ଟଫୋଲିଓ ମୂଲ୍ୟ',
+  'totalInvested': 'କୁଳ ନିବେଶ',
+  'gainLoss': 'ଲାଭ / କ୍ଷତି',
+  'returnLabel': 'ରିଟର୍ଣ୍ଣ',
+  'xirr': 'XIRR',
   'pnl': 'ଲାଭ ଏବଂ କ୍ଷତି',
   'soldHoldings': 'ବିକ୍ରି ହୋଇଥିବା ହୋଲ୍ଡିଂସ',
   'itemsCount': '{count} {items}',
@@ -4203,7 +4265,6 @@ const _odia = <String, String>{
   'preview': 'ପୂର୍ବାବଲୋକନ',
   'goldValueCalc': 'ସୁନା ମୂଲ୍ୟ ({grams} ଗ୍ରାମ × ₹{price})',
   'makingCharges': 'ଗଢ଼ା ଚାର୍ଜ',
-  'totalInvested': 'ମୋଟ ନିବେଶ',
   'purityAdjustedRate': 'ଶୁଦ୍ଧତା-ସମାୟୋଜିତ ହାର: 24K ହାରର {percent}%',
   'holdingUpdated': 'ହୋଲ୍ଡିଂ ଅପଡେଟ୍ ହୋଇଛି',
   'holdingAdded': 'ହୋଲ୍ଡିଂ ଯୋଡ଼ାଯାଇଛି',
@@ -4219,12 +4280,11 @@ const _odia = <String, String>{
   'goldPurityNote':
       'ସୁନାର ଶୁଦ୍ଧତା 22K = 91.6%, 18K = 75%, 24K = 99.9% ଭାବରେ ପ୍ରୟୋଗ କରାଯାଏ।',
   'holdingsCounted': 'ଗଣନା କରାଯାଇଥିବା ହୋଲ୍ଡିଂସ',
-  'gainLoss': 'ଲାଭ / କ୍ଷତି',
-  'xirr': 'XIRR',
   'addAsset': 'ସମ୍ପତ୍ତି ଯୋଡ଼ନ୍ତୁ',
   'addHolding': 'ହୋଲ୍ଡିଂ ଯୋଡ଼ନ୍ତୁ',
   'holdingsTab': 'ହୋଲ୍ଡିଂସ',
   'goalsTab': 'ଲକ୍ଷ୍ୟ',
+  'goalAchievedTitle': 'ଲକ୍ଷ୍ୟ ପୂରଣ ହେଲା!',
   'setGoldRate': 'ସୁନା ହାର ସେଟ୍ କରନ୍ତୁ',
   'couldNotLoadHoldings': 'ହୋଲ୍ଡିଂସ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ',
   'error': 'ତ୍ରୁଟି',
@@ -5595,4 +5655,16 @@ const _odia = <String, String>{
   'smsUnblockSender': 'ପ୍ରେରକଙ୍କୁ ଅନବ୍ଲକ୍ କରନ୍ତୁ',
   'smsDismiss': 'ଖାରଜ କରନ୍ତୁ',
   'smsAdd': 'ଯୋଡ଼ନ୍ତୁ',
+  // Safe-to-spend breakdown sheet
+  'breakdownTitle': 'ସେଫ୍-ଟୁ-ସ୍ପେଣ୍ଡ ବିବରଣୀ',
+  'breakdownExplain': 'ଏହି ମାସରେ {daysLeft} ଦିନ ବାକି ({monthLabel})। ଏଠାରେ ଦୈନିକ ସଂଖ୍ୟାର ଗଣନା:',
+  'breakdownIncome': 'ଆୟ',
+  'breakdownOpeningBalance': 'ଆରମ୍ଭିକ ବକେୟା',
+  'breakdownSpent': 'ବର୍ତ୍ତମାନ ପର୍ଯ୍ୟନ୍ତ ଖର୍ଚ୍ଚ',
+  'breakdownCommitted': 'ପ୍ରତିବଦ୍ଧ ବହିଗମନ (EMI, କାର୍ଡ ବକେୟା, ରିମାଇଣ୍ଡର)',
+  'breakdownSavingsTarget': 'ସଂଚୟ ଲକ୍ଷ୍ୟ',
+  'breakdownLeftToSpend': 'ଖର୍ଚ୍ଚ କରିବା ପାଇଁ ବାକି',
+  'breakdownPerDay': '{daysLeft} ଦିନ ବାକି → /ଦିନ',
+  'belowZeroWarning': 'ଶୂନ୍ୟରୁ ନିମ୍ନକୁ — ଆପଣ ବାକି ଅଛି ତାହାରୁ ଅଧିକ ଖର୍ଚ୍ଚ କରୁଛନ୍ତି।',
+  'belowZeroAction': 'ବଜେଟ ସମୀକ୍ଷା କରନ୍ତୁ, ବିବେଚନାତ୍ମକ ଖର୍ଚ୍ଚ କମାନ୍ତୁ, କିମ୍ବା ଆୟ ଯୋଡ଼ନ୍ତୁ।',
 };

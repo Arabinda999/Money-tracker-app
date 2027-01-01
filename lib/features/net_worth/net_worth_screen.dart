@@ -7,6 +7,8 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/models/enums.dart';
@@ -492,15 +494,12 @@ class _AssetRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(asset.emoji, style: const TextStyle(fontSize: 16)),
+          EntityBadge(
+            emoji: asset.emoji,
+            label: asset.label,
+            colorValue: 0,
+            seed: asset.label.hashCode,
+            size: 36,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -550,7 +549,12 @@ class _LiabilityRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Text(liability.emoji, style: const TextStyle(fontSize: 15)),
+          EmojiIcon(
+            liability.emoji,
+            label: liability.label,
+            size: 16,
+            color: palette.danger,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -869,7 +873,7 @@ class _CustomiseSheet extends ConsumerWidget {
               SwitchListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                secondary: Text(a.type.emoji),
+                secondary: EmojiIcon(a.type.emoji, label: a.name, size: 18),
                 title: Text(
                   a.name,
                   maxLines: 1,

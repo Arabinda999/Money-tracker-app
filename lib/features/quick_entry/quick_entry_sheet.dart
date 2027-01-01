@@ -11,6 +11,8 @@ import '../../core/formatting/money.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
+import '../../core/widgets/scroll_fade.dart';
 import '../../core/widgets/snack.dart';
 import '../../core/widgets/animations/shimmer_skeleton.dart';
 import '../../data/db/app_database.dart';
@@ -430,11 +432,16 @@ class _QuickEntrySheetState extends ConsumerState<QuickEntrySheet>
             _buildHeader(context),
             _buildStepIndicator(context),
             Flexible(
-              child: AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : AppMotion.standard,
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                child: _buildStepContent(context, accounts, categories),
+              // Soft bottom fade when the step has more content below the
+              // fold; the pinned Back/Continue bar stays outside it.
+              child: ScrollFade(
+                key: const ValueKey('quick-step-scroll-fade'),
+                child: AnimatedSwitcher(
+                  duration: reduceMotion ? Duration.zero : AppMotion.standard,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _buildStepContent(context, accounts, categories),
+                ),
               ),
             ),
             _buildPinnedSaveBar(context),
@@ -931,7 +938,7 @@ class _QuickAmountChips extends StatelessWidget {
                       vertical: 9,
                     ),
                     child: Text(
-                      '₹$amt',
+                      Money.inr(amt * 100),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -995,9 +1002,11 @@ class _CategoryStep extends StatelessWidget {
             runSpacing: 10,
             children: categories.map((c) {
               final selected = c.id == selectedId;
-              return _SelectableChip(
+              return EntityChip(
                 emoji: c.emoji,
                 label: c.name,
+                colorValue: c.colorValue,
+                seed: c.id == 0 ? c.sortOrder : c.id,
                 selected: selected,
                 onTap: () => onTap(c.id),
               );
@@ -1056,9 +1065,11 @@ class _AccountStep extends StatelessWidget {
             runSpacing: 10,
             children: accounts.map((a) {
               final selected = a.id == selectedId;
-              return _SelectableChip(
+              return EntityChip(
                 emoji: a.emoji,
                 label: a.name,
+                colorValue: a.colorValue,
+                seed: a.id == 0 ? a.sortOrder : a.id,
                 selected: selected,
                 onTap: () => onTap(a.id),
               );
@@ -1260,15 +1271,29 @@ class _ReviewStep extends ConsumerWidget {
           if (category.id != -1)
             _ReviewRow(
               label: s.quickCategoryLabel,
-              value: '${category.emoji}  ${category.name}',
-              leading: true,
+              value: category.name,
+              leading: EntityBadge(
+                emoji: category.emoji,
+                label: category.name,
+                colorValue: category.colorValue,
+                seed: category.id,
+                size: 30,
+                shape: EntityBadgeShape.rounded,
+              ),
             ),
           // Account
           if (account.id != -1)
             _ReviewRow(
               label: s.account,
-              value: '${account.emoji}  ${account.name}',
-              leading: true,
+              value: account.name,
+              leading: EntityBadge(
+                emoji: account.emoji,
+                label: account.name,
+                colorValue: account.colorValue,
+                seed: account.id,
+                size: 30,
+                shape: EntityBadgeShape.rounded,
+              ),
             ),
           // Date
           _ReviewRow(label: s.quickDateLabel, value: AppDate.fmtDate(date)),
@@ -1293,26 +1318,29 @@ class _ReviewRow extends StatelessWidget {
   final String label;
   final String value;
   final TextStyle? valueStyle;
-  final bool leading;
+
+  /// Optional tonal badge shown before the value (category/account rows).
+  final Widget? leading;
 
   const _ReviewRow({
     required this.label,
     required this.value,
     this.valueStyle,
-    this.leading = false,
+    this.leading,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final hasLeading = leading != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (leading) const SizedBox(width: 4),
+          if (hasLeading) ...[leading!, const SizedBox(width: 10)],
           Expanded(
-            flex: leading ? 0 : 2,
+            flex: hasLeading ? 0 : 2,
             child: Text(
               label,
               style: TextStyle(
@@ -1322,9 +1350,9 @@ class _ReviewRow extends StatelessWidget {
               ),
             ),
           ),
-          if (leading) const SizedBox(width: 12),
+          if (hasLeading) const SizedBox(width: 12),
           Expanded(
-            flex: leading ? 3 : 2,
+            flex: hasLeading ? 3 : 2,
             child: Text(
               value,
               style:
@@ -1334,87 +1362,10 @@ class _ReviewRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: scheme.onSurface,
                   ),
-              textAlign: leading ? TextAlign.left : TextAlign.right,
+              textAlign: hasLeading ? TextAlign.left : TextAlign.right,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SelectableChip extends StatefulWidget {
-  final String emoji;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SelectableChip({
-    required this.emoji,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  State<_SelectableChip> createState() => _SelectableChipState();
-}
-
-class _SelectableChipState extends State<_SelectableChip> {
-  double _scale = 1.0;
-
-  void _setScale(double value) {
-    if (!mounted || _scale == value) return;
-    setState(() => _scale = value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-    return GestureDetector(
-      onTap: widget.onTap,
-      onTapDown: (_) => _setScale(0.96),
-      onTapUp: (_) => _setScale(1.0),
-      onTapCancel: () => _setScale(1.0),
-      child: AnimatedScale(
-        scale: _scale,
-        duration: reduceMotion ? Duration.zero : AppMotion.fast,
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: reduceMotion ? Duration.zero : AppMotion.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: widget.selected
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: widget.selected
-                  ? scheme.primary.withValues(alpha: 0.7)
-                  : scheme.outlineVariant.withValues(alpha: 0.5),
-              width: widget.selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              EmojiIcon(widget.emoji, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: widget.selected
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

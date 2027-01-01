@@ -61,8 +61,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Return'), findsOneWidget);
-    expect(find.text('P&L'), findsOneWidget);
-    expect(find.text('Invested'), findsOneWidget);
+    expect(find.text('Gain / loss'), findsOneWidget);
+    expect(find.text('Total invested'), findsOneWidget);
 
     // Purity chip format: "22K - 10.0 g".
     expect(find.text('22K - 10.0 g'), findsOneWidget);

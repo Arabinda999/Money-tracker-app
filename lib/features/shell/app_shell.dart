@@ -289,6 +289,53 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  Widget _buildFab(BuildContext context, int index, AppStrings s) {
+    switch (index) {
+      case 3: // Loans
+        return FloatingActionButton.extended(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            // TODO: show Loans chooser
+          },
+          label: Text(s.add),
+          icon: const Icon(Icons.add),
+        );
+      case 4: // Assets
+        return FloatingActionButton(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            // TODO: navigate to AssetEditor
+          },
+          tooltip: s.addAsset,
+          child: const Icon(Icons.add),
+        );
+      case 2: // Budgets
+        return FloatingActionButton(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            // TODO: navigate to BudgetEditor
+          },
+          tooltip: s.add,
+          child: const Icon(Icons.add),
+        );
+      default:
+        return GestureDetector(
+          onLongPress: () {
+            HapticFeedback.heavyImpact();
+            _openVoiceEntry();
+          },
+          child: FloatingActionButton(
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              _openQuickEntry();
+            },
+            tooltip: s.quickAddTooltip,
+            child: const Icon(Icons.add, size: 30),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final index = ref.watch(tabIndexProvider);
@@ -371,20 +418,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             scale: _fabPressed ? 0.9 : 1.0,
             duration: AppMotion.maybe(context, AppMotion.standard),
             curve: AppMotion.springCurve,
-            child: GestureDetector(
-              onLongPress: () {
-                HapticFeedback.heavyImpact();
-                _openVoiceEntry();
-              },
-              child: FloatingActionButton(
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  _openQuickEntry();
-                },
-                tooltip: s.quickAddTooltip,
-                child: const Icon(Icons.add, size: 30),
-              ),
-            ),
+            child: _buildFab(context, index, s),
           ),
         ),
       ),

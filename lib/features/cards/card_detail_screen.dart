@@ -8,6 +8,8 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
@@ -776,7 +778,7 @@ class _PayBillSheetState extends ConsumerState<PayBillSheet> {
                     value: a.id,
                     child: Row(
                       children: [
-                        Text(a.emoji),
+                        EmojiIcon(a.emoji, label: a.name, size: 18),
                         const SizedBox(width: 8),
                         Text(a.name),
                       ],

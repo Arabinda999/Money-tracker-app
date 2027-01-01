@@ -962,7 +962,8 @@ class _TopMovers extends ConsumerWidget {
   }
 }
 
-/// Portfolio summary card with current value, P&L, etc.
+/// Portfolio summary card with current value, P&L, etc. Only shown when
+/// there are gold holdings.
 class _PortfolioSummaryCard extends ConsumerWidget {
   final GoldPortfolioSummary summary;
   final int rate;
@@ -973,9 +974,17 @@ class _PortfolioSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final isPositive = summary.totalPnlMinor >= 0;
+    final t = AppStrings.of(context);
     // The app has no live bullion feed, so every rate is user-entered. Show
     // that plainly plus when it was last updated.
     final rateUpdatedAt = ref.read(goldRateServiceProvider).savedAt;
+    final hasHoldings = summary.holdings.any((h) => !h.isSold);
+    final rateAge = rateUpdatedAt != null
+        ? DateTime.now().difference(rateUpdatedAt).inHours
+        : null;
+    final isStale = rateAge != null && rateAge > kGoldRateStaleAfterHours;
+
+    if (!hasHoldings) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -990,7 +999,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Rate indicator
+          // Rate indicator with age/staleness
           Row(
             children: [
               Container(
@@ -1020,14 +1029,43 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                rateUpdatedAt == null
-                    ? 'not updated'
-                    : 'updated ${AppDate.fmtDateShort(rateUpdatedAt)}',
-                style: TextStyle(
-                  color: scheme.onPrimaryContainer.withAlpha(180),
-                  fontSize: 11,
-                ),
+              Row(
+                children: [
+                  if (rateAge != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isStale
+                            ? scheme.errorContainer
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        isStale
+                            ? '${t.rateStaleHours(rateAge)}'
+                            : '${t.rateFreshHours(rateAge)}',
+                        style: TextStyle(
+                          color: isStale
+                              ? scheme.onErrorContainer
+                              : scheme.onSurfaceVariant,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    rateUpdatedAt == null
+                        ? t.rateNeverSet
+                        : 'updated ${AppDate.fmtDateShort(rateUpdatedAt)}',
+                    style: TextStyle(
+                      color: scheme.onPrimaryContainer.withAlpha(180),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1035,7 +1073,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
 
           // Total current value
           Text(
-            'Portfolio Value',
+            t.portfolioValue,
             style: TextStyle(
               color: scheme.onPrimaryContainer,
               fontSize: 12,
@@ -1059,7 +1097,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _StatChip(
-                  label: 'Invested',
+                  label: t.totalInvested,
                   value: summary.totalInvestedMinor,
                   scheme: scheme,
                 ),
@@ -1067,7 +1105,7 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _StatChip(
-                  label: 'P&L',
+                  label: t.gainLoss,
                   value: summary.totalPnlMinor,
                   scheme: scheme,
                   isPositive: isPositive,
@@ -1076,9 +1114,12 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _StatChip(
-                  label: 'Return',
+                  label: t.returnLabel,
                   value: 0,
-                  valueText: '${summary.totalPnlPct.toStringAsFixed(1)}%',
+                  valueText:
+                      summary.totalInvestedMinor > 0
+                          ? '${summary.totalPnlPct.toStringAsFixed(1)}%'
+                          : '—',
                   scheme: scheme,
                   isPositive: isPositive,
                   showAmount: false,
@@ -1116,6 +1157,16 @@ class _PortfolioSummaryCard extends ConsumerWidget {
               }).toList(),
             ),
           ],
+          const SizedBox(height: 12),
+          // Set rate CTA
+          FilledButton.tonalIcon(
+            onPressed: () => _editGoldRate(context, ref),
+            icon: const Icon(Icons.edit_outlined, size: 17),
+            label: Text(t.setTodaysRate),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(36),
+            ),
+          ),
         ],
       ),
     );

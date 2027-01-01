@@ -40,6 +40,8 @@ Stream<HomeSummary> _summaryStream(AppDatabase db, Ref ref) async* {
     final budgetMinor =
         overall?.amountMinor ?? (envelopeSum > 0 ? envelopeSum : null);
     final committed = await _committedOutflows(db, window, now);
+    final openingBalance = await _openingBalance(db);
+    final savingsTarget = await _savingsTarget(db, income);
     return HomeSummary.compute(
       incomeMinor: income,
       expenseMinor: expense,
@@ -47,6 +49,8 @@ Stream<HomeSummary> _summaryStream(AppDatabase db, Ref ref) async* {
       window: window,
       now: now,
       committedMinor: committed,
+      openingBalanceMinor: openingBalance,
+      savingsTargetMinor: savingsTarget,
     );
   }
 
@@ -93,6 +97,7 @@ final monthRecapProvider = StreamProvider<MonthRecap?>((ref) {
           categoryId: row.category?.id,
           name: row.category?.name,
           emoji: row.category?.emoji,
+          colorValue: row.category?.colorValue ?? 0,
           totalMinor: row.totalMinor,
         ),
     ];
@@ -114,6 +119,24 @@ final monthRecapProvider = StreamProvider<MonthRecap?>((ref) {
 
   return stream();
 });
+
+/// Sum of opening balances for liquid accounts (cash, bank, upi, wallet).
+/// This represents "cash the user started the financial month with".
+Future<int> _openingBalance(AppDatabase db) async {
+  final rows = await db.customSelect('''
+    SELECT COALESCE(SUM(opening_balance_minor), 0) AS total
+    FROM accounts
+    WHERE is_archived = 0 AND type != 4
+  ''').get();
+  return rows.first.read<int>('total');
+}
+
+/// Savings target from profile (percentage of income converted to absolute amount).
+Future<int> _savingsTarget(AppDatabase db, int incomeMinor) async {
+  final profile = await (db.select(db.profiles)..limit(1)).getSingleOrNull();
+  if (profile == null) return 0;
+  return (incomeMinor * profile.savingsTargetPct ~/ 100);
+}
 
 /// Committed outflows still due in the remaining part of the financial month:
 /// unpaid loan EMIs, unpaid card statements, and standalone reminders. Card-

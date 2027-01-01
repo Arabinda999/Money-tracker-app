@@ -10,6 +10,8 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/amount_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/emoji_icon.dart';
+import '../../core/widgets/entity_badge.dart';
 import '../../core/widgets/snack.dart';
 import '../../data/db/app_database.dart';
 import '../../data/db/db.dart';
@@ -271,7 +273,7 @@ class _SectionEmpty extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
+              EmojiIcon(emoji, size: 20, color: scheme.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -519,15 +521,12 @@ class _LoanCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(_emoji, style: const TextStyle(fontSize: 17)),
+                  EntityBadge(
+                    emoji: _emoji,
+                    label: card.loan.name,
+                    colorValue: 0,
+                    seed: card.loan.type.index + 1,
+                    size: 40,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -687,15 +686,12 @@ class _CardRow extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Color(card.colorValue).withAlpha(40),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text('💳', style: TextStyle(fontSize: 17)),
+                  EntityBadge(
+                    emoji: '💳',
+                    label: card.nickname,
+                    colorValue: card.colorValue,
+                    seed: card.id,
+                    size: 40,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -812,45 +808,93 @@ class _LedgerRow extends ConsumerWidget {
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.14),
-          child: Icon(
-            lent ? Icons.call_made_rounded : Icons.call_received_rounded,
-            color: color,
-            size: 18,
-          ),
-        ),
-        title: Text(
-          entry.personName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(
-          '$label · ${AppDate.fmtDate(AppDate.parseKey(entry.dateKey))}'
-          '${note != null && note.isNotEmpty ? ' · $note' : ''}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+      clipBehavior: Clip.antiAlias,
+      // Custom row instead of ListTile: a trailing Row with amount + button
+      // overflowed on 360 dp phones and squeezed the name to a few letters.
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AmountText(
-              entry.amountMinor,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                lent ? Icons.call_made_rounded : Icons.call_received_rounded,
                 color: color,
+                size: 18,
               ),
             ),
-            IconButton(
-              tooltip: 'Delete entry',
-              icon: Icon(Icons.delete_outline,
-                  size: 20, color: scheme.onSurfaceVariant),
-              onPressed: () => _delete(context, ref),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.personName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$label · ${AppDate.fmtDate(AppDate.parseKey(entry.dateKey))}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  if (note != null && note.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      note,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 6),
+                  child: AmountText(
+                    entry.amountMinor,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Delete entry',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 20,
+                  icon: Icon(Icons.delete_outline,
+                      color: scheme.onSurfaceVariant),
+                  onPressed: () => _delete(context, ref),
+                ),
+              ],
             ),
           ],
         ),
