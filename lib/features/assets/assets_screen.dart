@@ -1043,8 +1043,8 @@ class _PortfolioSummaryCard extends ConsumerWidget {
                       ),
                       child: Text(
                         isStale
-                            ? '${t.rateStaleHours(rateAge)}'
-                            : '${t.rateFreshHours(rateAge)}',
+                            ? t.rateStaleHours(rateAge)
+                            : t.rateFreshHours(rateAge),
                         style: TextStyle(
                           color: isStale
                               ? scheme.onErrorContainer
